@@ -36,6 +36,16 @@ async function monterSelecteurAgent(): Promise<void> {
   if (retenu !== null) memoriser(stockage(), retenu);
 }
 
+// Barre d'application collante (E1b, DEB-Q150) : sa hauteur réelle (elle passe sur deux lignes en petit écran) est
+// exposée en variable CSS, lue par les éléments collants de la page Dialogue (main.scss). Effet seul, aucune décision.
+function suivreHauteurBarre(): void {
+  const barre = document.querySelector<HTMLElement>(".barre-app");
+  if (barre === null || typeof ResizeObserver === "undefined") return;
+  const poser = () => document.documentElement.style.setProperty("--hauteur-barre", `${barre.offsetHeight}px`);
+  new ResizeObserver(poser).observe(barre);
+  poser();
+}
+
 const contexte: ContextePage = {
   client,
   agent: () => {
@@ -53,4 +63,5 @@ async function monterPage(): Promise<void> {
   if (charger !== null) await (await charger()).monter(racine, contexte);
 }
 
+suivreHauteurBarre();
 void Promise.all([monterSelecteurAgent(), monterPage()]);

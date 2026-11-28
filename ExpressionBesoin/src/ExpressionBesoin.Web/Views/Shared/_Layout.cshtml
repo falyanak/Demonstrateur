@@ -8,7 +8,8 @@
 <body>
     @* Base des URL du front (Url.resolve) : PathBase d'ASP.NET, « / » à la racine. *@
     <div id="maplayout" data-url-home-link="@Url.Content("~/")"></div>
-    <header class="navbar navbar-expand bg-body-tertiary border-bottom mb-3">
+    @* Barre d'application collée en haut de la fenêtre (E1b, DEB-Q150) ; sa hauteur est exposée par main.ts. *@
+    <header class="navbar navbar-expand bg-body-tertiary border-bottom mb-3 sticky-top barre-app">
         <nav class="container-fluid">
             <a class="navbar-brand" asp-controller="Home" asp-action="Index">Expression de besoin</a>
             @* Identité de démonstration (DEB-Q6) : agent fictif, jamais une autorisation. Rempli par main.ts. *@

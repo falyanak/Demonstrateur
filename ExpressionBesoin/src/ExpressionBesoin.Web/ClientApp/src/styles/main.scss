@@ -40,24 +40,25 @@
 }
 
 // Page Dialogue (E1, DEB-Q142) : la jauge (titre, badge, progression) et la zone de message restent visibles pendant la
-// saisie d'une rubrique du bas de la fiche. Hauteurs en rem, sans lecture du DOM : la coquille ne pose que des classes.
-$dialogue-decalage: 5rem; // barre de navigation (≈ 3.5rem) + sa marge (mb-3) + 0.5rem de respiration
+// saisie d'une rubrique du bas de la fiche ; la barre d'application aussi (E1b, DEB-Q150). La coquille ne pose que des
+// classes ; seule la hauteur réelle de la barre est lue, par main.ts (variable --hauteur-barre, 0 avant son calcul).
+$barre: var(--hauteur-barre, 0px); // barre d'application collante (sticky-top), deux lignes en petit écran
 $dialogue-hauteur-saisie: 9.5rem; // bandeau de saisie du petit écran : zone de 3 lignes, aide, marges
 $fiche-hauteur-entete: 6.5rem; // en-tête collant de la fiche : titre et jauge, ligne du demandeur (sur deux lignes en petit écran)
 
 // En-tête de la fiche collé en haut de la fenêtre, à toute taille ; le fond masque les rubriques qui passent dessous.
 .fiche-entete {
   position: sticky;
-  top: 0;
+  top: $barre;
   z-index: 2;
   padding-block: 0.5rem;
   background-color: var(--bs-body-bg);
   border-bottom: 1px solid var(--bs-border-color-translucent);
 }
 
-// Une zone qui reçoit le focus (Tab, dictée) ne se cache ni sous l'en-tête collant ni sous le bandeau de saisie.
+// Une zone qui reçoit le focus (Tab, dictée) ne se cache ni sous la barre et l'en-tête collants ni sous le bandeau.
 html:has(.dialogue-page) {
-  scroll-padding-top: $fiche-hauteur-entete;
+  scroll-padding-top: calc(#{$barre} + #{$fiche-hauteur-entete});
 }
 
 @include media-breakpoint-up(lg) {
@@ -65,11 +66,11 @@ html:has(.dialogue-page) {
   // et défile seul, la zone de message reste au pied de la colonne.
   .dialogue-colonne {
     position: sticky;
-    top: 1rem;
+    top: calc(#{$barre} + 1rem);
     align-self: flex-start;
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - #{$dialogue-decalage});
+    height: calc(100dvh - #{$barre} - 2rem); // sous la barre et sa marge (mb-3), 1rem de respiration en bas
   }
 
   .dialogue-colonne .dialogue-fil {

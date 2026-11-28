@@ -1,10 +1,10 @@
 # Plan de la V2 du démonstrateur « Expression de besoin »
 
-> Version 2.0 du 28/11/2026 (lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
+> Version 2.1 du 28/11/2026 (lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
 > à publier, sauvegarde à jour sur HEAD `5d21418`) ; son plan `specifications/plan-demonstrateur.md` (v1.35) est figé et
 > reste la référence du périmètre de la V1, de l'architecture, des contrats et des décisions DEB-Q1 à DEB-Q142 (§8).
 > Ce plan-ci ne recopie rien de la V1 : il n'y ajoute que les chantiers de la V2 et leurs décisions (DEB-Q143 et
-> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026).
+> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026) ; DEB-Q150 : demande du développeur (28/11/2026).
 
 ## 1. Principe
 
@@ -17,7 +17,7 @@ pures testées par table de vérité, coquilles sans décision, aucune règle m�
 
 | Chantier | Objet | État |
 | --- | --- | --- |
-| E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 livré |
+| E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 (`3f4e3e2`), E1b livré |
 | (lettre à fixer) — catégorie de la demande | Catégorie, rubriques obligatoires selon la catégorie, qualification d'incident (DEB-Q90, DEB-Q110, DEB-Q139) | après E ; critère et sonde à son ouverture |
 
 Reliquat des évolutions : prompt de reprise §6 (DEB-A7, relance groupée, livraison IIS…).
@@ -29,6 +29,7 @@ Reliquat des évolutions : prompt de reprise §6 (DEB-A7, relance groupée, livr
 | Lot | Contenu | Critère de fin |
 | --- | --- | --- |
 | E1 | Page Dialogue (DEB-Q142) : en-tête de la fiche (titre, badge, jauge) collant ; en grand écran, colonne Dialogue collante, hauteur bornée par la fenêtre, fil qui défile seul, zone de message au pied ; en petit écran, zone de message en bandeau fixé en bas, place réservée sous la fiche ; marges de défilement pour qu'une zone qui reçoit le focus ne passe ni sous l'en-tête ni sous le bandeau. Front seul (`main.scss`, classes de `PageDialogue.ts`) ; création de ce plan ; plan ajouté aux documents de session | `Appliquer-Lot E1` vert (couverture inchangée, aucun code C#) et commité ; `npm test` vert (313) ; au navigateur, grand et petit écran : jauge et zone de message visibles pendant la saisie de la dernière rubrique (« Points restant à clarifier »), fin de la fiche (cycle de vie) jamais masquée par le bandeau ; `Ouvrir-Session` suivante : 9 pièces |
+| E1b | Correctif demandé au critère d'E1 (DEB-Q150) : barre d'application (titre, sélecteur d'agent) collante, `sticky-top` ; sa hauteur réelle exposée en variable CSS `--hauteur-barre` par `main.ts` (coquille, `ResizeObserver` : la barre passe sur deux lignes en petit écran) ; en-tête de la fiche, colonne Dialogue et marges de défilement placés sous elle | `Appliquer-Lot E1b` vert, couverture inchangée, commité ; `npm test` vert (313) ; critère d'E1 rejoué au navigateur, grand et petit écran, la barre d'application visible en plus |
 | E2 | Maquettes sélectionnables (DEB-Q143 à DEB-Q147) : maquette 1 « écran partagé » (la page actuelle) et maquette 2 « par étapes » ; front seul | `Appliquer-Lot E2` vert et commité ; `npm test` vert (tables de vérité du registre et de la règle d'écran) ; au navigateur : maquette 1 conforme au parcours de la recette R1 ; maquette 2 : écran 1 (dialogue) jusqu'à la proposition du résumé, bascule automatique, écran 2 (accepter, rejeter, saisir au clavier et en dictée, soumettre, décider, cycle de vie) ; une fiche `Soumise` rouverte s'ouvre sur l'écran 2 ; un changement de maquette en cours de saisie garde le brouillon |
 | E3 | Ménage des fiches (DEB-Q148) : `DELETE api/fiches`, bouton de l'accueil, garde de configuration ; serveur et front | `Appliquer-Lot E3` vert, couverture 100 / 100, commité ; `npm test` vert ; au navigateur, profil `Localhost` : N fiches → 0 après confirmation, numérotation repartie à `EB-2026-0001` à la soumission suivante ; sans `Demonstration:Menage` : bouton absent, route refusée |
 
@@ -92,6 +93,7 @@ Une maquette future = un module de disposition et une ligne du registre ; aucune
 | DEB-Q146 | (28/11/2026, « recommandations ok ») Écran 1 : conversation pleine largeur et jauge compacte, sans rubriques ; écran 2 : rubriques, propositions, saisie et dictée, bas de page de la maquette 1 (confirmation, soumission, décision, cycle de vie) |
 | DEB-Q147 | (28/11/2026, « recommandations ok ») Découpage : réducteur et vue partagés, état d'écran par événement du réducteur, parties extraites en coquille `Page….ts`, registre pur, une maquette = un module chargé à la demande (§3.3) |
 | DEB-Q148 | (28/11/2026, « recommandations ok ») Ménage : `DELETE api/fiches`, une transaction, numérotation repartie de zéro ; permis seulement si `Demonstration:Menage = true` (poste) ; confirmation en deux temps dans la page (§3.4) |
+| DEB-Q150 | (28/11/2026, demande du développeur au critère d'E1) La barre d'application reste visible elle aussi : lot correctif E1b (le critère d'E1 s'étend à la barre) ; hauteur lue par `main.ts`, jamais fixée en dur (deux lignes en petit écran) |
 | DEB-Q149 | (28/11/2026, « recommandations ok ») Chantier E « ergonomie et démonstration » : E1 (DEB-Q142, tel que décidé, crée ce plan), E2 (maquettes), E3 (ménage, avançable) ; puis le chantier « catégorie de la demande » (DEB-Q139). E1 ajoute ce plan aux documents de session (`Session.Documents`) : 9 pièces à l'ouverture |
 
 Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer), DEB-Q109 à DEB-Q111 (V2) — plan de la V1, §8.

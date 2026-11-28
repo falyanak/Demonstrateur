@@ -945,3 +945,20 @@
   build de HEAD (jauge et zone de message hors de la fenêtre) ; marge haute portée de 5,5 à 6,5 rem après la capture du
   petit écran (en-tête sur trois lignes). Octets : UTF-8, CRLF seuls, BOM conservé sur `harnais.config.psd1`. Non
   vérifié : Chrome et Edge du poste avec la vraie barre de navigation, `Appliquer-Lot` (aucun C# modifié).
+
+## 28/11/2026 — E1 appliqué ; DEB-Q150 ; DEB-A8 ; lot E1b
+
+- E1 appliqué par la ligne enchaînée : 6 fichiers écrits et relus, 879 tests, 0 échec ; couverture 2519/2519, 991/991,
+  conforme ; commit `3f4e3e2` ; `npm test` : 313 sur 313. Critère au navigateur (capture du développeur, grand écran,
+  fiche en Brouillon, « Points restant à clarifier » en bas de fiche) : jauge et zone de message visibles. Demande du
+  développeur : la barre d'application doit rester visible elle aussi (DEB-Q150, lot correctif E1b).
+- E1b (front seul, documents) : `_Layout.cshtml` (barre `sticky-top barre-app`), `main.ts` (`suivreHauteurBarre` :
+  hauteur réelle de la barre en variable CSS `--hauteur-barre`, `ResizeObserver`), `main.scss` (en-tête de la fiche,
+  colonne Dialogue et marge de défilement haute placés sous la barre ; décalage fixe de 5rem retiré) ; plan-v2 v2.1 ;
+  prompt. Vérifié chez l'assistant : `tsc -b`, Vitest 313, `vite build` ; contrôle de rendu étendu (classe de la barre lue
+  dans `_Layout.cshtml` ; titre de la barre visible ; rubrique et en-tête de la fiche jamais sous la barre) : ÉCHEC sur
+  le build d'E1 (barre hors de la fenêtre, grand et petit écran), CONFORME avec E1b. Non vérifié : navigateurs du poste,
+  `Appliquer-Lot` (aucun C#).
+- DEB-A8 (préexistante, vue sur la capture du petit écran d'E1b) : à 390 px, le sélecteur d'agent déborde à droite de
+  la barre ; signalée, non corrigée ; maintenant ou plus tard ? (recommandation : plus tard, la démonstration se joue
+  sur le poste).
