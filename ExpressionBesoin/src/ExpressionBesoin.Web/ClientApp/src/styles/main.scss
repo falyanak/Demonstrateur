@@ -5,6 +5,32 @@
   min-width: 14rem;
 }
 
+// Mise en page de l'application (E1c, DEB-Q151) : la fenêtre ne défile jamais ; la barre reste en haut, hors de la zone
+// qui défile, et seul <main> défile (vertical et, s'il le faut, horizontal) : son ascenseur commence sous la barre.
+.corps-app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.barre-app {
+  flex: none;
+}
+
+// La barre passe à la ligne quand la place manque (DEB-A8 : le sélecteur d'agent débordait à droite en petit écran,
+// et la fenêtre, qui ne défile plus, l'aurait rendu inaccessible).
+.barre-app > .container-fluid {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+
+.zone-app {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
 // Page Dialogue (F2) : fil de conversation défilant, bulles agent à droite, assistant à gauche.
 .dialogue-fil {
   height: 60vh;
@@ -40,25 +66,25 @@
 }
 
 // Page Dialogue (E1, DEB-Q142) : la jauge (titre, badge, progression) et la zone de message restent visibles pendant la
-// saisie d'une rubrique du bas de la fiche ; la barre d'application aussi (E1b, DEB-Q150). La coquille ne pose que des
-// classes ; seule la hauteur réelle de la barre est lue, par main.ts (variable --hauteur-barre, 0 avant son calcul).
-$barre: var(--hauteur-barre, 0px); // barre d'application collante (sticky-top), deux lignes en petit écran
+// saisie d'une rubrique du bas de la fiche. Les éléments collants le sont dans <main>, seule zone qui défile (E1c) ; la
+// coquille ne pose que des classes ; seule la hauteur réelle de la barre est lue, par main.ts (--hauteur-barre).
+$barre: var(--hauteur-barre, 0px); // barre d'application, hors de <main> ; deux lignes en petit écran
 $dialogue-hauteur-saisie: 9.5rem; // bandeau de saisie du petit écran : zone de 3 lignes, aide, marges
 $fiche-hauteur-entete: 6.5rem; // en-tête collant de la fiche : titre et jauge, ligne du demandeur (sur deux lignes en petit écran)
 
 // En-tête de la fiche collé en haut de la fenêtre, à toute taille ; le fond masque les rubriques qui passent dessous.
 .fiche-entete {
   position: sticky;
-  top: $barre;
+  top: 0;
   z-index: 2;
   padding-block: 0.5rem;
   background-color: var(--bs-body-bg);
   border-bottom: 1px solid var(--bs-border-color-translucent);
 }
 
-// Une zone qui reçoit le focus (Tab, dictée) ne se cache ni sous la barre et l'en-tête collants ni sous le bandeau.
-html:has(.dialogue-page) {
-  scroll-padding-top: calc(#{$barre} + #{$fiche-hauteur-entete});
+// Une zone qui reçoit le focus (Tab, dictée) ne se cache ni sous l'en-tête collant ni sous le bandeau de saisie.
+.zone-app:has(.dialogue-page) {
+  scroll-padding-top: $fiche-hauteur-entete;
 }
 
 @include media-breakpoint-up(lg) {
@@ -66,11 +92,11 @@ html:has(.dialogue-page) {
   // et défile seul, la zone de message reste au pied de la colonne.
   .dialogue-colonne {
     position: sticky;
-    top: calc(#{$barre} + 1rem);
+    top: 1rem; // dans <main>, sous son espacement haut (pt-3)
     align-self: flex-start;
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - #{$barre} - 2rem); // sous la barre et sa marge (mb-3), 1rem de respiration en bas
+    height: calc(100dvh - #{$barre} - 2rem); // hauteur de <main> moins son espacement haut, 1rem de respiration en bas
   }
 
   .dialogue-colonne .dialogue-fil {
@@ -101,7 +127,7 @@ html:has(.dialogue-page) {
     box-shadow: 0 -0.25rem 0.75rem rgba(0, 0, 0, 0.08);
   }
 
-  html:has(.dialogue-page) {
+  .zone-app:has(.dialogue-page) {
     scroll-padding-bottom: $dialogue-hauteur-saisie;
   }
 }

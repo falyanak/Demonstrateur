@@ -962,3 +962,23 @@
 - DEB-A8 (préexistante, vue sur la capture du petit écran d'E1b) : à 390 px, le sélecteur d'agent déborde à droite de
   la barre ; signalée, non corrigée ; maintenant ou plus tard ? (recommandation : plus tard, la démonstration se joue
   sur le poste).
+
+## 28/11/2026 — E1b appliqué ; DEB-Q151 ; lot E1c ; DEB-A8 close
+
+- E1b appliqué : 6 fichiers, 879 tests, 0 échec ; couverture 2519/2519, 991/991 ; commit `8574729` ; `npm test` 313.
+  Au navigateur (Firefox du poste) : vue fiche jugée bonne par le développeur (barre, jauge et zone de message visibles).
+  Demande : la barre ne doit pas avoir d'ascenseur sur sa droite (capture de l'accueil : ascenseur de la fenêtre sur
+  toute la hauteur) ; la capture de la page Dialogue montre aussi la page décalée de quelques pixels vers la gauche
+  (défilement horizontal de la fenêtre), non reproduit dans Chrome à 1900 px, cause non identifiée (Firefox
+  indisponible chez l'assistant).
+- DEB-Q151 (demande du développeur) : la fenêtre ne défile plus, seul `<main>` défile ; tout débordement horizontal
+  reste dans `<main>`, la barre ne bouge plus. Conséquence : DEB-A8 corrigée dans le même lot (sinon le sélecteur
+  débordant devenait inaccessible en petit écran).
+- E1c (front seul, documents) : `_Layout.cshtml` (`corps-app` sur `<body>`, barre sans `sticky-top` ni marge, `<main>`
+  `pt-3 zone-app`), `main.scss` (corps en colonne de hauteur `100dvh` sans défilement, `<main>` seul défilant, barre qui
+  passe à la ligne ; en-tête de la fiche à `top: 0` et marges de défilement sur `<main>`), commentaire de `main.ts` ;
+  plan-v2 v2.2 ; prompt. Vérifié chez l'assistant : `tsc -b`, Vitest 313, `vite build` ; contrôle de défilement
+  (fenêtre immobile, `<main>` défilant, aucun débordement de la fenêtre) : ÉCHEC sur E1b (fenêtre défilante ; 111 px de
+  débordement horizontal à 390 px, DEB-A8), CONFORME avec E1c à 1900 × 1000 et 390 × 780 ; contrôle de rendu d'E1
+  conforme avec E1c ; accueil (liste longue) : fenêtre immobile, `<main>` défile, barre sur deux lignes à 390 px, le
+  tableau plus large que l'écran défile dans `<main>`. Non vérifié : Firefox et Edge du poste, `Appliquer-Lot`.

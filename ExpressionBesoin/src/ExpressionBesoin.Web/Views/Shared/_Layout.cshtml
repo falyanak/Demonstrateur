@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] — Expression de besoin</title>
 </head>
-<body>
+<body class="corps-app">
     @* Base des URL du front (Url.resolve) : PathBase d'ASP.NET, « / » à la racine. *@
     <div id="maplayout" data-url-home-link="@Url.Content("~/")"></div>
-    @* Barre d'application collée en haut de la fenêtre (E1b, DEB-Q150) ; sa hauteur est exposée par main.ts. *@
-    <header class="navbar navbar-expand bg-body-tertiary border-bottom mb-3 sticky-top barre-app">
+    @* Barre d'application hors de la zone qui défile (E1b, DEB-Q150 ; E1c, DEB-Q151) : seul <main> défile, son ascenseur
+       commence sous la barre ; hauteur de la barre exposée par main.ts. *@
+    <header class="navbar navbar-expand bg-body-tertiary border-bottom barre-app">
         <nav class="container-fluid">
             <a class="navbar-brand" asp-controller="Home" asp-action="Index">Expression de besoin</a>
             @* Identité de démonstration (DEB-Q6) : agent fictif, jamais une autorisation. Rempli par main.ts. *@
@@ -19,7 +20,7 @@
             </label>
         </nav>
     </header>
-    <main class="container-fluid">
+    <main class="container-fluid pt-3 zone-app">
         @RenderBody()
     </main>
     <vite-scripts entry="src/main.ts" />

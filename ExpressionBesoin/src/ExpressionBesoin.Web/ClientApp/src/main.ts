@@ -36,8 +36,8 @@ async function monterSelecteurAgent(): Promise<void> {
   if (retenu !== null) memoriser(stockage(), retenu);
 }
 
-// Barre d'application collante (E1b, DEB-Q150) : sa hauteur réelle (elle passe sur deux lignes en petit écran) est
-// exposée en variable CSS, lue par les éléments collants de la page Dialogue (main.scss). Effet seul, aucune décision.
+// Barre d'application hors de la zone qui défile (E1b, DEB-Q150 ; E1c, DEB-Q151) : sa hauteur réelle (deux lignes en
+// petit écran) est exposée en variable CSS, lue par la colonne Dialogue (main.scss). Effet seul, aucune décision.
 function suivreHauteurBarre(): void {
   const barre = document.querySelector<HTMLElement>(".barre-app");
   if (barre === null || typeof ResizeObserver === "undefined") return;
