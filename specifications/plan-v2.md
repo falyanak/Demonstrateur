@@ -1,10 +1,10 @@
 # Plan de la V2 du démonstrateur « Expression de besoin »
 
-> Version 2.11 du 28/11/2026 (lot E5 ; 2.10 au lot A8d ; 2.9 au lot A8c ; 2.8 au lot A8 ; 2.7 au lot E4 ; 2.6 au lot E2 ; 2.5 au lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
+> Version 2.12 du 28/11/2026 (lot E5b ; 2.11 au lot E5 ; 2.10 au lot A8d ; 2.9 au lot A8c ; 2.8 au lot A8 ; 2.7 au lot E4 ; 2.6 au lot E2 ; 2.5 au lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
 > à publier, sauvegarde à jour sur HEAD `5d21418`) ; son plan `specifications/plan-demonstrateur.md` (v1.35) est figé et
 > reste la référence du périmètre de la V1, de l'architecture, des contrats et des décisions DEB-Q1 à DEB-Q142 (§8).
 > Ce plan-ci ne recopie rien de la V1 : il n'y ajoute que les chantiers de la V2 et leurs décisions (DEB-Q143 et
-> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026) ; DEB-Q150 à DEB-Q154 : demandes du développeur ; DEB-Q155 à DEB-Q159 : demandes du développeur et réponses à ses questions ; DEB-Q160 à DEB-Q163 : « recommandations ok » (28/11/2026) ; DEB-Q164 : « recommandation ok » (28/11/2026) ; DEB-Q165 à DEB-Q167 : « recommandations ok » après la sonde Negotiate (28/11/2026).
+> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026) ; DEB-Q150 à DEB-Q154 : demandes du développeur ; DEB-Q155 à DEB-Q159 : demandes du développeur et réponses à ses questions ; DEB-Q160 à DEB-Q163 : « recommandations ok » (28/11/2026) ; DEB-Q164 : « recommandation ok » (28/11/2026) ; DEB-Q165 à DEB-Q167 : « recommandations ok » après la sonde Negotiate (28/11/2026) ; DEB-Q168 : POSÉE (28/11/2026).
 
 ## 1. Principe
 
@@ -17,7 +17,7 @@ pures testées par table de vérité, coquilles sans décision, aucune règle m�
 
 | Chantier | Objet | État |
 | --- | --- | --- |
-| E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`, critère tenu), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 (`da22b23`) atteint ; E4 (`2f75f7d`) atteint ; E5 livré (barre, utilisateur Windows), puis E6 (thème), E3 (DEB-Q165) |
+| E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`, critère tenu), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 (`da22b23`) atteint ; E4 (`2f75f7d`) atteint ; E5 (`5b57111`, barre, utilisateur Windows) atteint ; puis E6 (thème), E3 (DEB-Q165) |
 | A — IA et dialogue (reprise) | DEB-A9 : question reposée en boucle quand l'IA range la réponse dans une autre rubrique (DEB-Q160) ; DEB-A11 : intitulé d'une demande claire demandé à l'agent (DEB-Q162) | A8 (`1116342`) et A8c (`882cb76`) atteints ; critères au §3.1 ; DEB-A12 renvoyée au chantier « catégorie de la demande » (DEB-Q164) |
 | (lettre à fixer) — catégorie de la demande | Catégorie, rubriques obligatoires selon la catégorie, qualification d'incident (DEB-Q90, DEB-Q110, DEB-Q139) ; cas DEB-A10 et DEB-A12 au jeu d'essai de sa sonde (DEB-Q161, DEB-Q164) | après E ; critère et sonde à son ouverture |
 
@@ -111,6 +111,7 @@ celui d'E1f. La page reçoit la maquette par le contexte (`maquette()`, `surMaqu
 | DEB-Q146 | (28/11/2026, « recommandations ok ») Écran 1 : conversation pleine largeur et jauge compacte, sans rubriques ; écran 2 : rubriques, propositions, saisie et dictée, bas de page de la maquette 1 (confirmation, soumission, décision, cycle de vie) |
 | DEB-Q147 | (28/11/2026, « recommandations ok ») Découpage : réducteur et vue partagés, état d'écran par événement du réducteur, parties extraites en coquille `Page….ts`, registre pur, une maquette = un module chargé à la demande (§3.3) |
 | DEB-Q148 | (28/11/2026, « recommandations ok ») Ménage : `DELETE api/fiches`, une transaction, numérotation repartie de zéro ; permis seulement si `Demonstration:Menage = true` (poste) ; confirmation en deux temps dans la page (§3.4) |
+| DEB-Q168 | (28/11/2026, POSÉE ; recommandation : aucun changement de code) Anomalie DEB-A13, vue au critère d'E5 : Firefox ne fait pas l'authentification Windows automatique vers `localhost`, adresse qu'il ne tient pas pour approuvée (fenêtre de connexion ; 401 si elle est annulée) ; Edge la fait sans invite. Réglage du navigateur, pas défaut du site : Edge navigateur de démonstration (critères d'E5 et d'E6) ; réglage de Firefox au §0 du prompt (`network.automatic-ntlm-auth.trusted-uris`, `network.negotiate-auth.trusted-uris` ou stratégie d'entreprise `Authentication`, non éprouvé) ; sous IIS, nom du serveur déclaré aux navigateurs par stratégie (reliquat, avec DEB-Q167). Écarté : pages tolérantes à un navigateur qui refuse l'identité (défi facultatif, nom absent) : complexité pour un affichage seul, et Firefox afficherait l'invite de toute façon |
 | DEB-Q167 | (28/11/2026, « recommandations ok ») Sous IIS (livraison en V2, DEB-Q56) : le même code sert, l'authentification Windows étant réglée dans IIS (le gestionnaire Negotiate s'efface devant l'authentification du serveur) ; noté au reliquat « livraison IIS » du prompt, rien dans E5 |
 | DEB-Q166 | (28/11/2026, « recommandations ok ») L'identité n'est demandée que par les pages MVC (`RequireAuthorization()` sur la route des contrôleurs ; `Home/Error` anonyme) ; `api/*` et `api/sante` restent anonymes : contrat et tests de l'API inchangés ; le nom est lu côté serveur par le layout (texte Razor encodé), aucun appel ajouté au front. Écarté : identité exigée sur tout le site (politique par défaut) : l'API changerait sans besoin pour un affichage ; la sonde (ligne « fetch ») montre qu'un appel authentifié reste possible plus tard |
 | DEB-Q165 | (28/11/2026, « recommandations ok ») E5 découpé : E5 = barre en trois zones et utilisateur Windows (serveur, layout) ; E6 = thème clair / sombre RGAA (DEB-Q157, front et layout), questions posées à son ouverture ; une variable à la fois, critères courts. Ordre : E5, E6, puis E3 (révise DEB-Q159 sur l'ordre et le contenu d'E5). Sonde Negotiate du 28/11/2026 conforme (C1 à C5, Edge ; Chrome absent du poste) : critères d'E5 et d'E6 au navigateur joués dans Edge |
@@ -131,7 +132,7 @@ celui d'E1f. La page reçoit la maquette par le contexte (`maquette()`, `surMaqu
 | DEB-Q150 | (28/11/2026, demande du développeur au critère d'E1) La barre d'application reste visible elle aussi : lot correctif E1b (le critère d'E1 s'étend à la barre) ; hauteur lue par `main.ts`, jamais fixée en dur (deux lignes en petit écran) |
 | DEB-Q149 | (28/11/2026, « recommandations ok ») Chantier E « ergonomie et démonstration » : E1 (DEB-Q142, tel que décidé, crée ce plan), E2 (maquettes), E3 (ménage, avançable) ; puis le chantier « catégorie de la demande » (DEB-Q139). E1 ajoute ce plan aux documents de session (`Session.Documents`) : 9 pièces à l'ouverture |
 
-Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer), DEB-Q109 à DEB-Q111 (V2) — plan de la V1, §8.
+Questions ouvertes : DEB-Q168 (ci-dessus) ; DEB-Q128 (appliquée par A6, à confirmer), DEB-Q109 à DEB-Q111 (V2) — plan de la V1, §8.
 
 ## 5. Pistes pour le chantier « catégorie de la demande » (DEB-Q161)
 

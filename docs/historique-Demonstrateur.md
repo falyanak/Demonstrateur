@@ -1147,3 +1147,18 @@
   la composition). 922 tests ESTIMÉS. Plan-v2 v2.11, prompt. Vérifié chez l'assistant : `main.scss` compilé (Sass
   1.108.2, Bootstrap 5.3.9 ; seules les règles de la barre s'ajoutent), fins de ligne et BOM, équilibre des accolades.
   Non vérifié : compilation C#, tests, couverture, rendu au navigateur.
+
+## 28/11/2026 — E5 atteint ; DEB-A13 ; DEB-Q168 ; lot E5b
+
+- E5 (`5b57111`) : `Appliquer-Lot E5` vert, 11 fichiers écrits et relus, 922 tests, 0 échec (Domain 340, Application
+  118, Infrastructure 247, Web 194, Architecture 23), égal à l'estimation ; `Lancer-Couverture` conforme, lignes
+  2551/2551, branches 1023/1023 ; commité ; `npm test` : 363 sur 363, 13 fichiers. Le remplacement de Negotiate par le
+  schéma d'essai sous le serveur de test tient (`AuthentificationTests` verts).
+- Critère au navigateur (développeur) : « affichage correct dans les modes » (grand et petit écran, barre en trois zones) ;
+  Edge : nom affiché avec l'authentification Windows, sans invite ; `api/sante` et `api/fiches` 200 sans identité
+  (`Invoke-WebRequest` sans identifiants). **E5 atteint.**
+- Constat du développeur : Firefox ne reconnaît pas `localhost` comme domaine approuvé (pas d'authentification Windows
+  automatique) : DEB-A13. DEB-Q168 POSÉE (recommandation : aucun changement de code, Edge navigateur de démonstration,
+  réglage de Firefox au §0 du prompt, non éprouvé).
+- E5b (documents seuls) : prompt, plan-v2 v2.12, cette entrée. Vérifié chez l'assistant : remplacements contrôlés un par
+  un (occurrence unique), fins de ligne CRLF et absence de BOM conservées, taille du prompt. Non vérifié : `Appliquer-Lot`.
