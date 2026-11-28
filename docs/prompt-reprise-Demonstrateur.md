@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 28/11/2026 par le lot A8d (V2 : E1, E2, E4, A8, A8c atteints). Règles génériques : harnais central,
+> Mis à jour le 28/11/2026 par le lot E5 (V2 : E1, E2, E4, A8, A8c atteints ; E5 livré). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,19 +8,22 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026). Le modèle `FEB.docx` est
 > versionné depuis I2, nettoyé de ses métadonnées (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 28/11/2026 (V1 close, V2 : E1, E2, E4, A8, A8c atteints) — À LIRE D'ABORD
+## ▶ ÉTAT AU 28/11/2026 (V1 close, V2 : E1, E2, E4, A8, A8c atteints ; E5 livré) — À LIRE D'ABORD
 
 **Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418` ; plan v1.35 figé, DEB-Q140). V2 : plan
 `specifications/plan-v2.md`. Chantier **E** (ergonomie, DEB-Q149) : **E1** (`38b0805`), **E2** (`da22b23`, maquettes),
 **E4** (`2f75f7d`, focus et alerte) atteints. Chantier **A** repris : **A8** (`1116342`, DEB-A9) et **A8c** (`882cb76`,
 DEB-A11 : intitulé proposé, première question sur une autre rubrique) atteints au navigateur (gemma). **DEB-A10**
 (vélo) et **DEB-A12** (question superflue : réponse rangée par l'IA dans la seule rubrique questionnée) : chantier
-« catégorie de la demande » (DEB-Q161, DEB-Q164 ; pistes plan-v2 §5). **912 MESURÉS** à `882cb76` (Domain 340,
-Application 118, Infrastructure 247, Web 184, Architecture 23), 0 échec ; couverture 100 / 100 (ligne enchaînée) ;
-Vitest 363 (13 fichiers).
-**Prochaine action** : appliquer A8d (documents seuls), commit, publier, sauvegarder ; puis **sonde Negotiate** sur le
-poste (Kestrel, profil `Localhost`) et **E5** (barre en trois zones, thème RGAA, utilisateur Windows), puis **E3**
-(ménage, DEB-Q148), puis le chantier « catégorie de la demande » (DEB-Q139, DEB-Q161, DEB-Q164).
+« catégorie de la demande » (DEB-Q161, DEB-Q164 ; pistes plan-v2 §5). A8d (`d2ef4f1`) commité, publié, sauvegardé.
+Sonde Negotiate (hors dépôt, `C:\Dev\Sondes\Demonstrateur\Negotiate`) **conforme** le 28/11/2026 : Kestrel, NTLM sur
+localhost, Edge sans invite, `fetch` authentifié ; Chrome absent du poste. DEB-Q165 à DEB-Q167 : E5 découpé (E5 barre et
+utilisateur Windows, E6 thème RGAA). **E5 livré** (serveur, layout, `main.scss`). **912 MESURÉS** à `d2ef4f1` (Domain
+340, Application 118, Infrastructure 247, Web 184, Architecture 23), 0 échec ; **922 ESTIMÉS** après E5 (Web 194) ;
+couverture 100 / 100 (ligne enchaînée) ; Vitest 363 (13 fichiers), inchangé par E5.
+**Prochaine action** : appliquer **E5** (ligne enchaînée, couverture comprise ; site arrêté), `npm test`, critère d'E5 au
+navigateur (plan-v2 §3.1, Edge) ; puis **E6** (thème RGAA, questions à son ouverture), **E3** (ménage, DEB-Q148), puis
+le chantier « catégorie de la demande » (DEB-Q139, DEB-Q161, DEB-Q164).
 **Ouverture de la session suivante** (site arrêté : il verrouille les DLL de `bin\Debug`) :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
@@ -45,7 +48,7 @@ DEB-A12 (V2, catégorie de la demande) ; DEB-A9 close par A8, DEB-A11 close par 
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque ; versions exactes (`.npmrc`) |
 | Données | fictives, jamais réelles ; base SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` (`appsettings.Localhost.json`) ; serveurs `appsettings.{Staging,Production}.json` (`D:\Donnees\Demonstrateur-data[-staging]`, à confirmer) ; variable `Fiches__Base` prioritaire ; rien dans `appsettings.json` |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, branche `main` ; publication par le développeur seul (`Publier-Branche -Confirmer`, Git Credential Manager) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q164, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (ouverte, V2), DEB-A11 (close par A8c), DEB-A12 (ouverte, V2), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF50 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E5 ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q167, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (ouverte, V2), DEB-A11 (close par A8c), DEB-A12 (ouverte, V2), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF50 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E6 ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -80,22 +83,23 @@ de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la cl�
 | A — IA réelle | A1 à A7 (A7 relivré en A7a à A7c), A6, A6b ; A8 (V2) | clos le 22/11/2026 : Albert API (DEB-Q83), A7a (`868f549`), A6 (`3b81591`) ; repris en V2 : A8 (`1116342`, DEB-A9), A8c (`882cb76`, DEB-A11) atteints ; A8d (documents) |
 | S — saisie vocale | S1, S1b | clos le 23/11/2026 : S1 (`e19ad55`), S1b (`390922e`) |
 | R — recette | R1, R1b | clos le 28/11/2026 : R1 (`892e27e`), recette conforme ; R1b (`5d21418`) ; **V1 close** (C5) |
-| E — ergonomie et démonstration (V2) | E1, E2, E3 | ouvert le 28/11/2026 (DEB-Q149) : E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 (`da22b23`) atteint ; E4 (`2f75f7d`) atteint ; puis E5 (barre, thème, utilisateur Windows), E3 ménage (plan-v2 §3) |
+| E — ergonomie et démonstration (V2) | E1 à E6 | ouvert le 28/11/2026 (DEB-Q149) : E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 (`da22b23`) atteint ; E4 (`2f75f7d`) atteint ; E5 livré (barre, utilisateur Windows) ; puis E6 (thème RGAA), E3 ménage (plan-v2 §3) |
 
-Dernière mesure (`Ouvrir-Session` du 28/11/2026 à `882cb76`, `Compter-Tests`, 0 échec) : Domain 340, Application 118,
+Dernière mesure (`Ouvrir-Session` du 28/11/2026 à `d2ef4f1`, `Compter-Tests`, 0 échec) : Domain 340, Application 118,
 Infrastructure 247, Web 184, Architecture 23, **total 912** ; Vitest **363**, 13 fichiers ; couverture 100 / 100
 (dernier relevé chiffré, A8 : lignes 2537/2537, branches 1007/1007) ; cliquet 100 / 100.
 
 ## §2. Points ouverts
 
-1. Sonde Negotiate, puis E5, puis E3 ; puis chantier « catégorie de la demande » (DEB-Q139 ; cas DEB-A10 et DEB-A12
+1. Vérifier E5 (application, critère au navigateur), puis E6, puis E3 ; puis chantier « catégorie de la demande » (DEB-Q139 ; cas DEB-A10 et DEB-A12
    au jeu d'essai, DEB-Q161, DEB-Q164) : lettre et critère fixés à son ouverture. Sauvegarde : dossier `C:\Dev\Sauvegardes` encore
    « provisoire » au journal ; dossier définitif à fixer côté harnais.
 2. E3 (ménage) supprime aussi les fiches de la recette R1 (EB-2026-0020, EB-2026-0021) ; leurs résultats restent à
    l'historique.
 3. Profil Claude essayé quand la clé et l'accord arrivent (DEB-Q107, DEB-Q129) ; DEB-Q128 à confirmer.
 4. Chemins des serveurs (DEB-Q55) à confirmer avec l'exploitation avant toute publication IIS (V2, DEB-Q56) ; un
-   changement = deux fichiers et `ConfigurationEnvironnementsTests`.
+   changement = deux fichiers et `ConfigurationEnvironnementsTests`. Sous IIS, l'authentification Windows se règle dans
+   IIS (DEB-Q167).
 5. Harnais central : OT2 (`TestsFront` : Vitest lancé à la main en attendant) ; HAR-A8 (`Publier-Branche` sans
    `credential.helper`) ; leçons à verser par un lot du harnais : (a) gabarit front, ignorer les dossiers en point de
    `node_modules`, et versions du gabarit (Node 22, TypeScript 5.9) à aligner sur DEB-D7 ; (b) `Invoke-RestMethod` de
@@ -109,8 +113,9 @@ Détail, date et justification de chaque numéro : plan §8. Résumé par thème
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q165 à DEB-Q167 | V2, après la sonde Negotiate (plan-v2 §4) : E5 découpé en E5 (barre en trois zones, utilisateur Windows) et E6 (thème RGAA) ; identité demandée par les pages MVC seules (`RequireAuthorization()`, `Home/Error` anonyme), API et `api/sante` anonymes, nom lu par le layout ; sous IIS, authentification Windows réglée dans IIS (28/11/2026). |
 | DEB-Q160 à DEB-Q164 | V2, chantier A repris (plan-v2 §4) : garde-fous déterministes plutôt que consignes ; réponse de l'agent proposée pour la rubrique questionnée restée vide (A8) ; première demande d'une ligne, 100 caractères au plus, proposée comme intitulé si l'IA n'en propose pas (A8c, lot nommé pour éviter l'homonyme DEB-A9) ; DEB-A10 (vélo) et DEB-A12 (question superflue) au chantier « catégorie de la demande », par son jeu d'essai (28/11/2026). |
-| DEB-Q143 à DEB-Q159 | V2, chantier E (plan-v2 §4) : barre d'application et jauge toujours visibles, zone de message aussi en grand écran, contiguë au fil en petit écran ; seul `<main>` défile (E1 à E1d) ; colonne Dialogue sur gris clair, fiche sur fond blanc (E1e, E1f) ; focus de la zone de message après un tour, alerte d'erreur collée au bas de la page (E4) ; barre en trois zones, thème clair / sombre RGAA au choix du système puis de l'agent, utilisateur Windows par Negotiate en affichage seul (E5) ; maquette choisie dans l'en-tête, mémorisée par navigateur, changée à chaud ; maquette 2 par étapes, écran 2 quand `prochaineRubrique` est nul ou hors `Brouillon` (à l'ouverture et après un tour), bascule automatique, bandeau du dernier message ; parties de page en coquille `Page….ts`, registre pur ; ménage `DELETE api/fiches` réservé au poste (`Demonstration:Menage`), numérotation repartie de zéro ; lots E1, E2, E3 (28/11/2026). |
+| DEB-Q143 à DEB-Q159 | V2, chantier E (plan-v2 §4) : barre d'application et jauge toujours visibles, zone de message aussi en grand écran, contiguë au fil en petit écran ; seul `<main>` défile (E1 à E1d) ; colonne Dialogue sur gris clair, fiche sur fond blanc (E1e, E1f) ; focus de la zone de message après un tour, alerte d'erreur collée au bas de la page (E4) ; barre en trois zones, utilisateur Windows par Negotiate en affichage seul (E5), thème clair / sombre RGAA au choix du système puis de l'agent (E6, DEB-Q165) ; maquette choisie dans l'en-tête, mémorisée par navigateur, changée à chaud ; maquette 2 par étapes, écran 2 quand `prochaineRubrique` est nul ou hors `Brouillon` (à l'ouverture et après un tour), bascule automatique, bandeau du dernier message ; parties de page en coquille `Page….ts`, registre pur ; ménage `DELETE api/fiches` réservé au poste (`Demonstration:Menage`), numérotation repartie de zéro ; lots E1, E2, E3 (28/11/2026). |
 | DEB-Q138 à DEB-Q142 | Recette avant toute évolution, résultats versés par R1b ; V2 ouverte après C5 (décision du développeur) : E1 d'abord (jauge et zone de message toujours visibles, front seul), puis catégorie de la demande avec qualification d'incident (critère avant le code, sonde avant le lot) ; `plan-v2.md` séparé, plan de la V1 figé ; un chantier à la fois, DEB-A7 au reliquat (28/11/2026). |
 | DEB-D1, DEB-D2, DEB-Q1 à DEB-Q9, DEB-Q11 | Dépôt `Demonstrateur` (racine `C:\Dev\Demonstrateur`, solution `ExpressionBesoin/`, préfixe `DEB`), public : aucun document interne versionné, sauf le modèle FEB nettoyé ; arbitrages d'ouverture (rubriques obligatoires, confirmation, simulation des trois décisions, agent fictif, pas de SSE, poste local) ; nuget.org seul. |
 | DEB-D3, DEB-D4 | Chaque réponse finit par la commande `Ouvrir-Session` et le compte de pièces ; V1 terminée à R1, périmètre gelé, idées nouvelles en évolutions ouvertes par le développeur seul. |
@@ -150,7 +155,7 @@ ExpressionBesoin/
                                         IA/ ScenarioDialogue (pur), AssistantIAScenarise, PromptFiche, LimiteDebit,
                                         CorpsRequete (purs), GestionnaireLimiteDebit, GestionnaireCorpsRequete, OptionsIA,
                                         AssistantIAAlbert, TranscripteurWhisper, ReponseTranscription (pure)
-  src/ExpressionBesoin.Web/             Program.cs ; Sante/ ; Hebergement/ EnvironnementExtensions, CompositionFiches,
+  src/ExpressionBesoin.Web/             Program.cs (Negotiate, pages sous `RequireAuthorization()`, E5) ; Sante/ ; Hebergement/ EnvironnementExtensions, CompositionFiches,
                                         CompositionIA ; Api/ ContratJson, Vues, StatutHttp (purs), PointsFiches ; Vite/
                                         ViteTags (pur), LecteurManifeste, ViteScriptsTagHelper ; Controllers/HomeController ;
                                         Views/ ; appsettings.json (catalogue `IA:Profils`), appsettings.{Localhost,Staging,
@@ -164,7 +169,8 @@ ExpressionBesoin/
                                         clair, jauge compacte) ; tests/ (Vitest, 13 fichiers) et
                                         tests/contrats/*-reference.json ; node_modules/ (DEB-D6)
   tests/  Directory.Build.props ; ExpressionBesoin.{Domain,Application,Infrastructure,Web,Architecture}.Tests
-          (table de vérité des fonctions pures, intégration au schéma de production, UsineWeb, réplique Python des octets)
+          (table de vérité des fonctions pures, intégration au schéma de production, UsineWeb et son schéma
+          d'authentification d'essai, Negotiate retiré du serveur de test (E5), réplique Python des octets)
 ```
 
 ## §5. Contrats
@@ -178,7 +184,7 @@ ExpressionBesoin/
 | API des fiches | plan §5 ; refus `fiche.introuvable`, `agent.inconnu`, `rubrique.inconnue`, `message.vide`, `document.nonValidee`, `decision.inconnue` ; 404 / 409 / 422, panne 503 `panne.technique` ; en-tête `X-Agent` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests` |
 | Cycle de vie | `Transitions.Entre`, `EtapeDe` ; `cycle` = `[{ etape, avant, apres, acteur, le }]` en dernier champ de la consultation, lu strictement par le front | `TransitionsTests`, `SchemaFichesTests`, `ParcoursFicheTests`, `contrats.test.ts` |
 | JSON de l'API | `Web/Api/Vues.cs`, camelCase, énumérations par leur nom, encodeur relâché ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions` | `FicheVueTests` (octets des `*-reference.json`), `contrats.test.ts` |
-| Pages | `GET /` (« Nouvelle fiche » et liste, `data-page="liste"`) ; `GET /Home/Dialogue/{id}` → `data-page="dialogue" data-fiche data-dictee`, 404 sans Guid non vide | `PointsFichesTests` |
+| Pages | `GET /` (« Nouvelle fiche » et liste, `data-page="liste"`) ; `GET /Home/Dialogue/{id}` → `data-page="dialogue" data-fiche data-dictee`, 404 sans Guid non vide ; identité Windows exigée (401 sans identité), `Home/Error` et API anonymes ; barre en trois zones, nom encodé dans `#utilisateur-courant` (E5) | `PointsFichesTests`, `AuthentificationTests` |
 | Message d'un tour | message de l'IA sans ses phrases en « ? », puis « Libellé : » et la candidate de l'IA si elle passe les garde-fous (DEB-Q119), sinon la question type ; ou relance fixe (DEB-Q102) ; hors périmètre sans relance ; c'est lui qui est enregistré | `DialogueTests`, `DecisionsFichesTests` |
 | IA réelle | profil `IA:Profils:{IA:Profil}` ; `POST {Point}/chat/completions`, `json_schema` strict `reponse_fiche` ; température et plafond de jetons seulement s'ils sont configurés ; consignes fixes, empreinte figée ; messages `role` + `content` en chaîne ; 429 : DEB-Q87 ; réponse vide : DEB-Q112 | `PromptFicheTests`, `AssistantIAAlbertTests`, `CorpsRequeteTests`, `CompositionIATests`, `ConfigurationEnvironnementsTests` |
 | Dictée | `POST api/dictee`, WAV canonique (PCM 16 bits, mono, 16 kHz, 4 000 044 octets au plus) → `{ texte }` ; refus `dictee.{indisponible,tropLongue,formatInvalide,vide,silence}` (422), panne 503 | `DecisionsDicteeTests`, `PointsDicteeTests`, `wav.test.ts`, `dictee.test.ts` |
@@ -197,16 +203,15 @@ rubrique questionnée : question superflue ensuite ; DEB-Q164 : chantier « cat�
 (E2) et ménage (E3) ; catégorie de la demande et rubriques obligatoires selon la catégorie, qualification
 d'incident (DEB-Q90, DEB-Q110) ; relance groupée (DEB-Q111) ; ponctuation d'une dictée au curseur (DEB-A7) ; courriel
 au chef de service, habilitations, instruction XA / SICCRF, rapprochement de demandes, tableau de bord, synthèse
-CODIR / COPIL, export PDF ; livraison IIS et dictée sur un serveur (HTTPS) ; renommage d'`AssistantIAAlbert`, adaptateur
+CODIR / COPIL, export PDF ; livraison IIS (authentification Windows réglée dans IIS, DEB-Q167) et dictée sur un serveur (HTTPS) ; renommage d'`AssistantIAAlbert`, adaptateur
 natif Claude (DEB-Q106) ; version optimiste des fiches (DEB-Q26), journal Serilog (DEB-Q73). Toute idée nouvelle
 s'ajoute ici.
 
 ## §7. Prochaine session
 
 Acquis : V1 close (C5) ; E1, E2, E4, A8, A8c atteints au navigateur (`38b0805`, `da22b23`, `2f75f7d`, `1116342`,
-`882cb76`) ; 912 tests mesurés à `882cb76`. Audit honnête : au critère d'A8c, gemma a proposé l'intitulé elle-même
-(« Prêt d'un disque dur ») ; les deux branches du garde-fou (demande courte reprise, demande sur plusieurs lignes) ne
-jouent que si l'IA omet l'intitulé : prouvées par `IntituleDeLaDemandeTests` et `PremierTourTests`, pas au navigateur.
-A8d : documents seuls (ce prompt, plan-v2 v2.10, historique). Plan ordonné : appliquer A8d, commit, publier,
-sauvegarder ; sonde Negotiate sur le poste (critère d'E5) ; lot E5 ; puis E3. Pièces : celles d'`Ouvrir-Session` (9),
-avec leur compte.
+`882cb76`) ; A8d (`d2ef4f1`) ; 912 tests mesurés à `d2ef4f1` ; sonde Negotiate conforme. Audit honnête : E5 n'a été
+ni compilé ni testé chez l'assistant (aucun SDK .NET) ; `main.scss` compilé par Sass 1.108.2 avec Bootstrap 5.3.9 ; le
+remplacement de Negotiate dans les tests (`SchemasSansNegotiate`) repose sur la contrainte relevée du gestionnaire
+(serveur Kestrel exigé), à confirmer par la première exécution. Plan ordonné : appliquer E5 ; critère au navigateur ;
+E6 (questions à l'ouverture) ; E3. Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.

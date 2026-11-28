@@ -1119,3 +1119,31 @@
 - A8d (documents seuls) : plan-v2 v2.10 (états, DEB-Q164, §5 point 4), prompt, cette entrée. Vérifié chez
   l'assistant : remplacements contrôlés un par un (occurrence unique), fins de ligne CRLF et absence de BOM conservées,
   taille du prompt. Non vérifié : `Appliquer-Lot`.
+
+## 28/11/2026 — A8d appliqué ; sonde Negotiate conforme ; DEB-Q165 à DEB-Q167 ; lot E5
+
+- Ouverture (20261128-215045) : 9 pièces conformes, archive de 209 entrées à `d2ef4f1` (A8d commité, publié,
+  sauvegardé) ; `Compter-Tests` en échec (MSB3027 : DLL de `bin\Debug` verrouillées par le site, PID 11440, et Visual
+  Studio, cas prévu au §0 du prompt). Relancée site arrêté (20261128-215258) : 9 pièces conformes, 912 tests, 0 échec
+  (Domain 340, Application 118, Infrastructure 247, Web 184, Architecture 23).
+- Sonde hors dépôt `Sonder-Negotiate.ps1` (`C:\Dev\Sondes\Demonstrateur\Negotiate`, mini-site Kestrel, port 5090,
+  environnement `Localhost` ; nom jamais écrit au journal, seulement son égalité avec l'identité Windows) jouée le
+  28/11/2026 à 21:58 : SDK 10.0.403 ; paquet `Microsoft.AspNetCore.Authentication.Negotiate` 10.0.15, dernière 10.0.x
+  sur nuget.org ; C1 `/anonyme` 200 ; C2 `/qui` sans identité 401, défi « Negotiate » ; C3 avec identité 200, nom égal à
+  l'identité Windows (domaine CCRF), type NTLM ; C4 point sans défi « (anonyme) » ; C5 `/page` 200 ; N1 Edge : nom sans
+  invite, `fetch` authentifié ; N2 : Chrome absent du poste. **Sonde conforme.**
+- DEB-Q165 à DEB-Q167 (« recommandations ok ») : E5 découpé (E5 barre et utilisateur Windows, E6 thème RGAA) ; identité
+  demandée par les pages MVC seules, API et `api/sante` anonymes, nom lu par le layout ; IIS : authentification réglée
+  dans IIS, au reliquat.
+- Lot E5 (serveur, layout, styles, tests, documents) : paquet Negotiate 10.0.15 (`Directory.Packages.props`, projet
+  Web) ; `Program` : `AddAuthentication(Negotiate).AddNegotiate()`, `UseAuthentication`, `UseAuthorization`, route des
+  contrôleurs sous `RequireAuthorization()` ; `HomeController.Error` en `[AllowAnonymous]` ; `_Layout.cshtml` : barre en
+  trois zones (`barre-zone-titre`, `barre-zone-centre`, `barre-zone-droite`), `#utilisateur-courant` (nom encodé, info-
+  bulle) absent sans identité ; `main.scss` : grille en grand écran (`xl`), zones à la ligne en dessous, nom tronqué à
+  18rem. Tests : `UsineWeb` remplace Negotiate (il exige `IConnectionItemsFeature`, absent du serveur de test, et traite
+  chaque requête) par `SchemaEssai` (`SchemasSansNegotiate`) ; usines `UsineAnonyme`, `UsineNomBalise`, `UsineNegotiate` ;
+  `AuthentificationTests` (10 cas : ordre des zones et nom encodé sur deux pages, 401 sans identité sur deux pages, API
+  anonyme sur trois routes, page d'erreur anonyme sans nom, nom porteur de balises encodé, Negotiate schéma par défaut de
+  la composition). 922 tests ESTIMÉS. Plan-v2 v2.11, prompt. Vérifié chez l'assistant : `main.scss` compilé (Sass
+  1.108.2, Bootstrap 5.3.9 ; seules les règles de la barre s'ajoutent), fins de ligne et BOM, équilibre des accolades.
+  Non vérifié : compilation C#, tests, couverture, rendu au navigateur.

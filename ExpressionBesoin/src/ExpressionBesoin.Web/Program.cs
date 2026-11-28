@@ -3,6 +3,7 @@ using ExpressionBesoin.Web.Api;
 using ExpressionBesoin.Web.Hebergement;
 using ExpressionBesoin.Web.Sante;
 using ExpressionBesoin.Web.Vite;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 
 // Composition seule : aucune décision métier (adaptateurs minces, règles de travail §1).
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,10 @@ builder.Services.AddSingleton(new VersionApplication(
 builder.Services.ConfigureHttpJsonOptions(options => ContratJson.Configurer(options.SerializerOptions));
 builder.Services.AddSingleton<LecteurManifeste>();
 builder.Services.AjouterFiches();
+// Utilisateur Windows connecté, AFFICHAGE SEUL (E5, DEB-Q159, DEB-Q166) : Negotiate (Kerberos, NTLM sur localhost) sous
+// Kestrel ; seules les pages MVC le demandent, l'API et api/sante restent anonymes ; aucune autorisation métier (DEB-Q6).
+builder.Services.AddAuthentication(NegotiateDefaults.AuthenticationScheme).AddNegotiate();
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -27,9 +32,11 @@ if (!app.Environment.IsLocalhost() && !app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapSante();
 app.MapFiches();
-app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").RequireAuthorization();
 
 app.Run();
 

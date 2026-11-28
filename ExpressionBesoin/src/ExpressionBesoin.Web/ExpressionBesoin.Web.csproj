@@ -15,6 +15,10 @@
     <ProjectReference Include="..\ExpressionBesoin.Infrastructure\ExpressionBesoin.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Utilisateur Windows affiché dans la barre (E5, DEB-Q159). -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="ExpressionBesoin.Web.Tests" />
   </ItemGroup>
 

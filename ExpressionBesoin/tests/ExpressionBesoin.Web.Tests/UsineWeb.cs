@@ -1,12 +1,18 @@
+using System.Security.Claims;
+using System.Text.Encodings.Web;
 using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Web.Hebergement;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace ExpressionBesoin.Web.Tests;
 
@@ -15,7 +21,11 @@ namespace ExpressionBesoin.Web.Tests;
 /// base SQLite par usine, dans un dossier temporaire supprimé avec elle. IA scénarisée par défaut ; profils de l'IA définis
 /// ici (lot A6), jamais pris au catalogue d'<c>appsettings.json</c> : le profil d'essai lit sa clé dans
 /// <see cref="VariableCleEssai"/>, qui n'existe pas sur le poste, valeur <see cref="CleIA"/> (vide par défaut) ; les clés
-/// réelles du poste (variables utilisateur) n'entrent jamais dans un test.
+/// réelles du poste (variables utilisateur) n'entrent jamais dans un test. Utilisateur Windows (lot E5) : le schéma
+/// Negotiate de la composition exige un serveur Kestrel (<c>IConnectionItemsFeature</c>) et traite chaque requête ; sous
+/// le serveur de test, il est retiré et remplacé par <see cref="SchemaEssai"/>, qui reconnaît <see cref="Utilisateur"/>
+/// (<see cref="UtilisateurEssai"/> par défaut ; personne s'il est nul). <see cref="UsineNegotiate"/> garde la composition
+/// réelle, sans requête.
 /// </summary>
 public class UsineWeb : WebApplicationFactory<Program>
 {
@@ -28,6 +38,9 @@ public class UsineWeb : WebApplicationFactory<Program>
     /// <summary>Variable de la clé du profil d'essai, propre aux tests.</summary>
     public const string VariableCleEssai = "DEB_CLE_IA_ESSAI";
 
+    /// <summary>Utilisateur Windows simulé des pages (lot E5), sous la forme <c>DOMAINE\nom</c>.</summary>
+    public const string UtilisateurEssai = @"ESSAI\agent.essai";
+
     private readonly string _dossier = Path.Combine(Path.GetTempPath(), "DEB-web-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>Valeur de <see cref="CompositionFiches.CleBase"/> donnée à l'application.</summary>
@@ -38,6 +51,12 @@ public class UsineWeb : WebApplicationFactory<Program>
 
     /// <summary>Valeur de la variable <see cref="VariableCleEssai"/> vue par l'application.</summary>
     protected virtual string CleIA => "";
+
+    /// <summary>Utilisateur reconnu par <see cref="SchemaEssai"/> ; nul : aucun (page demandée sans identité).</summary>
+    protected virtual string? Utilisateur => UtilisateurEssai;
+
+    /// <summary>Faux : composition réelle (Negotiate), sans schéma d'essai ; aucune requête ne doit être faite.</summary>
+    protected virtual bool AuthentificationEssai => true;
 
     protected virtual void Remplacer(IServiceCollection services)
     {
@@ -61,6 +80,13 @@ public class UsineWeb : WebApplicationFactory<Program>
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(new HorlogeFixe(Maintenant));
+            if (AuthentificationEssai)
+            {
+                var utilisateur = Utilisateur;
+                services.AddAuthentication(SchemaEssai.Nom)
+                    .AddScheme<OptionsSchemaEssai, SchemaEssai>(SchemaEssai.Nom, options => options.Utilisateur = utilisateur);
+                services.AddSingleton<IAuthenticationSchemeProvider, SchemasSansNegotiate>();
+            }
             Remplacer(services);
         });
     }
@@ -83,6 +109,26 @@ public class UsineWeb : WebApplicationFactory<Program>
 public sealed class UsineSansBase : UsineWeb
 {
     protected override string? Base => null;
+}
+
+/// <summary>Pages demandées sans identité (lot E5) : 401 ; l'API et la page d'erreur restent anonymes (DEB-Q166).</summary>
+public sealed class UsineAnonyme : UsineWeb
+{
+    protected override string? Utilisateur => null;
+}
+
+/// <summary>Nom porteur de caractères HTML (lot E5) : il doit être encodé dans la barre, jamais interprété.</summary>
+public sealed class UsineNomBalise : UsineWeb
+{
+    public const string Nom = "ESSAI\\agent<b>&\"x";
+
+    protected override string? Utilisateur => Nom;
+}
+
+/// <summary>Composition réelle de l'authentification (Negotiate), lue sans requête (lot E5).</summary>
+public sealed class UsineNegotiate : UsineWeb
+{
+    protected override bool AuthentificationEssai => false;
 }
 
 /// <summary>IA réelle (profil d'essai) configurée avec une fausse clé : le site démarre sans appel réseau (DEB-Q86, A6).</summary>
@@ -137,4 +183,31 @@ public sealed class UsineDictee : UsineWeb
 public sealed class HorlogeFixe(DateTimeOffset maintenant) : TimeProvider
 {
     public override DateTimeOffset GetUtcNow() => maintenant;
+}
+
+public sealed class OptionsSchemaEssai : AuthenticationSchemeOptions
+{
+    public string? Utilisateur { get; set; }
+}
+
+/// <summary>Schéma d'authentification d'essai (lot E5) : reconnaît l'utilisateur configuré, sinon personne ; le défi
+/// par défaut répond 401.</summary>
+public sealed class SchemaEssai(IOptionsMonitor<OptionsSchemaEssai> options, ILoggerFactory journal, UrlEncoder encodeur)
+    : AuthenticationHandler<OptionsSchemaEssai>(options, journal, encodeur)
+{
+    public const string Nom = "Essai";
+
+    protected override Task<AuthenticateResult> HandleAuthenticateAsync() =>
+        Task.FromResult(Options.Utilisateur is { } utilisateur
+            ? AuthenticateResult.Success(new AuthenticationTicket(
+                new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, utilisateur) }, Nom)), Nom))
+            : AuthenticateResult.NoResult());
+}
+
+/// <summary>Schémas de la composition sans Negotiate (lot E5) : sous le serveur de test, Negotiate lèverait à chaque
+/// requête (« requires a server that supports IConnectionItemsFeature like Kestrel »).</summary>
+public sealed class SchemasSansNegotiate : AuthenticationSchemeProvider
+{
+    public SchemasSansNegotiate(IOptions<AuthenticationOptions> options)
+        : base(options) => RemoveScheme(NegotiateDefaults.AuthenticationScheme);
 }

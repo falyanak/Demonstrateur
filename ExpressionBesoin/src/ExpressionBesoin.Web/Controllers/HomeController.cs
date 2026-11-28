@@ -1,4 +1,5 @@
 using ExpressionBesoin.Application.Dictee;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExpressionBesoin.Web.Controllers;
@@ -18,6 +19,8 @@ public sealed class HomeController(ServiceDictee dictee) : Controller
     public IActionResult Dialogue(Guid? id) =>
         id is { } fiche && fiche != Guid.Empty ? View(new ModeleDialogue(fiche, dictee.Disponible)) : NotFound();
 
+    /// <summary>Page d'erreur : anonyme (E5, DEB-Q166), elle doit s'afficher même quand l'identité manque.</summary>
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error() => View();
 }

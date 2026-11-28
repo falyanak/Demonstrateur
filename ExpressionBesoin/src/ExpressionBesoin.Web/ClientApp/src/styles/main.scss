@@ -9,6 +9,11 @@
   min-width: 10rem;
 }
 
+// Nom de l'utilisateur Windows (E5) : coupé par des points de suspension au-delà, nom entier en info-bulle.
+.en-tete-utilisateur {
+  max-width: 18rem;
+}
+
 // Mise en page de l'application (E1c, DEB-Q151) : la fenêtre ne défile jamais ; la barre reste en haut, hors de la zone
 // qui défile, et seul <main> défile (vertical et, s'il le faut, horizontal) : son ascenseur commence sous la barre.
 .corps-app {
@@ -27,6 +32,27 @@
 .barre-app > .container-fluid {
   flex-wrap: wrap;
   row-gap: 0.25rem;
+}
+
+// Barre en trois zones (E5, DEB-Q158). Petit et moyen écran : les zones passent à la ligne (flex de la navbar, ci-dessus),
+// l'utilisateur poussé à droite. Grand écran : grille titre | centre | droite, la zone centrale au milieu de la barre
+// (deux colonnes latérales de même largeur), quelles que soient les longueurs du titre et du nom.
+.barre-zone-droite {
+  min-width: 0;
+  margin-left: auto;
+}
+
+@include media-breakpoint-up(xl) {
+  .barre-app > .barre-zones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  .barre-zone-droite {
+    justify-self: end;
+  }
 }
 
 .zone-app {

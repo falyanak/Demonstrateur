@@ -29,4 +29,9 @@
          Apporte OpenAI 2.x (client compatible, transport HttpClient) et System.ClientModel. -->
     <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.1" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Utilisateur Windows (lot E5, DEB-Q159) : série 10.0 du framework (DEB-Q45) ; 10.0.15, dernière 10.0.x relevée sur
+         nuget.org par la sonde Negotiate du 28/11/2026. -->
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="10.0.15" />
+  </ItemGroup>
 </Project>
