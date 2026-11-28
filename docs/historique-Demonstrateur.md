@@ -1099,3 +1099,23 @@
   tests `IntituleDeLaDemandeTests` (11) et `PremierTourTests` (5) ; `DecisionsFichesTests` : deux tests (A5, A7) sur une
   première demande de deux lignes (`PrepareRecit`), intention gardée ; plan-v2 v2.9 ; prompt. Vérifié chez l'assistant :
   relecture seulement. Non vérifié : compilation, tests, couverture, gemma.
+
+## 28/11/2026 — A8c atteint ; E4 atteint ; DEB-A12 ; DEB-Q164 ; lot A8d
+
+- A8c (`882cb76`) : appliqué, couverture conforme (ligne enchaînée), commité, publié, sauvegardé ; `Ouvrir-Session` :
+  état conforme, 9 pièces contrôlées (tailles, SHA-256, archive de 209 entrées, commit) ; `Compter-Tests` : 912, 0 échec
+  (Domain 340, Application 118, Infrastructure 247, Web 184, Architecture 23), égal à l'estimation d'A8c.
+- Critère d'A8c au navigateur (gemma) : « je souhaite obtenir un prêt d'un disque dur » → intitulé « Prêt d'un disque
+  dur » proposé (par gemma elle-même, justification de l'IA), première question « Situation actuelle ». Critère tenu :
+  **A8c atteint**, DEB-A11 close. Les branches du garde-fou (demande courte reprise quand l'IA omet l'intitulé, demande
+  sur plusieurs lignes) ne sont pas observables à la demande : prouvées par leur table de vérité. Un premier essai avec
+  une demande de 131 caractères (hors du garde-fou, 100 au plus) : gemma a aussi proposé l'intitulé ; aucune question
+  reposée sur tout le parcours (A8 tient).
+- E4 : focus de la zone de message après la réponse de l'assistant confirmé par le développeur ; **E4 atteint**.
+- Remarque du développeur sur ce parcours : « sécuriser la sauvegarde des dossiers » aurait pu servir aux bénéfices ;
+  l'IA ne l'a proposé que pour la rubrique questionnée, puis l'application a posé la question des « Bénéfices
+  attendus » : DEB-A12. DEB-Q164 (« recommandation ok ») : chantier « catégorie de la demande », cas au jeu d'essai de
+  sa sonde.
+- A8d (documents seuls) : plan-v2 v2.10 (états, DEB-Q164, §5 point 4), prompt, cette entrée. Vérifié chez
+  l'assistant : remplacements contrôlés un par un (occurrence unique), fins de ligne CRLF et absence de BOM conservées,
+  taille du prompt. Non vérifié : `Appliquer-Lot`.

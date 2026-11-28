@@ -1,10 +1,10 @@
 # Plan de la V2 du démonstrateur « Expression de besoin »
 
-> Version 2.9 du 28/11/2026 (lot A8c ; 2.8 au lot A8 ; 2.7 au lot E4 ; 2.6 au lot E2 ; 2.5 au lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
+> Version 2.10 du 28/11/2026 (lot A8d ; 2.9 au lot A8c ; 2.8 au lot A8 ; 2.7 au lot E4 ; 2.6 au lot E2 ; 2.5 au lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
 > à publier, sauvegarde à jour sur HEAD `5d21418`) ; son plan `specifications/plan-demonstrateur.md` (v1.35) est figé et
 > reste la référence du périmètre de la V1, de l'architecture, des contrats et des décisions DEB-Q1 à DEB-Q142 (§8).
 > Ce plan-ci ne recopie rien de la V1 : il n'y ajoute que les chantiers de la V2 et leurs décisions (DEB-Q143 et
-> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026) ; DEB-Q150 à DEB-Q154 : demandes du développeur ; DEB-Q155 à DEB-Q159 : demandes du développeur et réponses à ses questions ; DEB-Q160 à DEB-Q163 : « recommandations ok » (28/11/2026) (28/11/2026).
+> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026) ; DEB-Q150 à DEB-Q154 : demandes du développeur ; DEB-Q155 à DEB-Q159 : demandes du développeur et réponses à ses questions ; DEB-Q160 à DEB-Q163 : « recommandations ok » (28/11/2026) ; DEB-Q164 : « recommandation ok » (28/11/2026).
 
 ## 1. Principe
 
@@ -17,9 +17,9 @@ pures testées par table de vérité, coquilles sans décision, aucune règle m�
 
 | Chantier | Objet | État |
 | --- | --- | --- |
-| E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`, critère tenu), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 (`da22b23`) atteint ; E4 livré ; puis E5, E3 (DEB-Q159) |
-| A — IA et dialogue (reprise) | DEB-A9 : question reposée en boucle quand l'IA range la réponse dans une autre rubrique (DEB-Q160) ; DEB-A11 : intitulé d'une demande claire demandé à l'agent (DEB-Q162) | A8 (`1116342`) atteint ; A8c livré, avant E5 ; critères au §3.1 |
-| (lettre à fixer) — catégorie de la demande | Catégorie, rubriques obligatoires selon la catégorie, qualification d'incident (DEB-Q90, DEB-Q110, DEB-Q139) | après E ; critère et sonde à son ouverture |
+| E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`, critère tenu), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 (`da22b23`) atteint ; E4 (`2f75f7d`) atteint ; puis E5, E3 (DEB-Q159) |
+| A — IA et dialogue (reprise) | DEB-A9 : question reposée en boucle quand l'IA range la réponse dans une autre rubrique (DEB-Q160) ; DEB-A11 : intitulé d'une demande claire demandé à l'agent (DEB-Q162) | A8 (`1116342`) et A8c (`882cb76`) atteints ; critères au §3.1 ; DEB-A12 renvoyée au chantier « catégorie de la demande » (DEB-Q164) |
+| (lettre à fixer) — catégorie de la demande | Catégorie, rubriques obligatoires selon la catégorie, qualification d'incident (DEB-Q90, DEB-Q110, DEB-Q139) ; cas DEB-A10 et DEB-A12 au jeu d'essai de sa sonde (DEB-Q161, DEB-Q164) | après E ; critère et sonde à son ouverture |
 
 Reliquat des évolutions : prompt de reprise §6 (DEB-A7, relance groupée, livraison IIS…).
 
@@ -110,6 +110,7 @@ celui d'E1f. La page reçoit la maquette par le contexte (`maquette()`, `surMaqu
 | DEB-Q146 | (28/11/2026, « recommandations ok ») Écran 1 : conversation pleine largeur et jauge compacte, sans rubriques ; écran 2 : rubriques, propositions, saisie et dictée, bas de page de la maquette 1 (confirmation, soumission, décision, cycle de vie) |
 | DEB-Q147 | (28/11/2026, « recommandations ok ») Découpage : réducteur et vue partagés, état d'écran par événement du réducteur, parties extraites en coquille `Page….ts`, registre pur, une maquette = un module chargé à la demande (§3.3) |
 | DEB-Q148 | (28/11/2026, « recommandations ok ») Ménage : `DELETE api/fiches`, une transaction, numérotation repartie de zéro ; permis seulement si `Demonstration:Menage = true` (poste) ; confirmation en deux temps dans la page (§3.4) |
+| DEB-Q164 | (28/11/2026, « recommandation ok ») DEB-A12, vue au critère d'A8c (gemma, « prêt d'un disque dur ») : une réponse de l'agent qui porte aussi le contenu d'une autre rubrique (« sécuriser la sauvegarde des dossiers », un bénéfice) n'est proposée par l'IA que pour la rubrique questionnée (« Difficultés rencontrées », puis « Critères de réussite ») ; l'application pose plus tard la question de « Bénéfices attendus », superflue. Rien n'est perdu ni inventé : une question en trop. Corrigée plus tard, dans le chantier « catégorie de la demande » : cas ajouté au jeu d'essai de sa sonde, avec la pertinence des questions (§5, point 4) ; aucun garde-fou déterministe possible (reconnaître un bénéfice relève de la compréhension) ; pas de consigne non mesurée (DEB-Q97) |
 | DEB-Q163 | (28/11/2026, « recommandations ok ») Lot de DEB-Q162 nommé A8c : « A9 » se confondrait avec l'anomalie DEB-A9 (règles §14, un mot = une chose) |
 | DEB-Q162 | (28/11/2026, « recommandations ok » ; constat du développeur : « pourquoi demander un titre alors que la demande est claire ») DEB-A11 : au premier tour, gemma propose l'application sans l'intitulé, et l'application, qui choisit la rubrique (DEB-Q100), demande le titre. Garde-fou déterministe plutôt qu'une consigne : la première demande d'une ligne, 100 caractères au plus, proposée comme intitulé si l'IA n'en propose pas (comme l'IA scénarisée, DEB-Q41) ; l'agent accepte ou corrige. Lot A8c, après A8 |
 | DEB-Q161 | (28/11/2026, « recommandations ok ») DEB-A10 (« prêt d'un vélo 2.0 » accepté comme demande de matériel, alors que l'ascenseur est bien refusé) corrigée plus tard, dans le chantier « catégorie de la demande » : sa sonde ajoute les cas vélo, mobilier, véhicule de service ; pistes au §5 |
@@ -141,7 +142,9 @@ n'est décidé ici. L'IA ne peut pas être garantie sans erreur : on rend l'erre
 3. Troisième issue « incertain » : l'application pose une question fixe (« S'agit-il d'un équipement informatique ou
    numérique ? ») au lieu de trancher ; issue déterministe et testable. **Retenue a priori par le développeur.**
 4. Mesurer : jeu d'essai étiqueté (une trentaine de demandes), seuil de réussite, rejoué à chaque changement de
-   consignes ou de modèle ; une erreur vue en démonstration devient un cas du jeu d'essai.
+   consignes ou de modèle ; une erreur vue en démonstration devient un cas du jeu d'essai. Cas déjà notés : DEB-A10
+   (vélo, mobilier, véhicule de service) ; DEB-A12 (réponse qui renseigne aussi une autre rubrique que la rubrique
+   questionnée, question superflue ensuite ; DEB-Q164), mesurée par la pertinence des questions.
 
 Coût des erreurs : accepter à tort coûte peu (le chef de service refuse) ; refuser à tort bloque l'agent. Le réglage
 penche vers « incertain → question » plutôt que vers le refus.
