@@ -149,6 +149,7 @@ public sealed class PointsFichesTests(UsineWeb usine) : IClassFixture<UsineWeb>
         Assert.DoesNotContain("<vite-scripts", html);
         Assert.Contains("<div id=\"maplayout\" data-url-home-link=\"/\"></div>", html);
         Assert.Contains("id=\"agent-courant\"", html);
+        Assert.Contains("id=\"maquette-courante\"", html);
         Assert.Contains("<div id=\"app\" data-page=\"liste\">", html);
         Assert.Contains("id=\"nouvelle-fiche\"", html);
         Assert.Contains("<div id=\"liste\" aria-live=\"polite\">", html);

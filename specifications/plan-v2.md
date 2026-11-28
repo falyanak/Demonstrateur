@@ -1,6 +1,6 @@
 # Plan de la V2 du démonstrateur « Expression de besoin »
 
-> Version 2.5 du 28/11/2026 (lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
+> Version 2.6 du 28/11/2026 (lot E2 ; 2.5 au lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
 > à publier, sauvegarde à jour sur HEAD `5d21418`) ; son plan `specifications/plan-demonstrateur.md` (v1.35) est figé et
 > reste la référence du périmètre de la V1, de l'architecture, des contrats et des décisions DEB-Q1 à DEB-Q142 (§8).
 > Ce plan-ci ne recopie rien de la V1 : il n'y ajoute que les chantiers de la V2 et leurs décisions (DEB-Q143 et
@@ -17,7 +17,7 @@ pures testées par table de vérité, coquilles sans décision, aucune règle m�
 
 | Chantier | Objet | État |
 | --- | --- | --- |
-| E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`, critère tenu), E1e (`e6b2061`), E1f livré |
+| E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`, critère tenu), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 livré |
 | (lettre à fixer) — catégorie de la demande | Catégorie, rubriques obligatoires selon la catégorie, qualification d'incident (DEB-Q90, DEB-Q110, DEB-Q139) | après E ; critère et sonde à son ouverture |
 
 Reliquat des évolutions : prompt de reprise §6 (DEB-A7, relance groupée, livraison IIS…).
@@ -74,6 +74,14 @@ Ordre : E1, E2, E3 (DEB-Q149) ; E3 ne dépend ni d'E1 ni d'E2 et peut être avan
 | `_Layout.cshtml`, `main.ts` | coquilles | sélecteur « Maquette » dans l'en-tête, rempli depuis le registre, mémorisé par navigateur ; changement appliqué sans rechargement |
 
 Une maquette future = un module de disposition et une ligne du registre ; aucune ligne de l'API ni du serveur.
+
+Réalisé par E2 : `maquettes.ts` porte aussi `maquetteDe` (code inconnu → première maquette) et la lecture et l'écriture
+tolérantes du choix (`expressionBesoin.maquette`) ; `etat.ts` porte `ecranPour` (règle d'écran) ; `vue.ts` porte
+`dernierMessageAssistant` (bandeau) ; les parties de `PageParties.ts` reçoivent l'« atelier » de la page (état lu au
+moment de l'action, appels, commandes, dictée) et quelques options de disposition (classe de la colonne, en-tête de la
+conversation, bouton d'écran, bandeau, jauge compacte qui passe à la ligne) ; la maquette 1 rend un DOM identique à
+celui d'E1f. La page reçoit la maquette par le contexte (`maquette()`, `surMaquette`) ; garde-fou du layout :
+`PointsFichesTests` (sélecteur `maquette-courante` présent).
 
 ### 3.4 Ménage (E3, DEB-Q148)
 

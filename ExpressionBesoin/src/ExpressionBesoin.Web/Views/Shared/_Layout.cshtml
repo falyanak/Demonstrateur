@@ -13,11 +13,18 @@
     <header class="navbar navbar-expand bg-body-tertiary border-bottom barre-app">
         <nav class="container-fluid">
             <a class="navbar-brand" asp-controller="Home" asp-action="Index">Expression de besoin</a>
-            @* Identité de démonstration (DEB-Q6) : agent fictif, jamais une autorisation. Rempli par main.ts. *@
-            <label class="d-flex align-items-center gap-2 mb-0">
-                <span class="small text-body-secondary">Agent</span>
-                <select id="agent-courant" class="form-select form-select-sm en-tete-agent" disabled></select>
-            </label>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                @* Maquette de la page Dialogue (E2, DEB-Q143) : mémorisée par navigateur, changée à chaud. Rempli par main.ts. *@
+                <label class="d-flex align-items-center gap-2 mb-0">
+                    <span class="small text-body-secondary">Maquette</span>
+                    <select id="maquette-courante" class="form-select form-select-sm en-tete-maquette" disabled></select>
+                </label>
+                @* Identité de démonstration (DEB-Q6) : agent fictif, jamais une autorisation. Rempli par main.ts. *@
+                <label class="d-flex align-items-center gap-2 mb-0">
+                    <span class="small text-body-secondary">Agent</span>
+                    <select id="agent-courant" class="form-select form-select-sm en-tete-agent" disabled></select>
+                </label>
+            </div>
         </nav>
     </header>
     <main class="container-fluid zone-app">

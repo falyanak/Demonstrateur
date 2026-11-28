@@ -2,7 +2,7 @@ import type { Etape, FicheVue, RubriqueVue, TransitionVue, TypeDecision } from "
 import { dateHeure } from "../../core/dates.ts";
 import { badgeStatut, type Badge } from "../../core/statuts.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
-import type { EtatDialogue } from "./etat.ts";
+import type { EtatDialogue, LigneDialogue } from "./etat.ts";
 
 // Modèle d'affichage de la page Dialogue (DEB-Q49) : fonctions PURES, sans DOM. Les actions ne dépendent que des champs
 // calculés par le Domaine (statut, modifiable, complete) et de la case de confirmation (DEB-Q50, DEB-Q53).
@@ -149,6 +149,18 @@ export function peutEnregistrer(etat: EtatDialogue, code: string): boolean {
   const brouillon = etat.brouillons[code];
   const rubrique = etat.fiche?.rubriques.find((r) => r.code === code);
   return actions(etat).editer && rubrique !== undefined && brouillon !== undefined && brouillon !== (rubrique.valeur ?? "");
+}
+
+/**
+ * Bandeau de l'écran 2 de la maquette « par étapes » (E2, DEB-Q145) : dernier message de l'assistant de la conversation ;
+ * `null` s'il n'y en a aucun. Pure.
+ */
+export function dernierMessageAssistant(conversation: readonly LigneDialogue[]): string | null {
+  for (let i = conversation.length - 1; i >= 0; i--) {
+    const ligne = conversation[i] as LigneDialogue;
+    if (ligne.auteur === "IA") return ligne.texte;
+  }
+  return null;
 }
 
 /** Note sous une réponse de l'IA : propositions écartées par la lecture de la réponse ; `null` s'il n'y en a pas. Pure. */

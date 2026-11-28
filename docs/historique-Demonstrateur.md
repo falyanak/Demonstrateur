@@ -1025,3 +1025,26 @@
   plan-v2 v2.5 ; prompt. Vérifié chez l'assistant : `tsc -b`, Vitest 313, `vite build` ; contrôle de rendu (fond calculé
   de la colonne, 1400 × 860 et 390 × 780) : `#ecf3ff` sur E1e (écart au gris voulu), CONFORME avec E1f (`#e9ecef`,
   bulle de l'assistant blanche). Non vérifié : Firefox et Edge du poste, `Appliquer-Lot`.
+
+## 28/11/2026 — E1 atteint ; lot E2 (maquettes sélectionnables)
+
+- E1f (`38b0805`) : `Appliquer-Lot E1f` vert (879 tests), couverture conforme, commité ; `npm test` 313 ; jugé bon au
+  navigateur par le développeur (« c'est bon, on poursuit ») : **E1 atteint** (E1 à E1f).
+- E2 (DEB-Q143 à DEB-Q147, front et layout) : `maquettes.ts` (registre pur : écran partagé, par étapes ;
+  `choisirMaquette`, `maquetteDe`, stockage tolérant sous `expressionBesoin.maquette`) ; `etat.ts` (champ `ecran`,
+  événement `ecran`, règle pure `ecranPour` appliquée par `consultation` et `tour`) ; `vue.ts`
+  (`dernierMessageAssistant`) ; `PageParties.ts` (parties extraites de `PageDialogue.ts`, « atelier » de la page) ;
+  `PageMaquettePartagee.ts`, `PageMaquetteEtapes.ts` (dispositions chargées à la demande) ; `PageDialogue.ts` (cycle de
+  vie, maquette par le contexte, changement à chaud) ; `aiguillage.ts` (`maquette()`, `surMaquette`) ; `main.ts`
+  (sélecteur « Maquette ») ; `_Layout.cshtml` (sélecteur à côté de l'agent) ; `main.scss` (largeur du mode par étapes,
+  jauge compacte qui passe à la ligne, fond blanc de la jauge sur la colonne grise, fil plus haut en petit écran) ;
+  `PointsFichesTests` (sélecteur présent) ; tests Vitest `maquettes.test.ts`, `dialogueEcran.test.ts` (43 tests).
+- Vérifié chez l'assistant : `tsc -b`, Vitest 356 (12 fichiers), couverture du front 100 % (lignes, branches,
+  fonctions), `vite build` (`PageMaquettePartagee`, `PageMaquetteEtapes`, `PageParties` en fichiers séparés) ; mutations
+  MF39 à MF47 (règle d'écran `&&`, statut ignoré, écran non appliqué au tour ou à l'ouverture, événement `ecran` sans
+  effet, mémorisation ignorée, code inconnu sans repli, bandeau sur le premier message, règle appliquée après une
+  autre action) : 9 détectées sur 9 ; parcours Chrome sans affichage, 13 contrôles sur 13, dont le DOM de la
+  maquette 1 identique à celui d'E1f (même consultation simulée) ; deux défauts vus sur les captures et corrigés avant
+  livraison : fond de la jauge invisible sur la colonne grise, jauge écrasée en petit écran. Fiche de recette R1 :
+  inchangée (maquette 1 par défaut, DOM identique). Non vérifié : compilation .NET, `Appliquer-Lot`, Firefox du poste,
+  IA réelle et dictée.

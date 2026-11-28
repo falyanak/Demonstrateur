@@ -5,6 +5,10 @@
   min-width: 14rem;
 }
 
+.en-tete-maquette {
+  min-width: 10rem;
+}
+
 // Mise en page de l'application (E1c, DEB-Q151) : la fenêtre ne défile jamais ; la barre reste en haut, hors de la zone
 // qui défile, et seul <main> défile (vertical et, s'il le faut, horizontal) : son ascenseur commence sous la barre.
 .corps-app {
@@ -101,6 +105,21 @@ $zone-dialogue-fond: $gray-200;
   border-radius: var(--bs-border-radius-lg);
 }
 
+// Maquette « par étapes » (E2, DEB-Q146) : jauge compacte en tête de l'écran 1 (colonne Dialogue) et de l'écran 2 ; son
+// fond reste blanc sur le gris de la colonne ; en petit écran, jauge et bouton d'écran passent à la ligne.
+.dialogue-colonne .progress {
+  background-color: var(--bs-body-bg);
+}
+
+.jauge-compacte {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+
+  .progress {
+    min-width: 6rem;
+  }
+}
+
 // Une zone qui reçoit le focus (Tab, dictée) ne se cache pas sous l'en-tête collant.
 .zone-app:has(.dialogue-page) {
   scroll-padding-top: $fiche-hauteur-entete;
@@ -130,5 +149,10 @@ $zone-dialogue-fond: $gray-200;
   // de la fiche restent à l'écran.
   .dialogue-fil {
     height: 40vh;
+  }
+
+  // Écran 1 de la maquette « par étapes » : la conversation est seule, le fil prend plus de place.
+  .dialogue-etapes .dialogue-fil {
+    height: 55vh;
   }
 }

@@ -12,6 +12,10 @@ export interface ContextePage {
   aller(chemin: string): void;
   /** Adresse d'un chemin applicatif (Url.resolve), pour un lien (F3). */
   adresse(chemin: string): string;
+  /** Maquette de la page Dialogue choisie dans l'en-tête (E2, DEB-Q143) ; `null` sans sélecteur. */
+  maquette(): string | null;
+  /** Rappel à chaque changement de maquette dans l'en-tête : appliqué à chaud, sans rechargement (DEB-Q143). */
+  surMaquette(rappel: (code: string) => void): void;
 }
 
 export interface Page {

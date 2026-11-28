@@ -23,6 +23,12 @@ export type EtatDictee =
 
 export const DICTEE_INACTIVE: EtatDictee = { phase: "inactive" };
 
+/**
+ * Écran de la maquette « par étapes » (E2, DEB-Q144) : `dialogue` (écran 1) ou `fiche` (écran 2). Tenu pour toute
+ * maquette (un changement de maquette à chaud le retrouve), lu seulement par celles qui ont deux écrans.
+ */
+export type Ecran = "dialogue" | "fiche";
+
 export interface EtatDialogue {
   readonly fiche: FicheVue | null;
   /** Cycle de vie tel que relu au serveur (L2, DEB-Q80) : jamais calculé par la page. */
@@ -38,6 +44,7 @@ export interface EtatDialogue {
   readonly attente: boolean;
   readonly erreur: ErreurVue | null;
   readonly dictee: EtatDictee;
+  readonly ecran: Ecran;
 }
 
 export type Evenement =
@@ -58,7 +65,9 @@ export type Evenement =
   | { readonly type: "dicteeDebut"; readonly cible: string; readonly position: number }
   | { readonly type: "dicteeEnvoi" }
   | { readonly type: "dicteeTexte"; readonly texte: string }
-  | { readonly type: "dicteeEchec"; readonly erreur: ErreurVue };
+  | { readonly type: "dicteeEchec"; readonly erreur: ErreurVue }
+  /** Choix de l'agent (« Aller à la fiche », « Revoir la conversation », DEB-Q145). */
+  | { readonly type: "ecran"; readonly ecran: Ecran };
 
 export const ETAT_INITIAL: EtatDialogue = {
   fiche: null,
@@ -72,7 +81,16 @@ export const ETAT_INITIAL: EtatDialogue = {
   attente: false,
   erreur: null,
   dictee: DICTEE_INACTIVE,
+  ecran: "dialogue",
 };
+
+/**
+ * Règle d'écran (DEB-Q144) : écran 2 (`fiche`) quand il n'y a plus rien à questionner (`prochaineRubrique` nul) ou que
+ * la fiche n'est plus un brouillon ; sinon écran 1. Sur les seuls champs calculés par le serveur (DEB-Q50). Pure.
+ */
+export function ecranPour(fiche: FicheVue): Ecran {
+  return fiche.prochaineRubrique === null || fiche.statut !== "Brouillon" ? "fiche" : "dialogue";
+}
 
 /** Départ d'un appel : `null` si un appel est déjà en cours (la page n'en lance pas un second). Pure. */
 export function commencer(etat: EtatDialogue): EtatDialogue | null {
@@ -121,12 +139,15 @@ export function insererDictee(etat: EtatDialogue, cible: string, position: numbe
   return { ...etat, brouillons: { ...etat.brouillons, [cible]: insererTexte(base, texte, position) } };
 }
 
-/** Réducteur de la page. Pure. */
+/**
+ * Réducteur de la page. La règle d'écran s'applique à l'ouverture (`consultation`) et après un tour (`tour` : bascule
+ * automatique, DEB-Q145), jamais après une autre action (DEB-Q144). Pure.
+ */
 export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue {
   switch (evenement.type) {
     case "consultation": {
       const conversation = evenement.consultation.historique.map((echange) => ({ auteur: echange.auteur, texte: echange.texte, horsPerimetre: false, ecartees: 0 }));
-      return { ...recevoir(etat, evenement.consultation.fiche), cycle: evenement.consultation.cycle, conversation };
+      return { ...recevoir(etat, evenement.consultation.fiche), cycle: evenement.consultation.cycle, conversation, ecran: ecranPour(evenement.consultation.fiche) };
     }
     case "tour": {
       const { tour } = evenement;
@@ -135,7 +156,7 @@ export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue 
         { auteur: "Agent" as const, texte: evenement.envoye, horsPerimetre: false, ecartees: 0 },
         { auteur: "IA" as const, texte: tour.message, horsPerimetre: tour.horsPerimetre, ecartees: tour.ecartees.length },
       ];
-      return { ...recevoir(etat, tour.fiche), conversation, message: "" };
+      return { ...recevoir(etat, tour.fiche), conversation, message: "", ecran: ecranPour(tour.fiche) };
     }
     case "fiche":
       return recevoir(etat, evenement.fiche, evenement.enregistree);
@@ -167,5 +188,7 @@ export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue 
         : etat;
     case "dicteeEchec":
       return { ...etat, dictee: DICTEE_INACTIVE, erreur: evenement.erreur };
+    case "ecran":
+      return { ...etat, ecran: evenement.ecran };
   }
 }
