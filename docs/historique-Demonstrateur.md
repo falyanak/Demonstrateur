@@ -982,3 +982,21 @@
   débordement horizontal à 390 px, DEB-A8), CONFORME avec E1c à 1900 × 1000 et 390 × 780 ; contrôle de rendu d'E1
   conforme avec E1c ; accueil (liste longue) : fenêtre immobile, `<main>` défile, barre sur deux lignes à 390 px, le
   tableau plus large que l'écran défile dans `<main>`. Non vérifié : Firefox et Edge du poste, `Appliquer-Lot`.
+
+## 28/11/2026 — E1c jugé au navigateur ; DEB-Q152 ; lot E1d
+
+- E1c : « tout est ok » au navigateur (développeur), sauf le petit écran ; sortie d'`Appliquer-Lot E1c` non reçue (la
+  ligne d'E1d vérifie le commit d'E1c avant d'appliquer). Captures du développeur (Firefox, fenêtre étroite) : une
+  rubrique visible au-dessus de l'en-tête collant « Nouvelle fiche » ; bandeau de saisie fixé en bas de la fenêtre.
+- Mesuré chez l'assistant (Chrome, build d'E1c) : l'en-tête collant reste à 16 px sous le bord haut de `<main>`, grand et
+  petit écran : l'espacement `pt-3` de `<main>`, zone qui défile, est respecté par `position: sticky` ; les rubriques
+  défilent dans cette bande. Le grand écran avait le même écart, non remarqué.
+- DEB-Q152 (demande du développeur) : en petit écran, la zone de message est contiguë au fil, au-dessus de la fiche ;
+  révise DEB-Q142 pour le petit écran.
+- E1d (front seul, documents) : `_Layout.cshtml` (`<main>` sans `pt-3`), `main.scss` (espacement haut en `::before` de
+  `<main>` ; bandeau fixe, réserve et marge basse du petit écran retirés), commentaire de `PageDialogue.ts` ; plan-v2
+  v2.3 ; prompt. Vérifié chez l'assistant : `tsc -b`, Vitest 313, `vite build` ; contrôle de l'en-tête (écart au bord
+  haut de `<main>` ; en petit écran, zone de message en flux, ordre fil, zone de message, fiche) : ÉCHEC sur E1c (16 px,
+  bandeau fixe), CONFORME avec E1d à 1400 × 860 et 390 × 780 ; défilement conforme ; contrôle de rendu d'E1 conforme en
+  grand écran, en petit écran la zone de message n'est plus à l'écran en bas de la fiche, comme le veut DEB-Q152. Non
+  vérifié : Firefox et Edge du poste, `Appliquer-Lot`.

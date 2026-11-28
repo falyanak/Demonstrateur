@@ -31,6 +31,14 @@
   overflow: auto;
 }
 
+// Espacement haut de <main> (E1d) : un bloc qui défile avec le contenu, pas un padding ; un élément collant à top: 0
+// colle au bord de la zone qui défile, alors qu'un padding le laisse à 1rem du bord, contenu visible au-dessus.
+.zone-app::before {
+  content: "";
+  display: block;
+  height: 1rem;
+}
+
 // Page Dialogue (F2) : fil de conversation défilant, bulles agent à droite, assistant à gauche.
 .dialogue-fil {
   height: 60vh;
@@ -65,11 +73,11 @@
   padding-left: 0.5rem;
 }
 
-// Page Dialogue (E1, DEB-Q142) : la jauge (titre, badge, progression) et la zone de message restent visibles pendant la
-// saisie d'une rubrique du bas de la fiche. Les éléments collants le sont dans <main>, seule zone qui défile (E1c) ; la
+// Page Dialogue (E1, DEB-Q142) : la jauge (titre, badge, progression) et, en grand écran, la zone de message restent
+// visibles pendant la saisie d'une rubrique du bas de la fiche ; en petit écran, la zone de message suit le fil, au-dessus
+// de la fiche (DEB-Q152). Les éléments collants le sont dans <main>, seule zone qui défile (E1c) ; la
 // coquille ne pose que des classes ; seule la hauteur réelle de la barre est lue, par main.ts (--hauteur-barre).
 $barre: var(--hauteur-barre, 0px); // barre d'application, hors de <main> ; deux lignes en petit écran
-$dialogue-hauteur-saisie: 9.5rem; // bandeau de saisie du petit écran : zone de 3 lignes, aide, marges
 $fiche-hauteur-entete: 6.5rem; // en-tête collant de la fiche : titre et jauge, ligne du demandeur (sur deux lignes en petit écran)
 
 // En-tête de la fiche collé en haut de la fenêtre, à toute taille ; le fond masque les rubriques qui passent dessous.
@@ -82,7 +90,7 @@ $fiche-hauteur-entete: 6.5rem; // en-tête collant de la fiche : titre et jauge,
   border-bottom: 1px solid var(--bs-border-color-translucent);
 }
 
-// Une zone qui reçoit le focus (Tab, dictée) ne se cache ni sous l'en-tête collant ni sous le bandeau de saisie.
+// Une zone qui reçoit le focus (Tab, dictée) ne se cache pas sous l'en-tête collant.
 .zone-app:has(.dialogue-page) {
   scroll-padding-top: $fiche-hauteur-entete;
 }
@@ -92,7 +100,7 @@ $fiche-hauteur-entete: 6.5rem; // en-tête collant de la fiche : titre et jauge,
   // et défile seul, la zone de message reste au pied de la colonne.
   .dialogue-colonne {
     position: sticky;
-    top: 1rem; // dans <main>, sous son espacement haut (pt-3)
+    top: 1rem; // dans <main>, à la hauteur de son espacement haut
     align-self: flex-start;
     display: flex;
     flex-direction: column;
@@ -107,27 +115,9 @@ $fiche-hauteur-entete: 6.5rem; // en-tête collant de la fiche : titre et jauge,
 }
 
 @include media-breakpoint-down(lg) {
-  // Petit écran : colonnes empilées ; la zone de message devient un bandeau fixé en bas de la fenêtre, la page réserve
-  // sa hauteur pour que la fin de la fiche (circuit, cycle de vie) ne passe jamais dessous.
+  // Petit écran : colonnes empilées, dans l'ordre fil, zone de message, fiche (DEB-Q152) ; seuls la barre et l'en-tête
+  // de la fiche restent à l'écran.
   .dialogue-fil {
     height: 40vh;
-  }
-
-  .dialogue-page {
-    padding-bottom: $dialogue-hauteur-saisie;
-  }
-
-  .dialogue-saisie {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 3;
-    padding: 0.5rem 0.75rem;
-    background-color: var(--bs-body-bg);
-    border-top: 1px solid var(--bs-border-color);
-    box-shadow: 0 -0.25rem 0.75rem rgba(0, 0, 0, 0.08);
-  }
-
-  .zone-app:has(.dialogue-page) {
-    scroll-padding-bottom: $dialogue-hauteur-saisie;
   }
 }

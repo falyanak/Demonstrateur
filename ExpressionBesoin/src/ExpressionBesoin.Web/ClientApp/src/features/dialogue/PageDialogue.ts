@@ -175,7 +175,7 @@ export const page: Page = {
           soumettreMessage();
         }
       });
-      // E1 (DEB-Q142) : zone de saisie toujours visible (colonne collante en grand écran, bandeau fixe en petit écran).
+      // E1 (DEB-Q142) : zone de saisie au pied de la colonne collante en grand écran ; contiguë au fil en petit écran (DEB-Q152).
       const saisie = el("div", "dialogue-saisie", undefined, {}, [formulaire, el("div", "form-text", "Ctrl+Entrée pour envoyer.")]);
       return el("section", "col-lg-5 dialogue-colonne", undefined, {}, [el("h2", "h5", "Dialogue"), fil, saisie]);
     }
