@@ -35,6 +35,9 @@ public static class Dialogue
     /// <summary>Longueur maximale d'une question candidate, blancs de bord retirés (DEB-Q119).</summary>
     public const int LongueurMaxQuestion = 200;
 
+    /// <summary>Justification de la réponse de l'agent proposée pour la rubrique questionnée (lot A8, DEB-Q160).</summary>
+    public const string JustificationReponse = "Réponse de l'agent à la question posée.";
+
     /// <summary>
     /// Rubrique à questionner ensuite : la première, dans l'ordre de questionnement, qui est vide et sans proposition
     /// en attente ; <c>null</c> quand il n'y a plus de question à poser.
@@ -148,6 +151,30 @@ public static class Dialogue
 
         var relance = Relance(fiche, questions);
         return texte.Length == 0 ? relance : texte + Separateur + relance;
+    }
+
+    /// <summary>
+    /// Garde-fou contre la question reposée en boucle (lot A8, DEB-A9, DEB-Q160) : quand l'IA range la réponse de l'agent
+    /// dans une autre rubrique, la rubrique questionnée reste vide et la même question revient. Après la fusion des
+    /// propositions de l'IA, si <paramref name="questionnee"/> (dernière question de l'application,
+    /// <see cref="RubriqueQuestionnee"/>) est encore vide et sans proposition, la réponse de l'agent, rognée, lui est
+    /// proposée avec <see cref="JustificationReponse"/> : l'agent accepte ou rejette (DEB-Q15), le questionnement avance.
+    /// Aucune proposition hors périmètre, sans rubrique questionnée, pour le résumé (« résumé » n'en est pas un) ni pour
+    /// une réponse blanche. Pure.
+    /// </summary>
+    public static ListeImmuable<PropositionRubrique> ReponseALaQuestion(FicheBesoin fiche, Rubrique? questionnee, string reponse, bool horsPerimetre)
+    {
+        var texte = reponse.Trim();
+        if (horsPerimetre || questionnee is null || questionnee == Rubrique.Resume || texte.Length == 0)
+        {
+            return ListeImmuable<PropositionRubrique>.Vide;
+        }
+
+        var rubrique = questionnee.Value;
+        var champ = fiche.ChampDe(rubrique);
+        return champ.Origine == Origine.Vide && champ.PropositionEnAttente is null
+            ? ListeImmuable<PropositionRubrique>.Vide.Ajouter(new PropositionRubrique(rubrique, new Proposition(texte, JustificationReponse)))
+            : ListeImmuable<PropositionRubrique>.Vide;
     }
 
     /// <summary>

@@ -1,10 +1,10 @@
 # Plan de la V2 du démonstrateur « Expression de besoin »
 
-> Version 2.7 du 28/11/2026 (lot E4 ; 2.6 au lot E2 ; 2.5 au lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
+> Version 2.8 du 28/11/2026 (lot A8 ; 2.7 au lot E4 ; 2.6 au lot E2 ; 2.5 au lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
 > à publier, sauvegarde à jour sur HEAD `5d21418`) ; son plan `specifications/plan-demonstrateur.md` (v1.35) est figé et
 > reste la référence du périmètre de la V1, de l'architecture, des contrats et des décisions DEB-Q1 à DEB-Q142 (§8).
 > Ce plan-ci ne recopie rien de la V1 : il n'y ajoute que les chantiers de la V2 et leurs décisions (DEB-Q143 et
-> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026) ; DEB-Q150 à DEB-Q154 : demandes du développeur ; DEB-Q155 à DEB-Q159 : demandes du développeur et réponses à ses questions (28/11/2026).
+> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026) ; DEB-Q150 à DEB-Q154 : demandes du développeur ; DEB-Q155 à DEB-Q159 : demandes du développeur et réponses à ses questions ; DEB-Q160, DEB-Q161 : « recommandations ok » (28/11/2026) (28/11/2026).
 
 ## 1. Principe
 
@@ -18,6 +18,7 @@ pures testées par table de vérité, coquilles sans décision, aucune règle m�
 | Chantier | Objet | État |
 | --- | --- | --- |
 | E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`, critère tenu), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 (`da22b23`) atteint ; E4 livré ; puis E5, E3 (DEB-Q159) |
+| A — IA et dialogue (reprise) | DEB-A9 : question reposée en boucle quand l'IA range la réponse dans une autre rubrique (DEB-Q160) | lot A8 livré, avant E5 ; critère au §3.1 |
 | (lettre à fixer) — catégorie de la demande | Catégorie, rubriques obligatoires selon la catégorie, qualification d'incident (DEB-Q90, DEB-Q110, DEB-Q139) | après E ; critère et sonde à son ouverture |
 
 Reliquat des évolutions : prompt de reprise §6 (DEB-A7, relance groupée, livraison IIS…).
@@ -37,9 +38,10 @@ Reliquat des évolutions : prompt de reprise §6 (DEB-A7, relance groupée, livr
 | E2 | Maquettes sélectionnables (DEB-Q143 à DEB-Q147) : maquette 1 « écran partagé » (la page actuelle) et maquette 2 « par étapes » ; front seul | `Appliquer-Lot E2` vert et commité ; `npm test` vert (tables de vérité du registre et de la règle d'écran) ; au navigateur : maquette 1 conforme au parcours de la recette R1 ; maquette 2 : écran 1 (dialogue) jusqu'à la proposition du résumé, bascule automatique, écran 2 (accepter, rejeter, saisir au clavier et en dictée, soumettre, décider, cycle de vie) ; une fiche `Soumise` rouverte s'ouvre sur l'écran 2 ; un changement de maquette en cours de saisie garde le brouillon |
 | E4 | Demandes du développeur au critère d'E2 (DEB-Q155, DEB-Q156) : après un tour (réussi ou refusé), la zone de message reprend le focus pour enchaîner la saisie (`focusApres`, pur) ; alerte d'erreur en dernier élément de la page, collée au bas de la zone qui défile (`position: sticky`), visible en haut comme en bas de la fiche sans masquer « Décider », annoncée (`role="alert"`), fermée par un bouton à l'intitulé accessible (événement `fermerErreur`) ; front seul | `Appliquer-Lot E4` vert, couverture inchangée, commité ; `npm test` vert (363) ; au navigateur, grand et petit écran, deux maquettes : après la réponse de l'assistant, la saisie reprend sans clic ; « Décider » sans commentaire en bas de la fiche : alerte visible sans défiler, fermée par sa croix |
 | E5 | Barre d'application et accessibilité (DEB-Q157 à DEB-Q159) : barre en trois zones (titre ; maquette et agent ; thème et utilisateur) ; thème clair / sombre conforme au RGAA ; nom de l'utilisateur Windows (`DOMAINE\nom`) par l'authentification Negotiate, affichage seul ; serveur et front ; sonde sur le poste avant le lot (Negotiate sous Kestrel, profil `Localhost`) | `Appliquer-Lot E5` vert, couverture 100 / 100, commité ; `npm test` vert ; au navigateur : barre en trois zones, en grand et petit écran ; premier affichage au thème du système, bascule mémorisée, sans éclair de l'autre thème ; accueil et page Dialogue lisibles dans les deux thèmes (contrastes mesurés : texte ≥ 4,5:1, composants ≥ 3:1), clavier seul, focus visible ; `DOMAINE\nom` affiché sans invite sur le poste ; `GET api/sante` toujours anonyme |
+| A8 | Correctif de DEB-A9 (DEB-Q160) : après la fusion des propositions de l'IA, la réponse de l'agent est proposée pour la rubrique questionnée (dernière question de l'application, lue dans l'historique) si elle est restée vide et sans proposition (`Dialogue.ReponseALaQuestion`, pur, Domaine ; `DecisionsFiches.Questionnee`, Application) ; justification « Réponse de l'agent à la question posée. » ; sans effet hors périmètre, pour le résumé, sans question reconnue ; front, base, contrat de l'API inchangés | `Appliquer-Lot A8` vert (896 tests), couverture 100 / 100, commité ; au navigateur, profil `Albert` (gemma) : parcours « vélo » rejoué jusqu'à « Résultat recherché » puis « gagner du temps » : la question suivante est posée, la réponse est proposée pour « Résultat recherché » (acceptée ou rejetée par l'agent) ; sur tout le parcours, aucune question reposée deux fois de suite ; profil `Scenarise` inchangé |
 | E3 | Ménage des fiches (DEB-Q148) : `DELETE api/fiches`, bouton de l'accueil, garde de configuration ; serveur et front | `Appliquer-Lot E3` vert, couverture 100 / 100, commité ; `npm test` vert ; au navigateur, profil `Localhost` : N fiches → 0 après confirmation, numérotation repartie à `EB-2026-0001` à la soumission suivante ; sans `Demonstration:Menage` : bouton absent, route refusée |
 
-Ordre : E1, E2, E3 (DEB-Q149), révisé par DEB-Q159 : E1, E2, E4, E5, puis E3.
+Ordre : E1, E2, E3 (DEB-Q149), révisé par DEB-Q159 et DEB-Q160 : E1, E2, E4, A8, E5, puis E3.
 
 ### 3.2 Maquette 2 « par étapes » (E2)
 
@@ -107,6 +109,8 @@ celui d'E1f. La page reçoit la maquette par le contexte (`maquette()`, `surMaqu
 | DEB-Q146 | (28/11/2026, « recommandations ok ») Écran 1 : conversation pleine largeur et jauge compacte, sans rubriques ; écran 2 : rubriques, propositions, saisie et dictée, bas de page de la maquette 1 (confirmation, soumission, décision, cycle de vie) |
 | DEB-Q147 | (28/11/2026, « recommandations ok ») Découpage : réducteur et vue partagés, état d'écran par événement du réducteur, parties extraites en coquille `Page….ts`, registre pur, une maquette = un module chargé à la demande (§3.3) |
 | DEB-Q148 | (28/11/2026, « recommandations ok ») Ménage : `DELETE api/fiches`, une transaction, numérotation repartie de zéro ; permis seulement si `Demonstration:Menage = true` (poste) ; confirmation en deux temps dans la page (§3.4) |
+| DEB-Q161 | (28/11/2026, « recommandations ok ») DEB-A10 (« prêt d'un vélo 2.0 » accepté comme demande de matériel, alors que l'ascenseur est bien refusé) corrigée plus tard, dans le chantier « catégorie de la demande » : sa sonde ajoute les cas vélo, mobilier, véhicule de service ; pistes au §5 |
+| DEB-Q160 | (28/11/2026, « recommandations ok ») DEB-A9 corrigée maintenant, lot A8 avant E5 : garde-fou mécanique (règles §1 : un piège qui revient, après DEB-A3) plutôt qu'une consigne de plus à l'IA ; la réponse rangée ailleurs par l'IA reste proposée aussi, l'agent arbitre ; comme l'IA scénarisée (DEB-Q41) |
 | DEB-Q159 | (28/11/2026, réponse du développeur : « Authentification Windows ») Nom de l'utilisateur connecté `DOMAINE\nom` à droite de la barre, obtenu par l'authentification Windows Negotiate (paquet Microsoft `Microsoft.AspNetCore.Authentication.Negotiate`, dernière 10.0.x, DEB-Q45), valable plus tard sous IIS ; AFFICHAGE SEUL : l'agent fictif reste l'identité de la fiche, aucune autorisation (DEB-Q6 inchangée) ; `GET api/sante` reste anonyme (contrat) ; tests d'intégration sur un schéma d'authentification de test. Sonde sur le poste avant E5. Ordre : E4, E5, puis E3 (révise DEB-Q149) |
 | DEB-Q158 | (28/11/2026, demande du développeur) Barre d'application en trois zones : à gauche le titre (inchangé) ; au centre « Maquette » et « Agent » ; à droite le bouton clair / sombre et l'utilisateur connecté ; en petit écran, les zones passent à la ligne. Lot E5 |
 | DEB-Q157 | (28/11/2026, demande du développeur ; réponse : « celui du système ») Thème clair / sombre en tenant compte du RGAA : premier affichage selon la préférence du système (`prefers-color-scheme`), puis le choix du bouton, mémorisé par navigateur ; `data-bs-theme` de Bootstrap 5.3 posé avant le premier affichage (pas d'éclair) ; choix par une fonction pure ; bouton à l'intitulé explicite et à l'état annoncé (`aria-pressed`) ; couleurs propres du projet par variables de Bootstrap (colonne Dialogue `--bs-secondary-bg`, révise la variable Sass de DEB-Q154 sans changer le clair) ; contrastes mesurés dans les deux thèmes (RGAA 3.2 et 3.3), focus visible (10.7). Lot E5 |
@@ -120,3 +124,21 @@ celui d'E1f. La page reçoit la maquette par le contexte (`maquette()`, `surMaqu
 | DEB-Q149 | (28/11/2026, « recommandations ok ») Chantier E « ergonomie et démonstration » : E1 (DEB-Q142, tel que décidé, crée ce plan), E2 (maquettes), E3 (ménage, avançable) ; puis le chantier « catégorie de la demande » (DEB-Q139). E1 ajoute ce plan aux documents de session (`Session.Documents`) : 9 pièces à l'ouverture |
 
 Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer), DEB-Q109 à DEB-Q111 (V2) — plan de la V1, §8.
+
+## 5. Pistes pour le chantier « catégorie de la demande » (DEB-Q161)
+
+Notées le 28/11/2026 après DEB-A10, à reprendre à l'ouverture du chantier (critère et sonde avant tout code) ; rien
+n'est décidé ici. L'IA ne peut pas être garantie sans erreur : on rend l'erreur rare, mesurée et sans conséquence.
+
+1. Classer dans une liste fermée (énumération du schéma) plutôt que juger « informatique ou non » : familles du
+   catalogue de services (assistance au poste, comptes et accès, matériel numérique, applications, réseau et
+   téléphonie, exploitation, développement) et « hors périmètre » ; c'est le champ « catégorie » de DEB-Q90.
+2. Définir le périmètre par des critères (équipement numérique, logiciel, compte ou accès, données, réseau), avec
+   quelques contre-exemples de frontière tirés des erreurs mesurées (vélo, mobilier, ascenseur, véhicule de service).
+3. Troisième issue « incertain » : l'application pose une question fixe (« S'agit-il d'un équipement informatique ou
+   numérique ? ») au lieu de trancher ; issue déterministe et testable. **Retenue a priori par le développeur.**
+4. Mesurer : jeu d'essai étiqueté (une trentaine de demandes), seuil de réussite, rejoué à chaque changement de
+   consignes ou de modèle ; une erreur vue en démonstration devient un cas du jeu d'essai.
+
+Coût des erreurs : accepter à tort coûte peu (le chef de service refuse) ; refuser à tort bloque l'agent. Le réglage
+penche vers « incertain → question » plutôt que vers le refus.

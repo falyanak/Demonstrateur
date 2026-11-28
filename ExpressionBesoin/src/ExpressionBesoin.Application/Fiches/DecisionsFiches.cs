@@ -73,13 +73,18 @@ internal static class DecisionsFiches
     /// DEB-Q103, <see cref="Dialogue.Composer"/>) : message de l'IA sans ses questions, puis la question de l'application,
     /// rédigée par l'IA pour la rubrique choisie si elle passe les garde-fous, sinon la question type (lot A7, DEB-Q117).
     /// C'est lui qui est enregistré : l'historique montre à l'IA la question réellement posée. Deux échanges à ajouter :
-    /// l'agent à <paramref name="debut"/>, l'IA à <paramref name="fin"/>.
+    /// l'agent à <paramref name="debut"/>, l'IA à <paramref name="fin"/>. Après la fusion, la réponse de l'agent est
+    /// proposée pour la rubrique questionnée restée vide (lot A8, DEB-A9, <see cref="Dialogue.ReponseALaQuestion"/>) : la
+    /// même question n'est jamais reposée parce que l'IA a rangé la réponse ailleurs.
     /// </summary>
     public static Resultat<IssueTour> ConclureTour(TourPrepare tour, string texteIA, DateTimeOffset debut, DateTimeOffset fin) =>
         ReponseIA.Lire(texteIA).Bind(reponse =>
             Fiche.AppliquerPropositions(
                     tour.Fiche,
                     reponse.HorsPerimetre ? ListeImmuable<PropositionRubrique>.Vide : reponse.Propositions)
+                .Bind(fusionnee => Fiche.AppliquerPropositions(
+                    fusionnee,
+                    Dialogue.ReponseALaQuestion(fusionnee, Questionnee(tour.Contexte.Historique), tour.Contexte.Message, reponse.HorsPerimetre)))
                 .Map(fiche =>
                 {
                     var message = Dialogue.Composer(reponse.Message, reponse.HorsPerimetre, fiche, reponse.Questions);
@@ -136,6 +141,17 @@ internal static class DecisionsFiches
 
     internal static ListeImmuable<string> Manquantes(FicheBesoin fiche) =>
         ListeImmuable<string>.De(Completude.Manquantes(fiche).Select(rubrique => Catalogue.Definition(rubrique).Code));
+
+    /// <summary>
+    /// Rubrique de la dernière question de l'application : lue dans le dernier message de l'IA de l'historique
+    /// (<see cref="Dialogue.RubriqueQuestionnee"/>, DEB-Q118) ; <c>null</c> sans message de l'IA ou sans question
+    /// reconnue (lot A8).
+    /// </summary>
+    internal static Rubrique? Questionnee(ListeImmuable<Echange> historique)
+    {
+        var dernier = historique.LastOrDefault(echange => echange.Auteur == AuteurEchange.IA);
+        return dernier is null ? null : Dialogue.RubriqueQuestionnee(dernier.Texte);
+    }
 
     internal static string? ProchaineRubrique(FicheBesoin fiche) =>
         Dialogue.ProchaineRubrique(fiche) is { } rubrique ? Catalogue.Definition(rubrique).Code : null;

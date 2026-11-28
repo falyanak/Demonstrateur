@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 28/11/2026 par le lot E4 (V2, chantier E : E1 et E2 atteints, E4 livré). Règles génériques : harnais central,
+> Mis à jour le 28/11/2026 par le lot A8 (V2 : E1 et E2 atteints, E4 appliqué, A8 livré). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,31 +8,29 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026). Le modèle `FEB.docx` est
 > versionné depuis I2, nettoyé de ses métadonnées (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 28/11/2026 (V1 close, V2 : chantier E, E1 et E2 atteints, E4 livré) — À LIRE D'ABORD
+## ▶ ÉTAT AU 28/11/2026 (V1 close, V2 : chantier E, E1 et E2 atteints, E4 appliqué ; A8 livré) — À LIRE D'ABORD
 
-**Où on en est** : **V1 close** (contrôle C5 du 28/11/2026 : HEAD `5d21418` publié et sauvegardé ; plan v1.35 figé,
-DEB-Q140). V2 ouverte : plan `specifications/plan-v2.md` (créé par E1, joint aux sessions). Chantier **E** (ergonomie et
-démonstration, DEB-Q149) : E1 appliqué (`3f4e3e2` : jauge et zone de message toujours visibles, DEB-Q142 ; critère
-tenu en grand écran au navigateur) ; E1b (`8574729` : barre visible, DEB-Q150) ; E1c (`2f4d626` : seul `<main>`
-défile, DEB-Q151, DEB-A8 close) ; E1d (`c5c25b8` : en-tête collé au bord, zone de message contiguë au fil en petit
-écran, DEB-Q152) : critère tenu au navigateur, grand et petit écran, `npm test` 313 (28/11/2026), publié et sauvegardé.
-E1e (`e6b2061`, DEB-Q153) ; E1f (`38b0805`, DEB-Q154 : colonne Dialogue sur gris clair) jugé bon au navigateur :
-**E1 atteint** (28/11/2026). **E2 atteint** (`da22b23`, maquettes sélectionnables, DEB-Q143 à DEB-Q147 ; critère tenu
-au navigateur). **E4 livré** (focus de la zone de message après un tour, alerte d'erreur toujours visible ; DEB-Q155,
-DEB-Q156), à appliquer. 879 MESURÉS à `da22b23` ; couverture 2519/2519, 991/991 ; Vitest 356 mesurés, **363 ESTIMÉS**
-après E4 (13 fichiers). DEB-Q157 à DEB-Q159 décidées : E5 (barre en trois zones, thème clair / sombre RGAA,
-utilisateur Windows par Negotiate), critère écrit (plan-v2 §3.1), sonde sur le poste avant le lot.
-**Prochaine action** : appliquer E4, `npm test`, critère d'E4 au navigateur ; puis **clore la session** (prompt à jour,
-E2 à publier et sauvegarder) ; session suivante : sonde Negotiate puis **E5**, ensuite **E3** (ménage, DEB-Q148), puis
-le chantier « catégorie de la demande » (DEB-Q139).
+**Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418` ; plan v1.35 figé, DEB-Q140). V2 : plan
+`specifications/plan-v2.md`. Chantier **E** (ergonomie, DEB-Q149) : **E1 atteint** (E1 à E1f, dernier `38b0805` :
+barre, jauge et zone de message toujours visibles, seul `<main>` défile, colonne Dialogue sur gris clair) ; **E2
+atteint** (`da22b23`, maquettes « écran partagé » et « par étapes ») ; **E4 appliqué** (focus de la zone de message,
+alerte toujours visible ; DEB-Q155, DEB-Q156 ; couverture conforme, commit à faire, critère au navigateur à finir).
+**DEB-A9** (même question reposée en boucle quand l'IA range la réponse ailleurs, parcours « vélo ») : **A8 livré**
+(DEB-Q160 : réponse de l'agent proposée pour la rubrique questionnée restée vide), à appliquer après le commit d'E4.
+**DEB-A10** (prêt d'un vélo non signalé hors périmètre) : chantier « catégorie de la demande » (DEB-Q161 ; pistes :
+plan-v2 §5). 879 MESURÉS à `da22b23`, **896 ESTIMÉS** après A8 (Domain 329, Application 113) ; couverture 2519/2519,
+991/991 ; Vitest 363 mesurés (13 fichiers).
+**Prochaine action** : commiter E4 ; appliquer A8 (ligne conditionnée au commit d'E4), critère d'A8 au navigateur avec
+gemma ; finir le critère d'E4 ; **clore la session** (publier, sauvegarder) ; ensuite sonde Negotiate et **E5**, puis
+**E3** (ménage, DEB-Q148), puis le chantier « catégorie de la demande » (DEB-Q139, DEB-Q161).
 **Ouverture de la session suivante** (site arrêté : il verrouille les DLL de `bin\Debug`) :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
     # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » (plan-v2.md ajouté
     # par E1) ; joindre toutes les pièces et donner leur compte.
 
-**Décisions récentes** : DEB-Q143 à DEB-Q159 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A8
-corrigée par E1c.
+**Décisions récentes** : DEB-Q143 à DEB-Q161 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A9
+(corrigée par A8, à vérifier) ; DEB-A10 (V2, catégorie de la demande).
 **Questions ouvertes** : DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
 
 ## §0. Protocole (propre au projet)
@@ -49,7 +47,7 @@ corrigée par E1c.
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque ; versions exactes (`.npmrc`) |
 | Données | fictives, jamais réelles ; base SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` (`appsettings.Localhost.json`) ; serveurs `appsettings.{Staging,Production}.json` (`D:\Donnees\Demonstrateur-data[-staging]`, à confirmer) ; variable `Fiches__Base` prioritaire ; rien dans `appsettings.json` |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, branche `main` ; publication par le développeur seul (`Publier-Branche -Confirmer`, Git Credential Manager) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q159, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF50 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E5) ; « N » écarté (Helpdesk N1) |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q161, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (A8), DEB-A10 (ouverte, V2), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF50 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E5 ; A8 reprend le chantier A) ; « N » écarté (Helpdesk N1) |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -81,7 +79,7 @@ de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la cl�
 | F — front | F1, F1b, F1c, F2, F2c, F3, F3b | clos le 21/11/2026 : F1 (`bfaaf97`), F2 (`ba3aafd`), F3 (`ce06fe6`) ; `TestsFront` attendu d'OT2 |
 | Hygiène | HY1, HY1b, HY2, HY3 | clos le 21/11/2026 : HY1 (`d307a91`), HY2 (`9b21bdb`), HY3 (`fcdb37a`) |
 | L — cycle de vie | L1, L1b, L2, L2b | clos le 21/11/2026 : L1 (`b275507`), L2 (`ec192e6`) |
-| A — IA réelle | A1 à A7 (A7 relivré en A7a à A7c), A6, A6b | clos le 22/11/2026 : Albert API (DEB-Q83), A7a (`868f549`), A6 (`3b81591`) |
+| A — IA réelle | A1 à A7 (A7 relivré en A7a à A7c), A6, A6b ; A8 (V2) | clos le 22/11/2026 : Albert API (DEB-Q83), A7a (`868f549`), A6 (`3b81591`) ; repris en V2 pour DEB-A9 : A8 livré (DEB-Q160) |
 | S — saisie vocale | S1, S1b | clos le 23/11/2026 : S1 (`e19ad55`), S1b (`390922e`) |
 | R — recette | R1, R1b | clos le 28/11/2026 : R1 (`892e27e`), recette conforme ; R1b (`5d21418`) ; **V1 close** (C5) |
 | E — ergonomie et démonstration (V2) | E1, E2, E3 | ouvert le 28/11/2026 (DEB-Q149) : E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 (`da22b23`) atteint ; E4 livré, à appliquer ; puis E5 (barre, thème, utilisateur Windows), E3 ménage (plan-v2 §3) |
@@ -92,7 +90,7 @@ Dernière mesure (S1, poste, 23/11/2026, `Compter-Tests`, 0 échec ; confirmée 
 
 ## §2. Points ouverts
 
-1. E4 : appliquer, `npm test`, critère au navigateur (plan-v2 §3.1, E4) ; puis sonde Negotiate et E5, puis E3 (plan-v2 §3.1) ; puis chantier « catégorie de la
+1. E4 : commiter, critère au navigateur ; A8 : appliquer, critère (plan-v2 §3.1) ; puis sonde Negotiate et E5, puis E3 ; puis chantier « catégorie de la
    demande » (DEB-Q139) : lettre et critère fixés à son ouverture. Sauvegarde : dossier `C:\Dev\Sauvegardes` encore
    « provisoire » au journal ; dossier définitif à fixer côté harnais.
 2. E3 (ménage) supprime aussi les fiches de la recette R1 (EB-2026-0020, EB-2026-0021) ; leurs résultats restent à
@@ -189,7 +187,9 @@ ExpressionBesoin/
 ## §6. Reliquat, hygiène, leçons
 
 Anomalies : DEB-A7 ouverte, V2 (dictée au milieu d'une phrase : majuscule et point final de Whisper, mot court perdu ;
-DEB-Q135, DEB-Q141) ; DEB-A8 (sélecteur d'agent hors de la barre en petit
+DEB-Q135, DEB-Q141) ; DEB-A9 (question reposée en boucle, l'IA rangeant la réponse dans une autre rubrique) corrigée
+par A8 (DEB-Q160) ; DEB-A10 ouverte (« prêt d'un vélo 2.0 » accepté comme demande de matériel ; DEB-Q161 : chantier
+« catégorie de la demande », pistes plan-v2 §5) ; DEB-A8 (sélecteur d'agent hors de la barre en petit
 écran) corrigée par E1c (DEB-Q151) ; DEB-A1 à DEB-A6 closes (DEB-A6 par la recette du 28/11/2026) : historique.
 **Évolutions V2** (DEB-D4 ; chantier E puis « catégorie de la demande » décidés, DEB-Q139, DEB-Q149) : maquettes
 (E2) et ménage (E3) ; catégorie de la demande et rubriques obligatoires selon la catégorie, qualification
@@ -201,15 +201,12 @@ s'ajoute ici.
 
 ## §7. Prochaine session
 
-Acquis : V1 close le 28/11/2026 (recette conforme, C5) ; 879 mesurés, couverture 100 / 100, Vitest 313 ; E1 atteint
-(E1 à E1f, dernier `38b0805`) ; E2 livré : `tsc -b`, Vitest 356 (12 fichiers), couverture du front 100 % et `vite build`
-(un fichier par maquette) verts sur une réplique de ClientApp ; mutations MF39 à MF47 toutes détectées ; parcours joué
-par Chrome sans affichage (API simulée, 1400 × 860 et 390 × 780), 13 contrôles sur 13 : maquette 1 au DOM identique à
-celui d'E1f, changement à chaud avec message et brouillon gardés, choix mémorisé, écrans 1 et 2, bascule après le tour
-qui finit le questionnement, bandeau, fiche Soumise rouverte sur l'écran 2. Audit honnête : chez l'assistant, ni SDK
-.NET ni NuGet (`_Layout.cshtml` et `PointsFichesTests` non compilés) ; `Appliquer-Lot` et `Lancer-Couverture`
-tranchent ; IA réelle, dictée, Firefox du poste et parcours de la recette R1 ne se jugent qu'au navigateur du poste.
-E2 atteint au navigateur (`da22b23`, 356 Vitest mesurés) ; E4 livré : Vitest 363 (13 fichiers), couverture du front
-100 %, mutations MF48 à MF50 détectées ; contrôle Chrome (focus après la réponse, alerte visible en haut et en bas de la
-fiche sans masquer « Décider », fermée par sa croix ; grand et petit écran) : 10 sur 10 avec E4, 4 sur 10 avec E2.
-Plan ordonné : appliquer E4, critère au navigateur ; clore la session ; puis sonde Negotiate, E5, E3. Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.
+Acquis : V1 close (C5) ; E1 et E2 atteints au navigateur (`38b0805`, `da22b23`) ; E4 appliqué (Vitest 363 mesurés,
+couverture conforme ; commit et critère au navigateur à finir). A8 livré, contrôlé chez l'assistant par relecture
+seulement : ni SDK .NET ni NuGet ici, la compilation et les tests du poste tranchent ; attendus écrits à la main
+(message composé, propositions) ; les tests existants ne changent pas (historiques sans question de l'application ;
+l'IA scénarisée propose toujours pour la rubrique de la relance). Mutations non jouées (copie jetable du poste,
+DEB-Q20, si le développeur le demande). Audit honnête : le comportement de gemma ne se juge qu'au navigateur. Plan
+ordonné : commiter E4 ; appliquer A8 ; critère d'A8 (parcours « vélo » rejoué, aucune question reposée deux fois de
+suite) ; critère d'E4 ; clore la session ; puis sonde Negotiate, E5, E3. Pièces : celles d'`Ouvrir-Session` (9), avec
+leur compte.

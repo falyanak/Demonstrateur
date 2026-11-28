@@ -1065,3 +1065,23 @@
   mutations MF48 (refus d'un envoi sans focus), MF49 (focus après tout refus), MF50 (alerte jamais fermée) : 3
   détectées ; contrôle Chrome, grand et petit écran : 10 sur 10 avec E4, 4 sur 10 avec E2 (focus, alerte en bas, bouton
   de fermeture). Non vérifié : `Appliquer-Lot`, Firefox du poste, lecteur d'écran.
+
+## 28/11/2026 — E4 appliqué ; DEB-A9, DEB-A10 ; DEB-Q160, DEB-Q161 ; lot A8
+
+- E4 : `Appliquer-Lot E4` vert (8 fichiers, 879 tests) ; première mesure de couverture en échec (MSB3027 : site et
+  Visual Studio verrouillaient les DLL de `bin\Debug`), commit retenu par la ligne enchaînée ; `Lancer-Couverture`
+  relancé : conforme (2519/2519, 991/991) ; `npm test` : 13 fichiers, 363. Commit à faire avant A8.
+- Constat du développeur au navigateur (gemma) : « l'ascenseur est en panne » refusé à juste titre ; « demande prêt
+  d'un vélo 2.0 » accepté comme demande de matériel (DEB-A10) ; à « Résultat recherché », les réponses « du temps de
+  transport gagné », « gagner du temps » (deux fois) rangées par l'IA dans « Bénéfices attendus », la même question
+  reposée à chaque tour (DEB-A9). Cause relevée dans le code : `Dialogue.ProchaineRubrique` reprend la première rubrique
+  obligatoire vide et sans proposition ; la rubrique questionnée restait vide.
+- DEB-Q160 (« recommandations ok ») : A8 maintenant ; DEB-Q161 : DEB-A10 au chantier « catégorie de la demande ».
+  Question du développeur (l'IA peut-elle ne pas se tromper sans liste exhaustive des services ?) : réponse en quatre
+  leviers, versée au plan-v2 §5 ; l'issue « incertain » retenue a priori.
+- A8 (Domaine, Application, tests, documents) : `Dialogue.ReponseALaQuestion` et `JustificationReponse` ;
+  `DecisionsFiches.ConclureTour` (seconde fusion) et `DecisionsFiches.Questionnee` ; tests
+  `ReponseALaQuestionTests` (10, Domaine) et `BoucleQuestionTests` (7, Application) ; plan-v2 v2.8 (A8, DEB-Q160,
+  DEB-Q161, §5) ; prompt. Vérifié chez l'assistant : relecture seulement (aucun SDK .NET) ; tests existants passés en
+  revue (aucun historique portant une question de l'application, sauf `PointsFichesTests`, où la rubrique questionnée
+  est saisie entre deux tours : sans effet). Non vérifié : compilation, tests, couverture, mutations, gemma.
