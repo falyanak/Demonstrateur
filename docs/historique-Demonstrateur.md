@@ -1000,3 +1000,17 @@
   bandeau fixe), CONFORME avec E1d à 1400 × 860 et 390 × 780 ; défilement conforme ; contrôle de rendu d'E1 conforme en
   grand écran, en petit écran la zone de message n'est plus à l'écran en bas de la fiche, comme le veut DEB-Q152. Non
   vérifié : Firefox et Edge du poste, `Appliquer-Lot`.
+
+## 28/11/2026 — critère d'E1d tenu ; DEB-Q153 ; lot E1e
+
+- E1d (`c5c25b8`) : appliqué et commité ; publié (`origin/main` sur `c5c25b8`) ; `Sauvegarder-Depots` : Demonstrateur
+  sur `c5c25b8e46a0`, verdict ok ; `npm test` : 10 fichiers, 313 tests, 0 échec ; au navigateur (développeur) : « tout
+  est conforme » : affichage, défilement de l'accueil, fiche en grand et petit écran. Critère d'E1d tenu.
+- DEB-Q153 (demande du développeur) : distinguer les deux zones de la page Dialogue par la couleur de fond, sans
+  contraste violent.
+- E1e (front seul, documents) : `main.scss` (`$zone-dialogue-fond: tint-color($primary, 92%)`, soit `#ecf3ff`, sur
+  `.dialogue-colonne`, avec marges internes verticales et coins arrondis ; `.dialogue-ia` passe de `--bs-tertiary-bg`
+  à `--bs-body-bg`) ; plan-v2 v2.4 ; prompt. Vérifié chez l'assistant : `tsc -b`, Vitest 313, `vite build` ; contrôle
+  de rendu (fond calculé de la colonne et de la bulle de l'assistant, captures à 1400 × 860 et 390 × 780) : ÉCHEC sur
+  E1d (colonne transparente, bulle `#f8f9fa`), CONFORME avec E1e (colonne `#ecf3ff`, bulle blanche, fiche blanche).
+  Non vérifié : Firefox et Edge du poste, `Appliquer-Lot`.
