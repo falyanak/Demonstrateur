@@ -21,8 +21,9 @@
     <div id="maplayout" data-url-home-link="@Url.Content("~/")"></div>
     @* Barre d'application hors de la zone qui défile (E1b, DEB-Q150 ; E1c, DEB-Q151) : seul <main> défile, son ascenseur
        commence sous la barre ; hauteur de la barre exposée par main.ts. Trois zones (E5, DEB-Q158) : titre ; choix de
-       démonstration (maquette, agent) ; utilisateur Windows ; en petit écran, les zones passent à la ligne. *@
-    <header class="navbar navbar-expand bg-body-tertiary border-bottom barre-app">
+       démonstration (maquette, agent) ; utilisateur Windows ; en petit écran, les zones passent à la ligne. Fond coloré
+       (E6c, DEB-Q176) : couleurs de la barre dans main.scss (.barre-app). *@
+    <header class="navbar navbar-expand barre-app">
         <nav class="container-fluid barre-zones">
             <div class="barre-zone-titre">
                 <a class="navbar-brand" asp-controller="Home" asp-action="Index">Expression de besoin</a>
@@ -45,7 +46,7 @@
                 @* Bascule du thème (E6, DEB-Q170 ; E6b, DEB-Q173) : le libellé montre le thème proposé, choisi par main.scss
                    selon data-bs-theme (déjà posé par le head : ni script, ni éclair) ; le libellé caché est hors de l'arbre
                    d'accessibilité (display: none), le nom accessible est le texte visible ; activée par main.ts. *@
-                <button type="button" id="theme-bascule" class="btn btn-sm btn-outline-secondary text-nowrap" disabled>
+                <button type="button" id="theme-bascule" class="btn btn-sm btn-outline-light text-nowrap" disabled>
                     <span class="bascule-vers-sombre"><span aria-hidden="true">☾</span> Thème sombre</span>
                     <span class="bascule-vers-clair"><span aria-hidden="true">☀</span> Thème clair</span>
                 </button>

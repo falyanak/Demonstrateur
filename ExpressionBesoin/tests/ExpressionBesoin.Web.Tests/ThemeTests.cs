@@ -4,7 +4,8 @@ namespace ExpressionBesoin.Web.Tests;
 /// Thème clair / sombre dans la page rendue (lot E6, DEB-Q157, DEB-Q169, DEB-Q170 ; E6b, DEB-Q173) : le script qui pose
 /// le thème est dans le <c>head</c>, avant le corps (aucun éclair de l'autre thème) ; la bascule est dans la zone droite
 /// de la barre, avant l'utilisateur, désactivée jusqu'au montage du front ; elle porte les deux libellés (thème proposé,
-/// choisi par la feuille de styles), sans <c>aria-pressed</c>. La règle du script est vérifiée par Vitest
+/// choisi par la feuille de styles), sans <c>aria-pressed</c> ; bouton à contour clair sur la barre colorée (E6c,
+/// DEB-Q176), sans le fond ni la bordure d'origine de la barre. La règle du script est vérifiée par Vitest
 /// (<c>themeInitial.test.ts</c>) ; ici, sa présence dans le HTML servi, sur une page authentifiée et sur la page d'erreur.
 /// </summary>
 public sealed class ThemeTests(UsineWeb usine, UsineAnonyme anonyme) : IClassFixture<UsineWeb>, IClassFixture<UsineAnonyme>
@@ -27,7 +28,7 @@ public sealed class ThemeTests(UsineWeb usine, UsineAnonyme anonyme) : IClassFix
         var utilisateur = html.IndexOf("id=\"utilisateur-courant\"", StringComparison.Ordinal);
         Assert.True(droite >= 0 && droite < bascule && bascule < utilisateur,
             $"ordre attendu : zone droite, bascule, utilisateur (positions {droite}, {bascule}, {utilisateur}).");
-        Assert.Contains("class=\"btn btn-sm btn-outline-secondary text-nowrap\" disabled>", html);
+        Assert.Contains("class=\"btn btn-sm btn-outline-light text-nowrap\" disabled>", html);
         var versSombre = html.IndexOf("<span class=\"bascule-vers-sombre\">", StringComparison.Ordinal);
         var versClair = html.IndexOf("<span class=\"bascule-vers-clair\">", StringComparison.Ordinal);
         Assert.True(bascule < versSombre && versSombre < versClair && versClair < utilisateur,
@@ -35,6 +36,7 @@ public sealed class ThemeTests(UsineWeb usine, UsineAnonyme anonyme) : IClassFix
         Assert.Contains("Thème sombre</span>", html);
         Assert.Contains("Thème clair</span>", html);
         Assert.DoesNotContain("aria-pressed", html);
+        Assert.Contains("<header class=\"navbar navbar-expand barre-app\">", html);
     }
 
     [Fact]

@@ -14,6 +14,9 @@ $form-check-input-border: var(--bs-border-width) solid var(--bordure-champ);
 [data-bs-theme=light] {
   --bordure-champ: #{$gray-600};
   --contour-focus: #{$blue-600};
+  // Fond de la barre d'application (E6c, DEB-Q176) : le même dans les deux thèmes (repère de l'application). Une seule
+  // variable à retoucher ; contrastes du contenu de la barre mesurés par tests/contrastes.test.ts.
+  --barre-fond: #{$blue-600};
 }
 
 [data-bs-theme=dark] {
@@ -29,8 +32,8 @@ $form-check-input-border: var(--bs-border-width) solid var(--bordure-champ);
 }
 
 // Boutons à contour (E6, mesure de DEB-Q171) : leur texte reste à la couleur pleine de Bootstrap, sous 4,5:1 en thème
-// sombre (environ 3,4:1 sur #212529) et, en clair, sur les fonds teintés (environ 3,8:1 à 4,45:1 sur la barre et la
-// colonne Dialogue) ; il y prend la couleur d'emphase du thème. Ailleurs, en clair, rien ne change.
+// sombre (environ 3,4:1 sur #212529) et, en clair, sur la colonne Dialogue (environ 3,8:1 à 3,95:1) ; il y prend la
+// couleur d'emphase du thème. Ailleurs, en clair, rien ne change. La barre, colorée (E6c), a ses propres couleurs.
 @mixin boutons-contour-emphase {
   @each $couleur in primary, secondary, success, danger {
     .btn-outline-#{$couleur} {
@@ -41,7 +44,6 @@ $form-check-input-border: var(--bs-border-width) solid var(--bordure-champ);
 }
 
 [data-bs-theme=dark],
-.barre-app,
 .dialogue-colonne {
   @include boutons-contour-emphase;
 }
@@ -53,15 +55,15 @@ $form-check-input-border: var(--bs-border-width) solid var(--bordure-champ);
 
 // RGAA 3.2 (E6b, DEB-Q174) : un bouton désactivé reste LISIBLE dans les deux thèmes. Bootstrap le rend à 65 % d'opacité
 // (environ 2,7:1 à 3,6:1) ; ici, opacité pleine, texte secondaire du thème (≥ 4,5:1 sur la page, la colonne Dialogue
-// et la barre), fond transparent ; bordure en tirets, sans couleur : inactif reconnaissable sans perdre la lecture.
+// et la barre), fond transparent, sans couleur : inactif reconnaissable sans perdre la lecture. Bordure pleine à la
+// couleur des champs (E6c, DEB-Q175 : ≥ 3:1, le bouton reste repérable), au lieu des tirets clairs d'E6b (1,3:1).
 .btn:disabled,
 .btn.disabled,
 fieldset:disabled .btn {
   --bs-btn-disabled-color: var(--bs-secondary-color);
   --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-border-color: var(--bs-border-color);
+  --bs-btn-disabled-border-color: var(--bordure-champ);
   --bs-btn-disabled-opacity: 1;
-  border-style: dashed;
 }
 
 // Bascule du thème (E6b, DEB-Q173) : libellé du thème proposé, selon data-bs-theme (posé par le head avant l'affichage).
@@ -103,6 +105,20 @@ fieldset:disabled .btn {
 
 .barre-app {
   flex: none;
+}
+
+// Barre d'application colorée (E6c, DEB-Q176) : fond `--barre-fond`, texte blanc ; dans la barre, le texte secondaire
+// (libellés, bouton désactivé), la bordure des champs et le contour du focus passent au blanc, pour rester ≥ 4,5:1 et
+// ≥ 3:1 sur ce fond (le bleu du focus d'origine s'y confondrait). Mêmes règles dans les deux thèmes.
+.barre-app {
+  --barre-texte: #fff;
+  --bs-secondary-color: rgba(255, 255, 255, 0.85);
+  --bordure-champ: rgba(255, 255, 255, 0.85);
+  --contour-focus: #fff;
+  --bs-navbar-brand-color: var(--barre-texte);
+  --bs-navbar-brand-hover-color: var(--barre-texte);
+  color: var(--barre-texte);
+  background-color: var(--barre-fond);
 }
 
 // La barre passe à la ligne quand la place manque (DEB-A8 : le sélecteur d'agent débordait à droite en petit écran,

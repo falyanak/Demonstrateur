@@ -4,7 +4,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 // Contrastes mesurés (E6, DEB-Q171, RGAA 3.2 et 3.3) : main.scss compilé par le Sass du projet, valeurs RÉELLES des
 // variables de Bootstrap et du projet dans les deux thèmes (aucune couleur recopiée) ; rapport de contraste WCAG 2
 // (luminance relative) sur les paires effectivement affichées : texte ≥ 4,5:1 (RGAA 3.2), bordure de champ et focus
-// ≥ 3:1 (RGAA 3.3). E6b (DEB-Q174) : boutons désactivés compris, lisibles eux aussi.
+// ≥ 3:1 (RGAA 3.3). E6b (DEB-Q174) : boutons désactivés compris, lisibles eux aussi. E6c (DEB-Q175, DEB-Q176) : bordure
+// des boutons désactivés ≥ 3:1 ; barre d'application colorée, mesurée avec ses propres variables.
 
 type Rvb = readonly [number, number, number];
 interface Couleur {
@@ -120,12 +121,12 @@ beforeAll(() => {
 });
 
 /** Valeur d'une propriété, `var(--x)` résolu dans le thème (une indirection après l'autre). */
-function resoudre(theme: NomTheme, valeur: string): string {
+function resoudre(theme: NomTheme, valeur: string, portee: ReadonlyMap<string, string> = variables[theme]): string {
   let v = valeur;
   for (let i = 0; i < 5; i++) {
     const ref = /^var\((--[a-z0-9-]+)\)$/.exec(v);
     if (ref === null) return v;
-    const suivante = variables[theme].get(ref[1] ?? "");
+    const suivante = portee.get(ref[1] ?? "");
     if (suivante === undefined) throw new Error(`variable inconnue dans le thème ${theme} : ${ref[1]}`);
     v = suivante;
   }
@@ -161,7 +162,6 @@ const THEMES: readonly NomTheme[] = ["clair", "sombre"];
 const FONDS = [
   ["page", "--bs-body-bg"],
   ["colonne Dialogue", "--bs-secondary-bg"],
-  ["barre", "--bs-tertiary-bg"],
 ] as const;
 const TEXTE = 4.5;
 const COMPOSANT = 3;
@@ -194,7 +194,7 @@ describe.each(THEMES)("thème %s", (theme) => {
   );
   it.each(boutons)("bouton à contour %s sur le fond %s ≥ 4,5:1", (couleur, nom, fond) => {
     const bouton = `.btn-outline-${couleur}`;
-    const contexte = nom === "colonne Dialogue" ? `.dialogue-colonne ${bouton}` : nom === "barre" ? `.barre-app ${bouton}` : null;
+    const contexte = nom === "colonne Dialogue" ? `.dialogue-colonne ${bouton}` : null;
     const selecteurs = [...(theme === "sombre" ? [`[data-bs-theme=dark] ${bouton}`] : []), ...(contexte === null ? [] : [contexte]), bouton];
     expect(contraste(theme, texteBouton(selecteurs), opaque(theme, fond))).toBeGreaterThanOrEqual(TEXTE);
   });
@@ -206,11 +206,42 @@ describe.each(THEMES)("thème %s", (theme) => {
     expect(contraste(theme, valeur, opaque(theme, "--bs-body-bg"))).toBeGreaterThanOrEqual(TEXTE);
   });
 
-  it.each(FONDS)("bouton désactivé (toute couleur) sur le fond %s : opacité pleine, fond transparent, texte ≥ 4,5:1", (_nom, fond) => {
+  it.each(FONDS)("bouton désactivé (toute couleur) sur le fond %s : opacité pleine, fond transparent, texte ≥ 4,5:1, bordure ≥ 3:1", (_nom, fond) => {
     const desactive = regle(tous, ".btn:disabled");
     expect(desactive.get("--bs-btn-disabled-opacity")).toBe("1");
     expect(desactive.get("--bs-btn-disabled-bg")).toBe("transparent");
     expect(contraste(theme, desactive.get("--bs-btn-disabled-color") ?? "", opaque(theme, fond))).toBeGreaterThanOrEqual(TEXTE);
+    expect(contraste(theme, desactive.get("--bs-btn-disabled-border-color") ?? "", opaque(theme, fond))).toBeGreaterThanOrEqual(COMPOSANT);
+  });
+
+  describe("barre d'application colorée (E6c, DEB-Q176)", () => {
+    /** Variables vues dans la barre : celles du thème, redéfinies par `.barre-app`. */
+    const dansBarre = () => new Map([...variables[theme], ...regle(tous, ".barre-app")]);
+    const fondBarre = () => {
+      const fond = lireCouleur(resoudre(theme, regle(tous, ".barre-app").get("background-color") ?? "", dansBarre()));
+      expect(fond.alpha).toBe(1);
+      return fond.rvb;
+    };
+    const dans = (valeur: string) => rapport(surFond(lireCouleur(resoudre(theme, valeur, dansBarre())), fondBarre()), fondBarre());
+
+    it("titre et nom (texte de la barre), libellés (texte secondaire) ≥ 4,5:1", () => {
+      expect(regle(tous, ".barre-app").get("color")).toBe("var(--barre-texte)");
+      expect(dans("var(--barre-texte)")).toBeGreaterThanOrEqual(TEXTE);
+      expect(dans("var(--bs-secondary-color)")).toBeGreaterThanOrEqual(TEXTE);
+    });
+
+    it("bascule du thème (bouton à contour clair) ≥ 4,5:1 ; désactivée : texte ≥ 4,5:1, bordure ≥ 3:1", () => {
+      expect(dans(regle(tous, ".btn-outline-light").get("--bs-btn-color") ?? "")).toBeGreaterThanOrEqual(TEXTE);
+      const desactive = regle(tous, ".btn:disabled");
+      expect(dans(desactive.get("--bs-btn-disabled-color") ?? "")).toBeGreaterThanOrEqual(TEXTE);
+      expect(dans(desactive.get("--bs-btn-disabled-border-color") ?? "")).toBeGreaterThanOrEqual(COMPOSANT);
+    });
+
+    it("contour du focus ≥ 3:1 ; listes Maquette et Agent repérables (fond ou bordure) ≥ 3:1", () => {
+      expect(dans("var(--contour-focus)")).toBeGreaterThanOrEqual(COMPOSANT);
+      const liste = Math.max(dans("var(--bordure-champ)"), rapport(opaque(theme, "--bs-body-bg"), fondBarre()));
+      expect(liste).toBeGreaterThanOrEqual(COMPOSANT);
+    });
   });
 
   it.each(["secondary", "info", "success", "warning", "danger", "light"])("badge text-bg-%s ≥ 4,5:1", (couleur) => {
@@ -230,6 +261,11 @@ describe("bascule du thème : libellé du thème proposé (E6b, DEB-Q173)", () =
 });
 
 describe("témoins : la mesure prend en défaut les couleurs d'origine de Bootstrap", () => {
+  it("contour du focus du thème (bleu) sous 3:1 sur la barre colorée : la barre doit le redéfinir", () => {
+    const barre = lireCouleur(resoudre("clair", regle(tous, ".barre-app").get("background-color") ?? "")).rvb;
+    expect(contraste("clair", "var(--contour-focus)", barre)).toBeLessThan(COMPOSANT);
+  });
+
   it("bouton plein désactivé d'origine (opacité 0,65) sous 4,5:1 sur la page claire", () => {
     const opacite = Number(regle(tous, ".btn").get("--bs-btn-disabled-opacity"));
     const primaire = regle(tous, ".btn-primary");

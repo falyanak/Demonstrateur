@@ -1208,3 +1208,23 @@
 - Vérifié chez l'assistant (réplique de `ClientApp`) : `tsc -b` sans erreur, Vitest 471 sur 471, `vite build` ;
   mutations prises en défaut : opacité des boutons désactivés remise à 0,65 (6 échecs), libellé « Thème clair » jamais
   affiché en sombre (1 échec). Non vérifié : compilation C#, `ThemeTests`, couverture, rendu au navigateur.
+
+## 28/11/2026 — E6b appliqué ; critère d'E6 confirmé ; DEB-Q175, DEB-Q176 ; lot E6c
+
+- E6b (`3043f78`) : 10 fichiers, 924 tests, 0 échec ; couverture 2551/2551, 1023/1023 ; `npm test` : 471 sur 471, égal
+  à la réplique. Captures (Edge, clair et sombre, fiche `Validée`) : bascule « Thème clair » en sombre, libellés des
+  boutons désactivés lisibles.
+- Développeur : « confirmation ok » (critère d'E6 : premier affichage au thème du système sans éclair, choix mémorisé,
+  focus clavier visible). Constats : « en clair, le bord des boutons est peu lisible » (tirets à `--bs-border-color`,
+  1,3:1) : DEB-Q175 ; « les contrastes de couleur ne sont pas très esthétiques […] utilise une couleur de fond pour la
+  barre d'application » : DEB-Q176.
+- Lot E6c (styles, layout, tests, documents) : `--barre-fond` (`$blue-600`, #0a58ca, deux thèmes) ; `.barre-app` : texte
+  blanc, `--bs-secondary-color`, `--bordure-champ` en blanc à 85 %, `--contour-focus` blanc ; classes `bg-body-tertiary`
+  et `border-bottom` retirées de la barre ; bascule en `btn-outline-light` ; boutons à contour de la barre retirés de la
+  règle d'emphase ; `.btn:disabled` : bordure `--bordure-champ`, pleine. `contrastes.test.ts` : la barre mesurée avec ses
+  propres variables (texte 6,4:1, libellés et désactivé 5,1:1, bascule, focus, listes), bordure des désactivés sur la
+  page et la colonne Dialogue, témoin du focus bleu sur la barre ; `ThemeTests` : classe de la bascule et de la barre.
+  Plan-v2 v2.15, prompt.
+- Vérifié chez l'assistant (réplique de `ClientApp`) : `tsc -b`, Vitest 464 sur 464, `vite build` ; mutations prises en
+  défaut : focus de la barre non redéfini (2 échecs), barre en `$blue-300` (6), bordure des désactivés d'E6b (5), texte
+  secondaire de la barre non redéfini (4). Non vérifié : compilation C#, `ThemeTests`, couverture, rendu au navigateur.
