@@ -1085,3 +1085,17 @@
   DEB-Q161, §5) ; prompt. Vérifié chez l'assistant : relecture seulement (aucun SDK .NET) ; tests existants passés en
   revue (aucun historique portant une question de l'application, sauf `PointsFichesTests`, où la rubrique questionnée
   est saisie entre deux tours : sans effet). Non vérifié : compilation, tests, couverture, mutations, gemma.
+
+## 28/11/2026 — E4 et A8 commités ; A8 atteint ; DEB-A11 ; lot A8c
+
+- E4 commité (`2f75f7d`, couverture conforme) ; alerte jugée bonne au navigateur ; focus à confirmer.
+- A8 (`1116342`) : `Appliquer-Lot A8` vert, 896 tests (Domain 329, Application 113), couverture 2537/2537, 1007/1007,
+  commité ; au navigateur : « pas de questions répétées ». **A8 atteint**, DEB-A9 close.
+- Constat (gemma) : « je demande un prêt d'un vélo 2.0 » cette fois refusé (jugement variable d'un essai à l'autre,
+  DEB-A10) ; « je souhaite obtenir un prêt d'un disque dur » : l'application demande l'intitulé (DEB-A11 : gemma n'a
+  proposé que l'application). DEB-Q162, DEB-Q163 : « recommandations ok ».
+- A8c (Domaine, Application, tests, documents) : `Dialogue.IntituleDeLaDemande`, `LongueurMaxIntitule`,
+  `JustificationIntitule` ; `DecisionsFiches.ConclureTour` (troisième fusion) et `DecisionsFiches.PremierMessage` ;
+  tests `IntituleDeLaDemandeTests` (11) et `PremierTourTests` (5) ; `DecisionsFichesTests` : deux tests (A5, A7) sur une
+  première demande de deux lignes (`PrepareRecit`), intention gardée ; plan-v2 v2.9 ; prompt. Vérifié chez l'assistant :
+  relecture seulement. Non vérifié : compilation, tests, couverture, gemma.

@@ -38,6 +38,12 @@ public static class Dialogue
     /// <summary>Justification de la réponse de l'agent proposée pour la rubrique questionnée (lot A8, DEB-Q160).</summary>
     public const string JustificationReponse = "Réponse de l'agent à la question posée.";
 
+    /// <summary>Longueur maximale d'une première demande reprise comme intitulé, blancs de bord retirés (lot A8c, DEB-Q162).</summary>
+    public const int LongueurMaxIntitule = 100;
+
+    /// <summary>Justification de l'intitulé repris de la première demande (lot A8c, DEB-Q162).</summary>
+    public const string JustificationIntitule = "Reprend la demande de l'agent.";
+
     /// <summary>
     /// Rubrique à questionner ensuite : la première, dans l'ordre de questionnement, qui est vide et sans proposition
     /// en attente ; <c>null</c> quand il n'y a plus de question à poser.
@@ -174,6 +180,29 @@ public static class Dialogue
         var champ = fiche.ChampDe(rubrique);
         return champ.Origine == Origine.Vide && champ.PropositionEnAttente is null
             ? ListeImmuable<PropositionRubrique>.Vide.Ajouter(new PropositionRubrique(rubrique, new Proposition(texte, JustificationReponse)))
+            : ListeImmuable<PropositionRubrique>.Vide;
+    }
+
+    /// <summary>
+    /// Intitulé tiré de la demande (lot A8c, DEB-A11, DEB-Q162) : au premier message de l'agent, une demande claire et
+    /// courte (« Je souhaite obtenir un prêt d'un disque dur ») donne son intitulé ; si l'IA n'en propose pas et que
+    /// l'intitulé est encore vide et sans proposition APRÈS la fusion, la demande, rognée, lui est proposée avec
+    /// <see cref="JustificationIntitule"/> (comme l'IA scénarisée, DEB-Q41) ; l'agent accepte ou rejette (DEB-Q15), et
+    /// la question de l'intitulé n'est plus posée. Seulement pour une demande d'une ligne de
+    /// <see cref="LongueurMaxIntitule"/> caractères au plus (un récit ferait un mauvais titre : la question reste
+    /// posée) ; jamais hors périmètre ni après le premier message. Pure.
+    /// </summary>
+    public static ListeImmuable<PropositionRubrique> IntituleDeLaDemande(FicheBesoin fiche, bool premierMessage, string message, bool horsPerimetre)
+    {
+        var texte = message.Trim();
+        if (horsPerimetre || !premierMessage || texte.Length == 0 || texte.Length > LongueurMaxIntitule || texte.AsSpan().IndexOfAny('\r', '\n') >= 0)
+        {
+            return ListeImmuable<PropositionRubrique>.Vide;
+        }
+
+        var champ = fiche.ChampDe(Rubrique.Intitule);
+        return champ.Origine == Origine.Vide && champ.PropositionEnAttente is null
+            ? ListeImmuable<PropositionRubrique>.Vide.Ajouter(new PropositionRubrique(Rubrique.Intitule, new Proposition(texte, JustificationIntitule)))
             : ListeImmuable<PropositionRubrique>.Vide;
     }
 

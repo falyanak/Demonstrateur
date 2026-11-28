@@ -75,7 +75,8 @@ internal static class DecisionsFiches
     /// C'est lui qui est enregistré : l'historique montre à l'IA la question réellement posée. Deux échanges à ajouter :
     /// l'agent à <paramref name="debut"/>, l'IA à <paramref name="fin"/>. Après la fusion, la réponse de l'agent est
     /// proposée pour la rubrique questionnée restée vide (lot A8, DEB-A9, <see cref="Dialogue.ReponseALaQuestion"/>) : la
-    /// même question n'est jamais reposée parce que l'IA a rangé la réponse ailleurs.
+    /// même question n'est jamais reposée parce que l'IA a rangé la réponse ailleurs. Au premier message, une demande
+    /// courte est proposée comme intitulé si l'IA n'en propose pas (lot A8c, DEB-A11, <see cref="Dialogue.IntituleDeLaDemande"/>).
     /// </summary>
     public static Resultat<IssueTour> ConclureTour(TourPrepare tour, string texteIA, DateTimeOffset debut, DateTimeOffset fin) =>
         ReponseIA.Lire(texteIA).Bind(reponse =>
@@ -85,6 +86,9 @@ internal static class DecisionsFiches
                 .Bind(fusionnee => Fiche.AppliquerPropositions(
                     fusionnee,
                     Dialogue.ReponseALaQuestion(fusionnee, Questionnee(tour.Contexte.Historique), tour.Contexte.Message, reponse.HorsPerimetre)))
+                .Bind(completee => Fiche.AppliquerPropositions(
+                    completee,
+                    Dialogue.IntituleDeLaDemande(completee, PremierMessage(tour.Contexte.Historique), tour.Contexte.Message, reponse.HorsPerimetre)))
                 .Map(fiche =>
                 {
                     var message = Dialogue.Composer(reponse.Message, reponse.HorsPerimetre, fiche, reponse.Questions);
@@ -152,6 +156,10 @@ internal static class DecisionsFiches
         var dernier = historique.LastOrDefault(echange => echange.Auteur == AuteurEchange.IA);
         return dernier is null ? null : Dialogue.RubriqueQuestionnee(dernier.Texte);
     }
+
+    /// <summary>Vrai tant que l'historique ne porte aucun message de l'agent : le message du tour est sa première demande (lot A8c).</summary>
+    internal static bool PremierMessage(ListeImmuable<Echange> historique) =>
+        !historique.Any(echange => echange.Auteur == AuteurEchange.Agent);
 
     internal static string? ProchaineRubrique(FicheBesoin fiche) =>
         Dialogue.ProchaineRubrique(fiche) is { } rubrique ? Catalogue.Definition(rubrique).Code : null;

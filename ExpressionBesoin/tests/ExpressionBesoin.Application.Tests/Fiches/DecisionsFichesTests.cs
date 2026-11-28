@@ -202,6 +202,13 @@ public sealed class DecisionsFichesTests
 
     private static TourPrepare Prepare() => Valeur(DecisionsFiches.PreparerTour(Brouillon(), Historique(), Id, "Bonjour"));
 
+    /// <summary>
+    /// Première demande sur deux lignes : l'intitulé n'en est pas repris (lot A8c, DEB-Q162), la question de l'intitulé
+    /// reste posée ; garde l'intention des tests de la question choisie après la fusion (A5, A7).
+    /// </summary>
+    private static TourPrepare PrepareRecit() =>
+        Valeur(DecisionsFiches.PreparerTour(Brouillon(), Historique(), Id, "Mon PC ne s'allume plus.\nJ'ai essayé de le rebrancher."));
+
     [Fact]
     public void ConclureTour_refuse_une_reponse_illisible()
     {
@@ -266,7 +273,7 @@ public sealed class DecisionsFichesTests
             }
             """;
 
-        var issue = Valeur(DecisionsFiches.ConclureTour(Prepare(), reponse, Debut, Fin));
+        var issue = Valeur(DecisionsFiches.ConclureTour(PrepareRecit(), reponse, Debut, Fin));
 
         const string attendu =
             "Je comprends une demande d'assistance utilisateur.\n\nIntitulé court : Comment intituleriez-vous votre demande en quelques mots ?";
@@ -294,7 +301,7 @@ public sealed class DecisionsFichesTests
             }
             """;
 
-        var issue = Valeur(DecisionsFiches.ConclureTour(Prepare(), reponse, Debut, Fin));
+        var issue = Valeur(DecisionsFiches.ConclureTour(PrepareRecit(), reponse, Debut, Fin));
 
         const string attendu =
             "Je comprends une demande d'assistance utilisateur : PC qui ne s'allume plus.\n\n"
