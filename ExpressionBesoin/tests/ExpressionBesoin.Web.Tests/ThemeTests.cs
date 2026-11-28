@@ -1,9 +1,10 @@
 namespace ExpressionBesoin.Web.Tests;
 
 /// <summary>
-/// Thème clair / sombre dans la page rendue (lot E6, DEB-Q157, DEB-Q169, DEB-Q170) : le script qui pose le thème est dans
-/// le <c>head</c>, avant le corps (aucun éclair de l'autre thème) ; la bascule est dans la zone droite de la barre, avant
-/// l'utilisateur, désactivée jusqu'au montage du front. La règle du script est vérifiée par Vitest
+/// Thème clair / sombre dans la page rendue (lot E6, DEB-Q157, DEB-Q169, DEB-Q170 ; E6b, DEB-Q173) : le script qui pose
+/// le thème est dans le <c>head</c>, avant le corps (aucun éclair de l'autre thème) ; la bascule est dans la zone droite
+/// de la barre, avant l'utilisateur, désactivée jusqu'au montage du front ; elle porte les deux libellés (thème proposé,
+/// choisi par la feuille de styles), sans <c>aria-pressed</c>. La règle du script est vérifiée par Vitest
 /// (<c>themeInitial.test.ts</c>) ; ici, sa présence dans le HTML servi, sur une page authentifiée et sur la page d'erreur.
 /// </summary>
 public sealed class ThemeTests(UsineWeb usine, UsineAnonyme anonyme) : IClassFixture<UsineWeb>, IClassFixture<UsineAnonyme>
@@ -26,7 +27,14 @@ public sealed class ThemeTests(UsineWeb usine, UsineAnonyme anonyme) : IClassFix
         var utilisateur = html.IndexOf("id=\"utilisateur-courant\"", StringComparison.Ordinal);
         Assert.True(droite >= 0 && droite < bascule && bascule < utilisateur,
             $"ordre attendu : zone droite, bascule, utilisateur (positions {droite}, {bascule}, {utilisateur}).");
-        Assert.Contains("aria-pressed=\"false\" disabled>", html);
+        Assert.Contains("class=\"btn btn-sm btn-outline-secondary text-nowrap\" disabled>", html);
+        var versSombre = html.IndexOf("<span class=\"bascule-vers-sombre\">", StringComparison.Ordinal);
+        var versClair = html.IndexOf("<span class=\"bascule-vers-clair\">", StringComparison.Ordinal);
+        Assert.True(bascule < versSombre && versSombre < versClair && versClair < utilisateur,
+            $"libellés de la bascule hors du bouton (positions {bascule}, {versSombre}, {versClair}, {utilisateur}).");
+        Assert.Contains("Thème sombre</span>", html);
+        Assert.Contains("Thème clair</span>", html);
+        Assert.DoesNotContain("aria-pressed", html);
     }
 
     [Fact]

@@ -1187,3 +1187,24 @@
   `contrastes.test.ts`), contour du focus clair en `$blue-200` (3 échecs), script du layout qui ignore le stockage (3
   échecs de `themeInitial.test.ts`) ; fins de ligne et BOM. Non vérifié : compilation C#, `ThemeTests`, couverture,
   rendu au navigateur.
+
+## 28/11/2026 — E5b et E6 appliqués ; écarts au critère d'E6 ; DEB-Q173, DEB-Q174 ; lot E6b
+
+- E5b (`e032a56`) : 3 documents écrits et relus, commité. E6 (`2de5cdf`, garde « E5b dernier commit » passée) : 11
+  fichiers, 924 tests, 0 échec (Web 196), égal à l'estimation ; couverture 2551/2551, 1023/1023 ; `npm test` : 464 sur
+  464, 16 fichiers, égal à la mesure de la réplique.
+- Critère d'E6 au navigateur (Edge, capture, thème sombre, fiche `Validée`) : deux écarts. « Le libellé ne bascule pas
+  clair / sombre » (DEB-Q170 appliquée : intitulé fixe, état par `aria-pressed`, invisible à l'écran) ; « les couleurs des
+  libellés des boutons ne sont pas lisibles » : boutons désactivés à 65 % d'opacité (environ 3,6:1 pour « Enregistrer »
+  en sombre, 2,6:1 pour « Soumettre » désactivé en clair), cas que la mesure d'E6 ne couvrait pas (le RGAA exempte les
+  composants inactifs). DEB-Q173, DEB-Q174 : « recommandations ok, utilise des contrastes RGAA ». Restent à confirmer au
+  critère d'E6 : premier affichage sans éclair, mémorisation, focus clavier.
+- Lot E6b (front, layout, tests, documents) : bascule à deux libellés (`bascule-vers-sombre`, `bascule-vers-clair`,
+  affichés selon `data-bs-theme` par `main.scss`), `aria-pressed` et `bascule()` retirés (`theme.ts`, `main.ts`,
+  `theme.test.ts`) ; `.btn:disabled` : opacité 1, texte `--bs-secondary-color` (5,8:1 à 7,3:1 sur les trois fonds, deux
+  thèmes), fond transparent, bordure en tirets ; `contrastes.test.ts` : bouton désactivé sur les trois fonds, libellés
+  de la bascule, témoin de l'opacité d'origine ; `ThemeTests` : deux libellés dans le bouton, aucun `aria-pressed`.
+  Plan-v2 v2.14, prompt.
+- Vérifié chez l'assistant (réplique de `ClientApp`) : `tsc -b` sans erreur, Vitest 471 sur 471, `vite build` ;
+  mutations prises en défaut : opacité des boutons désactivés remise à 0,65 (6 échecs), libellé « Thème clair » jamais
+  affiché en sombre (1 échec). Non vérifié : compilation C#, `ThemeTests`, couverture, rendu au navigateur.

@@ -42,9 +42,12 @@
             @* Utilisateur Windows connecté (E5, DEB-Q159, DEB-Q166) : AFFICHAGE SEUL, lu par le serveur (Negotiate) ; absent
                sur une page anonyme (erreur). L'agent fictif reste l'identité de la fiche (DEB-Q6). *@
             <div class="barre-zone-droite d-flex align-items-center gap-2">
-                @* Bascule du thème (E6, DEB-Q170) : état annoncé par aria-pressed, activée par main.ts. *@
-                <button type="button" id="theme-bascule" class="btn btn-sm btn-outline-secondary text-nowrap" aria-pressed="false" disabled>
-                    <span aria-hidden="true">☾</span> Thème sombre
+                @* Bascule du thème (E6, DEB-Q170 ; E6b, DEB-Q173) : le libellé montre le thème proposé, choisi par main.scss
+                   selon data-bs-theme (déjà posé par le head : ni script, ni éclair) ; le libellé caché est hors de l'arbre
+                   d'accessibilité (display: none), le nom accessible est le texte visible ; activée par main.ts. *@
+                <button type="button" id="theme-bascule" class="btn btn-sm btn-outline-secondary text-nowrap" disabled>
+                    <span class="bascule-vers-sombre"><span aria-hidden="true">☾</span> Thème sombre</span>
+                    <span class="bascule-vers-clair"><span aria-hidden="true">☀</span> Thème clair</span>
                 </button>
                 @{ var utilisateur = User.Identity?.Name; }
                 @if (!string.IsNullOrEmpty(utilisateur))

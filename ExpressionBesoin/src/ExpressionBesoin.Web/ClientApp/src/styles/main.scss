@@ -51,6 +51,34 @@ $form-check-input-border: var(--bs-border-width) solid var(--bordure-champ);
   color: var(--bs-danger-text-emphasis) !important;
 }
 
+// RGAA 3.2 (E6b, DEB-Q174) : un bouton désactivé reste LISIBLE dans les deux thèmes. Bootstrap le rend à 65 % d'opacité
+// (environ 2,7:1 à 3,6:1) ; ici, opacité pleine, texte secondaire du thème (≥ 4,5:1 sur la page, la colonne Dialogue
+// et la barre), fond transparent ; bordure en tirets, sans couleur : inactif reconnaissable sans perdre la lecture.
+.btn:disabled,
+.btn.disabled,
+fieldset:disabled .btn {
+  --bs-btn-disabled-color: var(--bs-secondary-color);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--bs-border-color);
+  --bs-btn-disabled-opacity: 1;
+  border-style: dashed;
+}
+
+// Bascule du thème (E6b, DEB-Q173) : libellé du thème proposé, selon data-bs-theme (posé par le head avant l'affichage).
+.bascule-vers-clair {
+  display: none;
+}
+
+[data-bs-theme=dark] {
+  .bascule-vers-sombre {
+    display: none;
+  }
+
+  .bascule-vers-clair {
+    display: inline;
+  }
+}
+
 .en-tete-agent {
   min-width: 14rem;
 }

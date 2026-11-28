@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 // Contrastes mesurés (E6, DEB-Q171, RGAA 3.2 et 3.3) : main.scss compilé par le Sass du projet, valeurs RÉELLES des
 // variables de Bootstrap et du projet dans les deux thèmes (aucune couleur recopiée) ; rapport de contraste WCAG 2
-// (luminance relative) sur les paires effectivement affichées : texte ≥ 4,5:1, bordure de champ et focus ≥ 3:1.
+// (luminance relative) sur les paires effectivement affichées : texte ≥ 4,5:1 (RGAA 3.2), bordure de champ et focus
+// ≥ 3:1 (RGAA 3.3). E6b (DEB-Q174) : boutons désactivés compris, lisibles eux aussi.
 
 type Rvb = readonly [number, number, number];
 interface Couleur {
@@ -205,6 +206,13 @@ describe.each(THEMES)("thème %s", (theme) => {
     expect(contraste(theme, valeur, opaque(theme, "--bs-body-bg"))).toBeGreaterThanOrEqual(TEXTE);
   });
 
+  it.each(FONDS)("bouton désactivé (toute couleur) sur le fond %s : opacité pleine, fond transparent, texte ≥ 4,5:1", (_nom, fond) => {
+    const desactive = regle(tous, ".btn:disabled");
+    expect(desactive.get("--bs-btn-disabled-opacity")).toBe("1");
+    expect(desactive.get("--bs-btn-disabled-bg")).toBe("transparent");
+    expect(contraste(theme, desactive.get("--bs-btn-disabled-color") ?? "", opaque(theme, fond))).toBeGreaterThanOrEqual(TEXTE);
+  });
+
   it.each(["secondary", "info", "success", "warning", "danger", "light"])("badge text-bg-%s ≥ 4,5:1", (couleur) => {
     const texte = regle(tous, `.text-bg-${couleur}`).get("color") ?? "";
     const fond = lireCouleur(`rgb(${variable(theme, `--bs-${couleur}-rgb`)})`).rvb;
@@ -212,7 +220,25 @@ describe.each(THEMES)("thème %s", (theme) => {
   });
 });
 
+describe("bascule du thème : libellé du thème proposé (E6b, DEB-Q173)", () => {
+  it("clair : « Thème sombre » seul affiché ; sombre : « Thème clair » seul affiché", () => {
+    expect(regle(tous, ".bascule-vers-sombre").get("display")).toBeUndefined();
+    expect(regle(tous, ".bascule-vers-clair").get("display")).toBe("none");
+    expect(regle(tous, "[data-bs-theme=dark] .bascule-vers-sombre").get("display")).toBe("none");
+    expect(regle(tous, "[data-bs-theme=dark] .bascule-vers-clair").get("display")).toBe("inline");
+  });
+});
+
 describe("témoins : la mesure prend en défaut les couleurs d'origine de Bootstrap", () => {
+  it("bouton plein désactivé d'origine (opacité 0,65) sous 4,5:1 sur la page claire", () => {
+    const opacite = Number(regle(tous, ".btn").get("--bs-btn-disabled-opacity"));
+    const primaire = regle(tous, ".btn-primary");
+    const page = opaque("clair", "--bs-body-bg");
+    const avecOpacite = (valeur: string) => surFond({ rvb: lireCouleur(resoudre("clair", valeur)).rvb, alpha: opacite }, page);
+    expect(opacite).toBe(0.65);
+    expect(rapport(avecOpacite(primaire.get("--bs-btn-disabled-color") ?? ""), avecOpacite(primaire.get("--bs-btn-disabled-bg") ?? ""))).toBeLessThan(TEXTE);
+  });
+
   it("bordure d'origine des champs (--bs-border-color) sous 3:1 sur la page claire", () => {
     expect(contraste("clair", "var(--bs-border-color)", opaque("clair", "--bs-body-bg"))).toBeLessThan(COMPOSANT);
   });

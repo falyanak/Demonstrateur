@@ -26,11 +26,6 @@ export function basculer(theme: Theme): Theme {
   return theme === "sombre" ? "clair" : "sombre";
 }
 
-/** État annoncé par la bascule « Thème sombre » (`aria-pressed`). Pure. */
-export function bascule(theme: Theme): "true" | "false" {
-  return theme === "sombre" ? "true" : "false";
-}
-
 /** Lecture tolérante du stockage du navigateur : indisponible (navigation privée, politique) → `null`. */
 export function lireTheme(stockage: Pick<Storage, "getItem"> | undefined): string | null {
   try {

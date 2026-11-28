@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attributBootstrap, bascule, basculer, choisirTheme, CLE_THEME, lireTheme, memoriserTheme, REQUETE_SOMBRE } from "../src/core/theme.ts";
+import { attributBootstrap, basculer, choisirTheme, CLE_THEME, lireTheme, memoriserTheme, REQUETE_SOMBRE } from "../src/core/theme.ts";
 
 // Thème clair / sombre (E6, DEB-Q157, DEB-Q170) : règle pure, table de vérité écrite à la main.
 
@@ -20,7 +20,7 @@ describe("choisirTheme", () => {
   });
 });
 
-describe("attribut, bascule, état annoncé", () => {
+describe("attribut et bascule", () => {
   it("attribut data-bs-theme de Bootstrap", () => {
     expect(attributBootstrap("clair")).toBe("light");
     expect(attributBootstrap("sombre")).toBe("dark");
@@ -30,11 +30,6 @@ describe("attribut, bascule, état annoncé", () => {
     expect(basculer("clair")).toBe("sombre");
     expect(basculer("sombre")).toBe("clair");
     expect(basculer(basculer("clair"))).toBe("clair");
-  });
-
-  it("aria-pressed de la bascule « Thème sombre »", () => {
-    expect(bascule("sombre")).toBe("true");
-    expect(bascule("clair")).toBe("false");
   });
 
   it("clé et requête partagées avec le script du <head>", () => {
