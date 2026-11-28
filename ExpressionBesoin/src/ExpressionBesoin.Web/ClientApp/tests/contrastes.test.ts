@@ -1,0 +1,227 @@
+import { compile } from "sass";
+import { beforeAll, describe, expect, it } from "vitest";
+
+// Contrastes mesurés (E6, DEB-Q171, RGAA 3.2 et 3.3) : main.scss compilé par le Sass du projet, valeurs RÉELLES des
+// variables de Bootstrap et du projet dans les deux thèmes (aucune couleur recopiée) ; rapport de contraste WCAG 2
+// (luminance relative) sur les paires effectivement affichées : texte ≥ 4,5:1, bordure de champ et focus ≥ 3:1.
+
+type Rvb = readonly [number, number, number];
+interface Couleur {
+  readonly rvb: Rvb;
+  readonly alpha: number;
+}
+
+// ---- Calcul (pur) --------------------------------------------------------------------------------------------------
+
+function lireCouleur(texte: string): Couleur {
+  const t = texte.trim().toLowerCase();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(t);
+  if (hex !== null) {
+    const h = hex[1] ?? "";
+    const plein = h.length === 3 ? [...h].map((c) => c + c).join("") : h;
+    return { rvb: [0, 2, 4].map((i) => parseInt(plein.slice(i, i + 2), 16)) as unknown as Rvb, alpha: 1 };
+  }
+  // rgb() et rgba(), virgules ou espaces, composantes en nombres ou en pourcentages (forme émise par Sass).
+  const rgba = /^rgba?\(([^)]*)\)$/.exec(t);
+  if (rgba !== null) {
+    const parties = (rgba[1] ?? "").split(/[\s,/]+/).filter((p) => p !== "");
+    const composante = (p: string) => (p.endsWith("%") ? (Number(p.slice(0, -1)) * 255) / 100 : Number(p));
+    const alpha = (p: string | undefined) => (p === undefined ? 1 : p.endsWith("%") ? Number(p.slice(0, -1)) / 100 : Number(p));
+    const [r, v, b, a] = parties;
+    const rvb = [r, v, b].map((p) => composante(p ?? "")) as unknown as Rvb;
+    if (parties.length >= 3 && parties.length <= 4 && rvb.every((c) => Number.isFinite(c))) return { rvb, alpha: alpha(a) };
+  }
+  throw new Error(`couleur illisible : « ${texte} »`);
+}
+
+/** Couleur posée sur un fond opaque (composition alpha dans l'espace sRGB, comme le navigateur). */
+function surFond(couleur: Couleur, fond: Rvb): Rvb {
+  const a = couleur.alpha;
+  return [0, 1, 2].map((i) => a * (couleur.rvb[i] ?? 0) + (1 - a) * (fond[i] ?? 0)) as unknown as Rvb;
+}
+
+function luminance(rvb: Rvb): number {
+  const [r, v, b] = rvb.map((c) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  }) as unknown as Rvb;
+  return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+}
+
+function rapport(premier: Rvb, second: Rvb): number {
+  const [clair, fonce] = [luminance(premier), luminance(second)].sort((x, y) => y - x) as [number, number];
+  return (clair + 0.05) / (fonce + 0.05);
+}
+
+describe("rapport de contraste (valeurs de référence WCAG)", () => {
+  it.each([
+    ["#000000", "#ffffff", 21],
+    ["#777777", "#ffffff", 4.48],
+    ["#ffffff", "#ffffff", 1],
+    ["#767676", "#ffffff", 4.54],
+  ])("%s sur %s → %s", (texte, fond, attendu) => {
+    expect(rapport(lireCouleur(texte).rvb, lireCouleur(fond).rvb)).toBeCloseTo(attendu, 2);
+  });
+
+  it("lecture des formes émises : hexadécimal court, rgb en pourcentages, rgba", () => {
+    expect(lireCouleur("#fff").rvb).toEqual([255, 255, 255]);
+    expect(lireCouleur("rgb(100%, 0%, 50%)").rvb).toEqual([255, 0, 127.5]);
+    expect(lireCouleur("rgba(33, 37, 41, 0.75)")).toEqual({ rvb: [33, 37, 41], alpha: 0.75 });
+    expect(() => lireCouleur("var(--x)")).toThrow();
+  });
+
+  it("composition alpha : noir à 50 % sur blanc → gris moyen (127,5)", () => {
+    expect(surFond(lireCouleur("rgba(0, 0, 0, 0.5)"), [255, 255, 255])).toEqual([127.5, 127.5, 127.5]);
+  });
+});
+
+// ---- Lecture du CSS compilé ------------------------------------------------------------------------------------------
+
+interface Bloc {
+  readonly selecteurs: readonly string[];
+  readonly declarations: ReadonlyMap<string, string>;
+}
+
+function blocs(css: string): Bloc[] {
+  const sansCommentaires = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...sansCommentaires.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => {
+    const tete = (m[1] ?? "").split(";").pop() ?? "";
+    const declarations = new Map<string, string>();
+    for (const ligne of (m[2] ?? "").split(";")) {
+      const i = ligne.indexOf(":");
+      if (i > 0) declarations.set(ligne.slice(0, i).trim(), ligne.slice(i + 1).replace("!important", "").trim());
+    }
+    return { selecteurs: tete.split(",").map((s) => s.trim().replace(/\s+/g, " ")), declarations };
+  });
+}
+
+/** Déclarations de tous les blocs dont la liste de sélecteurs contient exactement `selecteur` (dans l'ordre). */
+function regle(tous: readonly Bloc[], selecteur: string): Map<string, string> {
+  const fusion = new Map<string, string>();
+  for (const bloc of tous) if (bloc.selecteurs.includes(selecteur)) for (const [k, v] of bloc.declarations) fusion.set(k, v);
+  return fusion;
+}
+
+type NomTheme = "clair" | "sombre";
+
+let tous: Bloc[] = [];
+const variables: Record<NomTheme, Map<string, string>> = { clair: new Map(), sombre: new Map() };
+
+beforeAll(() => {
+  const { css } = compile("src/styles/main.scss", {
+    loadPaths: ["node_modules"],
+    quietDeps: true,
+    silenceDeprecations: ["import", "global-builtin", "color-functions", "if-function"],
+  });
+  tous = blocs(css);
+  variables.clair = regle(tous, "[data-bs-theme=light]");
+  variables.sombre = new Map([...variables.clair, ...regle(tous, "[data-bs-theme=dark]")]);
+});
+
+/** Valeur d'une propriété, `var(--x)` résolu dans le thème (une indirection après l'autre). */
+function resoudre(theme: NomTheme, valeur: string): string {
+  let v = valeur;
+  for (let i = 0; i < 5; i++) {
+    const ref = /^var\((--[a-z0-9-]+)\)$/.exec(v);
+    if (ref === null) return v;
+    const suivante = variables[theme].get(ref[1] ?? "");
+    if (suivante === undefined) throw new Error(`variable inconnue dans le thème ${theme} : ${ref[1]}`);
+    v = suivante;
+  }
+  throw new Error(`indirection trop longue : ${valeur}`);
+}
+
+function variable(theme: NomTheme, nom: string): string {
+  return resoudre(theme, `var(${nom})`);
+}
+
+function opaque(theme: NomTheme, nom: string): Rvb {
+  const couleur = lireCouleur(variable(theme, nom));
+  expect(couleur.alpha, `${nom} doit être opaque`).toBe(1);
+  return couleur.rvb;
+}
+
+function contraste(theme: NomTheme, texte: string, fond: Rvb): number {
+  return rapport(surFond(lireCouleur(resoudre(theme, texte)), fond), fond);
+}
+
+/** Couleur du texte d'un bouton à contour, sous le sélecteur le plus précis qui en définit une. */
+function texteBouton(selecteurs: readonly string[]): string {
+  for (const selecteur of selecteurs) {
+    const couleur = regle(tous, selecteur).get("--bs-btn-color");
+    if (couleur !== undefined) return couleur;
+  }
+  throw new Error(`aucune couleur de bouton pour ${selecteurs.join(" | ")}`);
+}
+
+// ---- Paires affichées ----------------------------------------------------------------------------------------------
+
+const THEMES: readonly NomTheme[] = ["clair", "sombre"];
+const FONDS = [
+  ["page", "--bs-body-bg"],
+  ["colonne Dialogue", "--bs-secondary-bg"],
+  ["barre", "--bs-tertiary-bg"],
+] as const;
+const TEXTE = 4.5;
+const COMPOSANT = 3;
+
+describe.each(THEMES)("thème %s", (theme) => {
+  it.each(FONDS)("texte courant et texte secondaire sur le fond %s ≥ 4,5:1", (_nom, fond) => {
+    const f = opaque(theme, fond);
+    expect(contraste(theme, "var(--bs-body-color)", f)).toBeGreaterThanOrEqual(TEXTE);
+    expect(contraste(theme, "var(--bs-secondary-color)", f)).toBeGreaterThanOrEqual(TEXTE);
+  });
+
+  it("bulle de l'agent (fond primaire atténué) et liens ≥ 4,5:1", () => {
+    expect(contraste(theme, "var(--bs-body-color)", opaque(theme, "--bs-primary-bg-subtle"))).toBeGreaterThanOrEqual(TEXTE);
+    expect(contraste(theme, "var(--bs-link-color)", opaque(theme, "--bs-body-bg"))).toBeGreaterThanOrEqual(TEXTE);
+  });
+
+  it.each(["danger", "secondary"])("alerte %s : texte sur son fond ≥ 4,5:1", (couleur) => {
+    const fond = opaque(theme, `--bs-${couleur}-bg-subtle`);
+    expect(contraste(theme, `var(--bs-${couleur}-text-emphasis)`, fond)).toBeGreaterThanOrEqual(TEXTE);
+  });
+
+  it.each(FONDS)("bordure des champs et contour du focus sur le fond %s ≥ 3:1", (_nom, fond) => {
+    const f = opaque(theme, fond);
+    expect(contraste(theme, "var(--bordure-champ)", f)).toBeGreaterThanOrEqual(COMPOSANT);
+    expect(contraste(theme, "var(--contour-focus)", f)).toBeGreaterThanOrEqual(COMPOSANT);
+  });
+
+  const boutons = ["primary", "secondary", "success", "danger"].flatMap((couleur) =>
+    FONDS.map(([nom, fond]) => [couleur, nom, fond] as const),
+  );
+  it.each(boutons)("bouton à contour %s sur le fond %s ≥ 4,5:1", (couleur, nom, fond) => {
+    const bouton = `.btn-outline-${couleur}`;
+    const contexte = nom === "colonne Dialogue" ? `.dialogue-colonne ${bouton}` : nom === "barre" ? `.barre-app ${bouton}` : null;
+    const selecteurs = [...(theme === "sombre" ? [`[data-bs-theme=dark] ${bouton}`] : []), ...(contexte === null ? [] : [contexte]), bouton];
+    expect(contraste(theme, texteBouton(selecteurs), opaque(theme, fond))).toBeGreaterThanOrEqual(TEXTE);
+  });
+
+  it("texte d'erreur (.text-danger) sur la page ≥ 4,5:1", () => {
+    const selecteurs = theme === "sombre" ? ["[data-bs-theme=dark] .text-danger", ".text-danger"] : [".text-danger"];
+    const couleur = selecteurs.map((s) => regle(tous, s).get("color")).find((c) => c !== undefined) ?? "";
+    const valeur = /^RGBA\(var\(--bs-danger-rgb\)/i.test(couleur) ? `rgb(${variable(theme, "--bs-danger-rgb")})` : couleur;
+    expect(contraste(theme, valeur, opaque(theme, "--bs-body-bg"))).toBeGreaterThanOrEqual(TEXTE);
+  });
+
+  it.each(["secondary", "info", "success", "warning", "danger", "light"])("badge text-bg-%s ≥ 4,5:1", (couleur) => {
+    const texte = regle(tous, `.text-bg-${couleur}`).get("color") ?? "";
+    const fond = lireCouleur(`rgb(${variable(theme, `--bs-${couleur}-rgb`)})`).rvb;
+    expect(contraste(theme, texte, fond)).toBeGreaterThanOrEqual(TEXTE);
+  });
+});
+
+describe("témoins : la mesure prend en défaut les couleurs d'origine de Bootstrap", () => {
+  it("bordure d'origine des champs (--bs-border-color) sous 3:1 sur la page claire", () => {
+    expect(contraste("clair", "var(--bs-border-color)", opaque("clair", "--bs-body-bg"))).toBeLessThan(COMPOSANT);
+  });
+
+  it("bouton à contour secondaire d'origine sous 4,5:1 sur la colonne Dialogue claire", () => {
+    expect(contraste("clair", regle(tous, ".btn-outline-secondary").get("--bs-btn-color") ?? "", opaque("clair", "--bs-secondary-bg"))).toBeLessThan(TEXTE);
+  });
+
+  it("texte primaire d'origine sous 4,5:1 sur la page sombre", () => {
+    expect(contraste("sombre", regle(tous, ".btn-outline-primary").get("--bs-btn-color") ?? "", opaque("sombre", "--bs-body-bg"))).toBeLessThan(TEXTE);
+  });
+});

@@ -4,6 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] — Expression de besoin</title>
+    @* Thème posé AVANT le premier affichage (E6, DEB-Q157, DEB-Q169) : choix mémorisé, sinon préférence du système ;
+       même règle que choisirTheme (ClientApp/src/core/theme.ts), vérifiée par ClientApp/tests/themeInitial.test.ts. *@
+    <script id="theme-initial">
+        (function () {
+            var memorise = null;
+            try { memorise = localStorage.getItem("expressionBesoin.theme"); } catch (erreur) { memorise = null; }
+            var systemeSombre = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+            var sombre = memorise === "sombre" || (memorise !== "clair" && systemeSombre);
+            document.documentElement.setAttribute("data-bs-theme", sombre ? "dark" : "light");
+        })();
+    </script>
 </head>
 <body class="corps-app">
     @* Base des URL du front (Url.resolve) : PathBase d'ASP.NET, « / » à la racine. *@
@@ -31,6 +42,10 @@
             @* Utilisateur Windows connecté (E5, DEB-Q159, DEB-Q166) : AFFICHAGE SEUL, lu par le serveur (Negotiate) ; absent
                sur une page anonyme (erreur). L'agent fictif reste l'identité de la fiche (DEB-Q6). *@
             <div class="barre-zone-droite d-flex align-items-center gap-2">
+                @* Bascule du thème (E6, DEB-Q170) : état annoncé par aria-pressed, activée par main.ts. *@
+                <button type="button" id="theme-bascule" class="btn btn-sm btn-outline-secondary text-nowrap" aria-pressed="false" disabled>
+                    <span aria-hidden="true">☾</span> Thème sombre
+                </button>
                 @{ var utilisateur = User.Identity?.Name; }
                 @if (!string.IsNullOrEmpty(utilisateur))
                 {

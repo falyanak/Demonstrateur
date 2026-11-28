@@ -2,6 +2,7 @@ import "./styles/main.scss";
 import { creerClient } from "./core/api.ts";
 import { choisirAgent, lireMemorise, memoriser } from "./core/agentCourant.ts";
 import { choisirPage, type ChargeurPage, type ContextePage } from "./core/aiguillage.ts";
+import { attributBootstrap, bascule, basculer, choisirTheme, lireTheme, memoriserTheme, REQUETE_SOMBRE, type Theme } from "./core/theme.ts";
 import { Url } from "./core/Url.ts";
 import { choisirMaquette, lireMaquette, MAQUETTES, memoriserMaquette } from "./features/dialogue/maquettes.ts";
 
@@ -63,6 +64,31 @@ function suivreHauteurBarre(): void {
   poser();
 }
 
+// Thème clair / sombre (E6, DEB-Q157, DEB-Q170) : le script du <head> a déjà posé le thème avant le premier affichage ;
+// la bascule de la barre le change et le mémorise ; tant que rien n'est mémorisé, la préférence du système est suivie
+// en direct. Effet seul : le choix est fait par choisirTheme (pur).
+function monterTheme(): void {
+  const bouton = document.getElementById("theme-bascule");
+  if (!(bouton instanceof HTMLButtonElement)) return;
+  const systeme = typeof globalThis.matchMedia === "function" ? globalThis.matchMedia(REQUETE_SOMBRE) : null;
+  let theme: Theme = choisirTheme(lireTheme(stockage()), systeme?.matches === true);
+  const appliquer = () => {
+    document.documentElement.setAttribute("data-bs-theme", attributBootstrap(theme));
+    bouton.setAttribute("aria-pressed", bascule(theme));
+  };
+  appliquer();
+  bouton.disabled = false;
+  bouton.addEventListener("click", () => {
+    theme = basculer(theme);
+    memoriserTheme(stockage(), theme);
+    appliquer();
+  });
+  systeme?.addEventListener("change", (evenement) => {
+    theme = choisirTheme(lireTheme(stockage()), evenement.matches);
+    appliquer();
+  });
+}
+
 const contexte: ContextePage = {
   client,
   agent: () => {
@@ -85,6 +111,7 @@ async function monterPage(): Promise<void> {
   if (charger !== null) await (await charger()).monter(racine, contexte);
 }
 
+monterTheme();
 suivreHauteurBarre();
 monterSelecteurMaquette();
 void Promise.all([monterSelecteurAgent(), monterPage()]);

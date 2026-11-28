@@ -1162,3 +1162,28 @@
   réglage de Firefox au §0 du prompt, non éprouvé).
 - E5b (documents seuls) : prompt, plan-v2 v2.12, cette entrée. Vérifié chez l'assistant : remplacements contrôlés un par
   un (occurrence unique), fins de ligne CRLF et absence de BOM conservées, taille du prompt. Non vérifié : `Appliquer-Lot`.
+
+## 28/11/2026 — DEB-Q168 tranchée ; E6 ouvert (DEB-Q169 à DEB-Q172) ; lot E6
+
+- DEB-Q168 : « recommandation ok » (DEB-A13 sans changement de code, Edge navigateur de démonstration).
+- Ouverture d'E6 : relevé des sources à `5b57111` ; `main.ts` chargé en module différé (thème posé trop tard) ; fond de
+  la colonne Dialogue en constante Sass (`$gray-200`) ; bordure d'origine des champs à 1,3:1 et anneau de focus pâle.
+  DEB-Q169 à DEB-Q172 posées avec recommandation, « recommandations ok ». La sortie d'`Appliquer-Lot E5b` n'était pas
+  reçue : E6 est bâti sur les documents d'E5b et sa commande refuse de s'appliquer si E5b n'est pas le dernier commit.
+- Mesure (DEB-Q171) sur la réplique : en plus des deux limites prévues, le texte des boutons à contour est sous 4,5:1 en
+  thème sombre (environ 3,4:1) et, en clair, sur la barre et la colonne Dialogue (« 🎙 Dicter » environ 3,95:1, « Aller à
+  la fiche » environ 3,8:1, dès avant E6) ; `.text-danger` en sombre environ 3,5:1 : couleur d'emphase de Bootstrap
+  (DEB-Q172, réalisé).
+- Lot E6 (front, layout, tests, documents) : `core/theme.ts` (pur : `choisirTheme`, `attributBootstrap`, `basculer`,
+  `bascule`, lecture et écriture tolérantes) ; `main.ts` : `monterTheme` (coquille) ; `_Layout.cshtml` : script
+  `theme-initial` dans le `<head>`, bascule `theme-bascule` dans la zone droite ; `main.scss` : `$input-border-color` et
+  `$form-check-input-border` sur `--bordure-champ`, `--contour-focus`, `:focus-visible`, boutons à contour en emphase
+  (sombre, barre, colonne Dialogue), `.text-danger` en sombre, colonne Dialogue sur `--bs-secondary-bg`. Tests Vitest :
+  `theme.test.ts`, `themeInitial.test.ts` (script du layout exécuté sur la table de vérité de `choisirTheme`),
+  `contrastes.test.ts` (65 cas, CSS compilé) ; xUnit : `ThemeTests` (2). 924 tests ESTIMÉS (Web 196). Plan-v2 v2.13,
+  prompt.
+- Vérifié chez l'assistant, sur une réplique de `ClientApp` (`npm ci`, Node 22.23) : `tsc -b` sans erreur, Vitest 464 sur
+  464 (16 fichiers), `vite build` ; mutations, chacune prise en défaut : `main.scss` d'E5 (27 échecs de
+  `contrastes.test.ts`), contour du focus clair en `$blue-200` (3 échecs), script du layout qui ignore le stockage (3
+  échecs de `themeInitial.test.ts`) ; fins de ligne et BOM. Non vérifié : compilation C#, `ThemeTests`, couverture,
+  rendu au navigateur.
