@@ -1,0 +1,97 @@
+# Plan de la V2 du démonstrateur « Expression de besoin »
+
+> Version 2.0 du 28/11/2026 (lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
+> à publier, sauvegarde à jour sur HEAD `5d21418`) ; son plan `specifications/plan-demonstrateur.md` (v1.35) est figé et
+> reste la référence du périmètre de la V1, de l'architecture, des contrats et des décisions DEB-Q1 à DEB-Q142 (§8).
+> Ce plan-ci ne recopie rien de la V1 : il n'y ajoute que les chantiers de la V2 et leurs décisions (DEB-Q143 et
+> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026).
+
+## 1. Principe
+
+Un chantier à la fois (DEB-Q141), chacun ouvert par décision du développeur avec son critère de fin vérifiable sur le
+poste, avant tout code (règles §2, « Converger »). Les règles de la V1 restent valables : clean architecture, décisions
+pures testées par table de vérité, coquilles sans décision, aucune règle métier dans le front (DEB-Q50), couverture
+100 / 100, tests Vitest des fonctions pures du front.
+
+## 2. Chantiers de la V2
+
+| Chantier | Objet | État |
+| --- | --- | --- |
+| E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 livré |
+| (lettre à fixer) — catégorie de la demande | Catégorie, rubriques obligatoires selon la catégorie, qualification d'incident (DEB-Q90, DEB-Q110, DEB-Q139) | après E ; critère et sonde à son ouverture |
+
+Reliquat des évolutions : prompt de reprise §6 (DEB-A7, relance groupée, livraison IIS…).
+
+## 3. Chantier E — ergonomie et démonstration
+
+### 3.1 Lots et critères de fin
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| E1 | Page Dialogue (DEB-Q142) : en-tête de la fiche (titre, badge, jauge) collant ; en grand écran, colonne Dialogue collante, hauteur bornée par la fenêtre, fil qui défile seul, zone de message au pied ; en petit écran, zone de message en bandeau fixé en bas, place réservée sous la fiche ; marges de défilement pour qu'une zone qui reçoit le focus ne passe ni sous l'en-tête ni sous le bandeau. Front seul (`main.scss`, classes de `PageDialogue.ts`) ; création de ce plan ; plan ajouté aux documents de session | `Appliquer-Lot E1` vert (couverture inchangée, aucun code C#) et commité ; `npm test` vert (313) ; au navigateur, grand et petit écran : jauge et zone de message visibles pendant la saisie de la dernière rubrique (« Points restant à clarifier »), fin de la fiche (cycle de vie) jamais masquée par le bandeau ; `Ouvrir-Session` suivante : 9 pièces |
+| E2 | Maquettes sélectionnables (DEB-Q143 à DEB-Q147) : maquette 1 « écran partagé » (la page actuelle) et maquette 2 « par étapes » ; front seul | `Appliquer-Lot E2` vert et commité ; `npm test` vert (tables de vérité du registre et de la règle d'écran) ; au navigateur : maquette 1 conforme au parcours de la recette R1 ; maquette 2 : écran 1 (dialogue) jusqu'à la proposition du résumé, bascule automatique, écran 2 (accepter, rejeter, saisir au clavier et en dictée, soumettre, décider, cycle de vie) ; une fiche `Soumise` rouverte s'ouvre sur l'écran 2 ; un changement de maquette en cours de saisie garde le brouillon |
+| E3 | Ménage des fiches (DEB-Q148) : `DELETE api/fiches`, bouton de l'accueil, garde de configuration ; serveur et front | `Appliquer-Lot E3` vert, couverture 100 / 100, commité ; `npm test` vert ; au navigateur, profil `Localhost` : N fiches → 0 après confirmation, numérotation repartie à `EB-2026-0001` à la soumission suivante ; sans `Demonstration:Menage` : bouton absent, route refusée |
+
+Ordre : E1, E2, E3 (DEB-Q149) ; E3 ne dépend ni d'E1 ni d'E2 et peut être avancé par décision du développeur.
+
+### 3.2 Maquette 2 « par étapes » (E2)
+
+```
+Écran 1 — Dialogue                              Écran 2 — Fiche
+┌ EB-…  [Brouillon]  ▓▓▓▓▓░░  7/10  [Aller à la fiche] ┐   ┌ EB-…  [Brouillon]  ▓▓▓▓▓▓▓  10/10  [Revoir la conversation] ┐
+│ Agent : La DGCCRF doit contrôler…                     │   │ Assistant : Relisez la fiche, acceptez ou corrigez…        │
+│ IA : Situation actuelle : comment … ?                 │   │ 2. Situation actuelle   [IA acceptée]            [🎙][Enr.]│
+│                                                       │   │ 2. Difficultés          [Proposée ✓ ✗]                     │
+│ [ saisie…                       ] [🎙] [Envoyer]      │   │ ☐ Je confirme…  [Soumettre] ; décision ; cycle de vie      │
+└───────────────────────────────────────────────────────┘   └────────────────────────────────────────────────────────────┘
+```
+
+- Écran 1 : conversation en pleine largeur, jauge compacte (numéro, statut, progression), sans les rubriques ; les
+  propositions de l'IA s'accumulent et se traitent sur l'écran 2 (DEB-Q146).
+- Écran 2 : les rubriques comme dans la maquette 1 (propositions à accepter ou rejeter, saisie au clavier ou dictée,
+  « Enregistrer »), puis le bas de page de la maquette 1 (confirmation, soumission, simulation de la décision, reprise,
+  téléchargement, cycle de vie) ; le dernier message de l'assistant en bandeau en tête (DEB-Q145).
+- Règle d'écran (pure, sur les seuls champs calculés par le serveur, DEB-Q144) : écran 2 si `fiche.prochaineRubrique`
+  est `null` (plus rien à questionner : résumé proposé ou retenu, `Dialogue.Relance` rend la relance de fin) ou si le
+  statut n'est pas `Brouillon` ; appliquée à l'ouverture de la fiche et après chaque tour de dialogue, jamais après une
+  autre action (rejeter le résumé sur l'écran 2 n'y renvoie pas l'agent à l'écran 1).
+
+### 3.3 Découpage technique d'E2 (DEB-Q147)
+
+| Module | Nature | Rôle |
+| --- | --- | --- |
+| `features/dialogue/maquettes.ts` | pur | registre `{ code, libelle, charger }` ; `choisirMaquette(codes, memorise)` (comme `choisirAgent`) : code mémorisé s'il existe, sinon la première (maquette 1) |
+| `features/dialogue/etat.ts` | pur | champ `ecran` (`dialogue` ou `fiche`) et événement `ecran` (choix de l'agent) ; `consultation` et `tour` y appliquent la règle d'écran ; tables de vérité Vitest |
+| `features/dialogue/vue.ts` | pur | inchangé pour la maquette 1 ; au besoin, jauge compacte et bandeau |
+| `features/dialogue/PageParties.ts` | coquille | parties extraites de `PageDialogue.ts` sans changement (conversation, fiche, circuit, cycle) ; nom en `Page…` : exclusion de couverture de DEB-Q49 inchangée |
+| `features/dialogue/PageMaquettePartagee.ts`, `PageMaquetteEtapes.ts` | coquilles | disposition des parties ; chargées à la demande (un fichier par maquette) |
+| `PageDialogue.ts` | coquille | cycle de vie de la page (état, appels de l'API), délègue la disposition à la maquette courante |
+| `_Layout.cshtml`, `main.ts` | coquilles | sélecteur « Maquette » dans l'en-tête, rempli depuis le registre, mémorisé par navigateur ; changement appliqué sans rechargement |
+
+Une maquette future = un module de disposition et une ligne du registre ; aucune ligne de l'API ni du serveur.
+
+### 3.4 Ménage (E3, DEB-Q148)
+
+- `DELETE api/fiches` → `ServiceFiches.ToutSupprimer` → `IDepotFiches.ToutSupprimer` : `Transitions`, `Echanges`,
+  `Fiches` vidées en une transaction ; réponse `{ supprimees: N }` ; numérotation repartie de zéro (`DernierNumero` nul).
+- Garde : `Demonstration:Menage = true` dans `appsettings.Localhost.json` seulement ; absent ou faux → refus
+  `menage.indisponible` (422) et bouton absent (attribut de la vue d'accueil) ; garde-fou :
+  `ConfigurationEnvironnementsTests`.
+- Accueil : bouton « Supprimer toutes les fiches », confirmation en deux temps dans la page (« Supprimer les N fiches ? »
+  puis « Confirmer »), état de confirmation pur, sans `window.confirm` ; liste rechargée ensuite.
+- Effet connu : les fiches de la recette R1 (EB-2026-0020, EB-2026-0021) disparaissent avec les autres ; leurs résultats
+  restent à l'historique.
+
+## 4. Arbitrages et décisions
+
+| N° | Arbitrage ou décision |
+| --- | --- |
+| DEB-Q143 | (28/11/2026, « recommandations ok ») Choix de la maquette par un sélecteur de l'en-tête, à côté de l'agent, mémorisé par navigateur ; maquette 1 par défaut ; changement à chaud, sans rechargement (brouillons gardés). Écartés : `appsettings` (redémarrage en démonstration), paramètre d'URL |
+| DEB-Q144 | (28/11/2026, « recommandations ok ») Règle d'écran de la maquette 2 : écran 2 si `prochaineRubrique` est nul ou si le statut n'est pas `Brouillon` ; fonction pure des champs calculés par le serveur (DEB-Q50) ; appliquée à l'ouverture et après un tour, jamais après une autre action |
+| DEB-Q145 | (28/11/2026, « recommandations ok ») Bascule automatique après le tour qui finit le questionnement ; dernier message de l'assistant en bandeau en tête de l'écran 2 ; « Aller à la fiche » sur l'écran 1, « Revoir la conversation » sur l'écran 2 |
+| DEB-Q146 | (28/11/2026, « recommandations ok ») Écran 1 : conversation pleine largeur et jauge compacte, sans rubriques ; écran 2 : rubriques, propositions, saisie et dictée, bas de page de la maquette 1 (confirmation, soumission, décision, cycle de vie) |
+| DEB-Q147 | (28/11/2026, « recommandations ok ») Découpage : réducteur et vue partagés, état d'écran par événement du réducteur, parties extraites en coquille `Page….ts`, registre pur, une maquette = un module chargé à la demande (§3.3) |
+| DEB-Q148 | (28/11/2026, « recommandations ok ») Ménage : `DELETE api/fiches`, une transaction, numérotation repartie de zéro ; permis seulement si `Demonstration:Menage = true` (poste) ; confirmation en deux temps dans la page (§3.4) |
+| DEB-Q149 | (28/11/2026, « recommandations ok ») Chantier E « ergonomie et démonstration » : E1 (DEB-Q142, tel que décidé, crée ce plan), E2 (maquettes), E3 (ménage, avançable) ; puis le chantier « catégorie de la demande » (DEB-Q139). E1 ajoute ce plan aux documents de session (`Session.Documents`) : 9 pièces à l'ouverture |
+
+Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer), DEB-Q109 à DEB-Q111 (V2) — plan de la V1, §8.

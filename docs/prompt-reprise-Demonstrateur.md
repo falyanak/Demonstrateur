@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 28/11/2026 par le lot R1b (recette jouée, V1 à clore). Règles génériques : harnais central,
+> Mis à jour le 28/11/2026 par le lot E1 (V1 close, V2 ouverte, chantier E). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,24 +8,23 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026). Le modèle `FEB.docx` est
 > versionné depuis I2, nettoyé de ses métadonnées (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 28/11/2026 (recette R1 jouée, V1 à clore) — À LIRE D'ABORD
+## ▶ ÉTAT AU 28/11/2026 (V1 close, V2 : chantier E, E1 livré) — À LIRE D'ABORD
 
-**Où on en est** : tous les chantiers de la V1 clos (P, B, I, F, L, A, S, HY) ; **recette R1 jouée le 28/11/2026,
-conforme** (EB-2026-0020 nominal dicté, EB-2026-0021 retour pour complément ; aucune invention retenue ; DEB-A6 close).
-879 MESURÉS, 0 échec ; couverture 2519/2519, 991/991 ; Vitest 313. Aucun code modifié depuis S1.
-**Prochaine action** : appliquer R1b (ligne enchaînée sans couverture : documents seuls), publier, sauvegarder (C4),
-puis `Ouvrir-Session` (C5) : 0 commit à publier, sauvegarde à jour = **V1 close**, plan v1.35 figé (DEB-Q140).
-**Ensuite (V2, décidée : DEB-Q139, DEB-Q142)** : lot E1 (jauge et zone de message toujours visibles, front seul), qui
-crée `specifications/plan-v2.md` ; puis chantier « catégorie de la demande » (DEB-Q90, DEB-Q110), critère écrit à son
-ouverture, sonde avant le lot.
+**Où on en est** : **V1 close** (contrôle C5 du 28/11/2026 : HEAD `5d21418` publié et sauvegardé ; plan v1.35 figé,
+DEB-Q140). V2 ouverte : plan `specifications/plan-v2.md` (créé par E1, joint aux sessions). Chantier **E** (ergonomie et
+démonstration, DEB-Q149) : E1 livré (jauge et zone de message toujours visibles, front seul, DEB-Q142), à appliquer.
+879 MESURÉS à `5d21418` ; couverture 2519/2519, 991/991 ; Vitest 313 (inchangé par E1).
+**Prochaine action** : appliquer E1 par la ligne enchaînée (`Lancer-Couverture` compris, aucun C# modifié), `npm test`,
+puis le critère d'E1 au navigateur (plan-v2 §3.1) ; ensuite **E2** (maquettes sélectionnables, DEB-Q143 à DEB-Q147),
+puis **E3** (ménage des fiches, DEB-Q148), puis le chantier « catégorie de la demande » (DEB-Q139).
 **Ouverture de la session suivante** (site arrêté : il verrouille les DLL de `bin\Debug`) :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
-    # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre toutes les
-    # pièces et donner leur compte.
+    # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » (plan-v2.md ajouté
+    # par E1) ; joindre toutes les pièces et donner leur compte.
 
-**Décisions récentes** : DEB-Q138 à DEB-Q142. **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135). **Questions
-ouvertes** : DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
+**Décisions récentes** : DEB-Q143 à DEB-Q149 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135).
+**Questions ouvertes** : DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
 
 ## §0. Protocole (propre au projet)
 
@@ -41,7 +40,7 @@ ouvertes** : DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque ; versions exactes (`.npmrc`) |
 | Données | fictives, jamais réelles ; base SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` (`appsettings.Localhost.json`) ; serveurs `appsettings.{Staging,Production}.json` (`D:\Donnees\Demonstrateur-data[-staging]`, à confirmer) ; variable `Fiches__Base` prioritaire ; rien dans `appsettings.json` |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, branche `main` ; publication par le développeur seul (`Publier-Branche -Confirmer`, Git Credential Manager) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q142, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF38 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2) ; « N » écarté (Helpdesk N1) |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q149, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF38 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E3) ; « N » écarté (Helpdesk N1) |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -63,7 +62,7 @@ Démonstrateur d'un assistant conversationnel qui aide un agent à rédiger la f
 demande adressée au service informatique (DEB-Q89), au clavier ou dictée (S1) ; décision du chef de service simulée ;
 fiche validée produite en .docx au modèle FEB ; page de liste des fiches et de leur statut. Plan, périmètre et critère
 de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la clôture de la V1) ; V2 :
-`specifications/plan-v2.md` (créé par E1, DEB-Q140).
+`specifications/plan-v2.md` (créé par E1, DEB-Q140 ; chantiers, critères et décisions DEB-Q143 et suivantes).
 
 | Chantier | Lots | État |
 | --- | --- | --- |
@@ -75,8 +74,8 @@ de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la cl�
 | L — cycle de vie | L1, L1b, L2, L2b | clos le 21/11/2026 : L1 (`b275507`), L2 (`ec192e6`) |
 | A — IA réelle | A1 à A7 (A7 relivré en A7a à A7c), A6, A6b | clos le 22/11/2026 : Albert API (DEB-Q83), A7a (`868f549`), A6 (`3b81591`) |
 | S — saisie vocale | S1, S1b | clos le 23/11/2026 : S1 (`e19ad55`), S1b (`390922e`) |
-| R — recette | R1, R1b | R1 (`892e27e`) ; recette jouée le 28/11/2026, conforme ; R1b livré, à appliquer, publier, sauvegarder (C4, C5) |
-| E — ergonomie (V2) | E1 | décidé (DEB-Q142), ouvert après C5 |
+| R — recette | R1, R1b | clos le 28/11/2026 : R1 (`892e27e`), recette conforme ; R1b (`5d21418`) ; **V1 close** (C5) |
+| E — ergonomie et démonstration (V2) | E1, E2, E3 | ouvert le 28/11/2026 (DEB-Q149) : E1 livré, à appliquer ; E2 maquettes, E3 ménage (plan-v2 §3) |
 
 Dernière mesure (S1, poste, 23/11/2026, `Compter-Tests`, 0 échec ; confirmée le 28/11/2026) : Domain 319, Application
 106, Infrastructure 247, Web 184, Architecture 23, **total 879** ; Vitest **313**, 10 fichiers ; couverture lignes
@@ -84,9 +83,11 @@ Dernière mesure (S1, poste, 23/11/2026, `Compter-Tests`, 0 échec ; confirmée 
 
 ## §2. Points ouverts
 
-1. R1b : appliquer, publier, sauvegarder, puis C5 (V1 close). Sauvegarde : dossier `C:\Dev\Sauvegardes` encore
+1. E1 : appliquer, `npm test`, critère au navigateur ; puis E2 et E3 (plan-v2 §3.1) ; puis chantier « catégorie de la
+   demande » (DEB-Q139) : lettre et critère fixés à son ouverture. Sauvegarde : dossier `C:\Dev\Sauvegardes` encore
    « provisoire » au journal ; dossier définitif à fixer côté harnais.
-2. E1 (DEB-Q142), puis chantier « catégorie de la demande » (DEB-Q139) : lettre et critère fixés à son ouverture.
+2. E3 (ménage) supprime aussi les fiches de la recette R1 (EB-2026-0020, EB-2026-0021) ; leurs résultats restent à
+   l'historique.
 3. Profil Claude essayé quand la clé et l'accord arrivent (DEB-Q107, DEB-Q129) ; DEB-Q128 à confirmer.
 4. Chemins des serveurs (DEB-Q55) à confirmer avec l'exploitation avant toute publication IIS (V2, DEB-Q56) ; un
    changement = deux fichiers et `ConfigurationEnvironnementsTests`.
@@ -103,6 +104,7 @@ Détail, date et justification de chaque numéro : plan §8. Résumé par thème
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q143 à DEB-Q149 | V2, chantier E (plan-v2 §4) : maquette choisie dans l'en-tête, mémorisée par navigateur, changée à chaud ; maquette 2 par étapes, écran 2 quand `prochaineRubrique` est nul ou hors `Brouillon` (à l'ouverture et après un tour), bascule automatique, bandeau du dernier message ; parties de page en coquille `Page….ts`, registre pur ; ménage `DELETE api/fiches` réservé au poste (`Demonstration:Menage`), numérotation repartie de zéro ; lots E1, E2, E3 (28/11/2026). |
 | DEB-Q138 à DEB-Q142 | Recette avant toute évolution, résultats versés par R1b ; V2 ouverte après C5 (décision du développeur) : E1 d'abord (jauge et zone de message toujours visibles, front seul), puis catégorie de la demande avec qualification d'incident (critère avant le code, sonde avant le lot) ; `plan-v2.md` séparé, plan de la V1 figé ; un chantier à la fois, DEB-A7 au reliquat (28/11/2026). |
 | DEB-D1, DEB-D2, DEB-Q1 à DEB-Q9, DEB-Q11 | Dépôt `Demonstrateur` (racine `C:\Dev\Demonstrateur`, solution `ExpressionBesoin/`, préfixe `DEB`), public : aucun document interne versionné, sauf le modèle FEB nettoyé ; arbitrages d'ouverture (rubriques obligatoires, confirmation, simulation des trois décisions, agent fictif, pas de SSE, poste local) ; nuget.org seul. |
 | DEB-D3, DEB-D4 | Chaque réponse finit par la commande `Ouvrir-Session` et le compte de pièces ; V1 terminée à R1, périmètre gelé, idées nouvelles en évolutions ouvertes par le développeur seul. |
@@ -126,7 +128,7 @@ numérotation, document) : plan §2. Tests lancés par l'exécutable (xUnit 4, M
 ```
 harnais.config.psd1  README.md  .gitignore  .gitattributes  global.json (SDK 10.0.403, à la racine depuis HY3)
 docs/            prompt-reprise-Demonstrateur.md  historique-Demonstrateur.md
-specifications/  plan-demonstrateur.md (V1, figé à C5)  recette-R1.md (R1)
+specifications/  plan-demonstrateur.md (V1, figé)  recette-R1.md (R1)  plan-v2.md (V2, E1)
 ExpressionBesoin/
   ExpressionBesoin.slnx  nuget.config  Directory.Build.props (garde VerifierSdk)  Directory.Packages.props
   .config/dotnet-tools.json  coverage-baseline.json  coverage-dette.txt
@@ -150,7 +152,8 @@ ExpressionBesoin/
                                         src/main.ts (coquille) ; src/core/ Url, contrats, api, agentCourant, aiguillage,
                                         chemins, dates, statuts, wav (purs), micro (coquille) ; src/features/liste/ vue
                                         (pur), PageListe ; src/features/dialogue/ etat, vue, dictee (purs), PageDialogue
-                                        (coquille) ; src/styles/main.scss (`.dialogue-fil` 60vh : E1) ; tests/ (Vitest,
+                                        (coquille) ; src/styles/main.scss (E1 : en-tête collant, colonne
+                                        Dialogue collante ou bandeau de saisie fixe) ; tests/ (Vitest,
                                         10 fichiers) et tests/contrats/*-reference.json ; node_modules/ (DEB-D6)
   tests/  Directory.Build.props ; ExpressionBesoin.{Domain,Application,Infrastructure,Web,Architecture}.Tests
           (table de vérité des fonctions pures, intégration au schéma de production, UsineWeb, réplique Python des octets)
@@ -177,8 +180,8 @@ ExpressionBesoin/
 
 Anomalies : DEB-A7 ouverte, V2 (dictée au milieu d'une phrase : majuscule et point final de Whisper, mot court perdu ;
 DEB-Q135, DEB-Q141) ; DEB-A1 à DEB-A6 closes (DEB-A6 par la recette du 28/11/2026) : historique.
-**Évolutions V2** (DEB-D4 ; E1 puis « catégorie de la demande » décidés, DEB-Q139, DEB-Q142) : jauge et zone de
-message toujours visibles (E1) ; catégorie de la demande et rubriques obligatoires selon la catégorie, qualification
+**Évolutions V2** (DEB-D4 ; chantier E puis « catégorie de la demande » décidés, DEB-Q139, DEB-Q149) : maquettes
+(E2) et ménage (E3) ; catégorie de la demande et rubriques obligatoires selon la catégorie, qualification
 d'incident (DEB-Q90, DEB-Q110) ; relance groupée (DEB-Q111) ; ponctuation d'une dictée au curseur (DEB-A7) ; courriel
 au chef de service, habilitations, instruction XA / SICCRF, rapprochement de demandes, tableau de bord, synthèse
 CODIR / COPIL, export PDF ; livraison IIS et dictée sur un serveur (HTTPS) ; renommage d'`AssistantIAAlbert`, adaptateur
@@ -187,9 +190,11 @@ s'ajoute ici.
 
 ## §7. Prochaine session
 
-Acquis : V1 recettée le 28/11/2026 (scénarios A et B conformes, aucune invention retenue, DEB-A6 close) ; 879 mesurés,
-couverture 100 / 100, Vitest 313 ; plan v1.35. Audit honnête : chez l'assistant, ni SDK .NET ni NuGet (tree-sitter,
-répliques Python, réplique Vitest) ; `Appliquer-Lot` et `Lancer-Couverture` tranchent ; rendu de la page et qualité de
-l'IA ne se jugent qu'au navigateur. Plan ordonné : contrôle C5 (V1 close, « objectif atteint ») ; puis E1 :
-`plan-v2.md` (critère d'E1) et colonne Dialogue et en-tête de la fiche en `position: sticky`, vérifiés au navigateur.
-Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
+Acquis : V1 close le 28/11/2026 (recette conforme, C5) ; 879 mesurés, couverture 100 / 100, Vitest 313 ; E1 livré :
+`tsc -b`, Vitest 313 et `vite build` verts sur une réplique de ClientApp ; rendu contrôlé par Chrome sans affichage
+(page compilée, API simulée par `consultation-reference.json`, 1400 × 860 et 390 × 780) : jauge, zone de message et
+dernière rubrique visibles pendant la saisie, contrôle en échec sur HEAD. Audit honnête : chez l'assistant, ni SDK .NET
+ni NuGet ; `Appliquer-Lot` et `Lancer-Couverture` tranchent ; Chrome réel, police et barre de navigation du poste,
+micro et IA ne se jugent qu'au navigateur du poste. Plan ordonné : appliquer E1, critère au navigateur (« objectif
+atteint » d'E1) ; puis E2 sur la version courante de `PageDialogue.ts`. Pièces : celles d'`Ouvrir-Session` (9), avec
+leur compte.

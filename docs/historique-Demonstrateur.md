@@ -917,3 +917,31 @@
 - R1b (documents seuls) : historique, plan v1.35, prompt condensé (décisions anciennes regroupées, renvoi au plan §8).
   Vérifié chez l'assistant : octets (UTF-8 sans BOM, CRLF seuls), taille du prompt (< 30 720). Non vérifié : rien
   d'autre à vérifier, aucun code modifié depuis S1 (879 mesurés, couverture 100 / 100).
+
+## 28/11/2026 — Session : pièces contrôlées ; V1 close (C5) ; V2 ouverte, DEB-Q143 à DEB-Q149 ; lot E1
+
+- Session `20261128-175101` contrôlée : 8 pièces conformes à `PIECES.txt` (tailles et SHA-256), archive de 197 entrées
+  (= Totaux de `MASQUAGE.txt`, aucun fichier masqué ni exclu), commit `5d21418` (R1b) ; `Etat-Depot` conforme : arbre
+  propre, 0 commit à publier, sauvegarde du jour sur HEAD `5d21418634c4` ; `Compter-Tests` : 879, 0 échec. **Contrôle
+  C5 tenu : V1 close**, plan v1.35 figé (DEB-Q140).
+- Demande du développeur (V2) : garder la présentation actuelle (maquette 1 : dialogue à gauche, fiche à droite, bas de
+  page) et en proposer une seconde par étapes (écran 1 dialogue, écran 2 fiche après l'étape résumé, bas de page sur
+  l'écran 2), choisie pour les démonstrations parmi d'autres à venir ; supprimer toutes les fiches depuis l'accueil
+  (ménage du démonstrateur). Relevé à HEAD : `fiche.prochaineRubrique` (calculé par `Dialogue.ProchaineRubrique`) est
+  nul exactement quand la relance devient la relance de fin : règle de bascule sans règle métier dans le front ;
+  `etat.ts` et `vue.ts` indépendants de la disposition, seule `PageDialogue.ts` place les parties ; aucune route ni
+  méthode de dépôt pour supprimer.
+- Plan soumis, « recommandations ok » : DEB-Q143 à DEB-Q149 (`specifications/plan-v2.md` §4) ; chantier E « ergonomie
+  et démonstration » : E1 (DEB-Q142), E2 (maquettes), E3 (ménage).
+- E1 (front seul, documents) : `main.scss` (en-tête de la fiche collant ; grand écran : colonne Dialogue collante, hauteur
+  bornée par la fenêtre, fil en flex ; petit écran : bandeau de saisie fixe, place réservée, marges de défilement),
+  `PageDialogue.ts` (classes `dialogue-page`, `dialogue-colonne`, `dialogue-saisie`, `fiche-entete` ; aucune décision) ;
+  `specifications/plan-v2.md` créé ; `harnais.config.psd1` : plan-v2 ajouté à `Session.Documents` (9 pièces) ; prompt.
+  Vérifié chez l'assistant : `tsc -b`, Vitest 313 sur 313, `vite build` sur une réplique de ClientApp (dépendances du
+  lock, Node 22 au lieu de 26) ; contrôle de rendu par Chrome sans affichage (page compilée, API simulée par
+  `consultation-reference.json` en Brouillon, historique allongé ; 1400 × 860 et 390 × 780) : après un clic dans
+  « Points restant à clarifier », la zone, la jauge et la zone de message sont dans la fenêtre, la zone n'est ni sous
+  l'en-tête ni sous le bandeau, la fin de la fiche n'est pas masquée en bas de page ; le même contrôle ÉCHOUE sur le
+  build de HEAD (jauge et zone de message hors de la fenêtre) ; marge haute portée de 5,5 à 6,5 rem après la capture du
+  petit écran (en-tête sur trois lignes). Octets : UTF-8, CRLF seuls, BOM conservé sur `harnais.config.psd1`. Non
+  vérifié : Chrome et Edge du poste avec la vraie barre de navigation, `Appliquer-Lot` (aucun C# modifié).

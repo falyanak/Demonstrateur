@@ -39,7 +39,7 @@
     }
 
     Session = @{
-        Documents        = @('docs/prompt-reprise-Demonstrateur.md', 'specifications/plan-demonstrateur.md')
+        Documents        = @('docs/prompt-reprise-Demonstrateur.md', 'specifications/plan-demonstrateur.md', 'specifications/plan-v2.md')
         DocumentsHarnais = @('regles/regles-de-travail.md', 'regles/harnais-modele-generique.md', 'regles/gabarit-frontend-vite-aspnet.md')
         AvecHarnais      = $false
         Verifications    = @('Etat-Depot', 'Compter-Tests')

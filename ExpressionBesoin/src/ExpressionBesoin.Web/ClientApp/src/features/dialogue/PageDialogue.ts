@@ -13,6 +13,8 @@ import { actions, badgeStatut, blocs, boutonDictee, CYCLE_VIDE, DECISIONS, ligne
 // Panneau « Cycle de vie » (L2) : lignes de vue.ts ; consultation relue après chaque transition (DEB-Q80).
 // Dictée (S1) : boutons « Dicter » si la vue l'offre (data-dictee) et si le navigateur a un micro ; le texte reçu passe
 // par le réducteur (insertion au curseur), jamais envoyé ni enregistré de lui-même (DEB-Q133).
+// Mise en page (E1, DEB-Q142) : classes seules (dialogue-page, dialogue-colonne, dialogue-saisie, fiche-entete), le
+// placement collant ou fixe est dans main.scss ; aucune décision ajoutée.
 
 type Attributs = Readonly<Record<string, string>>;
 
@@ -173,7 +175,9 @@ export const page: Page = {
           soumettreMessage();
         }
       });
-      return el("section", "col-lg-5", undefined, {}, [el("h2", "h5", "Dialogue"), fil, formulaire, el("div", "form-text", "Ctrl+Entrée pour envoyer.")]);
+      // E1 (DEB-Q142) : zone de saisie toujours visible (colonne collante en grand écran, bandeau fixe en petit écran).
+      const saisie = el("div", "dialogue-saisie", undefined, {}, [formulaire, el("div", "form-text", "Ctrl+Entrée pour envoyer.")]);
+      return el("section", "col-lg-5 dialogue-colonne", undefined, {}, [el("h2", "h5", "Dialogue"), fil, saisie]);
     }
 
     function rendreFiche(): HTMLElement {
@@ -184,9 +188,12 @@ export const page: Page = {
       const barre = el("div", "progress flex-grow-1", undefined, { role: "progressbar", "aria-label": "Rubriques obligatoires renseignées", "aria-valuenow": String(avance.pourcent), "aria-valuemin": "0", "aria-valuemax": "100" }, [
         el("div", "progress-bar", undefined, { style: `width: ${avance.pourcent}%` }),
       ]);
+      // E1 (DEB-Q142) : en-tête de la fiche (titre, badge, jauge) collé en haut de la fenêtre pendant la saisie.
       section.append(
-        el("div", "d-flex align-items-center gap-2 mb-1", undefined, {}, [el("h2", "h5 mb-0", titreFiche(fiche)), pastille(badgeStatut(fiche.statut)), barre, el("span", "small text-nowrap", avance.texte)]),
-        el("p", "small text-body-secondary", `${fiche.enTete.demandeur} — ${fiche.enTete.bureau} ; valideur : ${fiche.enTete.valideur}`),
+        el("div", "fiche-entete mb-2", undefined, {}, [
+          el("div", "d-flex align-items-center gap-2 mb-1", undefined, {}, [el("h2", "h5 mb-0", titreFiche(fiche)), pastille(badgeStatut(fiche.statut)), barre, el("span", "small text-nowrap", avance.texte)]),
+          el("p", "small text-body-secondary mb-0", `${fiche.enTete.demandeur} — ${fiche.enTete.bureau} ; valideur : ${fiche.enTete.valideur}`),
+        ]),
       );
 
       for (const bloc of blocs(fiche, etat.brouillons)) {
@@ -303,7 +310,7 @@ export const page: Page = {
         racine.replaceChildren(...erreur, ...attente);
         return;
       }
-      const ligne = el("div", "row g-4", undefined, {}, [rendreConversation(), rendreFiche()]);
+      const ligne = el("div", "row g-4 dialogue-page", undefined, {}, [rendreConversation(), rendreFiche()]);
       racine.replaceChildren(...erreur, ligne);
       rafraichir();
       const fil = racine.querySelector(".dialogue-fil");
