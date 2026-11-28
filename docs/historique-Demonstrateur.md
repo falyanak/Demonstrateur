@@ -1014,3 +1014,14 @@
   de rendu (fond calculé de la colonne et de la bulle de l'assistant, captures à 1400 × 860 et 390 × 780) : ÉCHEC sur
   E1d (colonne transparente, bulle `#f8f9fa`), CONFORME avec E1e (colonne `#ecf3ff`, bulle blanche, fiche blanche).
   Non vérifié : Firefox et Edge du poste, `Appliquer-Lot`.
+
+## 28/11/2026 — E1e appliqué ; DEB-Q154 ; lot E1f
+
+- E1e (`e6b2061`) : `Appliquer-Lot E1e` vert (4 fichiers, 879 tests), couverture conforme 2519/2519, 991/991,
+  commité ; `npm test` : 313, 0 échec ; au navigateur (développeur) : « tout est ok », mais un gris clair préféré au
+  bleu pâle.
+- DEB-Q154 (demande du développeur) : fond de la colonne Dialogue en gris clair ; révise DEB-Q153 pour la teinte seule.
+- E1f (front seul, documents) : `main.scss` (`$zone-dialogue-fond: $gray-200`, soit `#e9ecef` ; commentaires) ;
+  plan-v2 v2.5 ; prompt. Vérifié chez l'assistant : `tsc -b`, Vitest 313, `vite build` ; contrôle de rendu (fond calculé
+  de la colonne, 1400 × 860 et 390 × 780) : `#ecf3ff` sur E1e (écart au gris voulu), CONFORME avec E1f (`#e9ecef`,
+  bulle de l'assistant blanche). Non vérifié : Firefox et Edge du poste, `Appliquer-Lot`.

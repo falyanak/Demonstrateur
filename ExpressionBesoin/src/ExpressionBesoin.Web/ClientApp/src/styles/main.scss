@@ -61,7 +61,7 @@
 
 .dialogue-ia {
   align-self: flex-start;
-  background-color: var(--bs-body-bg); // E1e : bulle blanche sur le fond teinté de la colonne Dialogue
+  background-color: var(--bs-body-bg); // E1e : bulle blanche sur le fond de la colonne Dialogue
 }
 
 .dialogue-texte {
@@ -90,10 +90,10 @@ $fiche-hauteur-entete: 6.5rem; // en-tête collant de la fiche : titre et jauge,
   border-bottom: 1px solid var(--bs-border-color-translucent);
 }
 
-// Zones de la page Dialogue (E1e, DEB-Q153) : la colonne Dialogue sur un fond teinté doux, la fiche sur le fond de la
-// page (blanc, comme une feuille) ; teinte tirée du bleu primaire de Bootstrap, contraste faible voulu ; à toute taille
+// Zones de la page Dialogue (E1e, DEB-Q153 ; E1f, DEB-Q154) : la colonne Dialogue sur un gris clair, la fiche sur le
+// fond de la page (blanc, comme une feuille) ; gris de la palette de Bootstrap, contraste faible voulu ; à toute taille
 // (en petit écran, le bloc fil + zone de message se détache de la fiche qui le suit). Une seule variable à retoucher.
-$zone-dialogue-fond: tint-color($primary, 92%);
+$zone-dialogue-fond: $gray-200;
 
 .dialogue-colonne {
   padding-block: 0.75rem;

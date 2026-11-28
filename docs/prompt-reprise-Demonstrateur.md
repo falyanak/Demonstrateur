@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 28/11/2026 par le lot E1e (V2, chantier E : E1 à E1d appliqués, E1e livré). Règles génériques : harnais central,
+> Mis à jour le 28/11/2026 par le lot E1f (V2, chantier E : E1 à E1e appliqués, E1f livré). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,7 +8,7 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026). Le modèle `FEB.docx` est
 > versionné depuis I2, nettoyé de ses métadonnées (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 28/11/2026 (V1 close, V2 : chantier E, E1 à E1d appliqués, E1e livré) — À LIRE D'ABORD
+## ▶ ÉTAT AU 28/11/2026 (V1 close, V2 : chantier E, E1 à E1e appliqués, E1f livré) — À LIRE D'ABORD
 
 **Où on en est** : **V1 close** (contrôle C5 du 28/11/2026 : HEAD `5d21418` publié et sauvegardé ; plan v1.35 figé,
 DEB-Q140). V2 ouverte : plan `specifications/plan-v2.md` (créé par E1, joint aux sessions). Chantier **E** (ergonomie et
@@ -16,9 +16,10 @@ démonstration, DEB-Q149) : E1 appliqué (`3f4e3e2` : jauge et zone de message t
 tenu en grand écran au navigateur) ; E1b (`8574729` : barre visible, DEB-Q150) ; E1c (`2f4d626` : seul `<main>`
 défile, DEB-Q151, DEB-A8 close) ; E1d (`c5c25b8` : en-tête collé au bord, zone de message contiguë au fil en petit
 écran, DEB-Q152) : critère tenu au navigateur, grand et petit écran, `npm test` 313 (28/11/2026), publié et sauvegardé.
-E1e livré (DEB-Q153 : colonne Dialogue sur fond teinté doux, fiche sur fond blanc), à appliquer. 879 MESURÉS à
-`8574729` ; couverture 2519/2519, 991/991 ; Vitest 313 (inchangé par E1 à E1e).
-**Prochaine action** : appliquer E1e, `npm test`, puis au navigateur, grand et petit écran (plan-v2 §3.1, E1e) ;
+E1e (`e6b2061`, DEB-Q153 : colonne Dialogue sur fond teinté, fiche sur fond blanc) : « tout est ok », sauf la teinte ;
+E1f livré (DEB-Q154 : gris clair `$gray-200`), à appliquer. 879 MESURÉS à `e6b2061` ; couverture 2519/2519, 991/991 ;
+Vitest 313 (inchangé par E1 à E1f).
+**Prochaine action** : appliquer E1f, `npm test`, puis au navigateur, grand et petit écran (plan-v2 §3.1, E1f) ;
 ensuite **E2** (maquettes sélectionnables, DEB-Q143 à DEB-Q147), puis **E3** (ménage des fiches, DEB-Q148), puis le
 chantier « catégorie de la demande » (DEB-Q139).
 **Ouverture de la session suivante** (site arrêté : il verrouille les DLL de `bin\Debug`) :
@@ -27,7 +28,7 @@ chantier « catégorie de la demande » (DEB-Q139).
     # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » (plan-v2.md ajouté
     # par E1) ; joindre toutes les pièces et donner leur compte.
 
-**Décisions récentes** : DEB-Q143 à DEB-Q153 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A8
+**Décisions récentes** : DEB-Q143 à DEB-Q154 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A8
 corrigée par E1c.
 **Questions ouvertes** : DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
 
@@ -45,7 +46,7 @@ corrigée par E1c.
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque ; versions exactes (`.npmrc`) |
 | Données | fictives, jamais réelles ; base SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` (`appsettings.Localhost.json`) ; serveurs `appsettings.{Staging,Production}.json` (`D:\Donnees\Demonstrateur-data[-staging]`, à confirmer) ; variable `Fiches__Base` prioritaire ; rien dans `appsettings.json` |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, branche `main` ; publication par le développeur seul (`Publier-Branche -Confirmer`, Git Credential Manager) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q153, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF38 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E3) ; « N » écarté (Helpdesk N1) |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q154, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF38 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E3) ; « N » écarté (Helpdesk N1) |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -80,7 +81,7 @@ de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la cl�
 | A — IA réelle | A1 à A7 (A7 relivré en A7a à A7c), A6, A6b | clos le 22/11/2026 : Albert API (DEB-Q83), A7a (`868f549`), A6 (`3b81591`) |
 | S — saisie vocale | S1, S1b | clos le 23/11/2026 : S1 (`e19ad55`), S1b (`390922e`) |
 | R — recette | R1, R1b | clos le 28/11/2026 : R1 (`892e27e`), recette conforme ; R1b (`5d21418`) ; **V1 close** (C5) |
-| E — ergonomie et démonstration (V2) | E1, E2, E3 | ouvert le 28/11/2026 (DEB-Q149) : E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`), E1e livré, à appliquer ; E2 maquettes, E3 ménage (plan-v2 §3) |
+| E — ergonomie et démonstration (V2) | E1, E2, E3 | ouvert le 28/11/2026 (DEB-Q149) : E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`), E1e (`e6b2061`), E1f livré, à appliquer ; E2 maquettes, E3 ménage (plan-v2 §3) |
 
 Dernière mesure (S1, poste, 23/11/2026, `Compter-Tests`, 0 échec ; confirmée le 28/11/2026) : Domain 319, Application
 106, Infrastructure 247, Web 184, Architecture 23, **total 879** ; Vitest **313**, 10 fichiers ; couverture lignes
@@ -88,7 +89,7 @@ Dernière mesure (S1, poste, 23/11/2026, `Compter-Tests`, 0 échec ; confirmée 
 
 ## §2. Points ouverts
 
-1. E1e : appliquer, `npm test`, critère au navigateur (plan-v2 §3.1, E1e) ; puis E2 et E3 (plan-v2 §3.1) ; puis chantier « catégorie de la
+1. E1f : appliquer, `npm test`, critère au navigateur (plan-v2 §3.1, E1f) ; puis E2 et E3 (plan-v2 §3.1) ; puis chantier « catégorie de la
    demande » (DEB-Q139) : lettre et critère fixés à son ouverture. Sauvegarde : dossier `C:\Dev\Sauvegardes` encore
    « provisoire » au journal ; dossier définitif à fixer côté harnais.
 2. E3 (ménage) supprime aussi les fiches de la recette R1 (EB-2026-0020, EB-2026-0021) ; leurs résultats restent à
@@ -109,7 +110,7 @@ Détail, date et justification de chaque numéro : plan §8. Résumé par thème
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q143 à DEB-Q153 | V2, chantier E (plan-v2 §4) : barre d'application et jauge toujours visibles, zone de message aussi en grand écran, contiguë au fil en petit écran ; seul `<main>` défile (E1 à E1d) ; colonne Dialogue sur fond teinté doux, fiche sur fond blanc (E1e) ; maquette choisie dans l'en-tête, mémorisée par navigateur, changée à chaud ; maquette 2 par étapes, écran 2 quand `prochaineRubrique` est nul ou hors `Brouillon` (à l'ouverture et après un tour), bascule automatique, bandeau du dernier message ; parties de page en coquille `Page….ts`, registre pur ; ménage `DELETE api/fiches` réservé au poste (`Demonstration:Menage`), numérotation repartie de zéro ; lots E1, E2, E3 (28/11/2026). |
+| DEB-Q143 à DEB-Q154 | V2, chantier E (plan-v2 §4) : barre d'application et jauge toujours visibles, zone de message aussi en grand écran, contiguë au fil en petit écran ; seul `<main>` défile (E1 à E1d) ; colonne Dialogue sur gris clair, fiche sur fond blanc (E1e, E1f) ; maquette choisie dans l'en-tête, mémorisée par navigateur, changée à chaud ; maquette 2 par étapes, écran 2 quand `prochaineRubrique` est nul ou hors `Brouillon` (à l'ouverture et après un tour), bascule automatique, bandeau du dernier message ; parties de page en coquille `Page….ts`, registre pur ; ménage `DELETE api/fiches` réservé au poste (`Demonstration:Menage`), numérotation repartie de zéro ; lots E1, E2, E3 (28/11/2026). |
 | DEB-Q138 à DEB-Q142 | Recette avant toute évolution, résultats versés par R1b ; V2 ouverte après C5 (décision du développeur) : E1 d'abord (jauge et zone de message toujours visibles, front seul), puis catégorie de la demande avec qualification d'incident (critère avant le code, sonde avant le lot) ; `plan-v2.md` séparé, plan de la V1 figé ; un chantier à la fois, DEB-A7 au reliquat (28/11/2026). |
 | DEB-D1, DEB-D2, DEB-Q1 à DEB-Q9, DEB-Q11 | Dépôt `Demonstrateur` (racine `C:\Dev\Demonstrateur`, solution `ExpressionBesoin/`, préfixe `DEB`), public : aucun document interne versionné, sauf le modèle FEB nettoyé ; arbitrages d'ouverture (rubriques obligatoires, confirmation, simulation des trois décisions, agent fictif, pas de SSE, poste local) ; nuget.org seul. |
 | DEB-D3, DEB-D4 | Chaque réponse finit par la commande `Ouvrir-Session` et le compte de pièces ; V1 terminée à R1, périmètre gelé, idées nouvelles en évolutions ouvertes par le développeur seul. |
@@ -158,7 +159,7 @@ ExpressionBesoin/
                                         chemins, dates, statuts, wav (purs), micro (coquille) ; src/features/liste/ vue
                                         (pur), PageListe ; src/features/dialogue/ etat, vue, dictee (purs), PageDialogue
                                         (coquille) ; src/styles/main.scss (E1 à E1e : en-tête collant, colonne
-                                        Dialogue collante, sur fond teinté) ; tests/ (Vitest,
+                                        Dialogue collante, sur gris clair) ; tests/ (Vitest,
                                         10 fichiers) et tests/contrats/*-reference.json ; node_modules/ (DEB-D6)
   tests/  Directory.Build.props ; ExpressionBesoin.{Domain,Application,Infrastructure,Web,Architecture}.Tests
           (table de vérité des fonctions pures, intégration au schéma de production, UsineWeb, réplique Python des octets)
@@ -196,11 +197,11 @@ s'ajoute ici.
 
 ## §7. Prochaine session
 
-Acquis : V1 close le 28/11/2026 (recette conforme, C5) ; 879 mesurés, couverture 100 / 100, Vitest 313 ; E1 à E1d
-appliqués (`3f4e3e2`, `8574729`, `2f4d626`, `c5c25b8`), critère d'E1d tenu au navigateur, publiés et sauvegardés ;
-E1e livré : `tsc -b`, Vitest 313 et `vite build` verts sur une réplique de ClientApp ; rendu contrôlé par Chrome sans
-affichage (page compilée, API simulée par `consultation-reference.json`, 1400 × 860 et 390 × 780) : colonne Dialogue
-sur `#ecf3ff`, bulle de l'assistant blanche ; contrôle en échec sur E1d (fond transparent). Audit honnête : chez
+Acquis : V1 close le 28/11/2026 (recette conforme, C5) ; 879 mesurés, couverture 100 / 100, Vitest 313 ; E1 à E1e
+appliqués (`3f4e3e2`, `8574729`, `2f4d626`, `c5c25b8`, `e6b2061`), critère d'E1d tenu au navigateur, E1d publié et
+sauvegardé ; E1f livré : `tsc -b`, Vitest 313 et `vite build` verts sur une réplique de ClientApp ; rendu contrôlé par
+Chrome sans affichage (page compilée, API simulée par `consultation-reference.json`, 1400 × 860 et 390 × 780) :
+colonne Dialogue sur `#e9ecef`, bulle de l'assistant blanche ; contrôle en échec sur E1e (`#ecf3ff`). Audit honnête : chez
 l'assistant, ni SDK .NET ni NuGet ; `Appliquer-Lot` et `Lancer-Couverture` tranchent ; teinte, police et Firefox du
-poste ne se jugent qu'au navigateur du poste. Plan ordonné : appliquer E1e, critère au navigateur ; puis E2 sur la
+poste ne se jugent qu'au navigateur du poste. Plan ordonné : appliquer E1f, critère au navigateur ; puis E2 sur la
 version courante de `PageDialogue.ts`. Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.
