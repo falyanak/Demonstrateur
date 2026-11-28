@@ -892,3 +892,28 @@
   `statuts.ts`, `vue.ts`, `PageDialogue.ts`) ; motifs du journal (`Panne pendant`, `DEB-A5`) relevés dans
   `PointsFiches.cs` et `CorpsRequete.cs`. Vérifié chez l'assistant : octets (UTF-8 sans BOM, CRLF seuls), taille du
   prompt (< 30 720). Non vérifié : le parcours lui-même (navigateur, micro, IA réelle, Word), objet de la recette.
+
+## 28/11/2026 — Session : pièces contrôlées ; recette R1 jouée ; DEB-A6 close ; DEB-Q138 à DEB-Q142 ; lot R1b
+
+- Session `20261128-160840` contrôlée : 8 pièces conformes à `PIECES.txt` (tailles et SHA-256), archive de 197 entrées
+  (= Totaux de `MASQUAGE.txt`, aucun fichier masqué ni exclu), commit `892e27e` (R1) ; `Compter-Tests` : 879, 0 échec.
+  `git log` du développeur : `892e27e` = `origin/main` (S1, S1b, R1 publiés avant R1b, hors ordre de la fiche, sans
+  conséquence). Point d'attention : sauvegarde du 23/11/2026 (HEAD `93bac51a9704`), 3 commits non sauvegardés, dossier
+  `C:\Dev\Sauvegardes` encore « provisoire ».
+- Point avant un chantier d'évolutions : critère de la V1 non encore prouvé (recette sans résultats, R1b absent,
+  sauvegarde en retard) ; DEB-Q138 à DEB-Q141 posées ; fiche de recette redonnée au développeur.
+- Recette R1 jouée sur le poste (profil `Albert`, `gemma-4-31b-it`, site journalisé dans `site-R1.log`), rapportée par
+  le développeur : scénario A (Camille Martin, **EB-2026-0020**) conforme à toutes les étapes A1 à A12, premier message
+  dicté sans aucun mot corrigé à la main ; scénario B (Louis Petit, **EB-2026-0021**) conforme à toutes les étapes B1 à
+  B12 (refus sans commentaire, même numéro à la nouvelle soumission, six transitions) ; grille « sans information
+  inventée » (DEB-Q136) : OK pour les deux fiches, aucun fait ajouté. C2 (`Select-String` des motifs `Panne pendant`,
+  `DEB-A5`) : aucune ligne : **DEB-A6 close** (DEB-Q124).
+- Observation du développeur à la recette : la jauge et la zone de message disparaissent quand on saisit une rubrique
+  du bas de la fiche. Relevé à HEAD : zone de message sous le fil de la colonne Dialogue (`col-lg-5`, fil en `60vh`),
+  jauge en tête de la colonne Fiche, les deux défilent avec la page. Pas un écart au critère : DEB-Q142 posée
+  (évolution, premier lot de la V2).
+- « recommandations ok » : DEB-Q138 à DEB-Q142 (plan §8) ; ouverture de la V2 décidée par le développeur, après C5
+  (DEB-D4) : lot E1 d'abord, puis le chantier « catégorie de la demande ».
+- R1b (documents seuls) : historique, plan v1.35, prompt condensé (décisions anciennes regroupées, renvoi au plan §8).
+  Vérifié chez l'assistant : octets (UTF-8 sans BOM, CRLF seuls), taille du prompt (< 30 720). Non vérifié : rien
+  d'autre à vérifier, aucun code modifié depuis S1 (879 mesurés, couverture 100 / 100).
