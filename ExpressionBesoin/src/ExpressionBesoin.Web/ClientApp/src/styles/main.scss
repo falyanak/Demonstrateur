@@ -120,6 +120,16 @@ $zone-dialogue-fond: $gray-200;
   }
 }
 
+// Alerte d'erreur de la page Dialogue (E4, DEB-Q156) : dernier élément de la page, collée au bas de la zone qui défile ;
+// visible où que l'on soit dans la fiche, elle reprend sa place sous le contenu en fin de page (rien n'est masqué).
+.alerte-page {
+  position: sticky;
+  bottom: 0.5rem;
+  z-index: 3;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
 // Une zone qui reçoit le focus (Tab, dictée) ne se cache pas sous l'en-tête collant.
 .zone-app:has(.dialogue-page) {
   scroll-padding-top: $fiche-hauteur-entete;

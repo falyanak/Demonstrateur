@@ -2,10 +2,10 @@ import type { ContextePage, Page } from "../../core/aiguillage.ts";
 import { erreurException, type Issue } from "../../core/api.ts";
 import type { ConsultationVue, FicheVue } from "../../core/contrats.ts";
 import { enregistrer, microDisponible, type Enregistrement } from "../../core/micro.ts";
-import { erreurMicro, SECONDES_MAX } from "./dictee.ts";
-import { apresTransition, commencer, ETAT_INITIAL, reduire, type EtatDialogue, type Evenement } from "./etat.ts";
+import { CIBLE_MESSAGE, erreurMicro, SECONDES_MAX } from "./dictee.ts";
+import { apresTransition, commencer, ETAT_INITIAL, focusApres, reduire, type EtatDialogue, type Evenement } from "./etat.ts";
 import { maquetteDe, MAQUETTES } from "./maquettes.ts";
-import { bouton, el, type Atelier, type Commandable, type Disposition } from "./PageParties.ts";
+import { bouton, el, ZONE_MESSAGE, type Atelier, type Commandable, type Disposition } from "./PageParties.ts";
 import { boutonDictee } from "./vue.ts";
 
 // Page Dialogue (F2, DEB-Q48 à DEB-Q53) : COQUILLE sans décision. L'état vient du réducteur (etat.ts), l'affichage du
@@ -35,7 +35,7 @@ export const page: Page = {
       else rafraichir();
     };
 
-    async function lancer(produire: () => Promise<Evenement>): Promise<void> {
+    async function lancer(produire: () => Promise<Evenement>, envoiMessage = false): Promise<void> {
       const depart = commencer(etat);
       if (depart === null) return;
       etat = depart;
@@ -47,13 +47,15 @@ export const page: Page = {
         evenement = { type: "refus", erreur: erreurException(exception) };
       }
       appliquer(evenement, true);
+      // E4 (DEB-Q155) : après un tour, la zone de message reprend le focus pour enchaîner la saisie (rendue de nouveau).
+      if (focusApres(evenement, envoiMessage) === CIBLE_MESSAGE) document.getElementById(ZONE_MESSAGE)?.focus();
     }
 
-    function executer<T>(appel: () => Promise<Issue<T>>, succes: (valeur: T) => Evenement): Promise<void> {
+    function executer<T>(appel: () => Promise<Issue<T>>, succes: (valeur: T) => Evenement, envoiMessage = false): Promise<void> {
       return lancer(async () => {
         const issue = await appel();
         return issue.ok ? succes(issue.valeur) : { type: "refus", erreur: issue.erreur };
-      });
+      }, envoiMessage);
     }
 
     // Soumission, décision, reprise : les routes qui changent le statut (plan §5). La consultation est relue dans la même
@@ -127,16 +129,30 @@ export const page: Page = {
 
     const atelier: Atelier = { id, client, etat: () => etat, appliquer, executer, transitionner, commande, dicter };
 
+    // Bouton de fermeture de l'alerte : intitulé accessible (RGAA 6.1, bouton sans texte visible).
+    function fermeture(): HTMLButtonElement {
+      const b = bouton("", "btn-close py-2", () => appliquer({ type: "fermerErreur" }, true));
+      b.setAttribute("aria-label", "Fermer le message d'erreur");
+      return b;
+    }
+
     function rendre(): void {
       commandes = [];
-      const erreur = etat.erreur === null ? [] : [el("div", "alert alert-danger py-2", etat.erreur.message, { role: "alert" })];
+      // E4 (DEB-Q156) : alerte en dernier, collée au bas de la zone qui défile (main.scss, .alerte-page) : visible où que
+      // l'agent soit dans la page, sans masquer le bas de la fiche ; annoncée (role="alert"), fermée par l'agent.
+      const erreur = etat.erreur === null ? [] : [
+        el("div", "alert alert-danger alert-dismissible py-2 shadow alerte-page", undefined, { role: "alert" }, [
+          document.createTextNode(etat.erreur.message),
+          fermeture(),
+        ]),
+      ];
       if (etat.fiche === null || disposition === null) {
         // Fiche ou maquette pas encore chargée (ou fiche introuvable) : rien d'autre à montrer que l'attente ou l'erreur.
         const attente = etat.attente || (etat.fiche !== null && etat.erreur === null) ? [el("p", "text-body-secondary", "Chargement de la fiche…")] : [];
-        racine.replaceChildren(...erreur, ...attente);
+        racine.replaceChildren(...attente, ...erreur);
         return;
       }
-      racine.replaceChildren(...erreur, disposition.disposer(atelier));
+      racine.replaceChildren(disposition.disposer(atelier), ...erreur);
       rafraichir();
       const fil = racine.querySelector(".dialogue-fil");
       if (fil !== null) fil.scrollTop = fil.scrollHeight;

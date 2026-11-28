@@ -67,7 +67,9 @@ export type Evenement =
   | { readonly type: "dicteeTexte"; readonly texte: string }
   | { readonly type: "dicteeEchec"; readonly erreur: ErreurVue }
   /** Choix de l'agent (« Aller à la fiche », « Revoir la conversation », DEB-Q145). */
-  | { readonly type: "ecran"; readonly ecran: Ecran };
+  | { readonly type: "ecran"; readonly ecran: Ecran }
+  /** Alerte fermée par l'agent (E4, DEB-Q156). */
+  | { readonly type: "fermerErreur" };
 
 export const ETAT_INITIAL: EtatDialogue = {
   fiche: null,
@@ -140,6 +142,14 @@ export function insererDictee(etat: EtatDialogue, cible: string, position: numbe
 }
 
 /**
+ * Zone qui reçoit le focus après un événement (E4, DEB-Q155) : la zone de message après un tour joué (réussi ou refusé),
+ * pour enchaîner la saisie ; `null` sinon (le focus n'est pas déplacé). Pure.
+ */
+export function focusApres(evenement: Evenement, envoiMessage: boolean): string | null {
+  return evenement.type === "tour" || (envoiMessage && evenement.type === "refus") ? CIBLE_MESSAGE : null;
+}
+
+/**
  * Réducteur de la page. La règle d'écran s'applique à l'ouverture (`consultation`) et après un tour (`tour` : bascule
  * automatique, DEB-Q145), jamais après une autre action (DEB-Q144). Pure.
  */
@@ -190,5 +200,7 @@ export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue 
       return { ...etat, dictee: DICTEE_INACTIVE, erreur: evenement.erreur };
     case "ecran":
       return { ...etat, ecran: evenement.ecran };
+    case "fermerErreur":
+      return { ...etat, erreur: null };
   }
 }

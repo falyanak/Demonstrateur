@@ -1048,3 +1048,20 @@
   livraison : fond de la jauge invisible sur la colonne grise, jauge écrasée en petit écran. Fiche de recette R1 :
   inchangée (maquette 1 par défaut, DOM identique). Non vérifié : compilation .NET, `Appliquer-Lot`, Firefox du poste,
   IA réelle et dictée.
+
+## 28/11/2026 — E2 atteint ; DEB-Q155 à DEB-Q159 ; lot E4
+
+- E2 (`da22b23`) : `Appliquer-Lot E2` vert (17 fichiers, 879 tests), couverture conforme, commité ; `npm test` : 12
+  fichiers, 356 ; critère tenu au navigateur (réponse du développeur). **E2 atteint.**
+- Remarques du développeur : focus de la zone de message après la réponse (DEB-Q155) ; alerte « commentaire
+  obligatoire » invisible quand on agit en bas de la fiche (capture ; DEB-Q156) ; thème clair / sombre selon le RGAA
+  (DEB-Q157) ; barre en trois zones (DEB-Q158) ; utilisateur Windows connecté (DEB-Q159). Questions posées et
+  tranchées : zone visée = l'alerte ; identité par Negotiate ; thème initial = celui du système ; E2 tenu.
+- E4 (front seul, documents) : `etat.ts` (`focusApres` pur, événement `fermerErreur`), `PageDialogue.ts` (focus de la
+  zone après un tour, alerte en dernier avec bouton de fermeture « Fermer le message d'erreur »), `PageParties.ts`
+  (identifiant `zone-message`, tour signalé comme envoi de message), `main.scss` (`.alerte-page` collée au bas de la zone
+  qui défile) ; `tests/dialogueFocus.test.ts` (7 tests) ; plan-v2 v2.7 (E4, E5 et son critère, DEB-Q155 à DEB-Q159) ;
+  prompt. Vérifié chez l'assistant : `tsc -b`, Vitest 363 (13 fichiers), couverture du front 100 %, `vite build` ;
+  mutations MF48 (refus d'un envoi sans focus), MF49 (focus après tout refus), MF50 (alerte jamais fermée) : 3
+  détectées ; contrôle Chrome, grand et petit écran : 10 sur 10 avec E4, 4 sur 10 avec E2 (focus, alerte en bas, bouton
+  de fermeture). Non vérifié : `Appliquer-Lot`, Firefox du poste, lecteur d'écran.

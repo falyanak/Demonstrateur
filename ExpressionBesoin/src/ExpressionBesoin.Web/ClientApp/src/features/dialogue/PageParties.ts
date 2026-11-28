@@ -22,7 +22,8 @@ export interface Atelier {
   etat(): EtatDialogue;
   /** Événement appliqué au réducteur ; `reconstruire` : nouvelle disposition, sinon commandes rafraîchies seulement. */
   appliquer(evenement: Evenement, reconstruire: boolean): void;
-  executer<T>(appel: () => Promise<Issue<T>>, succes: (valeur: T) => Evenement): Promise<void>;
+  /** `envoiMessage` : tour de dialogue, la zone de message reprend le focus après la réponse (E4, DEB-Q155). */
+  executer<T>(appel: () => Promise<Issue<T>>, succes: (valeur: T) => Evenement, envoiMessage?: boolean): Promise<void>;
   /** Soumission, décision, reprise : consultation relue après l'action (DEB-Q80). */
   transitionner(appel: () => Promise<Issue<FicheVue>>): Promise<void>;
   /** Commande rafraîchie sans reconstruire la page : élément → condition d'activation. */
@@ -35,6 +36,9 @@ export interface Atelier {
 export interface Disposition {
   disposer(atelier: Atelier): HTMLElement;
 }
+
+/** Identifiant de la zone de message (focus après un tour, E4). */
+export const ZONE_MESSAGE = "zone-message";
 
 export function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, attributs: Attributs = {}, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -71,14 +75,14 @@ export function rendreConversation(a: Atelier, options: { readonly classe?: stri
   }
   if (etat.attente) fil.append(el("div", "text-body-secondary small", undefined, {}, [el("span", "spinner-border spinner-border-sm me-2", undefined, { "aria-hidden": "true" }), document.createTextNode("Réponse en cours…")]));
 
-  const zone = a.commande(el("textarea", "form-control", undefined, { rows: "3", "aria-label": "Votre message", placeholder: "Votre message…" }), (e) => actions(e).dialoguer);
+  const zone = a.commande(el("textarea", "form-control", undefined, { id: ZONE_MESSAGE, rows: "3", "aria-label": "Votre message", placeholder: "Votre message…" }), (e) => actions(e).dialoguer);
   zone.value = etat.message;
   zone.addEventListener("input", () => a.appliquer({ type: "message", texte: zone.value }, false));
   const envoyer = a.commande(el("button", "btn btn-primary", "Envoyer", { type: "submit" }), (e) => actions(e).dialoguer);
   const formulaire = el("form", "d-flex gap-2 align-items-end", undefined, {}, [zone, ...a.dicter(CIBLE_MESSAGE, zone), envoyer]);
   const soumettreMessage = () => {
     const texte = a.etat().message;
-    void a.executer(() => a.client.envoyerMessage(a.id, texte), (tour) => ({ type: "tour", envoye: texte, tour }));
+    void a.executer(() => a.client.envoyerMessage(a.id, texte), (tour) => ({ type: "tour", envoye: texte, tour }), true);
   };
   formulaire.addEventListener("submit", (evenement) => {
     evenement.preventDefault();
