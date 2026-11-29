@@ -77,6 +77,8 @@ export interface ClientApi {
   dicter(audio: Uint8Array<ArrayBuffer>): Promise<Issue<DicteeVue>>;
   /** Adresse du .docx (lien de téléchargement, aucun appel). */
   urlDocument(id: string): string;
+  /** Adresse du fichier des cas de sonde (lot E3b : fiches validées et leur dialogue ; lien, aucun appel). */
+  urlCas(): string;
 }
 
 export function creerClient(recuperer: Recuperer, resoudre: (chemin: string) => string): ClientApi {
@@ -106,5 +108,6 @@ export function creerClient(recuperer: Recuperer, resoudre: (chemin: string) => 
     reprendre: (id) => appeler(`${fiche(id)}/reprendre`, { method: "POST", headers: json }, lire),
     dicter: (audio) => appeler("api/dictee", { method: "POST", headers: { ...json, "Content-Type": "audio/wav" }, body: audio }, lireDictee),
     urlDocument: (id) => resoudre(`${fiche(id)}/document`),
+    urlCas: () => resoudre("api/fiches/cas"),
   };
 }

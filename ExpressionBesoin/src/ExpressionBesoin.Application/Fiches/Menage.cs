@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using ExpressionBesoin.Domain;
 
 namespace ExpressionBesoin.Application.Fiches;
@@ -17,7 +18,8 @@ public static class DecisionsMenage
 }
 
 /// <summary>
-/// Cas d'usage du ménage (lot E3, route <c>DELETE api/fiches</c>) : coquille vérifier (pur) → supprimer (port), sans
+/// Cas d'usage du ménage (lot E3, route <c>DELETE api/fiches</c>) et de l'export des cas de sonde qui le précède (lot E3b,
+/// route <c>GET api/fiches/cas</c>) : coquille vérifier (pur) → supprimer (port), sans
 /// lecture d'horloge ni décision. <paramref name="permis"/> vient de la configuration ; faux, la page d'accueil n'affiche
 /// pas le bouton et la route refuse <c>menage.indisponible</c> (422). Une panne du dépôt se propage (503, DEB-Q22).
 /// </summary>
@@ -34,5 +36,29 @@ public sealed class ServiceMenage(IDepotFiches depot, bool permis)
         }
 
         return Resultat.Succes(await depot.ToutSupprimer(annulation));
+    }
+
+    /// <summary>
+    /// Export des cas de sonde avant le ménage (lot E3b, DEB-Q179, DEB-Q180), même garde que lui : les fiches validées,
+    /// dans l'ordre de la liste (plus récente d'abord), chacune avec son dialogue. Une fiche supprimée entre la liste et
+    /// sa lecture est ignorée. Rien n'est écrit.
+    /// </summary>
+    public async ValueTask<Resultat<ImmutableArray<CasSonde>>> ExporterCas(CancellationToken annulation)
+    {
+        if (DecisionsMenage.Verifier(permis) is { } refus)
+        {
+            return refus;
+        }
+
+        var cas = ImmutableArray.CreateBuilder<CasSonde>();
+        foreach (var resume in await depot.Lister(annulation))
+        {
+            if (DecisionsCas.EstUnCas(resume) && await depot.Lire(resume.Id, annulation) is { } fiche)
+            {
+                cas.Add(DecisionsCas.Construire(fiche, await depot.LireHistorique(resume.Id, annulation)));
+            }
+        }
+
+        return Resultat.Succes(cas.ToImmutable());
     }
 }

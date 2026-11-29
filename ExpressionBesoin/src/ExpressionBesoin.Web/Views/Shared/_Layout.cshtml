@@ -21,14 +21,15 @@
     <div id="maplayout" data-url-home-link="@Url.Content("~/")"></div>
     @* Barre d'application hors de la zone qui défile (E1b, DEB-Q150 ; E1c, DEB-Q151) : seul <main> défile, son ascenseur
        commence sous la barre ; hauteur de la barre exposée par main.ts. Trois zones (E5, DEB-Q158) : titre ; choix de
-       démonstration (maquette, agent) ; utilisateur Windows ; en petit écran, les zones passent à la ligne. Fond coloré
+       démonstration (maquette, agent) ; utilisateur Windows ; en petit écran, les zones passent à la ligne, toutes les lignes
+       espacées de 0,25rem (row-gap-1 de la zone centrale, comme le row-gap de la barre : E3b, DEB-Q182). Fond coloré
        (E6c, DEB-Q176) : couleurs de la barre dans main.scss (.barre-app). *@
     <header class="navbar navbar-expand barre-app">
         <nav class="container-fluid barre-zones">
             <div class="barre-zone-titre">
                 <a class="navbar-brand" asp-controller="Home" asp-action="Index">Expression de besoin</a>
             </div>
-            <div class="barre-zone-centre d-flex flex-wrap align-items-center gap-3">
+            <div class="barre-zone-centre d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
                 @* Maquette de la page Dialogue (E2, DEB-Q143) : mémorisée par navigateur, changée à chaud. Rempli par main.ts. *@
                 <label class="d-flex align-items-center gap-2 mb-0">
                     <span class="small text-body-secondary">Maquette</span>

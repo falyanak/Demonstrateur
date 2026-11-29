@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 29/11/2026 par le lot E6d (V2 : E1, E2, E4, E5, E6, E6c, A8, A8c atteints ; E3 appliqué ; E6d livré). Règles génériques : harnais central,
+> Mis à jour le 29/11/2026 par le lot E3d (V2 : E1, E2, E4, E5, E6, E6c, E6d, A8, A8c atteints ; E3 appliqué ; E3d livré, remplace E3b et E3c). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,29 +8,29 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026). Le modèle `FEB.docx` est
 > versionné depuis I2, nettoyé de ses métadonnées (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 29/11/2026 (V1 close ; V2 : E6c atteint, E3 appliqué, E6d livré) — À LIRE D'ABORD
+## ▶ ÉTAT AU 29/11/2026 (V1 close ; V2 : E6d atteint et publié, E3 appliqué, E3d livré) — À LIRE D'ABORD
 
 **Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418` ; plan v1.35 figé, DEB-Q140). V2 : plan
 `specifications/plan-v2.md`. Atteints au navigateur : **E1** (`38b0805`), **E2** (`da22b23`), **E4** (`2f75f7d`),
 **A8** (`1116342`), **A8c** (`882cb76`), **E5** (`5b57111`, Edge seul, DEB-A13), **E6** (`3043f78`), **E6c**
-(`eeca802`). **E3** (`86a6e21`, ménage) appliqué : **951 MESURÉS** (Domain 340, Application 124, Infrastructure 250,
-Web 214, Architecture 23), couverture 2595/2595, 1033/1033, Vitest 510 ; critère au navigateur pas encore joué.
-**E6d livré** (DEB-Q178 : bascule et utilisateur alignés à gauche en petit écran ; `main.scss` seul). Synthèse n° 1
-(DEB-Q177, hors dépôt). **Questions posées** : DEB-Q179 à DEB-Q181 (cas de sonde tirés des fiches finalisées, export
-avant le ménage, lot E3b ; plan-v2 §4).
-**Prochaine action** : copier la base, site arrêté (`Copy-Item C:\Dev\Demonstrateur-data\fiches.db
-C:\Dev\Demonstrateur-data\fiches-avant-menage.db`) ; appliquer **E6d**, `npm test`, critère d'E6d (Edge) ; trancher
-DEB-Q179 à DEB-Q181 ; critère d'E3 au navigateur ; E3b si accepté ; publier, sauvegarder ; clore E ; puis le chantier
-« catégorie de la demande » (DEB-Q139, DEB-Q161, DEB-Q164).
+(`eeca802`), **E6d** (`ed55bfb`). **E3** (`86a6e21`, ménage) appliqué, ménage joué le 29/11/2026. Dernière mesure
+commitée, publiée (`ed55bfb`) : **951 MESURÉS**, couverture 2595/2595, 1033/1033, Vitest 510. **E3b** appliqué, NON commité
+(970 tests mesurés, couverture non conforme : `ReponseAgentVue` à 0 %) ; export des cas fait sur la base sauvegardée
+(19 cas, 12 rejouables, `C:\Dev\Sondes\Demonstrateur\Cas\`). E3c en échec de compilation (nom de variable en double),
+mis de côté ; **E3d livré** (remplace E3b et E3c). Synthèse n° 1 (DEB-Q177, hors dépôt).
+**Prochaine action** : mettre E3c de côté (`git stash`), appliquer **E3d**, `npm test`, abandonner les deux mises de
+côté (E3b, E3c) ; vérifier la numérotation repartie à `EB-2026-0001` (critère d'E3) ; publier,
+sauvegarder ; **chantier E clos** ; pause de synthèse si souhaitée (DEB-Q177) ; chantier « catégorie de la demande »
+(DEB-Q139, DEB-Q161, DEB-Q164), dont le jeu d'essai part des 12 cas rejouables.
 **Ouverture de la session suivante** (site arrêté : il verrouille les DLL de `bin\Debug`) :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
     # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » (plan-v2.md ajouté
     # par E1) ; joindre toutes les pièces et donner leur compte.
 
-**Décisions récentes** : DEB-Q143 à DEB-Q178 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A10,
+**Décisions récentes** : DEB-Q143 à DEB-Q182 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A10,
 DEB-A12 (V2, catégorie de la demande) ; DEB-A13 (Firefox, sans correction : DEB-Q168) ; DEB-A9 close par A8, DEB-A11 close par A8c.
-**Questions ouvertes** : DEB-Q179 à DEB-Q181 (cas de sonde) ; DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
+**Questions ouvertes** : DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
 
 ## §0. Protocole (propre au projet)
 
@@ -46,7 +46,7 @@ DEB-A12 (V2, catégorie de la demande) ; DEB-A13 (Firefox, sans correction : DEB
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque ; versions exactes (`.npmrc`) |
 | Données | fictives, jamais réelles ; base SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` (`appsettings.Localhost.json`) ; serveurs `appsettings.{Staging,Production}.json` (`D:\Donnees\Demonstrateur-data[-staging]`, à confirmer) ; variable `Fiches__Base` prioritaire ; rien dans `appsettings.json` |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, branche `main` ; publication par le développeur seul (`Publier-Branche -Confirmer`, Git Credential Manager) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q181, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (ouverte, V2), DEB-A11 (close par A8c), DEB-A12 (ouverte, V2), DEB-A13 (ouverte, Firefox), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF56 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E6, E6b, E6c, E6d, E3 ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q182, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (ouverte, V2), DEB-A11 (close par A8c), DEB-A12 (ouverte, V2), DEB-A13 (ouverte, Firefox), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF56 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E6, E6b, E6c, E6d, E3, E3b, E3c, E3d ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -83,15 +83,15 @@ de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la cl�
 | A — IA réelle | A1 à A7 (A7 relivré en A7a à A7c), A6, A6b ; A8 (V2) | clos le 22/11/2026 : Albert API (DEB-Q83), A7a (`868f549`), A6 (`3b81591`) ; repris en V2 : A8 (`1116342`, DEB-A9), A8c (`882cb76`, DEB-A11) atteints ; A8d (documents) |
 | S — saisie vocale | S1, S1b | clos le 23/11/2026 : S1 (`e19ad55`), S1b (`390922e`) |
 | R — recette | R1, R1b | clos le 28/11/2026 : R1 (`892e27e`), recette conforme ; R1b (`5d21418`) ; **V1 close** (C5) |
-| E — ergonomie et démonstration (V2) | E1 à E6, E3 | ouvert le 28/11/2026 (DEB-Q149) : E1 (`38b0805`, après E1b à E1f), E2 (`da22b23`), E4 (`2f75f7d`), E5 (`5b57111`), E6 (`3043f78`, avec E6b), E6c (`eeca802`) atteints ; E3 (`86a6e21`, ménage) appliqué ; E6d livré ; E3b selon DEB-Q179 à DEB-Q181 (plan-v2 §3) |
+| E — ergonomie et démonstration (V2) | E1 à E6, E3 | ouvert le 28/11/2026 (DEB-Q149) : E1 (`38b0805`, après E1b à E1f), E2 (`da22b23`), E4 (`2f75f7d`), E5 (`5b57111`), E6 (`3043f78`, avec E6b), E6c (`eeca802`), E6d (`ed55bfb`) atteints ; E3 (`86a6e21`, ménage) appliqué ; E3b et E3c non commités, remplacés par E3d livré (cas de sonde) (plan-v2 §3) |
 
-Dernière mesure (`Appliquer-Lot E3` du 29/11/2026, `86a6e21`, 0 échec) : Domain 340, Application 124, Infrastructure
+Dernière mesure (`Appliquer-Lot E6d` du 29/11/2026, `ed55bfb`, 0 échec) : Domain 340, Application 124, Infrastructure
 250, Web 214, Architecture 23, **total 951** ; Vitest **510**, 17 fichiers ; couverture 100 / 100 (lignes 2595/2595,
 branches 1033/1033) ; cliquet 100 / 100.
 
 ## §2. Points ouverts
 
-1. Copie de la base avant le ménage ; E6d ; DEB-Q179 à DEB-Q181 ; critère d'E3 ; E3b si accepté ; puis chantier « catégorie de la demande » (DEB-Q139 ; cas DEB-A10 et DEB-A12
+1. E3d (remplace E3b et E3c) ; numérotation repartie à `EB-2026-0001` ; clore E ; puis chantier « catégorie de la demande » (DEB-Q139 ; cas DEB-A10 et DEB-A12
    au jeu d'essai, DEB-Q161, DEB-Q164) : lettre et critère fixés à son ouverture. Sauvegarde : dossier `C:\Dev\Sauvegardes` encore
    « provisoire » au journal ; dossier définitif à fixer côté harnais.
 2. E3 (ménage) supprime aussi les fiches de la recette R1 (EB-2026-0020, EB-2026-0021) ; leurs résultats restent à
@@ -151,7 +151,8 @@ ExpressionBesoin/
                                         ReponseALaQuestion, IntituleDeLaDemande),
                                         Cycle, Numerotation, ReponseIA, ContenuDocument, Transitions
   src/ExpressionBesoin.Application/     ResultatOuvert.cs ; Fiches/ Ports, Modeles, DecisionsFiches (pures), ServiceFiches
-                                        (coquille), Menage (DecisionsMenage pur, ServiceMenage, E3) ; Dictee/ ITranscripteur, DecisionsDictee (pures), ServiceDictee
+                                        (coquille), Menage (DecisionsMenage pur, ServiceMenage : ménage et
+                                        export, E3, E3b), Cas (DecisionsCas pur, E3b) ; Dictee/ ITranscripteur, DecisionsDictee (pures), ServiceDictee
   src/ExpressionBesoin.Infrastructure/  Fiches/ CodecFiche (pur, JSON v1), SchemaFiches (schéma 2, Planifier pur),
                                         DepotFichesSqlite ; Sqlite/ ; Organisation/ ReferentielOrganisationFictif ;
                                         Documents/ PlanFeb, GabaritFeb, MetadonneesFeb (purs), GenerateurDocumentFeb, FEB.docx ;
@@ -184,7 +185,7 @@ ExpressionBesoin/
 | Réponse de l'IA | plan §2 (`questions` depuis A7, jamais un refus) ; tolérances DEB-Q19 ; codes de `Catalogue.cs` ; refus `reponseIA.jsonInvalide`, `reponseIA.formeInvalide` | `ReponseIATests` |
 | Refus du Domaine | `fiche.nonModifiable`, `proposition.absente`, `cycle.transitionInterdite`, `soumission.{confirmationAbsente,incomplete,propositionsEnAttente}`, `decision.commentaireObligatoire`, `numerotation.{annee,illisible,anneeAnterieure,epuisee}` | tests de B1 |
 | Stockage | JSON v1 (DEB-Q28) ; SQLite `user_version = 2`, tables `Fiches`, `Echanges`, `Transitions` (CHECK : six transitions) | `CodecFicheTests`, `DepotFichesSqliteTests`, `SchemaFichesTests` |
-| API des fiches | plan §5 ; refus `fiche.introuvable`, `agent.inconnu`, `rubrique.inconnue`, `message.vide`, `document.nonValidee`, `decision.inconnue` ; 404 / 409 / 422, panne 503 `panne.technique` ; en-tête `X-Agent` ; `DELETE api/fiches` → `{ supprimees }`, refus `menage.indisponible` (422) hors `Demonstration:Menage` (E3) | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests` |
+| API des fiches | plan §5 ; refus `fiche.introuvable`, `agent.inconnu`, `rubrique.inconnue`, `message.vide`, `document.nonValidee`, `decision.inconnue` ; 404 / 409 / 422, panne 503 `panne.technique` ; en-tête `X-Agent` ; `DELETE api/fiches` → `{ supprimees }` (E3) et `GET api/fiches/cas` → fichier `cas-sonde-AAAAMMJJ.json` (`{ version: 1, cas }`, fiches validées, E3b), refus `menage.indisponible` (422) hors `Demonstration:Menage` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests` |
 | Cycle de vie | `Transitions.Entre`, `EtapeDe` ; `cycle` = `[{ etape, avant, apres, acteur, le }]` en dernier champ de la consultation, lu strictement par le front | `TransitionsTests`, `SchemaFichesTests`, `ParcoursFicheTests`, `contrats.test.ts` |
 | JSON de l'API | `Web/Api/Vues.cs`, camelCase, énumérations par leur nom, encodeur relâché ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions` | `FicheVueTests` (octets des `*-reference.json`), `contrats.test.ts` |
 | Pages | `GET /` (« Nouvelle fiche » et liste, `data-page="liste"`) ; `GET /Home/Dialogue/{id}` → `data-page="dialogue" data-fiche data-dictee`, 404 sans Guid non vide ; identité Windows exigée (401 sans identité), `Home/Error` et API anonymes ; barre en trois zones, nom encodé dans `#utilisateur-courant` (E5) ; script `#theme-initial` dans le `<head>`, bascule `#theme-bascule` avant l'utilisateur, deux libellés selon le thème (E6b), clé `expressionBesoin.theme` (E6) | `PointsFichesTests`, `AuthentificationTests`, `ThemeTests`, `themeInitial.test.ts` |
@@ -214,8 +215,8 @@ s'ajoute ici.
 
 ## §7. Prochaine session
 
-Acquis : V1 close (C5) ; E1, E2, E4, E5, E6, E6c, A8, A8c atteints au navigateur ; E3 appliqué (`86a6e21`, 951
-mesurés, couverture 2595/2595, 1033/1033, Vitest 510). Audit honnête : E5, E6, E6c prouvés dans Edge seul (Chrome
-absent ; Firefox : DEB-A13) ; critère d'E3 au navigateur non joué ; E6d : Vitest et `vite build` sur la réplique, rendu
-non vu. Plan ordonné : copie de la base ; E6d ; DEB-Q179 à DEB-Q181 ; critère d'E3 ; E3b ; publier, sauvegarder ; clore
-E ; pause de synthèse si souhaitée ; catégorie de la demande. Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.
+Acquis : V1 close (C5) ; E1, E2, E4, E5, E6, E6c, E6d, A8, A8c atteints au navigateur ; E3 appliqué (`86a6e21`),
+ménage joué ; export des cas fait (19 cas). Audit honnête : E3b n'exerçait pas la projection des réponses (couverture
+C# non mesurée chez l'assistant) ; E3c : nom en double, non vu sans compilateur ; E3d : C# non compilé chez l'assistant ; numérotation après ménage non
+encore vue. Plan ordonné : E3d ; numérotation ; publier, sauvegarder ; clore E ; pause de synthèse si souhaitée ; catégorie de la
+demande. Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.

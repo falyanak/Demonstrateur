@@ -1,6 +1,7 @@
 using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
+using ExpressionBesoin.Web.Hebergement;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExpressionBesoin.Web.Api;
@@ -29,6 +30,9 @@ public static class PointsFiches
 
     public const string TypeDocx = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
+    /// <summary>Fuseau du nom du fichier des cas de sonde (lot E3b) : celui des numéros et des documents (DEB-Q24).</summary>
+    private static readonly TimeZoneInfo FuseauCas = TimeZoneInfo.FindSystemTimeZoneById(CompositionFiches.Fuseau);
+
     public static IEndpointRouteBuilder MapFiches(this IEndpointRouteBuilder routes)
     {
         var api = routes.MapGroup("/api").AddEndpointFilter(FiltrerPannes);
@@ -53,6 +57,12 @@ public static class PointsFiches
         // Ménage des démonstrations (lot E3, DEB-Q148) : toutes les fiches, sur le poste seulement (Demonstration:Menage).
         fiches.MapDelete("", async (ServiceMenage service, CancellationToken annulation) =>
             Repondre(await service.ToutSupprimer(annulation), MenageVue.De));
+        // Cas de sonde (lot E3b, DEB-Q179, DEB-Q180) : fiches validées et leur dialogue, en fichier à télécharger, avant
+        // le ménage ; même garde que lui. Nom daté du jour à Paris.
+        fiches.MapGet("/cas", async (ServiceMenage service, TimeProvider horloge, CancellationToken annulation) =>
+            (await service.ExporterCas(annulation)).Match(
+                cas => Results.File(ExportCasVue.Octets(cas), "application/json", ExportCasVue.NomFichier(horloge.GetUtcNow(), FuseauCas)),
+                Erreur));
         fiches.MapGet("/{id:guid}", async (Guid id, ServiceFiches service, CancellationToken annulation) =>
             Repondre(await service.Consulter(id, annulation), ConsultationVue.De));
         fiches.MapPost("/{id:guid}/messages", async (Guid id, MessageRequete requete, ServiceFiches service, CancellationToken annulation) =>

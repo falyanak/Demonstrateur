@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using System.Globalization;
+using System.Text.Json;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain.Fiches;
 
@@ -152,3 +154,49 @@ public sealed record MenageVue(int Supprimees)
 {
     public static MenageVue De(int supprimees) => new(supprimees);
 }
+
+/// <summary>
+/// Étiquettes d'un cas de sonde (lot E3b, DEB-Q179), vides à l'export : le développeur les remplit à la main (nature
+/// attendue de la demande, hors périmètre attendu) avant d'en faire un cas du jeu d'essai étiqueté.
+/// </summary>
+public sealed record EtiquettesVue(string? Nature, bool? HorsPerimetre);
+
+/// <summary>Réponse de l'agent rangée sous la rubrique alors questionnée (code du <c>Catalogue</c>, ou <c>null</c>).</summary>
+public sealed record ReponseAgentVue(string? Rubrique, string Texte);
+
+/// <summary>Un cas de sonde (lot E3b) : fiche validée, demande initiale, réponses par rubrique, dialogue complet.</summary>
+public sealed record CasVue(
+    string? Numero,
+    string DemandeInitiale,
+    ImmutableArray<ReponseAgentVue> Reponses,
+    ImmutableArray<EchangeVue> Dialogue,
+    FicheVue Fiche,
+    EtiquettesVue Etiquettes)
+{
+    public static CasVue De(CasSonde cas) =>
+        new(
+            cas.Fiche.Numero,
+            cas.DemandeInitiale,
+            [.. cas.Reponses.Select(reponse => new ReponseAgentVue(reponse.Rubrique, reponse.Texte))],
+            [.. cas.Echanges.Select(echange => new EchangeVue(echange.Auteur.ToString(), echange.Texte, echange.Le))],
+            FicheVue.De(cas.Fiche),
+            new EtiquettesVue(null, null));
+}
+
+/// <summary>
+/// Fichier des cas de sonde (<c>GET api/fiches/cas</c>, lot E3b, DEB-Q180) : <c>{ version: 1, cas: [...] }</c>, JSON
+/// INDENTÉ (lu et étiqueté à la main), mêmes noms et encodeur que l'API ; nom daté du jour à Paris.
+/// </summary>
+public sealed record ExportCasVue(int Version, ImmutableArray<CasVue> Cas)
+{
+    private static readonly JsonSerializerOptions Indente = new(ContratJson.Options) { WriteIndented = true };
+
+    public static ExportCasVue De(ImmutableArray<CasSonde> cas) => new(1, [.. cas.Select(CasVue.De)]);
+
+    public static byte[] Octets(ImmutableArray<CasSonde> cas) => JsonSerializer.SerializeToUtf8Bytes(De(cas), Indente);
+
+    /// <summary><c>cas-sonde-AAAAMMJJ.json</c>, jour de <paramref name="maintenant"/> vu dans <paramref name="fuseau"/>. Pure.</summary>
+    public static string NomFichier(DateTimeOffset maintenant, TimeZoneInfo fuseau) =>
+        "cas-sonde-" + TimeZoneInfo.ConvertTime(maintenant, fuseau).ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".json";
+}
+

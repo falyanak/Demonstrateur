@@ -35,6 +35,9 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
 
     public FicheBesoin? FicheDe(Guid id) => _fiches.GetValueOrDefault(id);
 
+    /// <summary>Fiches listées mais introuvables à la lecture (supprimées entre deux appels, lot E3b).</summary>
+    public HashSet<Guid> Effacees { get; } = [];
+
     public ListeImmuable<Echange> HistoriqueDe(Guid id) => _historiques.GetValueOrDefault(id) ?? ListeImmuable<Echange>.Vide;
 
     public ListeImmuable<Transition> TransitionsDe(Guid id) => _transitions.GetValueOrDefault(id) ?? ListeImmuable<Transition>.Vide;
@@ -42,7 +45,7 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
     public async ValueTask<FicheBesoin?> Lire(Guid id, CancellationToken annulation)
     {
         await Attendre();
-        return FicheDe(id);
+        return Effacees.Contains(id) ? null : FicheDe(id);
     }
 
     public async ValueTask<ListeImmuable<Echange>> LireHistorique(Guid id, CancellationToken annulation)

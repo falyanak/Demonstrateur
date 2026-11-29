@@ -1,14 +1,14 @@
 import type { ContextePage, Page } from "../../core/aiguillage.ts";
 import { erreurException } from "../../core/api.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
-import { focusMenage, MENAGE_INITIAL, reduireMenage, vueMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
+import { focusMenage, LIBELLE_CAS, MENAGE_INITIAL, reduireMenage, vueMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
 import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 
 // Page Liste, à l'accueil (F3, DEB-Q59) : COQUILLE sans décision. Les lignes viennent de vue.ts ; ici, seulement le DOM
 // (textContent, jamais innerHTML) et les appels de l'API. « Nouvelle fiche » crée un brouillon pour l'agent courant puis
 // ouvre sa page Dialogue (DEB-Q48). La liste se recharge à chaque affichage, retour arrière compris (DEB-Q63).
 // Ménage (lot E3) : zone `#menage` rendue par le serveur sur le poste seulement ; confirmation en deux temps décidée par
-// menage.ts, liste rechargée après la suppression.
+// menage.ts, liste rechargée après la suppression ; lien d'export des cas de sonde à côté (lot E3b), toujours actif.
 
 function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -64,6 +64,8 @@ export const page: Page = {
     // Ménage (lot E3) : `fiches` = nombre de la liste affichée, null tant qu'elle n'est pas chargée.
     const zoneMenage = racine.querySelector<HTMLElement>("#menage");
     const boutonsMenage = el("div", "d-flex flex-wrap gap-2 align-items-center");
+    const lienCas = el("a", "btn btn-outline-secondary", LIBELLE_CAS);
+    lienCas.href = client.urlCas();
     const avisMenage = el("p", "mt-2 mb-0");
     avisMenage.setAttribute("role", "status");
     zoneMenage?.replaceChildren(boutonsMenage, avisMenage);
@@ -116,6 +118,7 @@ export const page: Page = {
       const garde = document.activeElement instanceof HTMLElement ? document.activeElement.dataset["menage"] : undefined;
       const vue = vueMenage(etatMenage, fiches);
       const elements: Node[] = [
+        lienCas,
         boutonMenage(vue.demander, "btn-outline-danger", "demander", () => envoyerMenage({ type: "demander", nombre: fiches ?? 0 })),
       ];
       if (vue.question !== null) elements.push(el("span", "fw-semibold", vue.question));

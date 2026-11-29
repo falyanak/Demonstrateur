@@ -48,6 +48,17 @@ describe("contrat et appel du ménage", () => {
     expect(appels).toEqual([{ url: "/base/api/fiches", init: { method: "DELETE", headers: { Accept: "application/json" } } }]);
   });
 
+  it("urlCas : adresse du fichier des cas de sonde résolue contre la base, aucun appel (E3b)", () => {
+    const appels: string[] = [];
+    const client = creerClient((url) => {
+      appels.push(url);
+      return Promise.resolve(new Response("{}"));
+    }, (chemin) => `/base/${chemin}`);
+
+    expect(client.urlCas()).toBe("/base/api/fiches/cas");
+    expect(appels).toEqual([]);
+  });
+
   it("refus du serveur hors du poste : issue en échec, message du serveur", async () => {
     const corps = '{"code":"menage.indisponible","message":"Suppression des fiches indisponible."}';
     const recuperer: Recuperer = () => Promise.resolve(new Response(corps, { status: 422 }));
@@ -69,8 +80,8 @@ describe("messages", () => {
   });
 
   it.each([
-    [1, "Supprimer la fiche ? Dialogues et cycles de vie sont effacés, la numérotation repart de zéro."],
-    [3, "Supprimer les 3 fiches ? Dialogues et cycles de vie sont effacés, la numérotation repart de zéro."],
+    [1, "Supprimer la fiche ? Dialogues et cycles de vie sont effacés, la numérotation repart de zéro ; exportez d'abord les cas de sonde."],
+    [3, "Supprimer les 3 fiches ? Dialogues et cycles de vie sont effacés, la numérotation repart de zéro ; exportez d'abord les cas de sonde."],
   ])("question pour %i fiche(s)", (nombre, attendu) => {
     expect(questionMenage(nombre)).toBe(attendu);
   });

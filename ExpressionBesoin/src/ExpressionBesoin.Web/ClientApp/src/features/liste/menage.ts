@@ -26,11 +26,17 @@ export function messageSupprimees(nombre: number): string {
   return nombre === 1 ? "1 fiche supprimée." : `${nombre} fiches supprimées.`;
 }
 
-/** Question de la confirmation : ce qui disparaît, et la numérotation qui repart de zéro. Pure. */
+/**
+ * Question de la confirmation : ce qui disparaît, la numérotation qui repart de zéro, et le rappel d'exporter d'abord
+ * les cas de sonde (lot E3b, DEB-Q180). Pure.
+ */
 export function questionMenage(nombre: number): string {
   const objet = nombre === 1 ? "la fiche" : `les ${nombre} fiches`;
-  return `Supprimer ${objet} ? Dialogues et cycles de vie sont effacés, la numérotation repart de zéro.`;
+  return `Supprimer ${objet} ? Dialogues et cycles de vie sont effacés, la numérotation repart de zéro ; exportez d'abord les cas de sonde.`;
 }
+
+/** Libellé du lien d'export des cas de sonde (lot E3b), à côté du bouton du ménage. */
+export const LIBELLE_CAS = "Exporter les cas de sonde";
 
 /**
  * Transitions de l'état. Un événement hors de son étape est sans effet (double clic, réponse tardive) : seul

@@ -1279,3 +1279,54 @@
   `vite build` ; règle compilée relue (`.barre-zone-droite{min-width:0}`, `justify-self:end` au-delà de `xl`). Non
   vérifié : rendu au navigateur.
 
+## 29/11/2026 — E6d appliqué et atteint ; DEB-Q179 à DEB-Q182 ; lot E3b
+
+- E6d (`ed55bfb`) : 4 fichiers, 951 tests, 0 échec ; couverture 2595/2595, 1033/1033 ; `npm test` : 510. Capture en petit
+  écran : bascule et utilisateur au bord gauche. **E6d atteint.** Demande à ce critère : « harmoniser l'espace entre les
+  3 lignes, c'est un détail à l'occasion » (ligne de la maquette séparée de celle de l'agent par 1rem, `gap-3` de la zone
+  centrale ; 0,25rem ailleurs) : DEB-Q182.
+- DEB-Q179 précisée par le développeur : « ce que j'appelle un cas, c'est un dialogue qui a abouti à une fiche
+  d'expression de besoins complète et téléchargeable » : fiches validées seules. DEB-Q179 à DEB-Q181 : « recommandations
+  ok ».
+- Lot E3b (Application, Web, front, tests, documents) : `Application/Fiches/Cas.cs` (`ReponseAgent`, `CasSonde`,
+  `DecisionsCas` pur : `EstUnCas`, `Construire` en un parcours, réponses rangées par `Dialogue.RubriqueQuestionnee` du
+  message qui précède) ; `ServiceMenage.ExporterCas` (même garde que le ménage ; liste, puis lecture et dialogue des
+  seules fiches validées ; fiche effacée entre-temps ignorée ; rien n'est écrit) ; `GET api/fiches/cas` →
+  `ExportCasVue` (`{ version: 1, cas }`, JSON indenté, `NomFichier` pur, jour à Paris) ; lien « Exporter les cas de
+  sonde » (`client.urlCas()`) dans la zone du ménage ; rappel ajouté à `questionMenage` ; barre : `column-gap-3 row-gap-1`.
+- Tests ajoutés : Application `CasTests` (12), Web `PointsMenageTests` (7) : 970 ESTIMÉS (Application 136, Web 221) ;
+  Vitest : 511 (`urlCas`).
+- Vérifié chez l'assistant (réplique) : `tsc -b`, Vitest 511 sur 511, `vite build` ; dates du nom de fichier recalculées
+  par Python (zoneinfo). Non vérifié : compilation C#, tests xUnit, couverture C#, rendu au navigateur, fichier
+  téléchargé.
+
+## 29/11/2026 — E3b appliqué, couverture non conforme ; ménage et export des cas ; lot E3c
+
+- E3b : 15 fichiers, **970 tests MESURÉS**, 0 échec (Application 136, Web 221), égal à l'estimation ; `npm test` : 511.
+  `Lancer-Couverture` : lignes 2667/2669, branches 1055/1055, **non conforme** : `ExpressionBesoin.Web.Api.ReponseAgentVue`
+  à 0 % (hors dette). Commit retenu par la ligne enchaînée (`if ($?)`). Cause : le parcours de `PointsMenageTests` ne
+  donnait qu'un message à l'agent, donc aucune réponse à projeter (la lambda de `CasVue.De` et le constructeur de
+  `ReponseAgentVue` jamais exécutés) ; la réplique de l'assistant ne mesure pas la couverture C#. Leçon : un test
+  d'intégration d'une projection doit en exercer chaque collection non vide.
+- Développeur : ménage joué (« j'ai effacé toutes les fiches ») ; base précédente gardée en sauvegarde ; export des cas
+  fait depuis Visual Studio 2026, la base ciblée par `appsettings` (E3b appliqué, non commité) : `cas-sonde-20261129.json`,
+  **19 cas** (EB-2026-0001, 0002, 0004 à 0006, 0008, 0012 à 0023, 0025). Relu par l'assistant : 4 fiches sans dialogue
+  (0004, 0005, 0006, 0008, remplies à la main) ; 3 dialogues antérieurs aux questions à libellé (0001, 0002, 0012 : toutes
+  les réponses sans rubrique) ; **12 cas rejouables** (0013 à 0023, 0025 : chaque réponse rangée sous sa rubrique) ; 0015
+  joué avec l'IA scénarisée ; 0019 commence par une demande hors périmètre (salle de réunion), la vraie demande est la
+  première réponse ; réponses aux demandes de compléments du chef de service, sans rubrique (0014, 0017, 0018, 0019, 0021).
+- Lot E3c (remplace E3b, règles §3) : contenu d'E3b, `PointsMenageTests` avec une réponse de l'agent (une réponse
+  projetée, ses deux propriétés, son texte). Application après la mise de côté d'E3b non commité (`git stash`).
+
+## 29/11/2026 — E6d publié ; E3c en échec de compilation ; lot E3d
+
+- `Publier-Branche -Confirmer` : `eeca802..ed55bfb` publié (E3, E6d). `Sauvegarder-Depots` : Demonstrateur sur `ed55bfb`,
+  « arbre non propre, seuls les commits sont sauvegardés » (E3b non commité).
+- E3b mis de côté (`git stash`, 13 fichiers modifiés, 2 nouveaux ; aucun `appsettings` modifié dans l'arbre). E3c :
+  15 fichiers écrits, **compilation en échec** : CS0128, `reponse` déjà déclarée dans
+  `Permis_export_des_seules_fiches_validees_en_fichier_json_indente_date_a_Paris` (la réponse HTTP s'appelait déjà
+  ainsi), puis CS1061 en cascade. Rien n'est commité. Cause : un nom ajouté sans le chercher dans le fichier (règles §4,
+  « chercher son nom dans tout le fichier ») ; C# non compilé chez l'assistant.
+- Lot E3d (remplace E3c) : réponse HTTP `export`, réponse projetée `projetee`, texte `TexteReponse` ; le reste
+  identique à E3c. Application après la mise de côté d'E3c.
+
