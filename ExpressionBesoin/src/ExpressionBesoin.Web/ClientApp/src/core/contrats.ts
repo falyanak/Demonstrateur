@@ -75,6 +75,9 @@ export interface DicteeVue { readonly texte: string }
 /** `DELETE api/fiches` : nombre de fiches supprimées par le ménage des démonstrations (lot E3, DEB-Q148). */
 export interface MenageVue { readonly supprimees: number }
 
+/** `POST api/fiches/cas/depot` : nombre de cas de sonde déposés et nom du fichier écrit (lot E8, DEB-Q185). */
+export interface DepotCasVue { readonly cas: number; readonly fichier: string }
+
 type Objet = Readonly<Record<string, unknown>>;
 
 const STATUTS: readonly string[] = ["Brouillon", "Soumise", "Validee", "ACompleter", "Refusee"];
@@ -264,6 +267,16 @@ export function lireMenage(valeur: unknown): MenageVue {
   const supprimees = entier(objet(valeur, "menage"), "supprimees", "menage");
   if (supprimees < 0) throw new ContratInvalide("menage.supprimees", "un entier positif ou nul");
   return { supprimees };
+}
+
+/** Issue du dépôt des cas de sonde (lot E8) : entier positif ou nul, nom de fichier non vide, jamais devinés. Pure. */
+export function lireDepotCas(valeur: unknown): DepotCasVue {
+  const o = objet(valeur, "depotCas");
+  const cas = entier(o, "cas", "depotCas");
+  if (cas < 0) throw new ContratInvalide("depotCas.cas", "un entier positif ou nul");
+  const fichier = texte(o, "fichier", "depotCas");
+  if (fichier === "") throw new ContratInvalide("depotCas.fichier", "un nom de fichier");
+  return { cas, fichier };
 }
 
 /** Corps d'un refus ou d'une panne (`{ code, message }`) ; `null` si le corps n'a pas cette forme. Pure. */

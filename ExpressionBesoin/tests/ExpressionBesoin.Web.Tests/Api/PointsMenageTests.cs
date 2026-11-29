@@ -13,7 +13,7 @@ namespace ExpressionBesoin.Web.Tests.Api;
 /// </summary>
 public sealed class PointsMenageTests(UsineMenage menage, UsineWeb usine) : IClassFixture<UsineMenage>, IClassFixture<UsineWeb>
 {
-    private const string Zone = "<div id=\"menage\" class=\"mt-3\"></div>";
+    private const string Zone = "<div id=\"menage\" class=\"mt-3\" data-depot=\"non\"></div>";
 
     [Fact]
     public async Task Permis_l_accueil_rend_la_zone_du_menage()
@@ -69,7 +69,7 @@ public sealed class PointsMenageTests(UsineMenage menage, UsineWeb usine) : ICla
     /// Fiche menée jusqu'à la validation par l'API : la demande, une réponse de l'agent (E3c : sans elle, la projection
     /// des réponses n'était jamais exercée), les rubriques obligatoires, propositions rejetées.
     /// </summary>
-    private static async Task<string> Valider(HttpClient client, string message, string reponse)
+    internal static async Task<string> Valider(HttpClient client, string message, string reponse)
     {
         var id = await Creer(client);
         var url = $"/api/fiches/{id}";

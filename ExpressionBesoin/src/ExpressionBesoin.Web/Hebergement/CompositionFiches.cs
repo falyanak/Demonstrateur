@@ -30,6 +30,12 @@ public static class CompositionFiches
     /// </summary>
     public const string CleMenage = "Demonstration:Menage";
 
+    /// <summary>
+    /// Clé du dossier où déposer les cas de sonde (lot E8, DEB-Q185) : dans <c>appsettings.Localhost.json</c> seulement ;
+    /// absente ailleurs → dépôt indisponible (l'accueil garde le lien de téléchargement d'E3e).
+    /// </summary>
+    public const string CleDossierCas = "Demonstration:DossierCas";
+
     /// <summary>Fuseau de l'année du numéro et des dates du document (DEB-Q24, DEB-Q36) : identifiant IANA.</summary>
     public const string Fuseau = "Europe/Paris";
 
@@ -59,6 +65,7 @@ public static class CompositionFiches
         services.AddSingleton(fournisseur => new ServiceMenage(
             fournisseur.GetRequiredService<IDepotFiches>(),
             MenagePermis(fournisseur.GetRequiredService<IConfiguration>()[CleMenage])));
+        services.AddSingleton(fournisseur => new DepotCas(DossierCas(fournisseur.GetRequiredService<IConfiguration>()[CleDossierCas])));
         return services;
     }
 
@@ -70,8 +77,27 @@ public static class CompositionFiches
     internal static bool MenagePermis(string? configure) => bool.TryParse(configure, out var permis) && permis;
 
     /// <summary>
+    /// Valeur de <see cref="CleDossierCas"/> (lot E8) : absente ou blanche → <c>null</c> (dépôt indisponible, cas normal d'un
+    /// serveur) ; sinon chemin ABSOLU, variables d'environnement développées ; relatif → arrêt au démarrage, explicite.
+    /// </summary>
+    internal static string? DossierCas(string? configure)
+    {
+        if (string.IsNullOrWhiteSpace(configure))
+        {
+            return null;
+        }
+
+        var dossier = Environment.ExpandEnvironmentVariables(configure);
+        return Path.IsPathFullyQualified(dossier)
+            ? dossier
+            : throw new InvalidOperationException(
+                $"Configuration {CleDossierCas} : chemin ABSOLU du dossier des cas de sonde attendu (reçu « {configure} ») ; " +
+                "voir appsettings.Localhost.json, ou retirer la clé.");
+    }
+
+    /// <summary>
     /// Au démarrage : dossier de la base créé, schéma initialisé, gabarit FEB chargé et vérifié, adaptateur IA choisi
-    /// (configuration de l'IA vérifiée, sans appel réseau), dictée composée (lot S1).
+    /// (configuration de l'IA vérifiée, sans appel réseau), dictée composée (lot S1), dossier des cas de sonde lu (lot E8).
     /// </summary>
     public static void Initialiser(IServiceProvider services)
     {
@@ -81,6 +107,7 @@ public static class CompositionFiches
         services.GetRequiredService<IGenerateurDocument>();
         services.GetRequiredService<IAssistantIA>();
         services.GetRequiredService<ServiceDictee>();
+        services.GetRequiredService<DepotCas>();
     }
 
     /// <summary>Chemin configuré, variables d'environnement développées ; absent ou relatif → arrêt explicite.</summary>

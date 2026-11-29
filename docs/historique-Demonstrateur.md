@@ -1366,3 +1366,25 @@
   clair : 2 échecs), MF62 (règle `.progress` retirée : 4 échecs). Un témoin qui recopiait une couleur en dur a été
   retiré avant livraison (principe du fichier : aucune couleur recopiée). Non vérifié : rendu au navigateur.
 - DEB-Q185 POSÉE : dépôt des cas horodatés dans leur dossier par le serveur (lot E8 recommandé, après E7).
+
+## 29/11/2026 — E7 appliqué et atteint ; DEB-Q185, DEB-Q186 ; lot E8
+
+- `Appliquer-Lot E7` : 5 fichiers, **970 tests MESURÉS**, 0 échec. `Lancer-Couverture` dans la ligne enchaînée : build
+  en échec (MSB3027, DLL de `bin\Debug` verrouillées par le site resté lancé, `ExpressionBesoin.Web (6352)`, et Visual
+  Studio) ; la ligne a retenu le commit. Développeur : `Lancer-Couverture` relancé seul, **conforme** (2669/2669,
+  1055/1055), puis `git add -A; git commit` à la main : `4c230b9`. Commit hors de la ligne enchaînée (règles §3), fait
+  après une mesure conforme du même arbre : sans effet sur le contenu ; rappel : site arrêté avant la ligne enchaînée.
+  `npm test` : **524**, 17 fichiers. Au navigateur : jauge violette visible dans les deux thèmes. **E7 atteint.**
+- DEB-Q185 « recommandation ok » (option 1, lot E8). DEB-Q186 : écrivain dans le Web plutôt que derrière un port de
+  l'Application (le contenu est la projection JSON du Web) ; à confirmer par le développeur.
+- Lot E8 : serveur (`DepotCas`, `CompositionFiches.DossierCas` et `CleDossierCas`, `ExportCasVue.NomFichierHorodate`,
+  `DepotCasVue`, route `POST api/fiches/cas/depot`, `ModeleAccueil(Menage, Depot)`, `data-depot` de l'accueil,
+  `appsettings.Localhost.json`), tests xUnit (`DepotCasTests`, `PointsDepotCasTests`, `CompositionFichesTests`,
+  `ConfigurationEnvironnementsTests`, `UsineDepotCas`, `PointsMenageTests` : zone avec `data-depot`, `Valider` partagé),
+  front (`lireDepotCas`, `deposerCas`, `depotOffert`, `vueCas` étendu, `messageDepot`, `PageListe.ts`), contrat
+  `depot-cas-reference.json`. Attendus des noms horodatés calculés par réplique Python (zoneinfo), passages d'heure
+  compris. Réplique : Vitest **550** (524 + 26), `tsc -b`, `vite build` ; mutations MF63 (singulier : 1 échec), MF64
+  (`depotOffert` tolérant : 3 échecs), MF65 (bouton actif pendant le dépôt : 1 échec), MF66 (nom de fichier vide
+  accepté : 1 échec), MF67 (mauvaise route : 1 échec). C# NON compilé chez l'assistant (aucun SDK) : 26 tests xUnit
+  ajoutés, **996 ESTIMÉS** ; équilibre des accolades vérifié (écart d'une accolade de `PointsMenageTests.cs` déjà
+  présent dans l'original, chaîne interpolée).

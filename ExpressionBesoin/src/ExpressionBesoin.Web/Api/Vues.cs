@@ -198,5 +198,21 @@ public sealed record ExportCasVue(int Version, ImmutableArray<CasVue> Cas)
     /// <summary><c>cas-sonde-AAAAMMJJ.json</c>, jour de <paramref name="maintenant"/> vu dans <paramref name="fuseau"/>. Pure.</summary>
     public static string NomFichier(DateTimeOffset maintenant, TimeZoneInfo fuseau) =>
         "cas-sonde-" + TimeZoneInfo.ConvertTime(maintenant, fuseau).ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".json";
+
+    /// <summary>
+    /// <c>cas-sonde-AAAAMMJJ-HHmmss.json</c> (lot E8, DEB-Q185) : instant de <paramref name="maintenant"/> vu dans
+    /// <paramref name="fuseau"/>, à la seconde ; un dépôt par seconde au plus (jamais d'écrasement). Pure.
+    /// </summary>
+    public static string NomFichierHorodate(DateTimeOffset maintenant, TimeZoneInfo fuseau) =>
+        "cas-sonde-" + TimeZoneInfo.ConvertTime(maintenant, fuseau).ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".json";
+}
+
+/// <summary>
+/// Issue du dépôt des cas de sonde (<c>POST api/fiches/cas/depot</c>, lot E8, DEB-Q185) : nombre de cas déposés, nom du
+/// fichier écrit dans le dossier du poste.
+/// </summary>
+public sealed record DepotCasVue(int Cas, string Fichier)
+{
+    public static DepotCasVue De(int cas, string fichier) => new(cas, fichier);
 }
 

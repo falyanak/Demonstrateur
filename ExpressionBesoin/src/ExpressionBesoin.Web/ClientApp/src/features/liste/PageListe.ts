@@ -1,7 +1,7 @@
 import type { ContextePage, Page } from "../../core/aiguillage.ts";
 import { erreurException } from "../../core/api.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
-import { casExportables, focusMenage, MENAGE_INITIAL, reduireMenage, vueCas, vueMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
+import { casExportables, depotOffert, focusMenage, MENAGE_INITIAL, messageDepot, reduireMenage, vueCas, vueMenage, type AvisMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
 import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 
 // Page Liste, à l'accueil (F3, DEB-Q59) : COQUILLE sans décision. Les lignes viennent de vue.ts ; ici, seulement le DOM
@@ -9,7 +9,9 @@ import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 // ouvre sa page Dialogue (DEB-Q48). La liste se recharge à chaque affichage, retour arrière compris (DEB-Q63).
 // Ménage (lot E3) : zone `#menage` rendue par le serveur sur le poste seulement ; confirmation en deux temps décidée par
 // menage.ts, liste rechargée après la suppression ; lien d'export des cas de sonde à côté (lot E3b), remplacé par un
-// bouton inactif tant que la liste affichée ne compte aucune fiche validée (lot E3e, DEB-Q183 : vueCas).
+// bouton inactif tant que la liste affichée ne compte aucune fiche validée (lot E3e, DEB-Q183 : vueCas). Lot E8
+// (DEB-Q185) : si la zone porte data-depot="oui", bouton « Déposer les cas de sonde » à la place du lien : le serveur
+// écrit le fichier horodaté dans le dossier du poste ; un dépôt à la fois ; issue annoncée sous les boutons.
 
 function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -75,7 +77,11 @@ export const page: Page = {
     const boutonsMenage = el("div", "d-flex flex-wrap gap-2 align-items-center");
     const avisMenage = el("p", "mt-2 mb-0");
     avisMenage.setAttribute("role", "status");
-    zoneMenage?.replaceChildren(boutonsMenage, avisMenage);
+    const avisCas = el("p", "mt-1 mb-0");
+    avisCas.setAttribute("role", "status");
+    zoneMenage?.replaceChildren(boutonsMenage, avisMenage, avisCas);
+    const depot = depotOffert(zoneMenage?.dataset["depot"]);
+    let depotEnCours = false;
     let etatMenage: EtatMenage = MENAGE_INITIAL;
     let fiches: number | null = null;
     let cas: number | null = null;
@@ -115,6 +121,22 @@ export const page: Page = {
       }
     };
 
+    const deposer = async () => {
+      depotEnCours = true;
+      rendreMenage(null);
+      let avis: AvisMenage;
+      try {
+        const issue = await client.deposerCas();
+        avis = issue.ok ? { texte: messageDepot(issue.valeur), erreur: false } : { texte: issue.erreur.message, erreur: true };
+      } catch (exception) {
+        avis = { texte: erreurException(exception).message, erreur: true };
+      }
+      depotEnCours = false;
+      avisCas.textContent = avis.texte;
+      avisCas.className = `mt-1 mb-0 ${avis.erreur ? "text-danger" : "text-body-secondary"}`;
+      rendreMenage("cas");
+    };
+
     function envoyerMenage(evenement: EvenementMenage): void {
       const avant = etatMenage;
       etatMenage = reduireMenage(etatMenage, evenement);
@@ -122,14 +144,19 @@ export const page: Page = {
       if (avant.etape === "confirmation" && etatMenage.etape === "envoi") void supprimer();
     }
 
-    function rendreMenage(focus: "annuler" | "demander" | null): void {
+    function rendreMenage(focus: "annuler" | "demander" | "cas" | null): void {
       if (zoneMenage === null) return;
       // Les boutons sont recréés : celui qui avait le focus le retrouve, sauf changement d'étape.
       const garde = document.activeElement instanceof HTMLElement ? document.activeElement.dataset["menage"] : undefined;
       const vue = vueMenage(etatMenage, fiches);
-      const vueExport = vueCas(cas);
+      const vueExport = vueCas(cas, depot, depotEnCours);
+      const exporter = depot
+        ? boutonMenage(vueExport, "btn-outline-secondary", "cas", () => void deposer())
+        : vueExport.actif
+          ? lienCas(vueExport.texte, client.urlCas())
+          : boutonMenage(vueExport, "btn-outline-secondary", "cas", () => undefined);
       const elements: Node[] = [
-        vueExport.actif ? lienCas(vueExport.texte, client.urlCas()) : boutonMenage(vueExport, "btn-outline-secondary", "cas", () => undefined),
+        exporter,
         boutonMenage(vue.demander, "btn-outline-danger", "demander", () => envoyerMenage({ type: "demander", nombre: fiches ?? 0 })),
       ];
       if (vue.question !== null) elements.push(el("span", "fw-semibold", vue.question));

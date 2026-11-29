@@ -61,6 +61,12 @@ public class UsineWeb : WebApplicationFactory<Program>
     /// <summary>Valeur de <see cref="CompositionFiches.CleMenage"/> (lot E3) ; nulle par défaut : ménage refusé.</summary>
     protected virtual string? Menage => null;
 
+    /// <summary>Valeur de <see cref="CompositionFiches.CleDossierCas"/> (lot E8) ; nulle par défaut : dépôt indisponible.</summary>
+    protected virtual string? DossierCas => null;
+
+    /// <summary>Dossier temporaire de l'usine, supprimé avec elle.</summary>
+    protected string DossierEssai => _dossier;
+
     protected virtual void Remplacer(IServiceCollection services)
     {
     }
@@ -80,6 +86,7 @@ public class UsineWeb : WebApplicationFactory<Program>
                 [$"{CompositionIA.CleProfils}:{ProfilEssai}:{CompositionIA.ModeleTranscription}"] = "whisper-essai",
                 [VariableCleEssai] = CleIA,
                 [CompositionFiches.CleMenage] = Menage,
+                [CompositionFiches.CleDossierCas] = DossierCas,
             }));
         builder.ConfigureTestServices(services =>
         {
@@ -133,6 +140,19 @@ public sealed class UsineNomBalise : UsineWeb
 public sealed class UsineMenage : UsineWeb
 {
     protected override string? Menage => "true";
+}
+
+/// <summary>
+/// Ménage permis et dépôt des cas dans un dossier, comme sur le poste (lot E8, DEB-Q185) : sous-dossier du dossier
+/// temporaire de l'usine, absent au départ (le dépôt le crée), supprimé avec elle.
+/// </summary>
+public sealed class UsineDepotCas : UsineWeb
+{
+    public string Dossier => Path.Combine(DossierEssai, "Cas");
+
+    protected override string? Menage => "true";
+
+    protected override string? DossierCas => Dossier;
 }
 
 /// <summary>Composition réelle de l'authentification (Negotiate), lue sans requête (lot E5).</summary>

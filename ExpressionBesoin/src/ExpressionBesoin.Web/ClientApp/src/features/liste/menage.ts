@@ -3,6 +3,8 @@
 // PageListe.ts ne fait que le DOM et l'appel `DELETE api/fiches`. Aucune règle métier : le serveur seul permet ou refuse
 // (`menage.indisponible`), la page ne fait qu'afficher sa réponse.
 
+import type { DepotCasVue } from "../../core/contrats.ts";
+
 /** Message affiché sous les boutons : issue du dernier ménage, réussi ou refusé. */
 export interface AvisMenage { readonly texte: string; readonly erreur: boolean }
 
@@ -47,13 +49,32 @@ export function casExportables(liste: readonly { readonly telecharger: boolean }
   return liste.reduce((total, ligne) => (ligne.telecharger ? total + 1 : total), 0);
 }
 
+/** Libellé du bouton de dépôt des cas dans leur dossier du poste (lot E8, DEB-Q185), à la place du lien d'export. */
+export const LIBELLE_DEPOT = "Déposer les cas de sonde";
+
+/** Libellé du bouton pendant un dépôt (lot E8) : inactif, un seul dépôt à la fois. */
+export const LIBELLE_DEPOT_EN_COURS = "Dépôt…";
+
+/** Dépôt offert par le serveur (attribut `data-depot` de la zone du ménage, lot E8) : « oui » seulement. Pure. */
+export function depotOffert(attribut: string | undefined): boolean {
+  return attribut === "oui";
+}
+
 /**
  * Bouton d'export des cas de sonde (lot E3e, DEB-Q183) : actif seulement quand la liste est chargée et compte au moins
  * un cas, sinon le fichier n'en contiendrait aucun. `cas` : `null` tant que la liste n'est pas chargée (ou en échec).
- * Pure.
+ * Lot E8 (DEB-Q185) : `depot` → libellé du dépôt dans le dossier ; `enCours` → inactif, « Dépôt… ». Pure.
  */
-export function vueCas(cas: number | null): BoutonMenage {
-  return { texte: LIBELLE_CAS, actif: cas !== null && cas > 0 };
+export function vueCas(cas: number | null, depot = false, enCours = false): BoutonMenage {
+  return {
+    texte: enCours ? LIBELLE_DEPOT_EN_COURS : depot ? LIBELLE_DEPOT : LIBELLE_CAS,
+    actif: !enCours && cas !== null && cas > 0,
+  };
+}
+
+/** Issue d'un dépôt réussi (lot E8) : nombre de cas, au singulier ou au pluriel, et nom du fichier écrit. Pure. */
+export function messageDepot(depot: DepotCasVue): string {
+  return `${depot.cas === 1 ? "1 cas déposé" : `${depot.cas} cas déposés`} dans ${depot.fichier}.`;
 }
 
 /**

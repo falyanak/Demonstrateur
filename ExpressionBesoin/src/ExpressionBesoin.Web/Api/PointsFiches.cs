@@ -63,6 +63,20 @@ public static class PointsFiches
             (await service.ExporterCas(annulation)).Match(
                 cas => Results.File(ExportCasVue.Octets(cas), "application/json", ExportCasVue.NomFichier(horloge.GetUtcNow(), FuseauCas)),
                 Erreur));
+        // Dépôt des cas de sonde dans leur dossier du poste (lot E8, DEB-Q185) : même contenu que l'export, fichier horodaté
+        // à la seconde à Paris, jamais écrasé (un second dépôt dans la même seconde lève : 503) ; sans dossier configuré
+        // (Demonstration:DossierCas), refus cas.depotIndisponible ; ensuite, même garde que le ménage.
+        fiches.MapPost("/cas/depot", async (ServiceMenage service, DepotCas depot, TimeProvider horloge, CancellationToken annulation) =>
+            !depot.Disponible
+                ? Erreur(DepotCas.Indisponible)
+                : (await service.ExporterCas(annulation)).Match(
+                    cas =>
+                    {
+                        var fichier = ExportCasVue.NomFichierHorodate(horloge.GetUtcNow(), FuseauCas);
+                        depot.Deposer(ExportCasVue.Octets(cas), fichier);
+                        return Results.Json(DepotCasVue.De(cas.Length, fichier), ContratJson.Options);
+                    },
+                    Erreur));
         fiches.MapGet("/{id:guid}", async (Guid id, ServiceFiches service, CancellationToken annulation) =>
             Repondre(await service.Consulter(id, annulation), ConsultationVue.De));
         fiches.MapPost("/{id:guid}/messages", async (Guid id, MessageRequete requete, ServiceFiches service, CancellationToken annulation) =>

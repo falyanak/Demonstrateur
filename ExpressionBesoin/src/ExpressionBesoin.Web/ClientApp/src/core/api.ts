@@ -2,6 +2,7 @@ import {
   ContratInvalide,
   lireAgents,
   lireConsultation,
+  lireDepotCas,
   lireDictee,
   lireErreur,
   lireFiche,
@@ -10,6 +11,7 @@ import {
   lireTour,
   type AgentVue,
   type ConsultationVue,
+  type DepotCasVue,
   type DicteeVue,
   type ErreurVue,
   type FicheVue,
@@ -65,6 +67,8 @@ export interface ClientApi {
   creerFiche(agent: string): Promise<Issue<FicheVue>>;
   /** Ménage des démonstrations (lot E3) : toutes les fiches supprimées ; refus `menage.indisponible` (422) hors du poste. */
   toutSupprimer(): Promise<Issue<MenageVue>>;
+  /** Dépôt des cas de sonde dans leur dossier du poste (lot E8) ; refus `cas.depotIndisponible`, `menage.indisponible`. */
+  deposerCas(): Promise<Issue<DepotCasVue>>;
   consulter(id: string): Promise<Issue<ConsultationVue>>;
   envoyerMessage(id: string, message: string): Promise<Issue<TourVue>>;
   modifierChamp(id: string, rubrique: string, valeur: string): Promise<Issue<FicheVue>>;
@@ -98,6 +102,7 @@ export function creerClient(recuperer: Recuperer, resoudre: (chemin: string) => 
     lister: () => appeler("api/fiches", { headers: json }, lireResumes),
     creerFiche: (agent) => appeler("api/fiches", { method: "POST", headers: { ...json, [EN_TETE_AGENT]: agent } }, lire),
     toutSupprimer: () => appeler("api/fiches", { method: "DELETE", headers: json }, lireMenage),
+    deposerCas: () => appeler("api/fiches/cas/depot", { method: "POST", headers: json }, lireDepotCas),
     consulter: (id) => appeler(fiche(id), { headers: json }, lireConsultation),
     envoyerMessage: (id, message) => appeler(`${fiche(id)}/messages`, envoyer({ message }), lireTour),
     modifierChamp: (id, code, valeur) => appeler(rubrique(id, "champs", code), { ...envoyer({ valeur }), method: "PUT" }, lire),

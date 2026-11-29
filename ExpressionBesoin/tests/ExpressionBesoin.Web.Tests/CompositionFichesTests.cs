@@ -36,8 +36,8 @@ public sealed class CompositionFichesTests
     [Fact]
     public void Fuseau_et_cles_de_configuration() =>
         Assert.Equal(
-            ("Europe/Paris", "Fiches:Base", "Demonstration:Menage"),
-            (CompositionFiches.Fuseau, CompositionFiches.CleBase, CompositionFiches.CleMenage));
+            ("Europe/Paris", "Fiches:Base", "Demonstration:Menage", "Demonstration:DossierCas"),
+            (CompositionFiches.Fuseau, CompositionFiches.CleBase, CompositionFiches.CleMenage, CompositionFiches.CleDossierCas));
 
     /// <summary>Ménage (lot E3) : permis pour « true » seulement, casse ignorée ; tout le reste le refuse, sans arrêt.</summary>
     [Theory]
@@ -52,4 +52,30 @@ public sealed class CompositionFichesTests
     [InlineData("oui", false)]
     public void Menage_permis_pour_true_seulement(string? configure, bool attendu) =>
         Assert.Equal(attendu, CompositionFiches.MenagePermis(configure));
+
+    /// <summary>Dossier des cas de sonde (lot E8) : absent ou blanc → indisponible, sans arrêt.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Dossier_des_cas_absent_ou_blanc_indisponible(string? configure) =>
+        Assert.Null(CompositionFiches.DossierCas(configure));
+
+    [Fact]
+    public void Dossier_des_cas_absolu_garde()
+    {
+        var dossier = Path.Combine(Path.GetTempPath(), "DEB", "Cas");
+        Assert.Equal(dossier, CompositionFiches.DossierCas(dossier));
+    }
+
+    [Theory]
+    [InlineData("Cas")]
+    [InlineData("Sondes/Cas")]
+    public void Dossier_des_cas_relatif_arret_explicite(string configure)
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => CompositionFiches.DossierCas(configure));
+        Assert.Equal(
+            $"Configuration Demonstration:DossierCas : chemin ABSOLU du dossier des cas de sonde attendu (reçu « {configure} ») ; voir appsettings.Localhost.json, ou retirer la clé.",
+            exception.Message);
+    }
 }

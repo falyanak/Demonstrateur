@@ -46,6 +46,23 @@ public sealed class ConfigurationEnvironnementsTests
     }
 
     /// <summary>
+    /// Dépôt des cas de sonde (lot E8, DEB-Q185) : dossier du poste seulement, à côté des sondes ; aucun fichier serveur
+    /// ni la configuration commune ne porte la clé (dépôt indisponible).
+    /// </summary>
+    [Theory]
+    [InlineData("appsettings.Localhost.json", @"C:\Dev\Sondes\Demonstrateur\Cas")]
+    [InlineData("appsettings.Staging.json", null)]
+    [InlineData("appsettings.Production.json", null)]
+    [InlineData("appsettings.json", null)]
+    public void Depot_des_cas_sur_le_poste_seulement(string fichier, string? dossier)
+    {
+        var configure = Lire(fichier)[CompositionFiches.CleDossierCas];
+
+        Assert.Equal(dossier, configure);
+        Assert.Equal(dossier, CompositionFiches.DossierCas(configure));
+    }
+
+    /// <summary>
     /// Profil de l'IA par environnement (lot A6, DEB-Q126, révise DEB-Q86) : chaque environnement choisit le profil
     /// <c>Albert</c>, modèle <c>gemma-4-31b-it</c> figé par son nom exact (DEB-Q104) ; aucun fichier ne porte de clé.
     /// </summary>
