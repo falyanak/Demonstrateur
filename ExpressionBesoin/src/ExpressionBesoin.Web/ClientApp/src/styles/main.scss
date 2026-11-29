@@ -129,11 +129,11 @@ fieldset:disabled .btn {
 }
 
 // Barre en trois zones (E5, DEB-Q158). Petit et moyen écran : les zones passent à la ligne (flex de la navbar, ci-dessus),
-// l'utilisateur poussé à droite. Grand écran : grille titre | centre | droite, la zone centrale au milieu de la barre
-// (deux colonnes latérales de même largeur), quelles que soient les longueurs du titre et du nom.
+// chacune alignée à gauche, bascule du thème et utilisateur compris (E6d, DEB-Q178). Grand écran : grille titre | centre |
+// droite, la zone centrale au milieu de la barre (deux colonnes latérales de même largeur), la zone droite au bord droit,
+// quelles que soient les longueurs du titre et du nom.
 .barre-zone-droite {
   min-width: 0;
-  margin-left: auto;
 }
 
 @include media-breakpoint-up(xl) {

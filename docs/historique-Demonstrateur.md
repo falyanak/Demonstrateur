@@ -1261,3 +1261,21 @@
   tables de production : 2 fiches supprimées, trois tables vides, numéro réattribuable ; base au schéma 1 : échec à la
   première instruction. Non vérifié : compilation C#, tests xUnit, couverture C#, rendu au navigateur.
 
+## 29/11/2026 — E3 appliqué ; E6c atteint ; DEB-Q178 à DEB-Q181 ; lot E6d
+
+- E3 (`86a6e21`) : 26 fichiers, **951 tests MESURÉS**, 0 échec (Application 124, Infrastructure 250, Web 214), égal à
+  l'estimation ; couverture 2595/2595, 1033/1033, conforme ; `npm test` : 510 sur 510, 17 fichiers, égal à la réplique.
+  Critère d'E3 au navigateur : pas encore joué (question DEB-Q179 d'abord).
+- Critère d'E6c confirmé par le développeur dans Edge, deux thèmes : « ok pour le constat dans edge avec les 2 thèmes et
+  la définition des écrans ». **E6c atteint.** Demande à ce critère (capture en petit écran, zone droite poussée à
+  droite) : aligner à gauche la bascule du thème et l'utilisateur : DEB-Q178, lot E6d.
+- Question du développeur : conserver les demandes finalisées avant le ménage, pour les rejouer dans une sonde comme cas
+  de tests. DEB-Q179 (contenu d'un cas, rejeu en jouant l'agent), DEB-Q180 (export à la demande, lot E3b), DEB-Q181
+  (rangement hors dépôt) : POSÉES, avec recommandations. Mesure immédiate sans code : copie de la base, site arrêté,
+  avant de jouer le critère d'E3.
+- Lot E6d (`main.scss`, documents) : `margin-left: auto` retiré de `.barre-zone-droite` (petit et moyen écran : zone
+  alignée à gauche quand elle passe à la ligne) ; grand écran inchangé (`justify-self: end` dans la grille).
+- Vérifié chez l'assistant (réplique) : Vitest 510 sur 510 (dont `contrastes.test.ts`, qui compile `main.scss`),
+  `vite build` ; règle compilée relue (`.barre-zone-droite{min-width:0}`, `justify-self:end` au-delà de `xl`). Non
+  vérifié : rendu au navigateur.
+
