@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 29/11/2026 par le lot E8b (V2 : E8 atteint, chantier E clos ; DEB-Q186 confirmée). Règles génériques : harnais central,
+> Mis à jour le 29/11/2026 par le lot T0 (V2 : chantier E clos ; chantier T ouvert, DEB-Q187 à DEB-Q193). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,7 +8,7 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026). Le modèle `FEB.docx` est
 > versionné depuis I2, nettoyé de ses métadonnées (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 29/11/2026 (V1 close ; V2 : chantier E clos) — À LIRE D'ABORD
+## ▶ ÉTAT AU 29/11/2026 (V1 close ; V2 : chantier E clos, chantier T ouvert) — À LIRE D'ABORD
 
 **Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418` ; plan v1.35 figé, DEB-Q140). V2 : plan
 `specifications/plan-v2.md`. **Chantier E clos le 29/11/2026** : E1, E2, E4, E5 (Edge seul, DEB-A13), E6, E6c, E6d, E3
@@ -16,18 +16,20 @@
 sauvegardé) atteints ; A8, A8c atteints. Mesure d'E8 : **996 MESURÉS**, couverture 100 / 100, Vitest **550**. DEB-Q186
 confirmée. Cas de sonde : export du 29/11/2026 (19 cas, 12 rejouables) et dépôts d'E8 (2 cas, EB-2026-0001 et 0002), dans
 `C:\Dev\Sondes\Demonstrateur\Cas\`. Synthèse n° 1 (DEB-Q177, hors dépôt).
-**Prochaine action** : appliquer **E8b** (documents seuls), publier, sauvegarder ; pause de synthèse si souhaitée
-(DEB-Q177) ; puis, sur décision du développeur, ouverture du chantier « catégorie de la demande » (DEB-Q139, DEB-Q161,
-DEB-Q164 ; plan-v2 §5) : lettre, critère et sonde avant tout code, jeu d'essai issu des cas de sonde.
+E8b (`8120a5b`) appliqué. Synthèse n° 2 (déploiement simulé sur le poste, hors dépôt). **Chantier T** (triage de la
+demande) ouvert le 29/11/2026 : DEB-Q187 à DEB-Q192, critère mesuré par sondes AUTOMATISÉES (DEB-Q192) ; T0 livré.
+**Prochaine action** : appliquer **T0** (documents seuls) ; publier, sauvegarder ; trancher DEB-Q193 ; joindre, hors
+dépôt, l'export `cas-sonde-20261129.json` (19 cas), `Sonder-Question.ps1` et `consignes-A7.txt` ; puis T1 (sondes et
+jeu d'essai, plan-v2 §6.4).
 **Ouverture de la session suivante** (site arrêté : il verrouille les DLL de `bin\Debug`) :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
     # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre toutes
     # les pièces et donner leur compte.
 
-**Décisions récentes** : DEB-Q143 à DEB-Q186 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A10,
-DEB-A12 (V2, catégorie de la demande) ; DEB-A13 (Firefox, sans correction : DEB-Q168).
-**Questions ouvertes** : DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
+**Décisions récentes** : DEB-Q143 à DEB-Q192 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A10,
+DEB-A12 (V2, chantier T) ; DEB-A13 (Firefox, sans correction : DEB-Q168).
+**Questions ouvertes** : DEB-Q193 (sondes du chantier T) ; DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
 
 ## §0. Protocole (propre au projet)
 
@@ -43,7 +45,7 @@ DEB-A12 (V2, catégorie de la demande) ; DEB-A13 (Firefox, sans correction : DEB
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque ; versions exactes (`.npmrc`) |
 | Données | fictives, jamais réelles ; base SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` (`appsettings.Localhost.json`) ; serveurs `appsettings.{Staging,Production}.json` (`D:\Donnees\Demonstrateur-data[-staging]`, à confirmer) ; variable `Fiches__Base` prioritaire ; rien dans `appsettings.json` |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, branche `main` ; publication par le développeur seul (`Publier-Branche -Confirmer`, Git Credential Manager) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q186, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (ouverte, V2), DEB-A11 (close par A8c), DEB-A12 (ouverte, V2), DEB-A13 (ouverte, Firefox), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF67 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E (V2 : E1 à E6, E6b, E6c, E6d, E3, E3b, E3c, E3d, E3e, E7, E8, E8b ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q193, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (ouverte, V2), DEB-A11 (close par A8c), DEB-A12 (ouverte, V2), DEB-A13 (ouverte, Firefox), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF67 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E, T (V2 : T0 ; E1 à E6, E6b, E6c, E6d, E3, E3b, E3c, E3d, E3e, E7, E8, E8b ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -81,6 +83,7 @@ de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la cl�
 | S — saisie vocale | S1, S1b | clos le 23/11/2026 : S1 (`e19ad55`), S1b (`390922e`) |
 | R — recette | R1, R1b | clos le 28/11/2026 : R1 (`892e27e`), recette conforme ; R1b (`5d21418`) ; **V1 close** (C5) |
 | E — ergonomie et démonstration (V2) | E1 à E8, E3 à E3e, E8b | clos le 29/11/2026 (ouvert le 28/11/2026, DEB-Q149) : E1 (`38b0805`), E2 (`da22b23`), E4 (`2f75f7d`), E5 (`5b57111`), E6 (`3043f78`), E6c (`eeca802`), E6d (`ed55bfb`), E3 (`86a6e21`, avec E3d `e1c3da1`, E3e `0688bd9`), E7 (`4c230b9`), E8 (`63e23c3`) ; E8b (documents) |
+| T — triage de la demande (V2) | T0 | ouvert le 29/11/2026 (DEB-Q187) : T0 (documents) ; sondes T1 à suivre (plan-v2 §6) |
 
 Dernière mesure (`Compter-Tests` de l'ouverture du 29/11/2026, HEAD `63e23c3`, 0 échec) : Domain 340, Application 136,
 Infrastructure 250, Web 247, Architecture 23, **total 996** ; Vitest **550**, 17 fichiers ; couverture 100 / 100 (ligne
@@ -88,8 +91,8 @@ enchaînée d'E8 ; comptes non relevés dans les pièces) ; cliquet 100 / 100.
 
 ## §2. Points ouverts
 
-1. Chantier « catégorie de la demande », sur décision du développeur (DEB-Q139 ; cas DEB-A10, DEB-A12 et observation
-   du 29/11/2026, EB-2026-0001 / 0002, au jeu d'essai, plan-v2 §5) : lettre et critère fixés à son ouverture.
+1. Chantier T (plan-v2 §6) : T0 à appliquer ; DEB-Q193 à trancher ; T1 = sondes de classement et de parcours, jeu
+   d'essai étiqueté (cas DEB-A10, DEB-A12, EB-2026-0001 / 0002, 12 cas rejouables), mesure de référence sur HEAD.
    Sauvegarde : `C:\Dev\Sauvegardes` encore « provisoire » ; dossier définitif à fixer côté harnais.
 2. E3 (ménage) supprime aussi les fiches de la recette R1 (EB-2026-0020, EB-2026-0021) ; leurs résultats restent à
    l'historique. Synthèse n° 1 (DEB-Q177) : document claude.ai hors dépôt, non nécessaire aux sessions.
@@ -110,6 +113,7 @@ Détail, date et justification de chaque numéro : plan §8. Résumé par thème
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q187 à DEB-Q192 | Chantier T, triage de la demande (plan-v2 §6) : sept catégories, liste fermée ; « dans le périmètre » à trois issues, « incertain » → question fixe ; rubriques obligatoires selon la catégorie ; qualification d'incident hors de T ; critère mesuré par sondes automatisées (classement, parcours), sans jugement interactif ; place de la catégorie décidée après la sonde (29/11/2026). |
 | DEB-Q177 | Pause de synthèse à la fin d'un chantier, sujet choisi par le développeur, sans lot ; document hors dépôt, références traduites en phrases (29/11/2026). |
 | DEB-Q169 à DEB-Q176 | V2, thème RGAA (plan-v2 §4, E6 à E6c) : thème posé avant le premier affichage par un script du `<head>` (même règle que `choisirTheme`, vérifiée par Vitest) ; bascule au libellé du thème proposé, choisi par la feuille de styles, sans `aria-pressed` (DEB-Q173) ; choix mémorisé, système suivi tant que rien n'est mémorisé ; contrastes RGAA mesurés sur le CSS compilé ; bordure des champs et focus à 3:1 ; boutons à contour et `.text-danger` en emphase quand la mesure l'exige ; boutons désactivés lisibles, bordure à 3:1 (DEB-Q174, DEB-Q175) ; barre sur fond `--barre-fond` (#0a58ca), contenu en blanc (DEB-Q176) (28/11/2026). |
 | DEB-Q168 | DEB-A13 sans changement de code ; Edge navigateur de démonstration ; réglage de Firefox noté au §0 ; sous IIS, nom du serveur déclaré aux navigateurs par stratégie (reliquat, avec DEB-Q167) (28/11/2026). |
@@ -203,8 +207,9 @@ DEB-Q168 : sans correction) ; DEB-A10 ouverte (« prêt d'un vélo 2.0 » accept
 « catégorie de la demande », pistes plan-v2 §5) ; DEB-A8 (sélecteur d'agent hors de la barre en petit
 écran) corrigée par E1c (DEB-Q151) ; DEB-A1 à DEB-A6 closes (DEB-A6 par la recette du 28/11/2026) : historique.
 **Évolutions V2** (DEB-D4 ; chantier E puis « catégorie de la demande » décidés, DEB-Q139, DEB-Q149) : maquettes
-(E2) et ménage (E3) ; catégorie de la demande et rubriques obligatoires selon la catégorie, qualification
-d'incident (DEB-Q90, DEB-Q110) ; relance groupée (DEB-Q111) ; ponctuation d'une dictée au curseur (DEB-A7) ; courriel
+(E2) et ménage (E3) ; qualification d'incident (DEB-Q110, séparée du chantier T par DEB-Q188) ;
+déploiement (synthèse n° 2, hors dépôt) : `modulepreload` des imports du manifeste dans `ViteTags`, cache immuable de
+`dist/assets`, compression, `appsettings.Localhost.json` hors du paquet publié, profil de simulation `Staging` ; relance groupée (DEB-Q111) ; ponctuation d'une dictée au curseur (DEB-A7) ; courriel
 au chef de service, habilitations, instruction XA / SICCRF, rapprochement de demandes, tableau de bord, synthèse
 CODIR / COPIL, export PDF ; livraison IIS (authentification Windows réglée dans IIS, DEB-Q167) et dictée sur un serveur (HTTPS) ; renommage d'`AssistantIAAlbert`, adaptateur
 natif Claude (DEB-Q106) ; version optimiste des fiches (DEB-Q26), journal Serilog (DEB-Q73). Toute idée nouvelle
@@ -212,8 +217,9 @@ s'ajoute ici.
 
 ## §7. Prochaine session
 
-Acquis : V1 close (C5) ; chantier E clos (E8 `63e23c3` : 996 mesurés, Vitest 550) ; cas de sonde exportés et déposés.
-Audit honnête : le message « N cas déposés dans … » n'a pas été rapporté explicitement (les deux fichiers déposés, de
-même contenu, prouvent le dépôt) ; comptes de couverture d'E8 non relevés dans les pièces. Plan ordonné : E8b ;
-publier, sauvegarder ; pause de synthèse si souhaitée ; ouverture du chantier « catégorie de la demande » (critère et
-sonde avant tout code). Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.
+Acquis : V1 close (C5) ; chantier E clos (E8 `63e23c3` : 996 mesurés, Vitest 550 ; message de dépôt vu au navigateur) ;
+cas de sonde exportés et déposés ; chantier T ouvert (DEB-Q187 à DEB-Q192). Audit honnête : comptes de couverture d'E8
+non relevés dans les pièces ; publication et sauvegarde d'E8b non vues (le relevé d'`Ouvrir-Session` tranche). Plan
+ordonné : T0 ; publier, sauvegarder ; DEB-Q193 ; T1 (sondes hors dépôt, mesure de référence). Pièces : celles
+d'`Ouvrir-Session` (9), avec leur compte, plus les fichiers hors dépôt de T1 (export des cas, `Sonder-Question.ps1`,
+`consignes-A7.txt`).

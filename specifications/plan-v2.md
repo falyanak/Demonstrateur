@@ -1,10 +1,10 @@
 # Plan de la V2 du démonstrateur « Expression de besoin »
 
-> Version 2.24 du 29/11/2026 (lot E8b : E8 atteint, chantier E clos ; 2.23 au lot E8 : dépôt des cas ; 2.22 au lot E7 : jauge violette ; 2.21 au lot E3e : E3 atteint ; 2.20 au lot E3d, qui remplace E3b et E3c ; 2.19 au lot E3c ; 2.18 au lot E3b ; 2.17 au lot E6d ; 2.16 au lot E3 ; 2.15 au lot E6c ; 2.14 au lot E6b ; 2.13 au lot E6 ; 2.12 au lot E5b ; 2.11 au lot E5 ; 2.10 au lot A8d ; 2.9 au lot A8c ; 2.8 au lot A8 ; 2.7 au lot E4 ; 2.6 au lot E2 ; 2.5 au lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
+> Version 2.25 du 29/11/2026 (lot T0 : ouverture du chantier T ; 2.24 au lot E8b : E8 atteint, chantier E clos ; 2.23 au lot E8 : dépôt des cas ; 2.22 au lot E7 : jauge violette ; 2.21 au lot E3e : E3 atteint ; 2.20 au lot E3d, qui remplace E3b et E3c ; 2.19 au lot E3c ; 2.18 au lot E3b ; 2.17 au lot E6d ; 2.16 au lot E3 ; 2.15 au lot E6c ; 2.14 au lot E6b ; 2.13 au lot E6 ; 2.12 au lot E5b ; 2.11 au lot E5 ; 2.10 au lot A8d ; 2.9 au lot A8c ; 2.8 au lot A8 ; 2.7 au lot E4 ; 2.6 au lot E2 ; 2.5 au lot E1f ; 2.4 au lot E1e ; 2.3 au lot E1d ; 2.2 au lot E1c ; 2.1 au lot E1b ; 2.0 au lot E1, qui crée ce plan : DEB-Q140). La V1 est close (contrôle C5 du 28/11/2026 : 0 commit
 > à publier, sauvegarde à jour sur HEAD `5d21418`) ; son plan `specifications/plan-demonstrateur.md` (v1.35) est figé et
 > reste la référence du périmètre de la V1, de l'architecture, des contrats et des décisions DEB-Q1 à DEB-Q142 (§8).
 > Ce plan-ci ne recopie rien de la V1 : il n'y ajoute que les chantiers de la V2 et leurs décisions (DEB-Q143 et
-> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026) ; DEB-Q150 à DEB-Q154 : demandes du développeur ; DEB-Q155 à DEB-Q159 : demandes du développeur et réponses à ses questions ; DEB-Q160 à DEB-Q163 : « recommandations ok » (28/11/2026) ; DEB-Q164 : « recommandation ok » (28/11/2026) ; DEB-Q165 à DEB-Q167 : « recommandations ok » après la sonde Negotiate (28/11/2026) ; DEB-Q168 : « recommandation ok » (28/11/2026) ; DEB-Q169 à DEB-Q172 : « recommandations ok » (28/11/2026) ; DEB-Q173, DEB-Q174 : « recommandations ok, utilise des contrastes RGAA » (28/11/2026) ; DEB-Q175, DEB-Q176 : constat et demande du développeur (28/11/2026) ; DEB-Q177, DEB-Q178 : demandes du développeur (29/11/2026) ; DEB-Q179 à DEB-Q181 : « recommandations ok », DEB-Q179 précisée par le développeur (29/11/2026) ; DEB-Q182 : demande du développeur (29/11/2026) ; DEB-Q183, DEB-Q184 : « recommandation ok » (29/11/2026) ; DEB-Q185 : demande du développeur, « recommandation ok » (29/11/2026) ; DEB-Q186 : réalisation, « recommandation ok » (29/11/2026).
+> suivantes). Arbitrages DEB-Q143 à DEB-Q149 : « recommandations ok » (28/11/2026) ; DEB-Q150 à DEB-Q154 : demandes du développeur ; DEB-Q155 à DEB-Q159 : demandes du développeur et réponses à ses questions ; DEB-Q160 à DEB-Q163 : « recommandations ok » (28/11/2026) ; DEB-Q164 : « recommandation ok » (28/11/2026) ; DEB-Q165 à DEB-Q167 : « recommandations ok » après la sonde Negotiate (28/11/2026) ; DEB-Q168 : « recommandation ok » (28/11/2026) ; DEB-Q169 à DEB-Q172 : « recommandations ok » (28/11/2026) ; DEB-Q173, DEB-Q174 : « recommandations ok, utilise des contrastes RGAA » (28/11/2026) ; DEB-Q175, DEB-Q176 : constat et demande du développeur (28/11/2026) ; DEB-Q177, DEB-Q178 : demandes du développeur (29/11/2026) ; DEB-Q179 à DEB-Q181 : « recommandations ok », DEB-Q179 précisée par le développeur (29/11/2026) ; DEB-Q182 : demande du développeur (29/11/2026) ; DEB-Q183, DEB-Q184 : « recommandation ok » (29/11/2026) ; DEB-Q185 : demande du développeur, « recommandation ok » (29/11/2026) ; DEB-Q186 : réalisation, « recommandation ok » (29/11/2026) ; DEB-Q187 à DEB-Q191 : « recommandations ok » (29/11/2026) ; DEB-Q192 : demande du développeur (29/11/2026) ; DEB-Q193 : posée (29/11/2026).
 
 ## 1. Principe
 
@@ -19,9 +19,10 @@ pures testées par table de vérité, coquilles sans décision, aucune règle m�
 | --- | --- | --- |
 | E — ergonomie et démonstration | Jauge et zone de message toujours visibles (E1) ; maquettes sélectionnables, dont une maquette « par étapes » (E2) ; ménage des fiches pour les démonstrations (E3) | ouvert le 28/11/2026 ; E1 (`3f4e3e2`), E1b (`8574729`), E1c (`2f4d626`), E1d (`c5c25b8`, critère tenu), E1e (`e6b2061`), E1f (`38b0805`) : E1 atteint ; E2 (`da22b23`) atteint ; E4 (`2f75f7d`) atteint ; E5 (`5b57111`, barre, utilisateur Windows) atteint ; E6 (`2de5cdf`), E6b (`3043f78`) appliqués, critère d'E6 confirmé ; E6c (`eeca802`) atteint ; E3 (`86a6e21`) appliqué, ménage joué ; E6d (`ed55bfb`) atteint ; E3b et E3c non commités, remplacés par E3d (`e1c3da1`) : appliqué, publié, sauvegardé ; E3 atteint (numérotation repartie à `EB-2026-0001`) ; export des cas fait (19 cas) ; E3e (`0688bd9`, export conditionné, DEB-Q183) appliqué ; E7 (`4c230b9`, jauge violette, DEB-Q184) atteint ; E8 (`63e23c3`, dépôt des cas dans leur dossier, DEB-Q185, DEB-Q186) atteint : **chantier E clos le 29/11/2026** |
 | A — IA et dialogue (reprise) | DEB-A9 : question reposée en boucle quand l'IA range la réponse dans une autre rubrique (DEB-Q160) ; DEB-A11 : intitulé d'une demande claire demandé à l'agent (DEB-Q162) | A8 (`1116342`) et A8c (`882cb76`) atteints ; critères au §3.1 ; DEB-A12 renvoyée au chantier « catégorie de la demande » (DEB-Q164) |
-| (lettre à fixer) — catégorie de la demande | Catégorie, rubriques obligatoires selon la catégorie, qualification d'incident (DEB-Q90, DEB-Q110, DEB-Q139) ; cas DEB-A10 et DEB-A12 au jeu d'essai de sa sonde (DEB-Q161, DEB-Q164) | après E ; critère et sonde à son ouverture |
+| T — triage de la demande (DEB-Q187) | Catégorie (sept familles), décision « dans le périmètre » à trois issues, rubriques obligatoires selon la catégorie (DEB-Q90, DEB-Q139, DEB-Q188, DEB-Q189) ; cas DEB-A10 et DEB-A12 au jeu d'essai (DEB-Q161, DEB-Q164) ; critère mesuré par sondes automatisées (DEB-Q192) | ouvert le 29/11/2026 ; T0 (documents) ; §6 |
+| (lettre à fixer) — qualification d'incident | Priorité calculée, checklist par catégorie (DEB-Q110), séparée de T par DEB-Q188 | après T |
 
-Reliquat des évolutions : prompt de reprise §6 (DEB-A7, relance groupée, livraison IIS…).
+Reliquat des évolutions : prompt de reprise §6 (DEB-A7, relance groupée, livraison IIS, pistes de déploiement de la synthèse n° 2…).
 
 ## 3. Chantier E — ergonomie et démonstration
 
@@ -128,6 +129,13 @@ l'ouverture de la confirmation), coquille `PageListe.ts` (liste rechargée aprè
 | DEB-Q146 | (28/11/2026, « recommandations ok ») Écran 1 : conversation pleine largeur et jauge compacte, sans rubriques ; écran 2 : rubriques, propositions, saisie et dictée, bas de page de la maquette 1 (confirmation, soumission, décision, cycle de vie) |
 | DEB-Q147 | (28/11/2026, « recommandations ok ») Découpage : réducteur et vue partagés, état d'écran par événement du réducteur, parties extraites en coquille `Page….ts`, registre pur, une maquette = un module chargé à la demande (§3.3) |
 | DEB-Q148 | (28/11/2026, « recommandations ok ») Ménage : `DELETE api/fiches`, une transaction, numérotation repartie de zéro ; permis seulement si `Demonstration:Menage = true` (poste) ; confirmation en deux temps dans la page (§3.4) |
+| DEB-Q193 | (29/11/2026, POSÉE ; recommandation : oui aux quatre points) Réalisation des sondes de DEB-Q192 : (a) sonde de classement : trois passages par demande (l'IA n'est pas déterministe), seuils calculés sur l'ensemble des passages, demande instable (verdicts différents d'un passage à l'autre) signalée ; (b) invention : nombres, dates, sigles et mots à majuscule d'une valeur retenue absents des messages de l'agent → proposition signalée, seule revue humaine ; (c) mesure de référence AVANT tout code (règles §9) : la sonde de parcours jouée sur le HEAD de l'ouverture, avec la grille proposée en étiquette ; (d) grille catégorie × rubriques obligatoires proposée par T1 dans le jeu d'essai, tranchée avant T2 |
+| DEB-Q192 | (29/11/2026, demande du développeur : « je préfère des tests automatisés avec sonde car les tests interactifs étaient très chronophages ») Révise DEB-Q190 sur la mesure : le critère de T se juge par des sondes AUTOMATISÉES hors dépôt, verdict par seuil et code de sortie, sans jugement interactif. Deux sondes : classement (T1 : appel direct au profil `Albert`, consignes candidates, jeu d'essai étiqueté) et parcours (rejoue chaque cas contre l'API du site lancé sur le poste, base de sonde séparée par `Fiches__Base`, l'agent joué par ses réponses enregistrées par rubrique, sinon « je ne sais pas », DEB-Q179). Pertinence d'une question rendue mécanique : rubrique questionnée parmi les rubriques attendues pour la catégorie étiquetée. Parties déterministes (triage, grille, question fixe de l'issue « incertain ») tenues par des tables de vérité xUnit ; navigateur réservé à l'affichage nouveau |
+| DEB-Q191 | (29/11/2026, « recommandations ok ») Place de la catégorie (champ de la fiche proposé par l'IA, accepté ou corrigé par l'agent comme une rubrique), affichage dans la liste et le .docx, grille catégorie × rubriques obligatoires : posés au lot T2, d'après la mesure de la sonde ; aucune ligne de code avant |
+| DEB-Q190 | (29/11/2026, « recommandations ok » ; mesure révisée par DEB-Q192) Critère de fin de T, sur un jeu d'essai étiqueté d'une trentaine de demandes, avec gemma : catégorie juste pour 90 % au moins des demandes dans le périmètre ; aucune demande informatique refusée (frontière tolérée en « incertain ») ; hors périmètre évidents (salle de réunion, vélo, mobilier, véhicule de service, ascenseur) jamais acceptés sans question ; parcours rejoués (quatre parcours de la sonde A7, cas rejouables) : 90 % au moins de questions pertinentes, aucune invention, pas plus de tours qu'avant T (EB-2026-0002 : une question) ; `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert |
+| DEB-Q189 | (29/11/2026, « recommandations ok » ; révise DEB-Q90 pour la liste) Sept catégories, liste fermée : assistance au poste, comptes et accès, matériel numérique, applications, réseau et téléphonie, exploitation, développement. Décision « dans le périmètre » distincte, à trois issues : oui, non, incertain ; « incertain » → question fixe de l'application (plan-v2 §5, point 3, retenue a priori par le développeur) |
+| DEB-Q188 | (29/11/2026, « recommandations ok » ; révise DEB-Q139 sur ce point) Chantier T : catégorie, décision « dans le périmètre » à trois issues, rubriques obligatoires selon la catégorie. Qualification d'incident (DEB-Q110 : priorité calculée, checklist) : chantier distinct, après T (un critère court, une variable à la fois) |
+| DEB-Q187 | (29/11/2026, « recommandations ok ») Chantier « catégorie de la demande » ouvert sous la lettre **T** (« triage de la demande ») : « C » se confondrait avec les contrôles C1 à C5 de la recette, « Q » avec les identifiants DEB-Q, « N » est écarté (DEB-Q109) |
 | DEB-Q186 | (29/11/2026, « recommandation ok ») Confirmée telle que réalisée ci-dessous. Précision demandée par le développeur : le dossier n'est jamais écrit en dur, il est lu dans la configuration (`Demonstration:DossierCas`, `appsettings.Localhost.json` seul ; variable `Demonstration__DossierCas` prioritaire) ; absent des autres environnements, comme `Demonstration:Menage` (DEB-Q55 : aucun emplacement implicite) |
 | DEB-Q186 | (29/11/2026, réalisation de DEB-Q185 au lot E8, à confirmer par le développeur) L'écrivain du fichier vit dans le Web (`Hebergement/DepotCas`, coquille), pas derrière un port `IDepotCas` de l'Application : le contenu du fichier est la projection JSON du Web (`ExportCasVue`, contrat de l'API), qu'un port de l'Application recevrait tout fait ou qu'un adaptateur de l'Infrastructure devrait dupliquer ; l'Application reste inchangée (`ServiceMenage.ExporterCas`). Même place que `LecteurManifeste` (fichier lu par le Web). Écriture synchrone (quelques centaines de Ko, poste seul) ; création exclusive : un second dépôt dans la même seconde lève (503 « réessayer »), jamais d'écrasement ; dossier relatif dans la configuration → arrêt au démarrage, explicite ; sans dossier, le lien de téléchargement d'E3e reste |
 | DEB-Q185 | (29/11/2026, « recommandation ok ») Tranchée telle que posée ci-dessous (option 1) ; réalisation précisée par DEB-Q186 ; lot E8 |
@@ -174,9 +182,9 @@ l'ouverture de la confirmation), coquille `PageListe.ts` (liste rechargée aprè
 | DEB-Q150 | (28/11/2026, demande du développeur au critère d'E1) La barre d'application reste visible elle aussi : lot correctif E1b (le critère d'E1 s'étend à la barre) ; hauteur lue par `main.ts`, jamais fixée en dur (deux lignes en petit écran) |
 | DEB-Q149 | (28/11/2026, « recommandations ok ») Chantier E « ergonomie et démonstration » : E1 (DEB-Q142, tel que décidé, crée ce plan), E2 (maquettes), E3 (ménage, avançable) ; puis le chantier « catégorie de la demande » (DEB-Q139). E1 ajoute ce plan aux documents de session (`Session.Documents`) : 9 pièces à l'ouverture |
 
-Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer), DEB-Q109 à DEB-Q111 (V2) — plan de la V1, §8.
+Questions ouvertes : DEB-Q193 (posée, chantier T) ; DEB-Q128 (appliquée par A6, à confirmer), DEB-Q109 à DEB-Q111 (V2) — plan de la V1, §8.
 
-## 5. Pistes pour le chantier « catégorie de la demande » (DEB-Q161)
+## 5. Pistes pour le chantier « catégorie de la demande » (DEB-Q161 ; chantier T, §6)
 
 Notées le 28/11/2026 après DEB-A10, à reprendre à l'ouverture du chantier (critère et sonde avant tout code) ; rien
 n'est décidé ici. L'IA ne peut pas être garantie sans erreur : on rend l'erreur rare, mesurée et sans conséquence.
@@ -200,3 +208,55 @@ cas du jeu d'essai (nombre de tours minimal attendu).
 
 Coût des erreurs : accepter à tort coûte peu (le chef de service refuse) ; refuser à tort bloque l'agent. Le réglage
 penche vers « incertain → question » plutôt que vers le refus.
+
+## 6. Chantier T — triage de la demande
+
+Ouvert le 29/11/2026 (DEB-Q187), sur les pistes du §5 et l'écart mesuré par la sonde A7 (8 questions sur 26 sans objet
+pour une panne, DEB-Q121). Les décisions qui fixent la forme du code (DEB-Q191) attendent la mesure des sondes.
+
+### 6.1 Objet (DEB-Q188, DEB-Q189)
+
+- **Catégorie** de la demande, dans une liste fermée de sept familles : assistance au poste, comptes et accès, matériel
+  numérique, applications, réseau et téléphonie, exploitation, développement.
+- **Décision « dans le périmètre »**, distincte de la catégorie, à trois issues : oui, non, incertain ; « incertain »
+  → question fixe de l'application (« S'agit-il d'un équipement informatique ou numérique ? »), issue déterministe.
+- **Rubriques obligatoires selon la catégorie** : une grille pure du Domaine ; l'application ne questionne plus une
+  rubrique sans objet pour la catégorie retenue.
+- Hors de T : qualification d'incident (DEB-Q110), chantier distinct après T.
+
+### 6.2 Critère de fin (DEB-Q190, mesure par DEB-Q192)
+
+Jugé par des sondes automatisées hors dépôt, verdict par seuil et code de sortie, sans jugement interactif :
+
+| Mesure | Sonde | Seuil |
+| --- | --- | --- |
+| Catégorie juste (demandes dans le périmètre) | classement | 90 % au moins |
+| Demande informatique refusée (« non ») | classement | aucune ; « incertain » toléré à la frontière |
+| Hors périmètre évident accepté (« oui ») | classement | aucun |
+| Question pertinente (rubrique questionnée parmi les rubriques attendues de la catégorie étiquetée) | parcours | 90 % au moins |
+| Valeur retenue signalée par l'heuristique d'invention, confirmée à la revue | parcours | aucune |
+| Nombre de tours | parcours | pas plus que la mesure de référence, cas par cas |
+
+S'y ajoutent `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert, et l'affichage nouveau vu au navigateur.
+
+### 6.3 Sondes (DEB-Q192, DEB-Q193)
+
+- **Jeu d'essai étiqueté** (hors dépôt, `C:\Dev\Sondes\Demonstrateur\`, DEB-Q181) : une trentaine de demandes, chacune
+  avec sa catégorie attendue, son issue de périmètre attendue (« incertain » accepté ou non), et, pour les cas
+  rejouables, les réponses de l'agent par rubrique. Sources : les 12 cas rejouables de l'export du 29/11/2026, les deux
+  cas d'E8 (EB-2026-0001, EB-2026-0002 : nombre de tours minimal), les cas DEB-A10 (vélo, mobilier, véhicule de
+  service, ascenseur) et DEB-A12, les quatre parcours de la sonde A7, quelques cas de frontière écrits.
+- **Sonde de classement** : appel direct au profil `Albert` (gemma) avec les consignes candidates, sans le site ;
+  mesure catégorie et périmètre.
+- **Sonde de parcours** : rejoue chaque cas contre l'API du site lancé sur le poste (base de sonde séparée par
+  `Fiches__Base`) ; l'agent répond par sa réponse enregistrée pour la rubrique questionnée, sinon « je ne sais pas » ;
+  mesure tours, rubriques questionnées, valeurs retenues. Jouée une première fois sur le HEAD de l'ouverture : mesure
+  de référence.
+
+### 6.4 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| T0 | Ouverture : ce §6, décisions DEB-Q187 à DEB-Q193, reliquat (pistes de la synthèse n° 2), prompt de reprise ; documents seuls | `Appliquer-Lot T0` vert et commité |
+| T1 | Sondes hors dépôt (classement, parcours), jeu d'essai étiqueté, consignes candidates, grille proposée ; aucun fichier du dépôt | sondes jouées sur le poste sans erreur ; rapports de référence (classement, parcours sur HEAD) joints ; DEB-Q193, DEB-Q191 et la grille tranchées |
+| T2 et suivants | Définis après T1, d'après la mesure | critère du §6.2 |

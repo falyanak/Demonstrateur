@@ -1403,3 +1403,17 @@
   `Demonstration__DossierCas` prioritaire ; absent ailleurs (DEB-Q55). DEB-Q186 : « recommandation ok ».
 - Lot E8b (documents seuls) : plan-v2 v2.24 (E8 atteint, chantier E clos, DEB-Q186 confirmée), prompt de reprise
   (bloc ÉTAT, §0, §1, §2, §7), cette entrée.
+
+## 29/11/2026 — E8b appliqué ; synthèse n° 2 ; ouverture du chantier T ; lot T0
+
+- `Appliquer-Lot E8b` : 3 fichiers écrits et relus, aucune vérification requise (lot hors solution), commit `8120a5b`.
+  Capture du développeur : message « 2 cas déposés dans cas-sonde-20261129-161000.json. » affiché (réserve d'E8 levée).
+  Bouton « Déposer » vu plein et pâle sur une capture (fond #a6abaf, texte blanc, environ 2,3:1) : état passager du
+  survol, le bouton recréé sous la souris ; souris éloignée, aspect normal (seconde capture) : aucune anomalie ouverte.
+- Synthèse n° 2 (DEB-Q177, document claude.ai hors dépôt) : simuler sur le poste un déploiement servi par
+  `wwwroot/dist` (environnement `Staging` par `dotnet run --no-launch-profile`, sortie de `dotnet publish`, IIS local en
+  sous-application) ; ses pistes d'optimisation versées au reliquat du prompt (§6).
+- Chantier « catégorie de la demande » ouvert sous la lettre T : DEB-Q187 à DEB-Q191 « recommandations ok ». DEB-Q192 :
+  demande du développeur, critère mesuré par sondes automatisées plutôt que par des essais interactifs, jugés trop
+  longs. DEB-Q193 posée (réalisation des sondes).
+- Lot T0 (documents seuls) : plan-v2 v2.25 (§2, §4, §6 nouveau), prompt de reprise, cette entrée.
