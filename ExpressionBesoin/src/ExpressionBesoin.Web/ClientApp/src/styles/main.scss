@@ -17,11 +17,20 @@ $form-check-input-border: var(--bs-border-width) solid var(--bordure-champ);
   // Fond de la barre d'application (E6c, DEB-Q176) : le même dans les deux thèmes (repère de l'application). Une seule
   // variable à retoucher ; contrastes du contenu de la barre mesurés par tests/contrastes.test.ts.
   --barre-fond: #{$blue-600};
+  // Remplissage de la jauge (E7, DEB-Q184) : violet, pour trancher avec le bleu de la barre ; ≥ 3:1 contre la piste
+  // (composant, RGAA 3.3), mesuré par tests/contrastes.test.ts.
+  --jauge-remplissage: #{$purple};
 }
 
 [data-bs-theme=dark] {
   --bordure-champ: #{$gray-500};
   --contour-focus: #{$blue-300};
+  --jauge-remplissage: #{$purple-300};
+}
+
+// Jauge de la page Dialogue (E7, DEB-Q184), deux maquettes : remplissage violet du thème, piste inchangée.
+.progress {
+  --bs-progress-bar-bg: var(--jauge-remplissage);
 }
 
 // RGAA 10.7 (E6, DEB-Q172) : focus clavier toujours visible, contour net d'au moins 3:1 contre le fond, dans les deux

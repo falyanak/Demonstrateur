@@ -1350,3 +1350,19 @@
   (toutes les fiches comptées : 2 échecs), MF58 (`cas >= 0` : 1 échec), MF59 (liste non chargée tenue pour active :
   1 échec). Non vérifié chez l'assistant : rendu au navigateur, compilation C# (aucun C# touché).
 - DEB-Q184 POSÉE : jauge violette (lot E7 recommandé, après E3e) ; contrastes calculés, à mesurer par Vitest.
+
+## 29/11/2026 — E3e appliqué ; DEB-Q184 tranchée ; DEB-Q185 ; lot E7
+
+- `Appliquer-Lot E3e` : 6 fichiers, **970 tests MESURÉS**, 0 échec ; `Lancer-Couverture` : lignes 2669/2669, branches
+  1055/1055, conforme ; commit `0688bd9`. `npm test` : **520**, 17 fichiers. Au navigateur : lien actif avec les deux
+  fiches validées, fichier de 21 Ko déposé par le développeur dans `C:\Dev\Sondes\Demonstrateur\Cas\` (Edge l'a nommé
+  `cas-sonde-20261129 (2).json`, le nom du jour existant déjà). État inactif (aucune fiche validée) non vu au
+  navigateur : couvert par les tables de vérité.
+- DEB-Q184 « recommandation ok » : lot E7. Erreur de l'assistant relevée en le bâtissant : #a370f7 annoncé pour
+  `$purple-300` est `$indigo-300` ; valeur réelle lue dans le Sass compilé, #a98eda, plus contrastée (4,13:1 sur
+  #343a40). E7 : `main.scss` (variable `--jauge-remplissage`, règle `.progress`), `contrastes.test.ts` (remplissage sur
+  ses deux pistes, deux thèmes). Réplique : Vitest **524** (520 + 4), `tsc -b`, `vite build` (règle du projet après
+  celle de Bootstrap dans le CSS produit) ; mutations MF60 (violet plein en sombre : 2 échecs), MF61 (`$purple-200` en
+  clair : 2 échecs), MF62 (règle `.progress` retirée : 4 échecs). Un témoin qui recopiait une couleur en dur a été
+  retiré avant livraison (principe du fichier : aucune couleur recopiée). Non vérifié : rendu au navigateur.
+- DEB-Q185 POSÉE : dépôt des cas horodatés dans leur dossier par le serveur (lot E8 recommandé, après E7).

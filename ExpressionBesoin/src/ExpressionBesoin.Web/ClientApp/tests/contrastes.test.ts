@@ -5,7 +5,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 // variables de Bootstrap et du projet dans les deux thèmes (aucune couleur recopiée) ; rapport de contraste WCAG 2
 // (luminance relative) sur les paires effectivement affichées : texte ≥ 4,5:1 (RGAA 3.2), bordure de champ et focus
 // ≥ 3:1 (RGAA 3.3). E6b (DEB-Q174) : boutons désactivés compris, lisibles eux aussi. E6c (DEB-Q175, DEB-Q176) : bordure
-// des boutons désactivés ≥ 3:1 ; barre d'application colorée, mesurée avec ses propres variables.
+// des boutons désactivés ≥ 3:1 ; barre d'application colorée, mesurée avec ses propres variables. E7 (DEB-Q184) :
+// remplissage violet de la jauge contre ses deux pistes (en-tête de la fiche, colonne Dialogue) ≥ 3:1.
 
 type Rvb = readonly [number, number, number];
 interface Couleur {
@@ -242,6 +243,17 @@ describe.each(THEMES)("thème %s", (theme) => {
       const liste = Math.max(dans("var(--bordure-champ)"), rapport(opaque(theme, "--bs-body-bg"), fondBarre()));
       expect(liste).toBeGreaterThanOrEqual(COMPOSANT);
     });
+  });
+
+  // Jauge (E7, DEB-Q184) : piste de Bootstrap (`--bs-secondary-bg`) dans l'en-tête de la fiche ; fond de la page dans la
+  // colonne Dialogue (jauge compacte de la maquette 2, `.dialogue-colonne .progress`).
+  it.each([
+    ["en-tête de la fiche", "--bs-secondary-bg"],
+    ["colonne Dialogue", "--bs-body-bg"],
+  ] as const)("remplissage violet de la jauge sur sa piste (%s) ≥ 3:1", (_nom, piste) => {
+    expect(regle(tous, ".progress").get("--bs-progress-bar-bg")).toBe("var(--jauge-remplissage)");
+    expect(regle(tous, ".progress").get("--bs-progress-bg")).toBe("var(--bs-secondary-bg)");
+    expect(contraste(theme, "var(--jauge-remplissage)", opaque(theme, piste))).toBeGreaterThanOrEqual(COMPOSANT);
   });
 
   it.each(["secondary", "info", "success", "warning", "danger", "light"])("badge text-bg-%s ≥ 4,5:1", (couleur) => {
