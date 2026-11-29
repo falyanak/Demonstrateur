@@ -10,7 +10,19 @@ public static class Cycle
     /// Soumission (DEB-Q5, DEB-Q17) : fiche Brouillon, confirmation cochée, complète, sans proposition en attente.
     /// Le numéro n'est pris que si la fiche n'en a pas encore : une nouvelle soumission garde le sien.
     /// </summary>
-    public static Resultat<FicheBesoin> Soumettre(FicheBesoin fiche, bool confirme, string numeroSiNouveau, DateTimeOffset maintenant)
+    public static Resultat<FicheBesoin> Soumettre(FicheBesoin fiche, bool confirme, string numeroSiNouveau, DateTimeOffset maintenant) =>
+        Soumettre(fiche, confirme, numeroSiNouveau, maintenant, GrilleObligatoires.Aucune);
+
+    /// <summary>
+    /// Comme <see cref="Soumettre(FicheBesoin, bool, string, DateTimeOffset)"/>, la complétude jugée sur les rubriques
+    /// obligatoires pour la fiche selon <paramref name="grille"/> (chantier T, DEB-Q194).
+    /// </summary>
+    public static Resultat<FicheBesoin> Soumettre(
+        FicheBesoin fiche,
+        bool confirme,
+        string numeroSiNouveau,
+        DateTimeOffset maintenant,
+        GrilleObligatoires grille)
     {
         if (fiche.Statut != Statut.Brouillon)
         {
@@ -22,7 +34,7 @@ public static class Cycle
             return new Refus("soumission.confirmationAbsente", "L'agent doit confirmer le contenu de la fiche avant de la soumettre.");
         }
 
-        var manquantes = Completude.Manquantes(fiche);
+        var manquantes = Completude.Manquantes(fiche, grille);
         if (!manquantes.IsEmpty)
         {
             return new Refus("soumission.incomplete", "Rubriques obligatoires à renseigner : " + Libelles(manquantes) + ".");

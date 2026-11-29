@@ -46,14 +46,21 @@ public static class Dialogue
 
     /// <summary>
     /// Rubrique à questionner ensuite : la première, dans l'ordre de questionnement, qui est vide et sans proposition
-    /// en attente ; <c>null</c> quand il n'y a plus de question à poser.
+    /// en attente ; <c>null</c> quand il n'y a plus de question à poser. Mode dégradé (dix rubriques, DEB-Q201).
     /// </summary>
-    public static Rubrique? ProchaineRubrique(FicheBesoin fiche)
+    public static Rubrique? ProchaineRubrique(FicheBesoin fiche) => ProchaineRubrique(fiche, GrilleObligatoires.Aucune);
+
+    /// <summary>
+    /// Comme <see cref="ProchaineRubrique(FicheBesoin)"/>, parmi les seules rubriques obligatoires pour la fiche selon
+    /// <paramref name="grille"/> et son classement (chantier T, DEB-Q194) : une rubrique que la grille retire n'est
+    /// jamais questionnée, elle reste saisissable et proposable (DEB-Q199).
+    /// </summary>
+    public static Rubrique? ProchaineRubrique(FicheBesoin fiche, GrilleObligatoires grille)
     {
         foreach (var rubrique in Catalogue.OrdreQuestionnement)
         {
             var champ = fiche.ChampDe(rubrique);
-            if (champ.Origine == Origine.Vide && champ.PropositionEnAttente is null)
+            if (champ.Origine == Origine.Vide && champ.PropositionEnAttente is null && grille.EstObligatoire(fiche.Classement, rubrique))
             {
                 return rubrique;
             }
@@ -68,12 +75,16 @@ public static class Dialogue
     /// qu'elle ne propose pas (DEB-Q117). <see cref="ImmutableArray{T}"/>, comme <see cref="Catalogue.OrdreQuestionnement"/> :
     /// <see cref="ListeImmuable{T}"/> exige <c>IEquatable</c>, qu'une énumération n'implémente pas (A7, CS0315).
     /// </summary>
-    public static ImmutableArray<Rubrique> AQuestionner(FicheBesoin fiche) =>
+    public static ImmutableArray<Rubrique> AQuestionner(FicheBesoin fiche) => AQuestionner(fiche, GrilleObligatoires.Aucune);
+
+    /// <summary>Comme <see cref="AQuestionner(FicheBesoin)"/>, parmi les rubriques obligatoires pour la fiche selon <paramref name="grille"/> (chantier T).</summary>
+    public static ImmutableArray<Rubrique> AQuestionner(FicheBesoin fiche, GrilleObligatoires grille) =>
     [
         .. Catalogue.OrdreQuestionnement.Where(rubrique =>
         {
             var champ = fiche.ChampDe(rubrique);
-            return rubrique != Rubrique.Resume && champ.Origine == Origine.Vide && champ.PropositionEnAttente is null;
+            return rubrique != Rubrique.Resume && champ.Origine == Origine.Vide && champ.PropositionEnAttente is null
+                && grille.EstObligatoire(fiche.Classement, rubrique);
         }),
     ];
 
@@ -82,7 +93,11 @@ public static class Dialogue
     /// (<see cref="Question"/>) ; <see cref="RelanceResume"/> s'il ne reste que le résumé ; <see cref="RelanceFin"/> s'il
     /// ne reste rien. Une candidate de l'IA pour une autre rubrique, ou pour le résumé, n'est jamais posée (DEB-Q117).
     /// </summary>
-    public static string Relance(FicheBesoin fiche, ListeImmuable<QuestionCandidate> questions) => ProchaineRubrique(fiche) switch
+    public static string Relance(FicheBesoin fiche, ListeImmuable<QuestionCandidate> questions) =>
+        Relance(fiche, questions, GrilleObligatoires.Aucune);
+
+    /// <summary>Comme <see cref="Relance(FicheBesoin, ListeImmuable{QuestionCandidate})"/>, la prochaine rubrique choisie selon <paramref name="grille"/> (chantier T).</summary>
+    public static string Relance(FicheBesoin fiche, ListeImmuable<QuestionCandidate> questions, GrilleObligatoires grille) => ProchaineRubrique(fiche, grille) switch
     {
         null => RelanceFin,
         Rubrique.Resume => RelanceResume,
@@ -147,7 +162,16 @@ public static class Dialogue
     /// l'IA (<see cref="Relance"/>) ; hors périmètre, aucune relance ni question (et <see cref="HorsPerimetre"/> si rien ne
     /// reste du message).
     /// </summary>
-    public static string Composer(string messageIA, bool horsPerimetre, FicheBesoin fiche, ListeImmuable<QuestionCandidate> questions)
+    public static string Composer(string messageIA, bool horsPerimetre, FicheBesoin fiche, ListeImmuable<QuestionCandidate> questions) =>
+        Composer(messageIA, horsPerimetre, fiche, questions, GrilleObligatoires.Aucune);
+
+    /// <summary>Comme <see cref="Composer(string, bool, FicheBesoin, ListeImmuable{QuestionCandidate})"/>, la relance calculée selon <paramref name="grille"/> (chantier T).</summary>
+    public static string Composer(
+        string messageIA,
+        bool horsPerimetre,
+        FicheBesoin fiche,
+        ListeImmuable<QuestionCandidate> questions,
+        GrilleObligatoires grille)
     {
         var texte = SansQuestion(messageIA);
         if (horsPerimetre)
@@ -155,7 +179,7 @@ public static class Dialogue
             return texte.Length == 0 ? HorsPerimetre : texte;
         }
 
-        var relance = Relance(fiche, questions);
+        var relance = Relance(fiche, questions, grille);
         return texte.Length == 0 ? relance : texte + Separateur + relance;
     }
 

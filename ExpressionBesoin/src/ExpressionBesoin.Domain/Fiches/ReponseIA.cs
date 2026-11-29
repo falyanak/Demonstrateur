@@ -219,8 +219,11 @@ public sealed record ReponseIA(
         return (new PropositionRubrique(rubrique, new Proposition(valeur, justification)), null);
     }
 
-    /// <summary>Texte non vide d'une propriété (espaces retirés), <c>null</c> si absente, non textuelle ou vide.</summary>
-    private static string? Texte(JsonElement objet, string nom)
+    /// <summary>
+    /// Texte non vide d'une propriété (espaces retirés), <c>null</c> si absente, non textuelle ou vide ; lu aussi par
+    /// <see cref="Triage.Lire"/> (lot T2).
+    /// </summary>
+    internal static string? Texte(JsonElement objet, string nom)
     {
         if (!objet.TryGetProperty(nom, out var propriete) || propriete.ValueKind != JsonValueKind.String)
         {

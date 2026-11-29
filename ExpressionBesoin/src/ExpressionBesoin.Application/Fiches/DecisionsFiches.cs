@@ -3,8 +3,20 @@ using ExpressionBesoin.Domain.Fiches;
 
 namespace ExpressionBesoin.Application.Fiches;
 
-/// <summary>Tour préparé : fiche modifiable et contexte transmis à l'IA.</summary>
-internal sealed record TourPrepare(FicheBesoin Fiche, ContexteTour Contexte);
+/// <summary>
+/// Tour préparé : fiche modifiable, contexte transmis à l'IA, grille des rubriques obligatoires qui l'a calculé
+/// (chantier T ; <see cref="GrilleObligatoires.Aucune"/> : mode dégradé).
+/// </summary>
+internal sealed record TourPrepare(FicheBesoin Fiche, ContexteTour Contexte, GrilleObligatoires Grille);
+
+/// <summary>
+/// Tour arrêté par le triage, sans appel de l'IA principale (DEB-Q203, DEB-Q204) : fiche à écrire, message de
+/// l'application, indicateur hors périmètre.
+/// </summary>
+internal sealed record ArretTriage(FicheBesoin Fiche, string Message, bool HorsPerimetre);
+
+/// <summary>Suite d'un tour après le triage : tour à poursuivre (classement posé s'il y a lieu), ou arrêt.</summary>
+internal sealed record SuiteTriage(TourPrepare Tour, ArretTriage? Arret);
 
 /// <summary>Issue d'un tour à écrire : fiche fusionnée, échanges à ajouter à l'historique, réponse au client.</summary>
 internal sealed record IssueTour(FicheBesoin Fiche, ListeImmuable<Echange> Echanges, TourDialogue Tour);
@@ -45,7 +57,20 @@ internal static class DecisionsFiches
     /// par une fusion sans proposition, pour ne pas dupliquer sa règle ni son refus). L'IA n'est jamais appelée pour
     /// un tour refusé d'avance.
     /// </summary>
-    public static Resultat<TourPrepare> PreparerTour(FicheBesoin? fiche, ListeImmuable<Echange> historique, Guid id, string? message)
+    public static Resultat<TourPrepare> PreparerTour(FicheBesoin? fiche, ListeImmuable<Echange> historique, Guid id, string? message) =>
+        PreparerTour(fiche, historique, id, message, GrilleObligatoires.Aucune);
+
+    /// <summary>
+    /// Comme <see cref="PreparerTour(FicheBesoin?, ListeImmuable{Echange}, Guid, string?)"/>, le contexte calculé selon
+    /// <paramref name="grille"/> et le classement de la fiche (chantier T) : obligatoires, manquantes, prochaine rubrique
+    /// et rubriques à questionner.
+    /// </summary>
+    public static Resultat<TourPrepare> PreparerTour(
+        FicheBesoin? fiche,
+        ListeImmuable<Echange> historique,
+        Guid id,
+        string? message,
+        GrilleObligatoires grille)
     {
         var nettoye = message?.Trim();
         if (string.IsNullOrEmpty(nettoye))
@@ -56,16 +81,54 @@ internal static class DecisionsFiches
         string texte = nettoye;
         return Existante(fiche, id)
             .Bind(trouvee => Fiche.AppliquerPropositions(trouvee, ListeImmuable<PropositionRubrique>.Vide))
-            .Map(modifiable => new TourPrepare(
-                modifiable,
-                new ContexteTour(
-                    texte,
-                    historique,
-                    EtatRubriques(modifiable),
-                    Manquantes(modifiable),
-                    ProchaineRubrique(modifiable),
-                    AQuestionner(modifiable))));
+            .Map(modifiable => Preparer(modifiable, texte, historique, grille));
     }
+
+    /// <summary>
+    /// Le classifieur est appelé au premier message de l'agent seulement, pour une fiche sans classement (DEB-Q195,
+    /// DEB-Q203) ; jamais pour la réponse à la question fixe, qui n'est pas un premier message.
+    /// </summary>
+    public static bool AClasser(TourPrepare tour) => tour.Fiche.Classement is null && PremierMessage(tour.Contexte.Historique);
+
+    /// <summary>
+    /// Triage du tour, avant l'IA principale (DEB-Q203, DEB-Q204). Réponse de l'agent à la question fixe (dernier message
+    /// de l'application, <see cref="AttendReponse"/>) : « non » → arrêt hors périmètre (<see cref="Dialogue.HorsPerimetre"/>),
+    /// toute autre réponse → tour poursuivi. Sinon, <paramref name="texteClassement"/> (réponse brute du classifieur,
+    /// <c>null</c> s'il n'a pas été appelé ou en panne) : « non » → arrêt hors périmètre ; « incertain » → arrêt sur la
+    /// question fixe, classement non net posé ; « oui » → classement net posé et contexte recalculé selon la grille ;
+    /// absente ou illisible → tour poursuivi sans classement (mode dégradé, DEB-Q199, DEB-Q205).
+    /// </summary>
+    public static SuiteTriage Trier(TourPrepare tour, string? texteClassement)
+    {
+        if (AttendReponse(tour.Contexte.Historique))
+        {
+            return new SuiteTriage(tour, Triage.ReponseNegative(tour.Contexte.Message) ? HorsPerimetre(tour.Fiche) : null);
+        }
+
+        if (texteClassement is null)
+        {
+            return new SuiteTriage(tour, null);
+        }
+
+        return Triage.Lire(texteClassement).Match(
+            classement => classement.Perimetre switch
+            {
+                Perimetre.Non => new SuiteTriage(tour, HorsPerimetre(tour.Fiche)),
+                Perimetre.Incertain => new SuiteTriage(tour, new ArretTriage(Classer(tour.Fiche, classement), Triage.QuestionPerimetre, false)),
+                _ => new SuiteTriage(Preparer(Classer(tour.Fiche, classement), tour.Contexte.Message, tour.Contexte.Historique, tour.Grille), null),
+            },
+            _ => new SuiteTriage(tour, null));
+    }
+
+    /// <summary>
+    /// Issue d'un tour arrêté par le triage (DEB-Q203) : fiche de l'arrêt, message de l'application ; deux échanges,
+    /// l'agent à <paramref name="debut"/>, l'application à <paramref name="fin"/> ; aucune proposition.
+    /// </summary>
+    public static IssueTour Arreter(TourPrepare tour, ArretTriage arret, DateTimeOffset debut, DateTimeOffset fin) =>
+        new(
+            arret.Fiche,
+            Echanges(tour.Contexte.Message, arret.Message, debut, fin),
+            new TourDialogue(arret.Message, arret.HorsPerimetre, ListeImmuable<PropositionEcartee>.Vide, arret.Fiche));
 
     /// <summary>
     /// Après l'appel de l'IA : réponse relue (refus → rien à écrire, DEB-Q22) ; hors périmètre → propositions ignorées
@@ -91,12 +154,10 @@ internal static class DecisionsFiches
                     Dialogue.IntituleDeLaDemande(completee, PremierMessage(tour.Contexte.Historique), tour.Contexte.Message, reponse.HorsPerimetre)))
                 .Map(fiche =>
                 {
-                    var message = Dialogue.Composer(reponse.Message, reponse.HorsPerimetre, fiche, reponse.Questions);
+                    var message = Dialogue.Composer(reponse.Message, reponse.HorsPerimetre, fiche, reponse.Questions, tour.Grille);
                     return new IssueTour(
                         fiche,
-                        ListeImmuable<Echange>.Vide
-                            .Ajouter(new Echange(AuteurEchange.Agent, tour.Contexte.Message, debut))
-                            .Ajouter(new Echange(AuteurEchange.IA, message, fin)),
+                        Echanges(tour.Contexte.Message, message, debut, fin),
                         new TourDialogue(message, reponse.HorsPerimetre, reponse.Ecartees, fiche));
                 }));
 
@@ -110,13 +171,29 @@ internal static class DecisionsFiches
         bool confirme,
         string? dernierNumero,
         DateTimeOffset maintenant,
-        TimeZoneInfo fuseau)
+        TimeZoneInfo fuseau) =>
+        Soumettre(fiche, confirme, dernierNumero, maintenant, fuseau, GrilleObligatoires.Aucune);
+
+    /// <summary>Comme la surcharge sans grille, la complétude jugée selon <paramref name="grille"/> (chantier T, DEB-Q194).</summary>
+    public static Resultat<FicheBesoin> Soumettre(
+        FicheBesoin fiche,
+        bool confirme,
+        string? dernierNumero,
+        DateTimeOffset maintenant,
+        TimeZoneInfo fuseau,
+        GrilleObligatoires grille)
     {
         var numero = fiche.Numero is null
             ? Numerotation.Suivant(TimeZoneInfo.ConvertTime(maintenant, fuseau).Year, dernierNumero)
             : Resultat<string>.Succes(fiche.Numero);
-        return numero.Bind(attribue => Cycle.Soumettre(fiche, confirme, attribue, maintenant));
+        return numero.Bind(attribue => Cycle.Soumettre(fiche, confirme, attribue, maintenant, grille));
     }
+
+    /// <summary>Catégorie d'un code de route, casse ignorée (comme les rubriques, DEB-Q27) ; « aucune » ou inconnue → refus.</summary>
+    public static Resultat<Categorie> TrouverCategorie(string code) =>
+        Categories.EssayerTrouver(code, out var categorie)
+            ? Resultat.Succes(categorie)
+            : new Refus("categorie.inconnue", $"Catégorie inconnue : « {code} ».");
 
     /// <summary>Décision simulée : l'auteur est le valideur de l'en-tête, jamais l'agent courant (DEB-Q25).</summary>
     public static Resultat<FicheBesoin> Decider(FicheBesoin fiche, TypeDecision type, string? commentaire, DateTimeOffset maintenant) =>
@@ -131,20 +208,21 @@ internal static class DecisionsFiches
     /// <summary>Nom du .docx : numéro de la fiche, à défaut son identifiant.</summary>
     public static string NomDocument(FicheBesoin fiche) => (fiche.Numero ?? fiche.Id.ToString("D")) + ".docx";
 
-    internal static ListeImmuable<EtatRubrique> EtatRubriques(FicheBesoin fiche) =>
+    /// <summary>État des rubriques transmis à l'IA ; « obligatoire » selon la grille et le classement (chantier T).</summary>
+    internal static ListeImmuable<EtatRubrique> EtatRubriques(FicheBesoin fiche, GrilleObligatoires grille) =>
         ListeImmuable<EtatRubrique>.De(Catalogue.Toutes.Select(definition =>
         {
             var champ = fiche.ChampDe(definition.Rubrique);
             return new EtatRubrique(
                 definition.Code,
                 definition.Libelle,
-                definition.Obligatoire,
+                grille.EstObligatoire(fiche.Classement, definition.Rubrique),
                 champ.Valeur,
                 champ.PropositionEnAttente?.Valeur);
         }));
 
-    internal static ListeImmuable<string> Manquantes(FicheBesoin fiche) =>
-        ListeImmuable<string>.De(Completude.Manquantes(fiche).Select(rubrique => Catalogue.Definition(rubrique).Code));
+    internal static ListeImmuable<string> Manquantes(FicheBesoin fiche, GrilleObligatoires grille) =>
+        ListeImmuable<string>.De(Completude.Manquantes(fiche, grille).Select(rubrique => Catalogue.Definition(rubrique).Code));
 
     /// <summary>
     /// Rubrique de la dernière question de l'application : lue dans le dernier message de l'IA de l'historique
@@ -161,9 +239,43 @@ internal static class DecisionsFiches
     internal static bool PremierMessage(ListeImmuable<Echange> historique) =>
         !historique.Any(echange => echange.Auteur == AuteurEchange.Agent);
 
-    internal static string? ProchaineRubrique(FicheBesoin fiche) =>
-        Dialogue.ProchaineRubrique(fiche) is { } rubrique ? Catalogue.Definition(rubrique).Code : null;
+    /// <summary>
+    /// Vrai si le dernier message de l'application est la question fixe de l'issue « incertain » : le message du tour y
+    /// répond (DEB-Q204). Reconnu dans l'historique, sans état ajouté à la fiche.
+    /// </summary>
+    internal static bool AttendReponse(ListeImmuable<Echange> historique) =>
+        historique.LastOrDefault(echange => echange.Auteur == AuteurEchange.IA) is { } dernier && Triage.EstQuestionPerimetre(dernier.Texte);
 
-    internal static ListeImmuable<string> AQuestionner(FicheBesoin fiche) =>
-        ListeImmuable<string>.De(Dialogue.AQuestionner(fiche).Select(rubrique => Catalogue.Definition(rubrique).Code));
+    internal static string? ProchaineRubrique(FicheBesoin fiche) => ProchaineRubrique(fiche, GrilleObligatoires.Aucune);
+
+    internal static string? ProchaineRubrique(FicheBesoin fiche, GrilleObligatoires grille) =>
+        Dialogue.ProchaineRubrique(fiche, grille) is { } rubrique ? Catalogue.Definition(rubrique).Code : null;
+
+    internal static ListeImmuable<string> AQuestionner(FicheBesoin fiche, GrilleObligatoires grille) =>
+        ListeImmuable<string>.De(Dialogue.AQuestionner(fiche, grille).Select(rubrique => Catalogue.Definition(rubrique).Code));
+
+    private static TourPrepare Preparer(FicheBesoin fiche, string message, ListeImmuable<Echange> historique, GrilleObligatoires grille) =>
+        new(
+            fiche,
+            new ContexteTour(
+                message,
+                historique,
+                EtatRubriques(fiche, grille),
+                Manquantes(fiche, grille),
+                ProchaineRubrique(fiche, grille),
+                AQuestionner(fiche, grille)),
+            grille);
+
+    /// <summary>Fiche classée d'après la réponse du classifieur (<see cref="Triage.ClassementDe"/>, DEB-Q202).</summary>
+    private static FicheBesoin Classer(FicheBesoin fiche, ClassementDemande classement) =>
+        fiche with { Classement = Triage.ClassementDe(classement) };
+
+    /// <summary>Arrêt hors périmètre (« non », DEB-Q203, DEB-Q204) : fiche inchangée, message fixe.</summary>
+    private static ArretTriage HorsPerimetre(FicheBesoin fiche) => new(fiche, Dialogue.HorsPerimetre, true);
+
+    /// <summary>Échanges d'un tour : l'agent à <paramref name="debut"/>, l'application à <paramref name="fin"/>.</summary>
+    private static ListeImmuable<Echange> Echanges(string messageAgent, string messageIA, DateTimeOffset debut, DateTimeOffset fin) =>
+        ListeImmuable<Echange>.Vide
+            .Ajouter(new Echange(AuteurEchange.Agent, messageAgent, debut))
+            .Ajouter(new Echange(AuteurEchange.IA, messageIA, fin));
 }

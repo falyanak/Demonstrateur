@@ -1442,3 +1442,17 @@
   erreur, catégorie 84 / 84, 0 « incertain » ; EB-2026-0021 « oui, developpement » aux trois passes. **T1 atteint.**
 - Lot T1d (documents) : plan-v2 v2.26 (§2, §4, §6.1, §6.4, §6.5), grille et consignes mesurées versées dans
   `specifications/triage/` (copies de T1c), prompt de reprise (décisions anciennes condensées : taille), cette entrée.
+
+## 29/11/2026 — T1d appliqué ; DEB-Q201 à DEB-Q206 ; lot T2 (Domaine et Application du triage)
+
+- `Appliquer-Lot T1d` : commit `db30ae2`, publié et sauvegardé (relevé d'`Ouvrir-Session` : 0 commit à publier ; 996
+  tests MESURÉS, 0 échec ; 9 pièces contrôlées, 229 entrées dans l'archive).
+- Forme du code de T2 posée avant toute ligne (DEB-Q201 à DEB-Q206), « recommandations ok ».
+- Lot T2 : Domaine (`Triage.cs` : catégories, issues, lecture du classement, question fixe et sa réponse ;
+  `GrilleObligatoires.cs` : lecture, contrôle, mode dégradé ; `FicheBesoin.Classement` ; `Fiche.ChangerCategorie` ;
+  surcharges à grille de `Completude`, `Dialogue`, `Cycle` ; `ReponseIA.Texte` passé en `internal`), Application (port
+  `IClassifieurDemande`, triage du tour dans `DecisionsFiches`, second constructeur et `ChangerCategorie` de
+  `ServiceFiches`). Tests : 85 au Domaine, 42 à l'Application (comptes ESTIMÉS) ; tests existants sans changement.
+  Vérifié chez l'assistant : syntaxe de tous les `.cs` par un analyseur (tree-sitter, éprouvé sur un fichier fautif),
+  attendus de la grille et de la réponse « non » par réplique Python, octets et fins de ligne. Non vérifié : typage,
+  compilation, exécution des tests, couverture, mutations.

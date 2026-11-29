@@ -56,6 +56,17 @@ public interface IAssistantIA
 }
 
 /// <summary>
+/// Classifieur de la demande (chantier T, DEB-Q195) : appel SÉPARÉ, au premier message seulement, avec les consignes de
+/// triage mesurées (embarquées par l'adaptateur, lot T3). Rend le texte BRUT, relu par <see cref="Triage.Lire"/> dans
+/// les décisions. Une panne lève une exception : <see cref="ServiceFiches"/> la rattrape et passe en mode dégradé, une
+/// panne du triage ne bloque jamais un tour (DEB-Q199, DEB-Q205).
+/// </summary>
+public interface IClassifieurDemande
+{
+    ValueTask<string> Classer(string demande, CancellationToken annulation);
+}
+
+/// <summary>
 /// Production du .docx au modèle FEB (lot I2) depuis le contenu construit par le Domaine
 /// (<see cref="ContenuDocument.Construire"/>, DEB-Q36) : l'adaptateur ne fait que la mise en page. Mêmes entrées, mêmes
 /// octets (DEB-Q37).

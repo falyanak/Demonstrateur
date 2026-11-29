@@ -73,6 +73,15 @@ public static class Fiche
         PropositionEnAttente(fiche, rubrique)
             .Map(_ => Remplacer(fiche, rubrique, fiche.ChampDe(rubrique) with { PropositionEnAttente = null }));
 
+    /// <summary>
+    /// Choix de la catégorie par l'agent (DEB-Q196), dans la liste fermée, tant que la fiche est Brouillon : le
+    /// classement devient net, les rubriques obligatoires suivent la grille (DEB-Q202).
+    /// </summary>
+    public static Resultat<FicheBesoin> ChangerCategorie(FicheBesoin fiche, Categorie categorie) =>
+        fiche.EstModifiable
+            ? Resultat.Succes(fiche with { Classement = new Classement(categorie, true) })
+            : NonModifiable(fiche);
+
     private static Resultat<Proposition> PropositionEnAttente(FicheBesoin fiche, Rubrique rubrique)
     {
         if (!fiche.EstModifiable)

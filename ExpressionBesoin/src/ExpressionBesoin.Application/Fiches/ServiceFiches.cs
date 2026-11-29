@@ -12,6 +12,9 @@ namespace ExpressionBesoin.Application.Fiches;
 /// propage : rien n'est écrit après elle (DEB-Q22). Toute écriture de fiche porte la transition de son cycle de vie
 /// déduite par <see cref="Transitions.Entre"/> (DEB-Q75), datée de l'instant de la décision : l'horloge est lue UNE fois
 /// par création, saisie ou étape du cycle (la même lecture date la fiche et sa transition).
+/// Triage (chantier T) : <paramref name="classifieur"/> appelé au premier message (<c>null</c> : jamais, mode dégradé) ;
+/// <paramref name="grille"/> des rubriques obligatoires par catégorie (<see cref="GrilleObligatoires.Aucune"/> : les dix
+/// rubriques du catalogue).
 /// </summary>
 public sealed class ServiceFiches(
     IDepotFiches depot,
@@ -20,8 +23,23 @@ public sealed class ServiceFiches(
     IReferentielOrganisation referentiel,
     TimeProvider horloge,
     TimeZoneInfo fuseau,
-    Func<Guid> nouvelIdentifiant)
+    Func<Guid> nouvelIdentifiant,
+    IClassifieurDemande? classifieur,
+    GrilleObligatoires grille)
 {
+    /// <summary>Sans classifieur ni grille : comportement d'avant T, composition du Web inchangée jusqu'au lot T3 (DEB-Q201).</summary>
+    public ServiceFiches(
+        IDepotFiches depot,
+        IAssistantIA assistant,
+        IGenerateurDocument generateur,
+        IReferentielOrganisation referentiel,
+        TimeProvider horloge,
+        TimeZoneInfo fuseau,
+        Func<Guid> nouvelIdentifiant)
+        : this(depot, assistant, generateur, referentiel, horloge, fuseau, nouvelIdentifiant, null, GrilleObligatoires.Aucune)
+    {
+    }
+
     public ValueTask<ImmutableArray<Agent>> ListerAgents(CancellationToken annulation) => referentiel.ListerAgents(annulation);
 
     public ValueTask<ImmutableArray<ResumeFiche>> Lister(CancellationToken annulation) => depot.Lister(annulation);
@@ -45,20 +63,27 @@ public sealed class ServiceFiches(
         return DecisionsFiches.Consulter(fiche, historique, transitions, id);
     }
 
-    /// <summary>Tour de dialogue : lire, préparer (pur), appeler l'IA, conclure (pur), écrire fiche et échanges ensemble.</summary>
+    /// <summary>
+    /// Tour de dialogue : lire, préparer (pur), classer au premier message, trier (pur), appeler l'IA, conclure (pur),
+    /// écrire fiche et échanges ensemble. Un tour arrêté par le triage (« non », « incertain », réponse « non » à la
+    /// question fixe) n'appelle pas l'IA principale (DEB-Q203, DEB-Q204).
+    /// </summary>
     public async ValueTask<Resultat<TourDialogue>> EnvoyerMessage(Guid id, string? message, CancellationToken annulation)
     {
         var fiche = await depot.Lire(id, annulation);
         var historique = await depot.LireHistorique(id, annulation);
         var debut = horloge.GetUtcNow();
-        var (tour, refus) = DecisionsFiches.PreparerTour(fiche, historique, id, message).Ouvrir();
-        if (tour is null)
+        var (prepare, refus) = DecisionsFiches.PreparerTour(fiche, historique, id, message, grille).Ouvrir();
+        if (prepare is null)
         {
             return refus!;
         }
 
-        var texte = await assistant.Repondre(tour.Contexte, annulation);
-        var (issue, refusIA) = DecisionsFiches.ConclureTour(tour, texte, debut, horloge.GetUtcNow()).Ouvrir();
+        var classement = DecisionsFiches.AClasser(prepare) ? await Classer(prepare.Contexte.Message, annulation) : null;
+        var (tour, arret) = DecisionsFiches.Trier(prepare, classement);
+        var (issue, refusIA) = arret is null
+            ? DecisionsFiches.ConclureTour(tour, await assistant.Repondre(tour.Contexte, annulation), debut, horloge.GetUtcNow()).Ouvrir()
+            : (DecisionsFiches.Arreter(tour, arret, debut, horloge.GetUtcNow()), null);
         if (issue is null)
         {
             return refusIA!;
@@ -92,9 +117,16 @@ public sealed class ServiceFiches(
         var dernier = await depot.DernierNumero(annulation);
         return await Modifier(
             id,
-            (fiche, maintenant) => DecisionsFiches.Soumettre(fiche, confirme, dernier, maintenant, fuseau),
+            (fiche, maintenant) => DecisionsFiches.Soumettre(fiche, confirme, dernier, maintenant, fuseau, grille),
             annulation);
     }
+
+    /// <summary>Choix de la catégorie par l'agent (DEB-Q196) : code de la liste fermée, fiche Brouillon ; le classement devient net.</summary>
+    public ValueTask<Resultat<FicheBesoin>> ChangerCategorie(Guid id, string categorie, CancellationToken annulation) =>
+        Modifier(
+            id,
+            (fiche, _) => DecisionsFiches.TrouverCategorie(categorie).Bind(trouvee => Fiche.ChangerCategorie(fiche, trouvee)),
+            annulation);
 
     public ValueTask<Resultat<FicheBesoin>> Decider(Guid id, TypeDecision decision, string? commentaire, CancellationToken annulation) =>
         Modifier(id, (fiche, maintenant) => DecisionsFiches.Decider(fiche, decision, commentaire, maintenant), annulation);
@@ -113,6 +145,27 @@ public sealed class ServiceFiches(
 
         var octets = await generateur.Generer(ContenuDocument.Construire(fiche, fuseau), annulation);
         return Resultat.Succes(new DocumentFiche(DecisionsFiches.NomDocument(fiche), octets));
+    }
+
+    /// <summary>
+    /// Appel du classifieur (DEB-Q205) : <c>null</c> sans classifieur ou en panne (toute exception, sauf l'annulation de
+    /// la requête elle-même) ; une panne du triage ne bloque jamais un tour (DEB-Q199).
+    /// </summary>
+    private async ValueTask<string?> Classer(string demande, CancellationToken annulation)
+    {
+        if (classifieur is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await classifieur.Classer(demande, annulation);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException || !annulation.IsCancellationRequested)
+        {
+            return null;
+        }
     }
 
     /// <summary>Lit la fiche et l'horloge, décide (pur, <c>maintenant</c> en paramètre), écrit.</summary>

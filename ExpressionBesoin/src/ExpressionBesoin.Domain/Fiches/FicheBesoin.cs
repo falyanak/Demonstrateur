@@ -57,6 +57,13 @@ public sealed record FicheBesoin(
     DateTimeOffset? ConfirmeeLe,
     ListeImmuable<Decision> Decisions)
 {
+    /// <summary>
+    /// Classement de la demande (chantier T, DEB-Q196, DEB-Q202) : posé par le triage au premier message, changé par
+    /// l'agent en Brouillon ; <c>null</c> : aucun (mode dégradé, dix rubriques obligatoires, DEB-Q199). Propriété
+    /// <c>init</c> hors du constructeur (DEB-Q201) : les constructions existantes restent inchangées.
+    /// </summary>
+    public Classement? Classement { get; init; }
+
     public Champ ChampDe(Rubrique rubrique) => Champs[(int)rubrique];
 
     /// <summary>Seule une fiche au statut Brouillon se modifie (DEB-Q16).</summary>
