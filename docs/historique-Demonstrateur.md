@@ -1330,3 +1330,23 @@
 - Lot E3d (remplace E3c) : réponse HTTP `export`, réponse projetée `projetee`, texte `TexteReponse` ; le reste
   identique à E3c. Application après la mise de côté d'E3c.
 
+
+## 29/11/2026 — E3d appliqué, publié et sauvegardé ; E3 atteint ; DEB-Q183, DEB-Q184 ; lot E3e
+
+- Session ouverte sur `e1c3da1` (9 pièces conformes, archive de 223 entrées) : E3d appliqué et commité par la ligne
+  enchaînée (couverture mesurée avant le commit, 100 / 100), **970 tests MESURÉS** (Domain 340, Application 136,
+  Infrastructure 250, Web 221, Architecture 23), 0 commit à publier, sauvegarde sur `e1c3da1`. `npm test` : **511**,
+  17 fichiers. `git stash list` vide : mises de côté d'E3b et d'E3c abandonnées. **Critère d'E3d tenu.**
+- Numérotation au navigateur après le ménage : EB-2026-0001 puis EB-2026-0002, toutes deux validées. **Critère d'E3
+  tenu.** Pendant l'essai, bouton « Dicter » absent : le site avait été lancé par l'assistant avec
+  `IA__Profil = Scenarise`, profil sans modèle de transcription (DEB-Q132) ; comportement voulu, erreur de consigne de
+  l'assistant, pas une anomalie.
+- Observation du développeur (profil `Albert`) : le résumé de EB-2026-0001 copié comme demande initiale de
+  EB-2026-0002 a rempli 8 rubriques obligatoires sur 10 au premier tour, seuls les critères de réussite demandés
+  ensuite ; versée au plan-v2 §5 (jeu d'essai du chantier « catégorie de la demande »).
+- DEB-Q183 (« recommandation ok ») : export des cas offert seulement avec au moins une fiche validée dans la liste ;
+  lot E3e, front seul : `casExportables`, `vueCas` (purs, `menage.ts`), coquille `PageListe.ts` (lien, ou bouton inactif
+  au même libellé). Vitest sur la réplique : **520** (511 + 9), `tsc -b` et `vite build` sans erreur ; mutations MF57
+  (toutes les fiches comptées : 2 échecs), MF58 (`cas >= 0` : 1 échec), MF59 (liste non chargée tenue pour active :
+  1 échec). Non vérifié chez l'assistant : rendu au navigateur, compilation C# (aucun C# touché).
+- DEB-Q184 POSÉE : jauge violette (lot E7 recommandé, après E3e) ; contrastes calculés, à mesurer par Vitest.

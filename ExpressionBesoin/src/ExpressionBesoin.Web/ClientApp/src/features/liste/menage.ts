@@ -39,6 +39,24 @@ export function questionMenage(nombre: number): string {
 export const LIBELLE_CAS = "Exporter les cas de sonde";
 
 /**
+ * Nombre de cas de sonde exportables (lot E3e, DEB-Q183) : fiches validées de la liste affichée, les seules
+ * qu'exporte `GET api/fiches/cas` (DEB-Q179). `telecharger` vient du statut calculé par le serveur, comme le lien
+ * « Télécharger » (DEB-Q50). Pure.
+ */
+export function casExportables(liste: readonly { readonly telecharger: boolean }[]): number {
+  return liste.reduce((total, ligne) => (ligne.telecharger ? total + 1 : total), 0);
+}
+
+/**
+ * Bouton d'export des cas de sonde (lot E3e, DEB-Q183) : actif seulement quand la liste est chargée et compte au moins
+ * un cas, sinon le fichier n'en contiendrait aucun. `cas` : `null` tant que la liste n'est pas chargée (ou en échec).
+ * Pure.
+ */
+export function vueCas(cas: number | null): BoutonMenage {
+  return { texte: LIBELLE_CAS, actif: cas !== null && cas > 0 };
+}
+
+/**
  * Transitions de l'état. Un événement hors de son étape est sans effet (double clic, réponse tardive) : seul
  * « demander » quitte le repos, et seulement s'il y a des fiches ; seule la confirmation part en envoi. Pure.
  */

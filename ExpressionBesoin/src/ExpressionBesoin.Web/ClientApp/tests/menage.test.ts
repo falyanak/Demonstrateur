@@ -3,12 +3,15 @@ import referenceMenage from "./contrats/menage-reference.json?raw";
 import { creerClient, type Recuperer } from "../src/core/api.ts";
 import { ContratInvalide, lireMenage } from "../src/core/contrats.ts";
 import {
+  casExportables,
   focusMenage,
+  LIBELLE_CAS,
   LIBELLE_MENAGE,
   MENAGE_INITIAL,
   messageSupprimees,
   questionMenage,
   reduireMenage,
+  vueCas,
   vueMenage,
   type EtatMenage,
   type EvenementMenage,
@@ -174,5 +177,36 @@ describe("focusMenage", () => {
     ["même étape → aucun", repos, reposAvis, null],
   ])("%s", (_, avant, apres, attendu) => {
     expect(focusMenage(avant, apres)).toBe(attendu);
+  });
+});
+
+// Export des cas de sonde (lot E3e, DEB-Q183) : seulement quand la liste affichée compte une fiche validée. Attendus
+// écrits d'après la règle.
+describe("casExportables", () => {
+  const validee = { telecharger: true };
+  const autre = { telecharger: false };
+
+  it.each<[string, readonly { telecharger: boolean }[], number]>([
+    ["liste vide → 0", [], 0],
+    ["aucune fiche validée → 0", [autre, autre], 0],
+    ["une seule validée → 1", [validee], 1],
+    ["validées mêlées aux autres → leur nombre", [autre, validee, autre, validee, validee], 3],
+  ])("%s", (_, liste, attendu) => {
+    expect(casExportables(liste)).toBe(attendu);
+  });
+});
+
+describe("vueCas", () => {
+  it.each<[string, number | null, boolean]>([
+    ["liste non chargée → inactif", null, false],
+    ["aucun cas → inactif (fichier vide évité)", 0, false],
+    ["un cas → actif", 1, true],
+    ["plusieurs cas → actif", 19, true],
+  ])("%s", (_, cas, actif) => {
+    expect(vueCas(cas)).toEqual({ texte: LIBELLE_CAS, actif });
+  });
+
+  it("libellé inchangé depuis E3b", () => {
+    expect(LIBELLE_CAS).toBe("Exporter les cas de sonde");
   });
 });
