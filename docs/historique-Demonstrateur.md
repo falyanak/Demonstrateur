@@ -1388,3 +1388,18 @@
   accepté : 1 échec), MF67 (mauvaise route : 1 échec). C# NON compilé chez l'assistant (aucun SDK) : 26 tests xUnit
   ajoutés, **996 ESTIMÉS** ; équilibre des accolades vérifié (écart d'une accolade de `PointsMenageTests.cs` déjà
   présent dans l'original, chaîne interpolée).
+
+## 29/11/2026 — E8 appliqué et atteint ; DEB-Q186 confirmée ; chantier E clos ; lot E8b
+
+- `Ouvrir-Session` (dossier `20261129-160126`) : HEAD `63e23c3` (E8), arbre propre, 0 commit à publier, sauvegarde sur
+  HEAD ; 9 pièces conformes à `PIECES.txt` (tailles et SHA-256), archive de 227 entrées conforme à `MASQUAGE.txt`.
+  `Compter-Tests -Compiler` : **996 MESURÉS** (Domain 340, Application 136, Infrastructure 250, Web 247, Architecture
+  23), 0 échec : égal à l'estimation d'E8. Couverture : conforme par la ligne enchaînée (commit fait), comptes non relevés.
+- `npm test` : **550**, 17 fichiers. Au navigateur, profil `Localhost` : deux dépôts, `cas-sonde-20261129-155523.json`
+  et `…-155643.json`, même contenu (SHA-256 identique, base inchangée entre les deux), 2 cas (EB-2026-0001, EB-2026-0002) ;
+  le premier fichier intact. Message de la page non rapporté explicitement. **E8 atteint ; chantier E clos.**
+- Question du développeur : « ne vaut-il pas mieux définir le chemin des fichiers de sonde dans appsettings ? » ; c'est
+  le cas depuis E8 : `Demonstration:DossierCas` dans `appsettings.Localhost.json` seul, aucun chemin en dur, variable
+  `Demonstration__DossierCas` prioritaire ; absent ailleurs (DEB-Q55). DEB-Q186 : « recommandation ok ».
+- Lot E8b (documents seuls) : plan-v2 v2.24 (E8 atteint, chantier E clos, DEB-Q186 confirmée), prompt de reprise
+  (bloc ÉTAT, §0, §1, §2, §7), cette entrée.
