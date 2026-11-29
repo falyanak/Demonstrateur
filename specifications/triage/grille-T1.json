@@ -1,0 +1,76 @@
+{
+  "description": "Grille proposée (DEB-Q193 d) : rubriques obligatoires par catégorie, dans l'ordre du modèle. Une question est pertinente si sa rubrique est obligatoire pour l'une des catégories acceptées du cas. À trancher avant T2.",
+  "categories": {
+    "assistancePoste": [
+      "application",
+      "intitule",
+      "resume",
+      "situationActuelle",
+      "difficultes",
+      "resultatRecherche",
+      "utilisateursConcernes"
+    ],
+    "reseauTelephonie": [
+      "application",
+      "intitule",
+      "resume",
+      "situationActuelle",
+      "difficultes",
+      "resultatRecherche",
+      "utilisateursConcernes"
+    ],
+    "comptesAcces": [
+      "application",
+      "intitule",
+      "resume",
+      "situationActuelle",
+      "resultatRecherche",
+      "utilisateursConcernes",
+      "processusMetier"
+    ],
+    "materiel": [
+      "application",
+      "intitule",
+      "resume",
+      "situationActuelle",
+      "difficultes",
+      "resultatRecherche",
+      "utilisateursConcernes",
+      "processusMetier"
+    ],
+    "exploitation": [
+      "application",
+      "intitule",
+      "resume",
+      "situationActuelle",
+      "difficultes",
+      "resultatRecherche",
+      "criteresReussite",
+      "utilisateursConcernes"
+    ],
+    "applications": [
+      "application",
+      "intitule",
+      "resume",
+      "situationActuelle",
+      "difficultes",
+      "resultatRecherche",
+      "criteresReussite",
+      "utilisateursConcernes",
+      "processusMetier",
+      "beneficesAttendus"
+    ],
+    "developpement": [
+      "application",
+      "intitule",
+      "resume",
+      "situationActuelle",
+      "difficultes",
+      "resultatRecherche",
+      "criteresReussite",
+      "utilisateursConcernes",
+      "processusMetier",
+      "beneficesAttendus"
+    ]
+  }
+}

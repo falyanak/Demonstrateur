@@ -1417,3 +1417,28 @@
   demande du développeur, critère mesuré par sondes automatisées plutôt que par des essais interactifs, jugés trop
   longs. DEB-Q193 posée (réalisation des sondes).
 - Lot T0 (documents seuls) : plan-v2 v2.25 (§2, §4, §6 nouveau), prompt de reprise, cette entrée.
+
+## 29/11/2026 — T0 appliqué ; T1, T1b, T1c (sondes hors dépôt) : T1 atteint ; DEB-Q193 à DEB-Q200 ; lot T1d
+
+- `Appliquer-Lot T0` : 3 fichiers, commit `4d1a9b2`. Export des 19 cas reçu ; `Sonder-Question.ps1` et `consignes-A7.txt`
+  introuvables : l'appel à Albert a été réécrit d'après `AssistantIAAlbert`.
+- T1 (hors dépôt, `C:\Dev\Sondes\Demonstrateur\T1`) : jeu d'essai de 36 demandes (14 de l'export, doublons écartés ; 2
+  dépôts d'E8 ; 6 hors périmètre dont DEB-A10 ; 12 écrites ; 2 parcours de la sonde A7), catégories acceptées en liste ;
+  consignes candidates sans aucun exemple tiré du jeu d'essai ; grille proposée ; fonctions pures `Sonde-T.psm1` et 75
+  tests Pester (syntaxe 3.4 et 4), coquilles réseau en octets UTF-8. L'assistant n'a pas pu installer PowerShell
+  (refusé) : attendus calculés par une réplique Python ; heuristique d'invention rejouée sur les 138 valeurs acceptées
+  des cas exportés, aucun faux signalement. Sur le poste : 75 tests passés (Pester 4.10.1) ; classement : 26 réponses 429
+  (limite par minute d'Albert) ; parcours : 503 du site sur 5 cas sur 12 (même cause).
+- T1b : cadence (`Get-AttenteCadence`, 15 appels par minute ; 12 messages par minute pour les parcours) et nouvels
+  essais (`Get-DecisionNouvelEssai` : 429, et 503 du site, tour atomique) ; 85 tests passés. Classement CONFORME (108
+  réponses, 0 erreur, catégorie 78 / 78, 0 refus ni acceptation à tort, 6 « incertain » tolérés : EB-2026-0021,
+  EB-2026-0006). Parcours de référence (HEAD `4d1a9b2`) : 45 / 67 questions pertinentes (67 %), 0 suspect, 1 à 8 tours.
+- Développeur : « si après T2 l'application est moins souple […] je préfère garder un système adaptable » : évaluation
+  (rubriques facultatives toujours saisissables, mode dégradé, grille et consignes en données, boucle de mesure) ;
+  DEB-Q194 et DEB-Q195 révisées, DEB-Q199 ajoutée ; « recommandations ok » pour DEB-Q194 à DEB-Q199. DEB-Q200 : grille AG
+  Grid de la liste, évolution après T.
+- T1c : une phrase aux consignes (demande d'outil ou d'automatisation pour une activité de travail → dans le périmètre)
+  et trois demandes neuves (CT-13, CT-14 : extension ; CT-15 : non-débordement). Classement CONFORME : 117 réponses, 0
+  erreur, catégorie 84 / 84, 0 « incertain » ; EB-2026-0021 « oui, developpement » aux trois passes. **T1 atteint.**
+- Lot T1d (documents) : plan-v2 v2.26 (§2, §4, §6.1, §6.4, §6.5), grille et consignes mesurées versées dans
+  `specifications/triage/` (copies de T1c), prompt de reprise (décisions anciennes condensées : taille), cette entrée.
