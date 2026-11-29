@@ -24,6 +24,12 @@ public static class CompositionFiches
     /// </summary>
     public const string CleBase = "Fiches:Base";
 
+    /// <summary>
+    /// Clé du ménage des démonstrations (lot E3, DEB-Q148) : <c>true</c> dans <c>appsettings.Localhost.json</c> seulement ;
+    /// absente, fausse ou illisible ailleurs → bouton absent, route refusée.
+    /// </summary>
+    public const string CleMenage = "Demonstration:Menage";
+
     /// <summary>Fuseau de l'année du numéro et des dates du document (DEB-Q24, DEB-Q36) : identifiant IANA.</summary>
     public const string Fuseau = "Europe/Paris";
 
@@ -50,8 +56,18 @@ public static class CompositionFiches
             TimeZoneInfo.FindSystemTimeZoneById(Fuseau),
             // Version 7 : identifiants croissants dans le temps, insertions groupées en fin d'index.
             Guid.CreateVersion7));
+        services.AddSingleton(fournisseur => new ServiceMenage(
+            fournisseur.GetRequiredService<IDepotFiches>(),
+            MenagePermis(fournisseur.GetRequiredService<IConfiguration>()[CleMenage])));
         return services;
     }
+
+    /// <summary>
+    /// Valeur de <see cref="CleMenage"/> : permis seulement pour <c>true</c> (casse ignorée, comme la configuration .NET) ;
+    /// toute autre valeur, absence comprise, le refuse. Jamais d'arrêt au démarrage : un serveur sans la clé est le cas
+    /// normal.
+    /// </summary>
+    internal static bool MenagePermis(string? configure) => bool.TryParse(configure, out var permis) && permis;
 
     /// <summary>
     /// Au démarrage : dossier de la base créé, schéma initialisé, gabarit FEB chargé et vérifié, adaptateur IA choisi

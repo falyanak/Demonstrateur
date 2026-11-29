@@ -232,6 +232,38 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         }
     }
 
+    /// <summary>
+    /// Ménage (lot E3) : dépendances puis fiches, en une transaction ; une erreur n'en laisse rien (tout ou rien).
+    /// </summary>
+    public ValueTask<int> ToutSupprimer(CancellationToken annulation)
+    {
+        annulation.ThrowIfCancellationRequested();
+        var connexion = _connexions.Ouvrir();
+        try
+        {
+            var transaction = connexion.BeginTransaction(deferred: false);
+            try
+            {
+                var commande = connexion.CreateCommand();
+                commande.Transaction = transaction;
+                commande.CommandText = SchemaFiches.SuppressionDependances;
+                commande.ExecuteNonQuery();
+                commande.CommandText = SchemaFiches.SuppressionFiches;
+                var supprimees = commande.ExecuteNonQuery();
+                transaction.Commit();
+                return new(supprimees);
+            }
+            finally
+            {
+                transaction.Dispose();
+            }
+        }
+        finally
+        {
+            connexion.Dispose();
+        }
+    }
+
     private static void EcrireFiche(SqliteConnection connexion, SqliteTransaction transaction, ResumeFiche resume, string contenu)
     {
         var commande = connexion.CreateCommand();

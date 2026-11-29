@@ -1,3 +1,4 @@
+@model ExpressionBesoin.Web.Controllers.ModeleAccueil
 @{
     ViewData["Title"] = "Fiches";
 }
@@ -7,6 +8,12 @@
     <p>Choisissez un agent fictif dans l'en-tête, puis créez une fiche : l'assistant vous aide à la rédiger. Toutes les
         fiches figurent ci-dessous avec leur statut ; « Ouvrir » mène à leur page Dialogue.</p>
     <button id="nouvelle-fiche" type="button" class="btn btn-primary">Nouvelle fiche</button>
+    @if (Model.Menage)
+    {
+        @* Ménage des démonstrations (lot E3, DEB-Q148) : rendu sur le poste seulement (Demonstration:Menage) ; bouton et
+           confirmation en deux temps construits par PageListe.ts. *@
+        <div id="menage" class="mt-3"></div>
+    }
     <p id="liste-erreur" class="text-danger mt-2" role="alert"></p>
     <div id="liste" aria-live="polite">
         <noscript>La liste des fiches nécessite JavaScript.</noscript>

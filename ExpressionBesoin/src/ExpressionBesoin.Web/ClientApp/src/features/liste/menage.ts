@@ -1,0 +1,109 @@
+// Ménage des démonstrations, à l'accueil (lot E3, DEB-Q148) : confirmation en deux temps DANS la page (jamais
+// window.confirm, qui bloquerait la page). État, transitions et modèle d'affichage PURS, sans DOM ; la coquille
+// PageListe.ts ne fait que le DOM et l'appel `DELETE api/fiches`. Aucune règle métier : le serveur seul permet ou refuse
+// (`menage.indisponible`), la page ne fait qu'afficher sa réponse.
+
+/** Message affiché sous les boutons : issue du dernier ménage, réussi ou refusé. */
+export interface AvisMenage { readonly texte: string; readonly erreur: boolean }
+
+export type EtatMenage =
+  | { readonly etape: "repos"; readonly avis: AvisMenage | null }
+  | { readonly etape: "confirmation"; readonly nombre: number }
+  | { readonly etape: "envoi"; readonly nombre: number };
+
+export type EvenementMenage =
+  | { readonly type: "demander"; readonly nombre: number }
+  | { readonly type: "annuler" }
+  | { readonly type: "confirmer" }
+  | { readonly type: "supprimees"; readonly nombre: number }
+  | { readonly type: "echec"; readonly message: string };
+
+export const MENAGE_INITIAL: EtatMenage = { etape: "repos", avis: null };
+
+/** Issue d'un ménage réussi, au singulier ou au pluriel. Pure. */
+export function messageSupprimees(nombre: number): string {
+  if (nombre === 0) return "Aucune fiche à supprimer.";
+  return nombre === 1 ? "1 fiche supprimée." : `${nombre} fiches supprimées.`;
+}
+
+/** Question de la confirmation : ce qui disparaît, et la numérotation qui repart de zéro. Pure. */
+export function questionMenage(nombre: number): string {
+  const objet = nombre === 1 ? "la fiche" : `les ${nombre} fiches`;
+  return `Supprimer ${objet} ? Dialogues et cycles de vie sont effacés, la numérotation repart de zéro.`;
+}
+
+/**
+ * Transitions de l'état. Un événement hors de son étape est sans effet (double clic, réponse tardive) : seul
+ * « demander » quitte le repos, et seulement s'il y a des fiches ; seule la confirmation part en envoi. Pure.
+ */
+export function reduireMenage(etat: EtatMenage, evenement: EvenementMenage): EtatMenage {
+  switch (evenement.type) {
+    case "demander":
+      return etat.etape === "repos" && evenement.nombre > 0 ? { etape: "confirmation", nombre: evenement.nombre } : etat;
+    case "annuler":
+      return etat.etape === "confirmation" ? MENAGE_INITIAL : etat;
+    case "confirmer":
+      return etat.etape === "confirmation" ? { etape: "envoi", nombre: etat.nombre } : etat;
+    case "supprimees":
+      return etat.etape === "envoi" ? { etape: "repos", avis: { texte: messageSupprimees(evenement.nombre), erreur: false } } : etat;
+    case "echec":
+      return etat.etape === "envoi" ? { etape: "repos", avis: { texte: evenement.message, erreur: true } } : etat;
+  }
+}
+
+export interface BoutonMenage { readonly texte: string; readonly actif: boolean }
+
+/** Ce que la coquille affiche : un bouton au repos ; la question, « Confirmer » et « Annuler » ensuite. */
+export interface VueMenage {
+  readonly demander: BoutonMenage;
+  readonly question: string | null;
+  readonly confirmer: BoutonMenage | null;
+  readonly annuler: BoutonMenage | null;
+  readonly avis: AvisMenage | null;
+}
+
+export const LIBELLE_MENAGE = "Supprimer toutes les fiches";
+
+/**
+ * Modèle d'affichage. `fiches` : nombre de fiches de la liste affichée, `null` tant qu'elle n'est pas chargée (ou en
+ * échec) : le bouton n'est actif qu'au repos, la liste chargée et non vide. Pure.
+ */
+export function vueMenage(etat: EtatMenage, fiches: number | null): VueMenage {
+  switch (etat.etape) {
+    case "repos":
+      return {
+        demander: { texte: LIBELLE_MENAGE, actif: fiches !== null && fiches > 0 },
+        question: null,
+        confirmer: null,
+        annuler: null,
+        avis: etat.avis,
+      };
+    case "confirmation":
+      return {
+        demander: { texte: LIBELLE_MENAGE, actif: false },
+        question: questionMenage(etat.nombre),
+        confirmer: { texte: "Confirmer la suppression", actif: true },
+        annuler: { texte: "Annuler", actif: true },
+        avis: null,
+      };
+    case "envoi":
+      return {
+        demander: { texte: LIBELLE_MENAGE, actif: false },
+        question: questionMenage(etat.nombre),
+        confirmer: { texte: "Suppression…", actif: false },
+        annuler: { texte: "Annuler", actif: false },
+        avis: null,
+      };
+  }
+}
+
+/**
+ * Bouton qui reçoit le focus après un changement d'étape : « Annuler » à l'ouverture de la confirmation (l'action sûre
+ * d'abord), « Supprimer toutes les fiches » au retour au repos ; `null` sans changement d'étape. La coquille ne le donne
+ * qu'à un bouton actif. Pure.
+ */
+export function focusMenage(avant: EtatMenage, apres: EtatMenage): "annuler" | "demander" | null {
+  if (avant.etape === apres.etape) return null;
+  if (apres.etape === "confirmation") return "annuler";
+  return apres.etape === "repos" ? "demander" : null;
+}

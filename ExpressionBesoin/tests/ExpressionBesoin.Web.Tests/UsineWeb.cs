@@ -58,6 +58,9 @@ public class UsineWeb : WebApplicationFactory<Program>
     /// <summary>Faux : composition réelle (Negotiate), sans schéma d'essai ; aucune requête ne doit être faite.</summary>
     protected virtual bool AuthentificationEssai => true;
 
+    /// <summary>Valeur de <see cref="CompositionFiches.CleMenage"/> (lot E3) ; nulle par défaut : ménage refusé.</summary>
+    protected virtual string? Menage => null;
+
     protected virtual void Remplacer(IServiceCollection services)
     {
     }
@@ -76,6 +79,7 @@ public class UsineWeb : WebApplicationFactory<Program>
                 [$"{CompositionIA.CleProfils}:{ProfilEssai}:{CompositionIA.VariableCle}"] = VariableCleEssai,
                 [$"{CompositionIA.CleProfils}:{ProfilEssai}:{CompositionIA.ModeleTranscription}"] = "whisper-essai",
                 [VariableCleEssai] = CleIA,
+                [CompositionFiches.CleMenage] = Menage,
             }));
         builder.ConfigureTestServices(services =>
         {
@@ -123,6 +127,12 @@ public sealed class UsineNomBalise : UsineWeb
     public const string Nom = "ESSAI\\agent<b>&\"x";
 
     protected override string? Utilisateur => Nom;
+}
+
+/// <summary>Ménage des démonstrations permis, comme sur le poste (lot E3, DEB-Q148).</summary>
+public sealed class UsineMenage : UsineWeb
+{
+    protected override string? Menage => "true";
 }
 
 /// <summary>Composition réelle de l'authentification (Negotiate), lue sans requête (lot E5).</summary>

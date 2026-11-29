@@ -30,6 +30,22 @@ public sealed class ConfigurationEnvironnementsTests
         Assert.Null(Lire("appsettings.json")[CompositionFiches.CleBase]);
 
     /// <summary>
+    /// Ménage des démonstrations (lot E3, DEB-Q148) : permis sur le poste seulement ; aucun fichier serveur ni la
+    /// configuration commune ne porte la clé (un oubli laisse le ménage refusé).
+    /// </summary>
+    [Theory]
+    [InlineData("appsettings.Localhost.json", "True", true)]
+    [InlineData("appsettings.Staging.json", null, false)]
+    [InlineData("appsettings.Production.json", null, false)]
+    [InlineData("appsettings.json", null, false)]
+    public void Menage_permis_sur_le_poste_seulement(string fichier, string? valeur, bool permis)
+    {
+        var configure = Lire(fichier)[CompositionFiches.CleMenage];
+
+        Assert.Equal((valeur, permis), (configure, CompositionFiches.MenagePermis(configure)));
+    }
+
+    /// <summary>
     /// Profil de l'IA par environnement (lot A6, DEB-Q126, révise DEB-Q86) : chaque environnement choisit le profil
     /// <c>Albert</c>, modèle <c>gemma-4-31b-it</c> figé par son nom exact (DEB-Q104) ; aucun fichier ne porte de clé.
     /// </summary>

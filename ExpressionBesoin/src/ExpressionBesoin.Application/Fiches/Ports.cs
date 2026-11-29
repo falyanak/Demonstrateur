@@ -37,6 +37,13 @@ public interface IDepotFiches
     /// <c>dernier</c> de <see cref="Numerotation.Suivant"/>.
     /// </summary>
     ValueTask<string?> DernierNumero(CancellationToken annulation);
+
+    /// <summary>
+    /// Ménage des démonstrations (lot E3, DEB-Q148) : supprime toutes les fiches, leurs échanges et leurs transitions, en
+    /// une seule transaction ; rend le nombre de fiches supprimées. Le plus grand numéro disparaît avec elles :
+    /// <see cref="DernierNumero"/> redevient nul, la numérotation repart de zéro.
+    /// </summary>
+    ValueTask<int> ToutSupprimer(CancellationToken annulation);
 }
 
 /// <summary>

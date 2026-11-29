@@ -1,4 +1,5 @@
 using ExpressionBesoin.Application.Dictee;
+using ExpressionBesoin.Application.Fiches;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,9 +8,13 @@ namespace ExpressionBesoin.Web.Controllers;
 /// <summary>Modèle de la vue Dialogue : fiche consultée par le front, dictée offerte ou non (lot S1, DEB-Q132).</summary>
 public sealed record ModeleDialogue(Guid Fiche, bool Dictee);
 
-public sealed class HomeController(ServiceDictee dictee) : Controller
+/// <summary>Modèle de l'accueil : ménage des démonstrations offert ou non (lot E3, DEB-Q148).</summary>
+public sealed record ModeleAccueil(bool Menage);
+
+public sealed class HomeController(ServiceDictee dictee, ServiceMenage menage) : Controller
 {
-    public IActionResult Index() => View();
+    /// <summary>Accueil, page Liste (F3) ; le bouton du ménage n'est rendu que s'il est permis (lot E3).</summary>
+    public IActionResult Index() => View(new ModeleAccueil(menage.Permis));
 
     /// <summary>
     /// Page Dialogue d'une fiche (DEB-Q48) : <c>Home/Dialogue/{id}</c>, identifiant Guid non vide, sinon 404. La vue ne lit

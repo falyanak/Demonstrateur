@@ -146,3 +146,9 @@ public sealed record DicteeVue(string Texte)
 {
     public static DicteeVue De(string texte) => new(texte);
 }
+
+/// <summary>Issue du ménage (<c>DELETE api/fiches</c>, lot E3) ; figée à l'octet par <c>menage-reference.json</c>.</summary>
+public sealed record MenageVue(int Supprimees)
+{
+    public static MenageVue De(int supprimees) => new(supprimees);
+}

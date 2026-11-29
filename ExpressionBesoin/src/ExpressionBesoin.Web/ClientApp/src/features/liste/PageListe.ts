@@ -1,11 +1,14 @@
 import type { ContextePage, Page } from "../../core/aiguillage.ts";
 import { erreurException } from "../../core/api.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
+import { focusMenage, MENAGE_INITIAL, reduireMenage, vueMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
 import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 
 // Page Liste, à l'accueil (F3, DEB-Q59) : COQUILLE sans décision. Les lignes viennent de vue.ts ; ici, seulement le DOM
 // (textContent, jamais innerHTML) et les appels de l'API. « Nouvelle fiche » crée un brouillon pour l'agent courant puis
 // ouvre sa page Dialogue (DEB-Q48). La liste se recharge à chaque affichage, retour arrière compris (DEB-Q63).
+// Ménage (lot E3) : zone `#menage` rendue par le serveur sur le poste seulement ; confirmation en deux temps décidée par
+// menage.ts, liste rechargée après la suppression.
 
 function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -19,6 +22,15 @@ function lien(texte: string, adresse: string, classe: string): HTMLAnchorElement
   const a = el("a", `btn btn-sm ${classe}`, texte);
   a.href = adresse;
   return a;
+}
+
+function boutonMenage(vue: BoutonMenage, classe: string, cle: string, action: () => void): HTMLButtonElement {
+  const bouton = el("button", `btn ${classe}`, vue.texte);
+  bouton.type = "button";
+  bouton.disabled = !vue.actif;
+  bouton.dataset["menage"] = cle;
+  bouton.addEventListener("click", action);
+  return bouton;
 }
 
 const ENTETES = ["N°", "Intitulé", "Demandeur", "Créée le", "Statut", "Actions"] as const;
@@ -49,10 +61,21 @@ export const page: Page = {
     const zone = racine.querySelector<HTMLElement>("#liste");
     if (bouton === null || message === null || zone === null) return;
 
+    // Ménage (lot E3) : `fiches` = nombre de la liste affichée, null tant qu'elle n'est pas chargée.
+    const zoneMenage = racine.querySelector<HTMLElement>("#menage");
+    const boutonsMenage = el("div", "d-flex flex-wrap gap-2 align-items-center");
+    const avisMenage = el("p", "mt-2 mb-0");
+    avisMenage.setAttribute("role", "status");
+    zoneMenage?.replaceChildren(boutonsMenage, avisMenage);
+    let etatMenage: EtatMenage = MENAGE_INITIAL;
+    let fiches: number | null = null;
+
     // Seule la DERNIÈRE demande s'affiche : une réponse lente arrivée après une plus récente est ignorée.
     let demande = 0;
     const charger = async () => {
       const numero = ++demande;
+      fiches = null;
+      rendreMenage(null);
       zone.replaceChildren(el("p", "text-body-secondary", "Chargement…"));
       try {
         const issue = await client.lister();
@@ -62,11 +85,49 @@ export const page: Page = {
           return;
         }
         const liste = lignes(issue.valeur, FUSEAU);
+        fiches = liste.length;
+        rendreMenage(null);
         zone.replaceChildren(liste.length === 0 ? el("p", "text-body-secondary", AUCUNE_FICHE) : tableau(liste, adresse, (id) => client.urlDocument(id)));
       } catch (exception) {
         if (numero === demande) zone.replaceChildren(el("p", "text-danger", erreurException(exception).message));
       }
     };
+
+    const supprimer = async () => {
+      try {
+        const issue = await client.toutSupprimer();
+        envoyerMenage(issue.ok ? { type: "supprimees", nombre: issue.valeur.supprimees } : { type: "echec", message: issue.erreur.message });
+        if (issue.ok) void charger();
+      } catch (exception) {
+        envoyerMenage({ type: "echec", message: erreurException(exception).message });
+      }
+    };
+
+    function envoyerMenage(evenement: EvenementMenage): void {
+      const avant = etatMenage;
+      etatMenage = reduireMenage(etatMenage, evenement);
+      rendreMenage(focusMenage(avant, etatMenage));
+      if (avant.etape === "confirmation" && etatMenage.etape === "envoi") void supprimer();
+    }
+
+    function rendreMenage(focus: "annuler" | "demander" | null): void {
+      if (zoneMenage === null) return;
+      // Les boutons sont recréés : celui qui avait le focus le retrouve, sauf changement d'étape.
+      const garde = document.activeElement instanceof HTMLElement ? document.activeElement.dataset["menage"] : undefined;
+      const vue = vueMenage(etatMenage, fiches);
+      const elements: Node[] = [
+        boutonMenage(vue.demander, "btn-outline-danger", "demander", () => envoyerMenage({ type: "demander", nombre: fiches ?? 0 })),
+      ];
+      if (vue.question !== null) elements.push(el("span", "fw-semibold", vue.question));
+      if (vue.confirmer !== null) elements.push(boutonMenage(vue.confirmer, "btn-danger", "confirmer", () => envoyerMenage({ type: "confirmer" })));
+      if (vue.annuler !== null) elements.push(boutonMenage(vue.annuler, "btn-outline-secondary", "annuler", () => envoyerMenage({ type: "annuler" })));
+      boutonsMenage.replaceChildren(...elements);
+      avisMenage.textContent = vue.avis?.texte ?? "";
+      avisMenage.className = `mt-2 mb-0 ${vue.avis?.erreur === true ? "text-danger" : "text-body-secondary"}`;
+      const cle = focus ?? garde;
+      const cible = cle === undefined ? null : boutonsMenage.querySelector<HTMLButtonElement>(`[data-menage="${cle}"]`);
+      if (cible !== null && !cible.disabled) cible.focus();
+    }
 
     // Page restituée par le cache du navigateur (retour arrière) : la liste peut avoir changé depuis.
     globalThis.addEventListener("pageshow", (evenement) => {

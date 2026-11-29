@@ -72,6 +72,9 @@ export interface ErreurVue { readonly code: string; readonly message: string }
 /** `POST api/dictee` : texte d'une dictée (lot S1), à insérer dans la zone de l'agent. */
 export interface DicteeVue { readonly texte: string }
 
+/** `DELETE api/fiches` : nombre de fiches supprimées par le ménage des démonstrations (lot E3, DEB-Q148). */
+export interface MenageVue { readonly supprimees: number }
+
 type Objet = Readonly<Record<string, unknown>>;
 
 const STATUTS: readonly string[] = ["Brouillon", "Soumise", "Validee", "ACompleter", "Refusee"];
@@ -254,6 +257,13 @@ export function lireResumes(valeur: unknown): ResumeVue[] {
 /** Texte d'une dictée (POST api/dictee, lot S1). Pure. */
 export function lireDictee(valeur: unknown): DicteeVue {
   return { texte: texte(objet(valeur, "dictee"), "texte", "dictee") };
+}
+
+/** Issue du ménage (lot E3) : un entier positif ou nul, jamais deviné. Pure. */
+export function lireMenage(valeur: unknown): MenageVue {
+  const supprimees = entier(objet(valeur, "menage"), "supprimees", "menage");
+  if (supprimees < 0) throw new ContratInvalide("menage.supprimees", "un entier positif ou nul");
+  return { supprimees };
 }
 
 /** Corps d'un refus ou d'une panne (`{ code, message }`) ; `null` si le corps n'a pas cette forme. Pure. */

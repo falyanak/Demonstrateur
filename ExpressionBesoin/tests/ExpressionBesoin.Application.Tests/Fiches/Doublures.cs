@@ -89,6 +89,20 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
             ?? _fiches.Values.Select(fiche => fiche.Numero).OfType<string>().Order(StringComparer.Ordinal).LastOrDefault();
     }
 
+    /// <summary>Nombre d'appels à <see cref="ToutSupprimer"/> (lot E3).</summary>
+    public int Suppressions { get; private set; }
+
+    public async ValueTask<int> ToutSupprimer(CancellationToken annulation)
+    {
+        await Attendre();
+        Suppressions++;
+        var supprimees = _fiches.Count;
+        _fiches.Clear();
+        _historiques.Clear();
+        _transitions.Clear();
+        return supprimees;
+    }
+
     private async ValueTask Attendre()
     {
         if (differe)

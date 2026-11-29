@@ -5,6 +5,7 @@ import {
   lireDictee,
   lireErreur,
   lireFiche,
+  lireMenage,
   lireResumes,
   lireTour,
   type AgentVue,
@@ -12,6 +13,7 @@ import {
   type DicteeVue,
   type ErreurVue,
   type FicheVue,
+  type MenageVue,
   type ResumeVue,
   type TourVue,
   type TypeDecision,
@@ -61,6 +63,8 @@ export interface ClientApi {
   /** Résumés de toutes les fiches, de la plus récente à la plus ancienne (F3). */
   lister(): Promise<Issue<ResumeVue[]>>;
   creerFiche(agent: string): Promise<Issue<FicheVue>>;
+  /** Ménage des démonstrations (lot E3) : toutes les fiches supprimées ; refus `menage.indisponible` (422) hors du poste. */
+  toutSupprimer(): Promise<Issue<MenageVue>>;
   consulter(id: string): Promise<Issue<ConsultationVue>>;
   envoyerMessage(id: string, message: string): Promise<Issue<TourVue>>;
   modifierChamp(id: string, rubrique: string, valeur: string): Promise<Issue<FicheVue>>;
@@ -91,6 +95,7 @@ export function creerClient(recuperer: Recuperer, resoudre: (chemin: string) => 
     agents: () => appeler("api/agents", { headers: json }, lireAgents),
     lister: () => appeler("api/fiches", { headers: json }, lireResumes),
     creerFiche: (agent) => appeler("api/fiches", { method: "POST", headers: { ...json, [EN_TETE_AGENT]: agent } }, lire),
+    toutSupprimer: () => appeler("api/fiches", { method: "DELETE", headers: json }, lireMenage),
     consulter: (id) => appeler(fiche(id), { headers: json }, lireConsultation),
     envoyerMessage: (id, message) => appeler(`${fiche(id)}/messages`, envoyer({ message }), lireTour),
     modifierChamp: (id, code, valeur) => appeler(rubrique(id, "champs", code), { ...envoyer({ valeur }), method: "PUT" }, lire),

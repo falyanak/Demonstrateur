@@ -257,6 +257,62 @@ public sealed class DepotFichesSqliteTests
         Assert.Equal(historique, await essai.Depot.LireHistorique(avant.Id, Annulation));
     }
 
+    // --- Ménage des démonstrations (lot E3, DEB-Q148) ---
+
+    [Fact]
+    public async Task ToutSupprimer_vide_les_trois_tables_rend_le_nombre_de_fiches_et_libere_les_numeros()
+    {
+        using var essai = new BaseTemporaire();
+        var a = Brouillon(1, T0);
+        var b = Soumise(2, T0, "EB-2026-0007");
+        await essai.Depot.Enregistrer(a, Echanges(EchangeAgent("a1", T0)), new Transition(null, Statut.Brouillon, "Camille Martin", T0), Annulation);
+        await essai.Depot.Enregistrer(b with { Statut = Statut.Brouillon, Numero = null }, Echanges(EchangeAgent("b1", T0)), new Transition(null, Statut.Brouillon, "Camille Martin", T0), Annulation);
+        await essai.Depot.Enregistrer(b, Echanges(EchangeIA("b2", T0)), new Transition(Statut.Brouillon, Statut.Soumise, "Camille Martin", T0), Annulation);
+
+        var supprimees = await new DepotFichesSqlite(essai.Options).ToutSupprimer(Annulation);
+
+        Assert.Equal(2, supprimees);
+        Assert.Equal(
+            new object?[] { 0L, 0L, 0L },
+            new[]
+            {
+                essai.Scalaire("SELECT COUNT(*) FROM Fiches;"),
+                essai.Scalaire("SELECT COUNT(*) FROM Echanges;"),
+                essai.Scalaire("SELECT COUNT(*) FROM Transitions;"),
+            });
+        Assert.Empty(await essai.Depot.Lister(Annulation));
+        Assert.Null(await essai.Depot.DernierNumero(Annulation));
+
+        // Index unique du numéro libéré : le même numéro peut être attribué à nouveau (numérotation repartie de zéro).
+        var reprise = Soumise(3, T0, "EB-2026-0007");
+        await essai.Depot.Enregistrer(reprise, Echanges(), null, Annulation);
+        Assert.Equal(reprise, await essai.Depot.Lire(reprise.Id, Annulation));
+        Assert.Equal(2L, essai.Scalaire("PRAGMA user_version;"));
+    }
+
+    [Fact]
+    public async Task ToutSupprimer_sur_une_base_vide_rend_zero()
+    {
+        using var essai = new BaseTemporaire();
+        Assert.Equal(0, await essai.Depot.ToutSupprimer(Annulation));
+    }
+
+    [Fact]
+    public async Task ToutSupprimer_en_panne_leve_et_ne_supprime_rien()
+    {
+        // Base au schéma 1, non migrée : la table Transitions manque, la première instruction échoue (panne, DEB-Q22).
+        using var essai = new BaseTemporaire(schema1: true);
+        essai.Executer(
+            "INSERT INTO Fiches (Id, Demandeur, Statut, CreeeLe, Contenu) VALUES (x'00000000000000000000000000000001', 'Camille Martin', 0, 0, '{}');" +
+            "INSERT INTO Echanges (FicheId, Rang, Auteur, Texte, Le) VALUES (x'00000000000000000000000000000001', 1, 0, 'a1', 0);");
+
+        await Assert.ThrowsAsync<SqliteException>(async () => await essai.Depot.ToutSupprimer(Annulation));
+
+        Assert.Equal(
+            new object?[] { 1L, 1L },
+            new[] { essai.Scalaire("SELECT COUNT(*) FROM Fiches;"), essai.Scalaire("SELECT COUNT(*) FROM Echanges;") });
+    }
+
     [Fact]
     public async Task Une_demande_annulee_leve_avant_toute_ecriture()
     {
@@ -271,6 +327,7 @@ public sealed class DepotFichesSqliteTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.Enregistrer(fiche, Echanges(), null, source.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.Lister(source.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.DernierNumero(source.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.ToutSupprimer(source.Token));
         Assert.Equal(0L, essai.Scalaire("SELECT COUNT(*) FROM Fiches;"));
     }
 }

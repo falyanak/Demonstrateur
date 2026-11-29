@@ -34,6 +34,22 @@ public sealed class CompositionFichesTests
     }
 
     [Fact]
-    public void Fuseau_et_cle_de_configuration() =>
-        Assert.Equal(("Europe/Paris", "Fiches:Base"), (CompositionFiches.Fuseau, CompositionFiches.CleBase));
+    public void Fuseau_et_cles_de_configuration() =>
+        Assert.Equal(
+            ("Europe/Paris", "Fiches:Base", "Demonstration:Menage"),
+            (CompositionFiches.Fuseau, CompositionFiches.CleBase, CompositionFiches.CleMenage));
+
+    /// <summary>Ménage (lot E3) : permis pour « true » seulement, casse ignorée ; tout le reste le refuse, sans arrêt.</summary>
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    [InlineData("TRUE", true)]
+    [InlineData("false", false)]
+    [InlineData("False", false)]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData("1", false)]
+    [InlineData("oui", false)]
+    public void Menage_permis_pour_true_seulement(string? configure, bool attendu) =>
+        Assert.Equal(attendu, CompositionFiches.MenagePermis(configure));
 }

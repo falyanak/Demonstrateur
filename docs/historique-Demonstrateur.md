@@ -1228,3 +1228,36 @@
 - Vérifié chez l'assistant (réplique de `ClientApp`) : `tsc -b`, Vitest 464 sur 464, `vite build` ; mutations prises en
   défaut : focus de la barre non redéfini (2 échecs), barre en `$blue-300` (6), bordure des désactivés d'E6b (5), texte
   secondaire de la barre non redéfini (4). Non vérifié : compilation C#, `ThemeTests`, couverture, rendu au navigateur.
+
+## 29/11/2026 — E6c appliqué ; synthèse technique n° 1 ; DEB-Q177 ; lot E3
+
+- E6c (`eeca802`) : appliqué, commité, publié, sauvegardé (journal de session du 28/11/2026 23 h 08 : 0 commit à publier,
+  sauvegarde sur HEAD). `Compter-Tests` : 924, 0 échec. `Lancer-Couverture` du 29/11/2026 : 2551/2551, 1023/1023,
+  conforme. `npm test` : 464 sur 464, 16 fichiers, égal à la réplique. Critère d'E6c au navigateur (barre colorée,
+  focus dans la barre, bordure des boutons désactivés, deux thèmes) : constat du développeur attendu.
+- Pause de synthèse (demande du développeur : « ménager de temps à autre une pause dans les chantiers pour que me
+  fasse une synthèse technique », sans chantier) : DEB-Q177. Première synthèse : méta-prompt intégral (consignes fixes reconstituées depuis
+  `PromptFiche.cs` et `Catalogue.cs`, 9 667 octets, empreinte égale à celle de `PromptFicheTests`), architecture d'un
+  tour, origine de chaque règle racontée en phrases, chatbots sur d'autres thèmes, composant chatbot (recommandation :
+  pas avant un deuxième chatbot réel). Document hors dépôt : « Synthèse technique n° 1 — le dialogue de l'IA et le
+  chatbot générique » (document claude.ai du développeur).
+- Lot E3 (serveur, front, tests, documents), d'après DEB-Q148 et plan-v2 §3.4 : port `IDepotFiches.ToutSupprimer`
+  (transitions et échanges, puis fiches, en une transaction ; nombre de fiches rendu) ; `DecisionsMenage.Verifier` (pur)
+  et `ServiceMenage` (coquille) dans `Application/Fiches/Menage.cs`, à part de `ServiceFiches` (constructeur et tests
+  inchangés, comme `ServiceDictee`) ; `DELETE api/fiches` → `{ supprimees }`, refus `menage.indisponible` (422) ;
+  `Demonstration:Menage` (`CompositionFiches.CleMenage`, `MenagePermis` pur : « true » seulement, casse ignorée, jamais
+  d'arrêt au démarrage) dans `appsettings.Localhost.json` seul ; accueil : `ModeleAccueil`, zone `#menage` rendue
+  seulement si permis. Front : `lireMenage`, `client.toutSupprimer()`, `features/liste/menage.ts` (pur : état
+  repos → confirmation → envoi, événement hors étape sans effet, messages au singulier et au pluriel, modèle
+  d'affichage, focus sur « Annuler » à l'ouverture de la confirmation), coquille `PageListe.ts` (liste rechargée après la
+  suppression, avis en `role="status"`). Contrat `menage-reference.json` figé à l'octet par xUnit et lu par Vitest.
+- Tests ajoutés : Application `ServiceMenageTests` (6), Infrastructure `DepotFichesSqliteTests` (3, plus l'annulation),
+  Web `PointsMenageTests` (5), `CompositionFichesTests` (9 cas), `ConfigurationEnvironnementsTests` (4 cas) : 951 ESTIMÉS
+  (924 + 27). Vitest `menage.test.ts` : 46, total 510.
+- Vérifié chez l'assistant (réplique de `ClientApp`, Node 22) : `tsc -b`, Vitest 510 sur 510, couverture du front
+  100 %, `vite build` ; mutations prises en défaut, une chacune : demande acceptée sans fiche (MF51), annulation pendant
+  l'envoi (MF52), bouton actif sur une liste vide (MF53), nombre négatif accepté par le contrat (MF54), focus de la
+  confirmation sur le premier bouton (MF55), méthode `POST` au lieu de `DELETE` (MF56). SQL rejoué dans sqlite3 sur les
+  tables de production : 2 fiches supprimées, trois tables vides, numéro réattribuable ; base au schéma 1 : échec à la
+  première instruction. Non vérifié : compilation C#, tests xUnit, couverture C#, rendu au navigateur.
+

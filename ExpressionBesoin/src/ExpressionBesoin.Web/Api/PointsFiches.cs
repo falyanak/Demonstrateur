@@ -50,6 +50,9 @@ public static class PointsFiches
             Results.Json((await service.Lister(annulation)).Select(ResumeVue.De), ContratJson.Options));
         fiches.MapPost("", async ([FromHeader(Name = EnTeteAgent)] string? agent, ServiceFiches service, CancellationToken annulation) =>
             Repondre(await service.CreerBrouillon(agent ?? "", annulation), FicheVue.De, StatusCodes.Status201Created));
+        // Ménage des démonstrations (lot E3, DEB-Q148) : toutes les fiches, sur le poste seulement (Demonstration:Menage).
+        fiches.MapDelete("", async (ServiceMenage service, CancellationToken annulation) =>
+            Repondre(await service.ToutSupprimer(annulation), MenageVue.De));
         fiches.MapGet("/{id:guid}", async (Guid id, ServiceFiches service, CancellationToken annulation) =>
             Repondre(await service.Consulter(id, annulation), ConsultationVue.De));
         fiches.MapPost("/{id:guid}/messages", async (Guid id, MessageRequete requete, ServiceFiches service, CancellationToken annulation) =>

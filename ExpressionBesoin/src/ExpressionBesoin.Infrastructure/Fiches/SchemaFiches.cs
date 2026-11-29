@@ -124,6 +124,15 @@ internal static class SchemaFiches
     public const string DernierNumero = "SELECT MAX(Numero) FROM Fiches;";
 
     /// <summary>
+    /// Ménage (lot E3, DEB-Q148), première instruction : les tables qui référencent les fiches, explicitement, sans
+    /// dépendre de la cascade des clés étrangères.
+    /// </summary>
+    public const string SuppressionDependances = "DELETE FROM Transitions; DELETE FROM Echanges;";
+
+    /// <summary>Ménage, seconde instruction, dans la même transaction : son nombre de lignes = fiches supprimées.</summary>
+    public const string SuppressionFiches = "DELETE FROM Fiches;";
+
+    /// <summary>
     /// Version lue → mise à niveau (DEB-Q76) : 0 (base neuve) → création, mode WAL ; 1 → migration ;
     /// <see cref="Version"/> → rien (<c>null</c>) ; toute autre valeur (base d'une version inconnue, plus récente par
     /// exemple) lève, plutôt que d'écrire dans un schéma inconnu. Suite de tests plutôt qu'un <c>switch</c> (lot A7b) :
