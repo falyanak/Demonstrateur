@@ -1456,3 +1456,20 @@
   Vérifié chez l'assistant : syntaxe de tous les `.cs` par un analyseur (tree-sitter, éprouvé sur un fichier fautif),
   attendus de la grille et de la réponse « non » par réplique Python, octets et fins de ligne. Non vérifié : typage,
   compilation, exécution des tests, couverture, mutations.
+
+## 29/11/2026 — T2 atteint ; DEB-Q207 à DEB-Q214 ; lot T3 (Infrastructure et Web du triage)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 239 entrées dans l'archive, HEAD
+  `30fffd6`, rien de masqué) ; `Compter-Tests` : **1123 MESURÉS**, 0 échec (Domain 425, Application 178, Infrastructure
+  250, Web 247, Architecture 23), égaux aux comptes ESTIMÉS de T2 ; T2 commité par la ligne enchaînée (couverture
+  mesurée avant le commit), publié et sauvegardé : **T2 atteint**.
+- Forme de T3 posée avant toute ligne (DEB-Q207 à DEB-Q214), « recommandations ok ». Pièces hors dépôt reçues pour
+  DEB-Q207 : `Sonder-Classement.ps1`, `Sonde-T.psm1`, `Sonde-Http.ps1`, `LISEZMOI-T1.md` ; requête de la sonde relevée
+  (`New-CorpsClassement`). `Get-FileHash` : consignes et grille des sondes identiques à celles du dépôt.
+- Lot T3 : Infrastructure (`ClientCompatibleOpenAI` extrait d'`AssistantIAAlbert`, `PromptTriage`, `ClassifieurDemandeIA`,
+  `ClassifieurDemandeScenarise`, `RessourcesTriage`, classement du `CodecFiche`), Web (composition, projections selon la
+  grille, champ `classement`, routes `PUT api/fiches/{id}/categorie` et `GET api/categories`), références JSON du contrat.
+  Tests : 38 à l'Infrastructure, 20 au Web (comptes ESTIMÉS : 1181). Vérifié chez l'assistant : syntaxe de tous les `.cs`
+  de la solution par tree-sitter (éprouvé sur un fichier fautif) ; références JSON produites par une réplique Python de
+  la grille ; Vitest sur une réplique du ClientApp (550 passés, références régénérées comprises) ; octets, fins de ligne.
+  Non vérifié : typage, compilation, exécution des tests C#, couverture, mutations, appel réel d'Albert.

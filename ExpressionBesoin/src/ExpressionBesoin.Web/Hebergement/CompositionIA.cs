@@ -1,6 +1,7 @@
 using System.Globalization;
 using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
+using ExpressionBesoin.Infrastructure.Fiches;
 using ExpressionBesoin.Infrastructure.IA;
 
 namespace ExpressionBesoin.Web.Hebergement;
@@ -46,6 +47,16 @@ public static class CompositionIA
         Lire(cle => configuration[cle]) is { } options
             ? (IAssistantIA)AssistantIAAlbert.Creer(options, journal: journal)
             : new AssistantIAScenarise();
+
+    /// <summary>
+    /// Classifieur de la demande du profil courant (lot T3, DEB-Q195, DEB-Q209) : sur le point, le modèle, la clé, la
+    /// température et le plafond de jetons du profil, avec les consignes mesurées embarquées ; IA scénarisée → classement
+    /// fixe, sans réseau. <paramref name="journal"/> reçoit l'avertissement d'une panne du classement (mode dégradé).
+    /// </summary>
+    public static IClassifieurDemande CreerClassifieur(IConfiguration configuration, ILogger journal) =>
+        Lire(cle => configuration[cle]) is { } options
+            ? (IClassifieurDemande)ClassifieurDemandeIA.Creer(options, RessourcesTriage.Texte(RessourcesTriage.NomConsignes), journal: journal)
+            : new ClassifieurDemandeScenarise();
 
     /// <summary>
     /// Dictée du profil courant (lot S1, DEB-Q132) : transcripteur Whisper sur le point et la clé du profil s'il porte un

@@ -1,6 +1,7 @@
 using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
+using ExpressionBesoin.Domain.Fiches;
 using ExpressionBesoin.Web.Hebergement;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,9 +19,12 @@ public sealed record SoumissionRequete(bool Confirme);
 /// <summary>Corps de <c>POST api/fiches/{id}/decision</c> (DEB-Q3).</summary>
 public sealed record DecisionRequete(string? Decision, string? Commentaire);
 
+/// <summary>Corps de <c>PUT api/fiches/{id}/categorie</c> (lot T3, DEB-Q213) : code de la liste fermée.</summary>
+public sealed record CategorieRequete(string? Categorie);
+
 /// <summary>
 /// Routes des fiches (plan §5) : adaptateur mince, un appel de <see cref="ServiceFiches"/> par route, puis projection
-/// (projections de <c>Vues.cs</c>) ; refus → <see cref="StatutHttp.De"/> et corps <c>{ code, message }</c> ; panne d'un port
+/// (projections de <c>Vues.cs</c>, selon la grille des rubriques obligatoires, lot T3) ; refus → <see cref="StatutHttp.De"/> et corps <c>{ code, message }</c> ; panne d'un port
 /// (exception) → 503 <c>panne.technique</c> (DEB-Q22). L'agent courant arrive par l'en-tête <c>X-Agent</c>, jamais pris
 /// pour une autorisation.
 /// </summary>
@@ -40,6 +44,9 @@ public static class PointsFiches
         api.MapGet("/agents", async (ServiceFiches service, CancellationToken annulation) =>
             Results.Json((await service.ListerAgents(annulation)).Select(AgentVue.De), ContratJson.Options));
 
+        // Liste fermée des catégories (lot T3, DEB-Q213), pour le choix de l'agent (T4) : le front n'en a pas de copie.
+        api.MapGet("/categories", () => Results.Json(Categories.Toutes.Select(CategorieVue.De), ContratJson.Options));
+
         // Dictée (lot S1) : corps = WAV canonique (audio/wav), lu jusqu'à un octet au-delà du maximum pour que la décision
         // pure reconnaisse un envoi trop long ; rien n'est stocké.
         api.MapPost("/dictee", async (HttpRequest requete, ServiceDictee service, CancellationToken annulation) =>
@@ -52,49 +59,52 @@ public static class PointsFiches
         var fiches = api.MapGroup("/fiches");
         fiches.MapGet("", async (ServiceFiches service, CancellationToken annulation) =>
             Results.Json((await service.Lister(annulation)).Select(ResumeVue.De), ContratJson.Options));
-        fiches.MapPost("", async ([FromHeader(Name = EnTeteAgent)] string? agent, ServiceFiches service, CancellationToken annulation) =>
-            Repondre(await service.CreerBrouillon(agent ?? "", annulation), FicheVue.De, StatusCodes.Status201Created));
+        fiches.MapPost("", async ([FromHeader(Name = EnTeteAgent)] string? agent, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.CreerBrouillon(agent ?? "", annulation), fiche => FicheVue.De(fiche, grille), StatusCodes.Status201Created));
         // Ménage des démonstrations (lot E3, DEB-Q148) : toutes les fiches, sur le poste seulement (Demonstration:Menage).
         fiches.MapDelete("", async (ServiceMenage service, CancellationToken annulation) =>
             Repondre(await service.ToutSupprimer(annulation), MenageVue.De));
         // Cas de sonde (lot E3b, DEB-Q179, DEB-Q180) : fiches validées et leur dialogue, en fichier à télécharger, avant
         // le ménage ; même garde que lui. Nom daté du jour à Paris.
-        fiches.MapGet("/cas", async (ServiceMenage service, TimeProvider horloge, CancellationToken annulation) =>
+        fiches.MapGet("/cas", async (ServiceMenage service, GrilleObligatoires grille, TimeProvider horloge, CancellationToken annulation) =>
             (await service.ExporterCas(annulation)).Match(
-                cas => Results.File(ExportCasVue.Octets(cas), "application/json", ExportCasVue.NomFichier(horloge.GetUtcNow(), FuseauCas)),
+                cas => Results.File(ExportCasVue.Octets(cas, grille), "application/json", ExportCasVue.NomFichier(horloge.GetUtcNow(), FuseauCas)),
                 Erreur));
         // Dépôt des cas de sonde dans leur dossier du poste (lot E8, DEB-Q185) : même contenu que l'export, fichier horodaté
         // à la seconde à Paris, jamais écrasé (un second dépôt dans la même seconde lève : 503) ; sans dossier configuré
         // (Demonstration:DossierCas), refus cas.depotIndisponible ; ensuite, même garde que le ménage.
-        fiches.MapPost("/cas/depot", async (ServiceMenage service, DepotCas depot, TimeProvider horloge, CancellationToken annulation) =>
+        fiches.MapPost("/cas/depot", async (ServiceMenage service, DepotCas depot, GrilleObligatoires grille, TimeProvider horloge, CancellationToken annulation) =>
             !depot.Disponible
                 ? Erreur(DepotCas.Indisponible)
                 : (await service.ExporterCas(annulation)).Match(
                     cas =>
                     {
                         var fichier = ExportCasVue.NomFichierHorodate(horloge.GetUtcNow(), FuseauCas);
-                        depot.Deposer(ExportCasVue.Octets(cas), fichier);
+                        depot.Deposer(ExportCasVue.Octets(cas, grille), fichier);
                         return Results.Json(DepotCasVue.De(cas.Length, fichier), ContratJson.Options);
                     },
                     Erreur));
-        fiches.MapGet("/{id:guid}", async (Guid id, ServiceFiches service, CancellationToken annulation) =>
-            Repondre(await service.Consulter(id, annulation), ConsultationVue.De));
-        fiches.MapPost("/{id:guid}/messages", async (Guid id, MessageRequete requete, ServiceFiches service, CancellationToken annulation) =>
-            Repondre(await service.EnvoyerMessage(id, requete.Message, annulation), TourVue.De));
-        fiches.MapPut("/{id:guid}/champs/{rubrique}", async (Guid id, string rubrique, ChampRequete requete, ServiceFiches service, CancellationToken annulation) =>
-            Repondre(await service.ModifierChamp(id, rubrique, requete.Valeur, annulation), FicheVue.De));
-        fiches.MapPost("/{id:guid}/propositions/{rubrique}/accepter", async (Guid id, string rubrique, ServiceFiches service, CancellationToken annulation) =>
-            Repondre(await service.AccepterProposition(id, rubrique, annulation), FicheVue.De));
-        fiches.MapPost("/{id:guid}/propositions/{rubrique}/rejeter", async (Guid id, string rubrique, ServiceFiches service, CancellationToken annulation) =>
-            Repondre(await service.RejeterProposition(id, rubrique, annulation), FicheVue.De));
-        fiches.MapPost("/{id:guid}/soumettre", async (Guid id, SoumissionRequete requete, ServiceFiches service, CancellationToken annulation) =>
-            Repondre(await service.Soumettre(id, requete.Confirme, annulation), FicheVue.De));
-        fiches.MapPost("/{id:guid}/decision", (Guid id, DecisionRequete requete, ServiceFiches service, CancellationToken annulation) =>
+        fiches.MapGet("/{id:guid}", async (Guid id, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.Consulter(id, annulation), consultee => ConsultationVue.De(consultee, grille)));
+        fiches.MapPost("/{id:guid}/messages", async (Guid id, MessageRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.EnvoyerMessage(id, requete.Message, annulation), tour => TourVue.De(tour, grille)));
+        fiches.MapPut("/{id:guid}/champs/{rubrique}", async (Guid id, string rubrique, ChampRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.ModifierChamp(id, rubrique, requete.Valeur, annulation), fiche => FicheVue.De(fiche, grille)));
+        fiches.MapPost("/{id:guid}/propositions/{rubrique}/accepter", async (Guid id, string rubrique, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.AccepterProposition(id, rubrique, annulation), fiche => FicheVue.De(fiche, grille)));
+        fiches.MapPost("/{id:guid}/propositions/{rubrique}/rejeter", async (Guid id, string rubrique, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.RejeterProposition(id, rubrique, annulation), fiche => FicheVue.De(fiche, grille)));
+        // Choix de la catégorie par l'agent (lot T3, DEB-Q196, DEB-Q213) : Brouillon seul ; le classement devient net.
+        fiches.MapPut("/{id:guid}/categorie", async (Guid id, CategorieRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.ChangerCategorie(id, requete.Categorie ?? "", annulation), fiche => FicheVue.De(fiche, grille)));
+        fiches.MapPost("/{id:guid}/soumettre", async (Guid id, SoumissionRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.Soumettre(id, requete.Confirme, annulation), fiche => FicheVue.De(fiche, grille)));
+        fiches.MapPost("/{id:guid}/decision", (Guid id, DecisionRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
             StatutHttp.LireDecision(requete.Decision).Match(
-                async decision => Repondre(await service.Decider(id, decision, requete.Commentaire, annulation), FicheVue.De),
+                async decision => Repondre(await service.Decider(id, decision, requete.Commentaire, annulation), fiche => FicheVue.De(fiche, grille)),
                 refus => Task.FromResult(Erreur(refus))));
-        fiches.MapPost("/{id:guid}/reprendre", async (Guid id, ServiceFiches service, CancellationToken annulation) =>
-            Repondre(await service.Reprendre(id, annulation), FicheVue.De));
+        fiches.MapPost("/{id:guid}/reprendre", async (Guid id, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.Reprendre(id, annulation), fiche => FicheVue.De(fiche, grille)));
         fiches.MapGet("/{id:guid}/document", async (Guid id, ServiceFiches service, CancellationToken annulation) =>
             (await service.Telecharger(id, annulation)).Match(
                 document => Results.File(document.Contenu, TypeDocx, document.NomFichier),

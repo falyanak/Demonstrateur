@@ -76,4 +76,63 @@ public sealed class CodecFicheTests
         Assert.StartsWith("Contenu de fiche illisible : ", erreur.Message, StringComparison.Ordinal);
         Assert.NotNull(erreur.InnerException);
     }
+
+    // --- Classement de la demande (lot T3, DEB-Q211) ---
+
+    private const string JsonBrouillonClasse =
+        """{"v":1,"id":"6f1c2b3a-0000-4000-8000-000000000001","statut":"Brouillon","enTete":{"demandeur":"Camille Martin","bureau":"Bureau 1A","valideur":"Dominique Bernard","creeeLe":"2026-11-20T09:00:00+00:00"},"champs":{},"decisions":[],"classement":{"categorie":"materiel","nette":true}}""";
+
+    [Fact]
+    public void Encoder_un_classement_en_dernier_par_le_code_de_la_categorie()
+    {
+        var fiche = Brouillon(1, T0) with { Classement = new Classement(Categorie.Materiel, true) };
+
+        Assert.Equal(JsonBrouillonClasse, CodecFiche.Encoder(fiche));
+    }
+
+    [Fact]
+    public void Decoder_un_classement()
+    {
+        var relue = CodecFiche.Decoder(JsonBrouillonClasse);
+
+        Assert.Equal(new Classement(Categorie.Materiel, true), relue.Classement);
+        Assert.Equal(Brouillon(1, T0) with { Classement = new Classement(Categorie.Materiel, true) }, relue);
+    }
+
+    [Fact]
+    public void Fiche_anterieure_a_T_lue_sans_classement() =>
+        Assert.Null(CodecFiche.Decoder(JsonBrouillonVierge).Classement);
+
+    [Theory]
+    [InlineData(Categorie.AssistancePoste, true)]
+    [InlineData(Categorie.ComptesAcces, false)]
+    [InlineData(Categorie.Materiel, true)]
+    [InlineData(Categorie.Applications, false)]
+    [InlineData(Categorie.ReseauTelephonie, true)]
+    [InlineData(Categorie.Exploitation, false)]
+    [InlineData(Categorie.Developpement, true)]
+    public void Aller_retour_du_classement_de_chaque_categorie(Categorie categorie, bool nette)
+    {
+        var fiche = Complete(2, T0) with { Classement = new Classement(categorie, nette) };
+
+        Assert.Equal(fiche, CodecFiche.Decoder(CodecFiche.Encoder(fiche)));
+    }
+
+    [Theory]
+    [InlineData("\"materiel\"", "\"Materiel\"")]
+    [InlineData("\"materiel\"", "\"aucune\"")]
+    [InlineData("\"materiel\"", "null")]
+    [InlineData(",\"nette\":true", "")]
+    [InlineData("\"nette\":true", "\"nette\":\"oui\"")]
+    [InlineData("{\"categorie\":\"materiel\",\"nette\":true}", "\"materiel\"")]
+    public void Decoder_un_classement_illisible_leve_InvalidDataException(string remplace, string par)
+    {
+        var contenu = JsonBrouillonClasse.Replace(remplace, par, StringComparison.Ordinal);
+        Assert.NotEqual(JsonBrouillonClasse, contenu);
+
+        var erreur = Assert.Throws<InvalidDataException>(() => CodecFiche.Decoder(contenu));
+
+        Assert.StartsWith("Contenu de fiche illisible : ", erreur.Message, StringComparison.Ordinal);
+        Assert.NotNull(erreur.InnerException);
+    }
 }

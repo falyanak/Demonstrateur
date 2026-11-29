@@ -4,6 +4,7 @@ using ExpressionBesoin.Infrastructure.IA;
 using ExpressionBesoin.Web.Hebergement;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ExpressionBesoin.Web.Tests;
 
@@ -249,6 +250,22 @@ public sealed class CompositionIATests
         Assert.Equal(disponible, CompositionIA.CreerDictee(configuration).Disponible);
     }
 
+    /// <summary>Classifieur de la demande selon le profil courant (lot T3, DEB-Q209) : IA réelle du profil, ou scénarisé.</summary>
+    [Theory]
+    [InlineData("Albert", nameof(ClassifieurDemandeIA))]
+    [InlineData("Scenarise", nameof(ClassifieurDemandeScenarise))]
+    public void Classifieur_selon_le_profil_courant(string profil, string attendu)
+    {
+        var valeurs = Complete();
+        valeurs["IA:Profil"] = profil;
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(valeurs).Build();
+
+        var classifieur = CompositionIA.CreerClassifieur(configuration, NullLogger.Instance);
+
+        Assert.Equal(attendu, classifieur.GetType().Name);
+        (classifieur as IDisposable)?.Dispose();
+    }
+
     [Fact]
     public void Cles_de_configuration() =>
         Assert.Equal(
@@ -265,6 +282,7 @@ public sealed class CompositionIATests
     {
         using var usine = new UsineWeb();
         Assert.IsType<AssistantIAScenarise>(usine.Services.GetRequiredService<IAssistantIA>());
+        Assert.IsType<ClassifieurDemandeScenarise>(usine.Services.GetRequiredService<IClassifieurDemande>());
         Assert.False(usine.Services.GetRequiredService<ServiceDictee>().Disponible);
     }
 
@@ -273,6 +291,7 @@ public sealed class CompositionIATests
     {
         using var usine = new UsineAlbert();
         Assert.IsType<AssistantIAAlbert>(usine.Services.GetRequiredService<IAssistantIA>());
+        Assert.IsType<ClassifieurDemandeIA>(usine.Services.GetRequiredService<IClassifieurDemande>());
         Assert.True(usine.Services.GetRequiredService<ServiceDictee>().Disponible);
     }
 

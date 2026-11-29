@@ -12,7 +12,8 @@ namespace ExpressionBesoin.Infrastructure.Fiches;
 /// Contenu JSON d'une fiche, colonne <c>Contenu</c> du dépôt (DEB-Q12, DEB-Q28). Fonctions pures. Format version 1 :
 /// rubriques indexées par leur code du <see cref="Catalogue"/> (jamais par l'ordinal de <see cref="Rubrique"/>),
 /// énumérations par leur nom, instants en ISO 8601 ; seuls les champs différents de <see cref="Champ.Initial"/> et les
-/// propriétés non nulles sont écrits. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
+/// propriétés non nulles sont écrits ; classement de la demande (lot T3, DEB-Q196, DEB-Q211) facultatif, en dernier,
+/// catégorie par son code du catalogue : sans migration, une fiche antérieure à T se lit sans classement. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
 /// <see cref="JsonDocument"/>) : ni réflexion, ni code généré à couvrir.
 /// </summary>
 public static class CodecFiche
@@ -22,6 +23,10 @@ public static class CodecFiche
 
     // Contenu stocké en base, jamais inséré dans une page : les accents et apostrophes restent lisibles et compacts.
     private static readonly JsonWriterOptions OptionsEcriture = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>Catégories par leur code exact (ordinal) : la lecture du stockage ne tolère aucune variante (lot T3).</summary>
+    private static readonly FrozenDictionary<string, Categorie> CategoriesParCode =
+        Categories.Toutes.ToFrozenDictionary(definition => definition.Code, definition => definition.Categorie, StringComparer.Ordinal);
 
     public static string Encoder(FicheBesoin fiche)
     {
@@ -107,6 +112,14 @@ public static class CodecFiche
         }
 
         ecrivain.WriteEndArray();
+        if (fiche.Classement is { } classement)
+        {
+            ecrivain.WriteStartObject("classement");
+            ecrivain.WriteString("categorie", Categories.Definition(classement.Categorie).Code);
+            ecrivain.WriteBoolean("nette", classement.Nette);
+            ecrivain.WriteEndObject();
+        }
+
         ecrivain.WriteEndObject();
     }
 
@@ -180,7 +193,22 @@ public static class CodecFiche
                 enTete.GetProperty("creeeLe").GetDateTimeOffset()),
             ListeImmuable<Champ>.De(champs),
             racine.TryGetProperty("confirmeeLe", out var confirmeeLe) ? confirmeeLe.GetDateTimeOffset() : null,
-            ListeImmuable<Decision>.De(decisions));
+            ListeImmuable<Decision>.De(decisions))
+        {
+            Classement = racine.TryGetProperty("classement", out var classement) ? LireClassement(classement) : null,
+        };
+    }
+
+    /// <summary>
+    /// Classement (lot T3, DEB-Q211) : catégorie par son CODE exact du catalogue (<c>materiel</c>, casse comprise, comme les
+    /// noms d'énumération), netteté booléenne ; tout écart lève (panne du stockage).
+    /// </summary>
+    private static Classement LireClassement(JsonElement element)
+    {
+        var code = Texte(element, "categorie");
+        return CategoriesParCode.TryGetValue(code, out var categorie)
+            ? new Classement(categorie, element.GetProperty("nette").GetBoolean())
+            : throw new FormatException($"catégorie « {code} » inconnue.");
     }
 
     private static Champ LireChamp(JsonElement element) =>

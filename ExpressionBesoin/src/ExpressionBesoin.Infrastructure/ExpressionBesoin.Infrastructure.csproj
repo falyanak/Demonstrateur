@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Infrastructure : adaptateurs des ports (SQLite par Microsoft.Data.Sqlite sans Entity Framework, DEB-Q12 ;
-       génération .docx ; IA scénarisée et IA réelle, lot A1). Paquets permis. -->
+       génération .docx ; IA scénarisée et IA réelle, lot A1 ; classement de la demande, lot T3). Paquets permis. -->
   <ItemGroup>
     <ProjectReference Include="..\ExpressionBesoin.Domain\ExpressionBesoin.Domain.csproj" />
     <ProjectReference Include="..\ExpressionBesoin.Application\ExpressionBesoin.Application.csproj" />
@@ -14,6 +14,10 @@
   <ItemGroup>
     <!-- Modèle FEB nettoyé de ses métadonnées (DEB-Q9, DEB-Q33), lu par GenerateurDocumentFeb.DepuisRessource. -->
     <EmbeddedResource Include="Documents\FEB.docx" LogicalName="ExpressionBesoin.Infrastructure.Documents.FEB.docx" />
+    <!-- Triage (lot T3, DEB-Q210) : consignes et grille MESURÉES par les sondes de T1, incluses par lien depuis
+         specifications/triage/ (un seul exemplaire, lu aussi par les sondes) ; empreintes figées par RessourcesTriageTests. -->
+    <EmbeddedResource Include="..\..\..\specifications\triage\consignes-T1.txt" LogicalName="ExpressionBesoin.Infrastructure.Fiches.consignes-T1.txt" Link="Fiches\consignes-T1.txt" />
+    <EmbeddedResource Include="..\..\..\specifications\triage\grille-T1.json" LogicalName="ExpressionBesoin.Infrastructure.Fiches.grille-T1.json" Link="Fiches\grille-T1.json" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ExpressionBesoin.Infrastructure.Tests" />

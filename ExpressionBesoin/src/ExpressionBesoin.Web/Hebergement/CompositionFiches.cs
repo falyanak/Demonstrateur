@@ -1,5 +1,6 @@
 using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
+using ExpressionBesoin.Domain.Fiches;
 using ExpressionBesoin.Infrastructure.Documents;
 using ExpressionBesoin.Infrastructure.Fiches;
 using ExpressionBesoin.Infrastructure.IA;
@@ -53,6 +54,11 @@ public static class CompositionFiches
             fournisseur.GetRequiredService<ILogger<AssistantIAAlbert>>()));
         // Dictée (lot S1) : transcripteur du profil courant s'il a un modèle de transcription, sinon indisponible (DEB-Q132).
         services.AddSingleton(fournisseur => CompositionIA.CreerDictee(fournisseur.GetRequiredService<IConfiguration>()));
+        // Triage (lot T3, DEB-Q210) : grille embarquée, lue et contrôlée une fois ; classifieur du profil courant (DEB-Q209).
+        services.AddSingleton(_ => Grille(RessourcesTriage.Texte(RessourcesTriage.NomGrille)));
+        services.AddSingleton<IClassifieurDemande>(fournisseur => CompositionIA.CreerClassifieur(
+            fournisseur.GetRequiredService<IConfiguration>(),
+            fournisseur.GetRequiredService<ILogger<ClassifieurDemandeIA>>()));
         services.AddSingleton(fournisseur => new ServiceFiches(
             fournisseur.GetRequiredService<IDepotFiches>(),
             fournisseur.GetRequiredService<IAssistantIA>(),
@@ -61,7 +67,9 @@ public static class CompositionFiches
             fournisseur.GetRequiredService<TimeProvider>(),
             TimeZoneInfo.FindSystemTimeZoneById(Fuseau),
             // Version 7 : identifiants croissants dans le temps, insertions groupées en fin d'index.
-            Guid.CreateVersion7));
+            Guid.CreateVersion7,
+            fournisseur.GetRequiredService<IClassifieurDemande>(),
+            fournisseur.GetRequiredService<GrilleObligatoires>()));
         services.AddSingleton(fournisseur => new ServiceMenage(
             fournisseur.GetRequiredService<IDepotFiches>(),
             MenagePermis(fournisseur.GetRequiredService<IConfiguration>()[CleMenage])));
@@ -96,8 +104,19 @@ public static class CompositionFiches
     }
 
     /// <summary>
+    /// Grille des rubriques obligatoires par catégorie (lot T3, DEB-Q194, DEB-Q210), lue et contrôlée par le Domaine ; un
+    /// refus arrête le démarrage, message explicite (jamais de mode dégradé silencieux pour une grille fautive).
+    /// </summary>
+    internal static GrilleObligatoires Grille(string json) =>
+        GrilleObligatoires.Lire(json).Match(
+            grille => grille,
+            refus => throw new InvalidOperationException(
+                $"Grille embarquée {RessourcesTriage.NomGrille} (specifications/triage/grille-T1.json) : {refus.Message} ({refus.Code})"));
+
+    /// <summary>
     /// Au démarrage : dossier de la base créé, schéma initialisé, gabarit FEB chargé et vérifié, adaptateur IA choisi
-    /// (configuration de l'IA vérifiée, sans appel réseau), dictée composée (lot S1), dossier des cas de sonde lu (lot E8).
+    /// (configuration de l'IA vérifiée, sans appel réseau), dictée composée (lot S1), dossier des cas de sonde lu (lot E8),
+    /// grille du triage contrôlée et classifieur choisi (lot T3).
     /// </summary>
     public static void Initialiser(IServiceProvider services)
     {
@@ -108,6 +127,8 @@ public static class CompositionFiches
         services.GetRequiredService<IAssistantIA>();
         services.GetRequiredService<ServiceDictee>();
         services.GetRequiredService<DepotCas>();
+        services.GetRequiredService<GrilleObligatoires>();
+        services.GetRequiredService<IClassifieurDemande>();
     }
 
     /// <summary>Chemin configuré, variables d'environnement développées ; absent ou relatif → arrêt explicite.</summary>

@@ -1,4 +1,7 @@
+using ExpressionBesoin.Domain.Fiches;
+using ExpressionBesoin.Infrastructure.Fiches;
 using ExpressionBesoin.Web.Hebergement;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ExpressionBesoin.Web.Tests;
 
@@ -77,5 +80,34 @@ public sealed class CompositionFichesTests
         Assert.Equal(
             $"Configuration Demonstration:DossierCas : chemin ABSOLU du dossier des cas de sonde attendu (reçu « {configure} ») ; voir appsettings.Localhost.json, ou retirer la clé.",
             exception.Message);
+    }
+
+    // --- Grille du triage (lot T3, DEB-Q210) ---
+
+    [Fact]
+    public void Grille_embarquee_lue_et_controlee()
+    {
+        var grille = CompositionFiches.Grille(RessourcesTriage.Texte(RessourcesTriage.NomGrille));
+
+        Assert.False(grille.EstObligatoire(new Classement(Categorie.Materiel, true), Rubrique.CriteresReussite));
+        Assert.True(grille.EstObligatoire(new Classement(Categorie.Materiel, false), Rubrique.CriteresReussite));
+    }
+
+    [Fact]
+    public void Grille_fautive_arret_explicite()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => CompositionFiches.Grille("{\"categories\":{}}"));
+        Assert.StartsWith(
+            "Grille embarquée ExpressionBesoin.Infrastructure.Fiches.grille-T1.json (specifications/triage/grille-T1.json) : Grille des rubriques obligatoires invalide : catégories absentes : ",
+            exception.Message);
+        Assert.EndsWith("(grille.invalide)", exception.Message);
+    }
+
+    /// <summary>La composition donne au service des fiches la grille embarquée, une seule (singleton).</summary>
+    [Fact]
+    public void Demarrage_grille_composee_une_fois()
+    {
+        using var usine = new UsineWeb();
+        Assert.Same(usine.Services.GetRequiredService<GrilleObligatoires>(), usine.Services.GetRequiredService<GrilleObligatoires>());
     }
 }

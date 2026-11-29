@@ -1,12 +1,7 @@
-using System.ClientModel;
-using System.ClientModel.Primitives;
-using System.Net;
 using ExpressionBesoin.Application.Fiches;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
 
 namespace ExpressionBesoin.Infrastructure.IA;
 
@@ -50,7 +45,7 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
     /// du système, auquel seul sont remis les identifiants Windows (proxy d'entreprise, HTTP 407 ; comme CSAgent).
     /// <paramref name="attendre"/> remplace l'attente du nouvel essai (tests). Les nouvels essais du client OpenAI sont
     /// désactivés : un seul, décidé par <see cref="LimiteDebit"/>. <paramref name="journal"/> reçoit le diagnostic d'une
-    /// réponse vide (DEB-Q114) ; à défaut, rien n'est écrit.
+    /// réponse vide (DEB-Q114) ; à défaut, rien n'est écrit. Chaîne HTTP : <see cref="ClientCompatibleOpenAI"/> (lot T3).
     /// </summary>
     public static AssistantIAAlbert Creer(
         OptionsIA options,
@@ -58,28 +53,8 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
         Func<TimeSpan, CancellationToken, Task>? attendre = null,
         ILogger? journal = null)
     {
-        var maillon = new GestionnaireCorpsRequete(journal ?? NullLogger.Instance)
-        {
-            InnerHandler = new GestionnaireLimiteDebit(attendre ?? Attendre)
-            {
-                InnerHandler = transport ?? new SocketsHttpHandler
-                {
-                    DefaultProxyCredentials = CredentialCache.DefaultCredentials,
-                    PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-                },
-            },
-        };
-        var http = new HttpClient(maillon) { Timeout = options.Delai };
-        var client = new OpenAIClient(
-            new ApiKeyCredential(options.Cle),
-            new OpenAIClientOptions
-            {
-                Endpoint = options.Point,
-                Transport = new HttpClientPipelineTransport(http),
-                RetryPolicy = new ClientRetryPolicy(0),
-                NetworkTimeout = options.Delai,
-            });
-        var agent = new ChatClientAgent(client.GetChatClient(options.Modele).AsIChatClient(), PromptFiche.Consignes, NomAgent);
+        var (http, chat) = ClientCompatibleOpenAI.Creer(options, transport, attendre, journal);
+        var agent = new ChatClientAgent(chat, PromptFiche.Consignes, NomAgent);
         return new AssistantIAAlbert(http, agent, options);
     }
 
@@ -121,6 +96,4 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
 
     private static ChatMessage Convertir(MessageIA message) =>
         new(message.Role == RoleMessage.Agent ? ChatRole.User : ChatRole.Assistant, message.Texte);
-
-    private static Task Attendre(TimeSpan attente, CancellationToken annulation) => Task.Delay(attente, annulation);
 }

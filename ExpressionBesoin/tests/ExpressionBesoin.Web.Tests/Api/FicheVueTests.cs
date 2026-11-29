@@ -2,7 +2,9 @@ using System.Text.Json;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
+using ExpressionBesoin.Infrastructure.Fiches;
 using ExpressionBesoin.Web.Api;
+using ExpressionBesoin.Web.Hebergement;
 
 namespace ExpressionBesoin.Web.Tests.Api;
 
@@ -14,6 +16,9 @@ namespace ExpressionBesoin.Web.Tests.Api;
 public sealed class FicheVueTests
 {
     internal static readonly DateTimeOffset Creation = new(2026, 11, 20, 9, 0, 0, TimeSpan.Zero);
+
+    /// <summary>Grille embarquée, celle de la composition (lot T3) : sans classement net, elle laisse les dix rubriques.</summary>
+    internal static readonly GrilleObligatoires Grille = CompositionFiches.Grille(RessourcesTriage.Texte(RessourcesTriage.NomGrille));
 
     /// <summary>Fiche de référence : construite champ par champ, sans passer par les règles du Domaine.</summary>
     internal static FicheBesoin Reference()
@@ -97,19 +102,19 @@ public sealed class FicheVueTests
     public void Fiche_de_reference_serialisee_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
         Assert.Equal(
             File.ReadAllBytes(CheminReference()),
-            JsonSerializer.SerializeToUtf8Bytes(FicheVue.De(Reference()), ContratJson.Options));
+            JsonSerializer.SerializeToUtf8Bytes(FicheVue.De(Reference(), Grille), ContratJson.Options));
 
     [Fact]
     public void Consultation_de_reference_serialisee_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
         Assert.Equal(
             File.ReadAllBytes(CheminReference("consultation-reference.json")),
-            JsonSerializer.SerializeToUtf8Bytes(ConsultationVue.De(ConsultationReference()), ContratJson.Options));
+            JsonSerializer.SerializeToUtf8Bytes(ConsultationVue.De(ConsultationReference(), Grille), ContratJson.Options));
 
     [Fact]
     public void Tour_de_reference_serialise_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
         Assert.Equal(
             File.ReadAllBytes(CheminReference("tour-reference.json")),
-            JsonSerializer.SerializeToUtf8Bytes(TourVue.De(TourReference()), ContratJson.Options));
+            JsonSerializer.SerializeToUtf8Bytes(TourVue.De(TourReference(), Grille), ContratJson.Options));
 
     [Fact]
     public void Liste_de_reference_serialisee_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
@@ -123,7 +128,7 @@ public sealed class FicheVueTests
         var champs = Catalogue.Toutes
             .Select(definition => definition.Obligatoire ? new Champ("v", Origine.Manuelle, null) : Champ.Initial)
             .ToArray();
-        var vue = FicheVue.De(Reference() with { Statut = Statut.Brouillon, Champs = ListeImmuable<Champ>.De(champs) });
+        var vue = FicheVue.De(Reference() with { Statut = Statut.Brouillon, Champs = ListeImmuable<Champ>.De(champs) }, Grille);
         Assert.Equal((10, 10, true, true, (string?)null), (vue.Obligatoires, vue.Remplies, vue.Complete, vue.Modifiable, vue.ProchaineRubrique));
     }
 
@@ -132,14 +137,16 @@ public sealed class FicheVueTests
     {
         var fiche = Reference();
         var le = new DateTimeOffset(2026, 11, 20, 9, 5, 0, TimeSpan.Zero);
-        var consultation = ConsultationVue.De(new FicheConsultee(
+        var consultation = ConsultationVue.De(
+            new FicheConsultee(
             fiche,
             ListeImmuable<Echange>.De([new Echange(AuteurEchange.Agent, "Bonjour", le), new Echange(AuteurEchange.IA, "Question ?", le)]),
             ListeImmuable<Transition>.De([
                 new Transition(null, Statut.Brouillon, "A", le),
                 new Transition(Statut.Soumise, Statut.Refusee, "V", le),
                 new Transition(Statut.ACompleter, Statut.Brouillon, "A", le),
-            ])));
+            ])),
+            Grille);
         Assert.Equal(
             new[] { new EchangeVue("Agent", "Bonjour", le), new EchangeVue("IA", "Question ?", le) },
             consultation.Historique.ToArray());
@@ -155,11 +162,13 @@ public sealed class FicheVueTests
         Assert.Equal(("Refus", "Soumise", "Refusee", "V", le), (vue.Etape, vue.Avant, vue.Apres, vue.Acteur, vue.Le));
         Assert.Equal("EB-2026-0007", consultation.Fiche.Numero);
 
-        var tour = TourVue.De(new TourDialogue(
-            "Question ?",
-            true,
-            ListeImmuable<PropositionEcartee>.De([new PropositionEcartee(1, "inconnue", MotifEcart.RubriqueInconnue)]),
-            fiche));
+        var tour = TourVue.De(
+            new TourDialogue(
+                "Question ?",
+                true,
+                ListeImmuable<PropositionEcartee>.De([new PropositionEcartee(1, "inconnue", MotifEcart.RubriqueInconnue)]),
+                fiche),
+            Grille);
         Assert.Equal(("Question ?", true, "ACompleter"), (tour.Message, tour.HorsPerimetre, tour.Fiche.Statut));
         Assert.Equal(new[] { new EcartVue(1, "inconnue", "RubriqueInconnue") }, tour.Ecartees.ToArray());
 
@@ -167,5 +176,62 @@ public sealed class FicheVueTests
             new ResumeVue(fiche.Id, "EB-2026-0007", "Contrôle des plates-formes e-commerce", "Camille Martin", "ACompleter", Creation, fiche.ConfirmeeLe),
             ResumeVue.De(ResumeFiche.De(fiche)));
         Assert.Equal(new AgentVue("a", "N", "B", "V"), AgentVue.De(new Agent("a", "N", "B", "V")));
+    }
+
+    // --- Classement de la fiche (lot T3, DEB-Q212, DEB-Q213) ---
+
+    /// <summary>
+    /// Fiche de référence classée « matériel », nette : rubriques obligatoires, compteurs et prochaine rubrique selon la
+    /// grille (huit rubriques ; critères de réussite et bénéfices retirés), classement en dernier. Fichier produit par une
+    /// réplique Python de la grille, partagé avec Vitest (lot T4).
+    /// </summary>
+    [Fact]
+    public void Fiche_classee_serialisee_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
+        Assert.Equal(
+            File.ReadAllBytes(CheminReference("fiche-classee-reference.json")),
+            JsonSerializer.SerializeToUtf8Bytes(
+                FicheVue.De(Reference() with { Classement = new Classement(Categorie.Materiel, true) }, Grille),
+                ContratJson.Options));
+
+    [Fact]
+    public void Categories_serialisees_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
+        Assert.Equal(
+            File.ReadAllBytes(CheminReference("categories-reference.json")),
+            JsonSerializer.SerializeToUtf8Bytes(Categories.Toutes.Select(definition => CategorieVue.De(definition)).ToArray(), ContratJson.Options));
+
+    /// <summary>
+    /// Classement non net (issue « incertain ») : la grille ne s'applique pas, dix rubriques (DEB-Q199) ; le classement
+    /// est projeté tel quel ; sans classement, champ nul.
+    /// </summary>
+    [Fact]
+    public void Classement_non_net_dix_rubriques_et_classement_projete()
+    {
+        var vue = FicheVue.De(Reference() with { Classement = new Classement(Categorie.Materiel, false) }, Grille);
+
+        Assert.Equal((10, 2, false, "difficultes"), (vue.Obligatoires, vue.Remplies, vue.Complete, vue.ProchaineRubrique));
+        Assert.Equal(new ClassementVue("materiel", "Matériel numérique", false), vue.Classement);
+        Assert.Null(FicheVue.De(Reference(), Grille).Classement);
+        Assert.Null(ClassementVue.De(null));
+    }
+
+    /// <summary>
+    /// Fiche classée « assistance au poste » (sept rubriques) : complète dès que ses sept rubriques ont une valeur, les
+    /// rubriques retirées par la grille restant vides ; elles sont marquées non obligatoires.
+    /// </summary>
+    [Fact]
+    public void Fiche_complete_selon_la_grille_de_sa_categorie()
+    {
+        var classement = new Classement(Categorie.AssistancePoste, true);
+        var champs = Catalogue.Toutes
+            .Select(definition => Grille.EstObligatoire(classement, definition.Rubrique) ? new Champ("v", Origine.Manuelle, null) : Champ.Initial)
+            .ToArray();
+        var vue = FicheVue.De(
+            Reference() with { Statut = Statut.Brouillon, Champs = ListeImmuable<Champ>.De(champs), Classement = classement },
+            Grille);
+
+        Assert.Equal((7, 7, true, (string?)null), (vue.Obligatoires, vue.Remplies, vue.Complete, vue.ProchaineRubrique));
+        Assert.Equal(
+            new[] { "application", "intitule", "resume", "situationActuelle", "difficultes", "resultatRecherche", "utilisateursConcernes" },
+            vue.Rubriques.Where(rubrique => rubrique.Obligatoire).Select(rubrique => rubrique.Code).ToArray());
     }
 }

@@ -26,9 +26,28 @@ public sealed record EnTeteVue(string Demandeur, string Bureau, string Valideur,
 public sealed record DecisionVue(string Type, string Auteur, DateTimeOffset Le, string? Commentaire);
 
 /// <summary>
+/// Classement de la fiche (lot T3, DEB-Q212) : code de la catégorie, son libellé (le front n'a pas de copie du catalogue),
+/// netteté (« à confirmer » au lot T4 quand elle est fausse).
+/// </summary>
+public sealed record ClassementVue(string Categorie, string Libelle, bool Nette)
+{
+    public static ClassementVue? De(Classement? classement) =>
+        classement is null
+            ? null
+            : new ClassementVue(Categories.Definition(classement.Categorie).Code, Categories.Definition(classement.Categorie).Libelle, classement.Nette);
+}
+
+/// <summary>Catégorie de la liste fermée (<c>GET api/categories</c>, lot T3, DEB-Q213), dans l'ordre du catalogue.</summary>
+public sealed record CategorieVue(string Code, string Libelle)
+{
+    public static CategorieVue De(DefinitionCategorie definition) => new(definition.Code, definition.Libelle);
+}
+
+/// <summary>
 /// Fiche affichée : rubriques dans l'ordre du modèle ; <c>Obligatoires</c>, <c>Remplies</c> (obligatoires avec une
 /// valeur retenue), <c>Complete</c>, <c>Modifiable</c> et <c>ProchaineRubrique</c> calculés par le Domaine, jamais par
-/// le front.
+/// le front, selon la grille des rubriques obligatoires et le classement de la fiche (lot T3, DEB-Q212 ; sans classement
+/// net, les dix rubriques du catalogue) ; <c>Classement</c> en dernier (le début du contrat est inchangé).
 /// </summary>
 public sealed record FicheVue(
     Guid Id,
@@ -42,36 +61,41 @@ public sealed record FicheVue(
     bool Modifiable,
     string? ProchaineRubrique,
     DateTimeOffset? ConfirmeeLe,
-    ImmutableArray<DecisionVue> Decisions)
+    ImmutableArray<DecisionVue> Decisions,
+    ClassementVue? Classement)
 {
-    /// <summary>Nombre de rubriques obligatoires du catalogue (DEB-Q4).</summary>
-    private static readonly int NombreObligatoires = Catalogue.Toutes.Count(definition => definition.Obligatoire);
-
-    public static FicheVue De(FicheBesoin fiche)
+    /// <summary>
+    /// Projection selon <paramref name="grille"/> : une seule signature, sans grille par défaut, pour qu'un appel qui
+    /// l'oublie ne compile pas (DEB-Q212).
+    /// </summary>
+    public static FicheVue De(FicheBesoin fiche, GrilleObligatoires grille)
     {
-        var manquantes = Completude.Manquantes(fiche).Length;
+        var obligatoires = Completude.Obligatoires(fiche, grille).Length;
+        var manquantes = Completude.Manquantes(fiche, grille).Length;
         return new FicheVue(
             fiche.Id,
             fiche.Numero,
             fiche.Statut.ToString(),
             new EnTeteVue(fiche.EnTete.Demandeur, fiche.EnTete.Bureau, fiche.EnTete.Valideur, fiche.EnTete.CreeeLe),
-            [.. Catalogue.Toutes.Select(definition => VueRubrique(definition, fiche.ChampDe(definition.Rubrique)))],
-            NombreObligatoires,
-            NombreObligatoires - manquantes,
+            [.. Catalogue.Toutes.Select(definition =>
+                VueRubrique(definition, fiche.ChampDe(definition.Rubrique), grille.EstObligatoire(fiche.Classement, definition.Rubrique)))],
+            obligatoires,
+            obligatoires - manquantes,
             manquantes == 0,
             fiche.EstModifiable,
-            Dialogue.ProchaineRubrique(fiche) is { } prochaine ? Catalogue.Definition(prochaine).Code : null,
+            Dialogue.ProchaineRubrique(fiche, grille) is { } prochaine ? Catalogue.Definition(prochaine).Code : null,
             fiche.ConfirmeeLe,
             [.. fiche.Decisions.Select(decision =>
-                new DecisionVue(decision.Type.ToString(), decision.Auteur, decision.Le, decision.Commentaire))]);
+                new DecisionVue(decision.Type.ToString(), decision.Auteur, decision.Le, decision.Commentaire))],
+            ClassementVue.De(fiche.Classement));
     }
 
-    private static RubriqueVue VueRubrique(DefinitionRubrique definition, Champ champ) =>
+    private static RubriqueVue VueRubrique(DefinitionRubrique definition, Champ champ, bool obligatoire) =>
         new(
             definition.Code,
             definition.Libelle,
             definition.Bloc.ToString(),
-            definition.Obligatoire,
+            obligatoire,
             champ.Valeur,
             champ.Origine.ToString(),
             champ.PropositionEnAttente is { } proposition ? new PropositionVue(proposition.Valeur, proposition.Justification) : null);
@@ -100,9 +124,9 @@ public sealed record TransitionVue(string Etape, string? Avant, string Apres, st
 /// </summary>
 public sealed record ConsultationVue(FicheVue Fiche, ImmutableArray<EchangeVue> Historique, ImmutableArray<TransitionVue> Cycle)
 {
-    public static ConsultationVue De(FicheConsultee consultee) =>
+    public static ConsultationVue De(FicheConsultee consultee, GrilleObligatoires grille) =>
         new(
-            FicheVue.De(consultee.Fiche),
+            FicheVue.De(consultee.Fiche, grille),
             [.. consultee.Historique.Select(echange => new EchangeVue(echange.Auteur.ToString(), echange.Texte, echange.Le))],
             [.. consultee.Transitions.Select(transition => TransitionVue.De(transition))]);
 }
@@ -112,12 +136,12 @@ public sealed record EcartVue(int Position, string Code, string Motif);
 /// <summary><c>POST api/fiches/{id}/messages</c> : <c>{ message, horsPerimetre, ecartees, fiche }</c> (DEB-Q22, DEB-Q23).</summary>
 public sealed record TourVue(string Message, bool HorsPerimetre, ImmutableArray<EcartVue> Ecartees, FicheVue Fiche)
 {
-    public static TourVue De(TourDialogue tour) =>
+    public static TourVue De(TourDialogue tour, GrilleObligatoires grille) =>
         new(
             tour.Message,
             tour.HorsPerimetre,
             [.. tour.Ecartees.Select(ecart => new EcartVue(ecart.Position, ecart.Code, ecart.Motif.ToString()))],
-            FicheVue.De(tour.Fiche));
+            FicheVue.De(tour.Fiche, grille));
 }
 
 /// <summary>Ligne de la liste (<c>GET api/fiches</c>, page Liste au lot F3).</summary>
@@ -173,13 +197,13 @@ public sealed record CasVue(
     FicheVue Fiche,
     EtiquettesVue Etiquettes)
 {
-    public static CasVue De(CasSonde cas) =>
+    public static CasVue De(CasSonde cas, GrilleObligatoires grille) =>
         new(
             cas.Fiche.Numero,
             cas.DemandeInitiale,
             [.. cas.Reponses.Select(reponse => new ReponseAgentVue(reponse.Rubrique, reponse.Texte))],
             [.. cas.Echanges.Select(echange => new EchangeVue(echange.Auteur.ToString(), echange.Texte, echange.Le))],
-            FicheVue.De(cas.Fiche),
+            FicheVue.De(cas.Fiche, grille),
             new EtiquettesVue(null, null));
 }
 
@@ -191,9 +215,11 @@ public sealed record ExportCasVue(int Version, ImmutableArray<CasVue> Cas)
 {
     private static readonly JsonSerializerOptions Indente = new(ContratJson.Options) { WriteIndented = true };
 
-    public static ExportCasVue De(ImmutableArray<CasSonde> cas) => new(1, [.. cas.Select(CasVue.De)]);
+    public static ExportCasVue De(ImmutableArray<CasSonde> cas, GrilleObligatoires grille) =>
+        new(1, [.. cas.Select(un => CasVue.De(un, grille))]);
 
-    public static byte[] Octets(ImmutableArray<CasSonde> cas) => JsonSerializer.SerializeToUtf8Bytes(De(cas), Indente);
+    public static byte[] Octets(ImmutableArray<CasSonde> cas, GrilleObligatoires grille) =>
+        JsonSerializer.SerializeToUtf8Bytes(De(cas, grille), Indente);
 
     /// <summary><c>cas-sonde-AAAAMMJJ.json</c>, jour de <paramref name="maintenant"/> vu dans <paramref name="fuseau"/>. Pure.</summary>
     public static string NomFichier(DateTimeOffset maintenant, TimeZoneInfo fuseau) =>
