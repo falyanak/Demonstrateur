@@ -1,6 +1,7 @@
 import {
   ContratInvalide,
   lireAgents,
+  lireCategories,
   lireConsultation,
   lireDepotCas,
   lireDictee,
@@ -10,6 +11,7 @@ import {
   lireResumes,
   lireTour,
   type AgentVue,
+  type CategorieVue,
   type ConsultationVue,
   type DepotCasVue,
   type DicteeVue,
@@ -77,6 +79,10 @@ export interface ClientApi {
   soumettre(id: string, confirme: boolean): Promise<Issue<FicheVue>>;
   decider(id: string, decision: TypeDecision, commentaire: string): Promise<Issue<FicheVue>>;
   reprendre(id: string): Promise<Issue<FicheVue>>;
+  /** Catégories de la liste fermée, dans l'ordre du catalogue (lot T3, DEB-Q213). */
+  categories(): Promise<Issue<CategorieVue[]>>;
+  /** Choix de la catégorie par l'agent (`Brouillon` seul) ; refus `categorie.inconnue`, `fiche.nonModifiable` (422). */
+  changerCategorie(id: string, categorie: string): Promise<Issue<FicheVue>>;
   /** Dictée (lot S1) : WAV canonique → texte ; refus `dictee.*` (422), panne 503. */
   dicter(audio: Uint8Array<ArrayBuffer>): Promise<Issue<DicteeVue>>;
   /** Adresse du .docx (lien de téléchargement, aucun appel). */
@@ -111,6 +117,8 @@ export function creerClient(recuperer: Recuperer, resoudre: (chemin: string) => 
     soumettre: (id, confirme) => appeler(`${fiche(id)}/soumettre`, envoyer({ confirme }), lire),
     decider: (id, decision, commentaire) => appeler(`${fiche(id)}/decision`, envoyer({ decision, commentaire }), lire),
     reprendre: (id) => appeler(`${fiche(id)}/reprendre`, { method: "POST", headers: json }, lire),
+    categories: () => appeler("api/categories", { headers: json }, lireCategories),
+    changerCategorie: (id, categorie) => appeler(`${fiche(id)}/categorie`, { ...envoyer({ categorie }), method: "PUT" }, lire),
     dicter: (audio) => appeler("api/dictee", { method: "POST", headers: { ...json, "Content-Type": "audio/wav" }, body: audio }, lireDictee),
     urlDocument: (id) => resoudre(`${fiche(id)}/document`),
     urlCas: () => resoudre("api/fiches/cas"),

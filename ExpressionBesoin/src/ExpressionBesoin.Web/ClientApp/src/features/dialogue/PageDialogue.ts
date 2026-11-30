@@ -3,7 +3,7 @@ import { erreurException, type Issue } from "../../core/api.ts";
 import type { ConsultationVue, FicheVue } from "../../core/contrats.ts";
 import { enregistrer, microDisponible, type Enregistrement } from "../../core/micro.ts";
 import { CIBLE_MESSAGE, erreurMicro, SECONDES_MAX } from "./dictee.ts";
-import { apresTransition, commencer, ETAT_INITIAL, focusApres, reduire, type EtatDialogue, type Evenement } from "./etat.ts";
+import { apresTransition, categoriesAcharger, commencer, ETAT_INITIAL, focusApres, reduire, type EtatDialogue, type Evenement } from "./etat.ts";
 import { maquetteDe, MAQUETTES } from "./maquettes.ts";
 import { bouton, el, ZONE_MESSAGE, type Atelier, type Commandable, type Disposition } from "./PageParties.ts";
 import { boutonDictee } from "./vue.ts";
@@ -12,6 +12,7 @@ import { boutonDictee } from "./vue.ts";
 // modèle (vue.ts) ; ici, seulement le cycle de vie de la page : état, appels de l'API, dictée, rendu.
 // Une saisie (frappe) ne reconstruit pas la page : elle met l'état à jour et rafraîchit les commandes, le focus reste.
 // Panneau « Cycle de vie » (L2) : consultation relue après chaque transition (DEB-Q80).
+// Catégorie (T4) : liste fermée chargée une fois, après la consultation ; badge et choix rendus par PageParties.ts.
 // Dictée (S1) : boutons « Dicter » si la vue l'offre (data-dictee) et si le navigateur a un micro ; le texte reçu passe
 // par le réducteur (insertion au curseur), jamais envoyé ni enregistré de lui-même (DEB-Q133).
 // Maquettes (E2, DEB-Q143, DEB-Q147) : la disposition des parties (PageParties.ts) est déléguée à la maquette courante,
@@ -173,8 +174,25 @@ export const page: Page = {
       }
     }
 
+    // Liste fermée des catégories (T4, DEB-Q218), chargée APRÈS la consultation réussie : une erreur de chargement
+    // n'est pas effacée par l'arrivée de la fiche et ne masque pas celle de la consultation ; en échec, le badge seul reste.
+    async function chargerCategories(): Promise<void> {
+      if (!categoriesAcharger(etat)) return;
+      let evenement: Evenement;
+      try {
+        const issue = await client.categories();
+        evenement = issue.ok ? { type: "categories", categories: issue.valeur } : { type: "categoriesEchec", erreur: issue.erreur };
+      } catch (exception) {
+        evenement = { type: "categoriesEchec", erreur: erreurException(exception) };
+      }
+      appliquer(evenement, true);
+    }
+
     contexte.surMaquette((code) => void chargerMaquette(code));
     rendre();
-    await Promise.all([chargerMaquette(contexte.maquette()), executer(() => client.consulter(id), (consultation) => ({ type: "consultation", consultation }))]);
+    await Promise.all([
+      chargerMaquette(contexte.maquette()),
+      executer(() => client.consulter(id), (consultation) => ({ type: "consultation", consultation })).then(chargerCategories),
+    ]);
   },
 };

@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 29/11/2026 par le lot T3 (V2 : chantier T, Infrastructure et Web du triage ; DEB-Q207 à DEB-Q214). Règles génériques : harnais central,
+> Mis à jour le 30/11/2026 par le lot T4 (V2 : chantier T, front du triage ; DEB-Q215 à DEB-Q220, DEB-A14). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,26 +8,26 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026). Le modèle `FEB.docx` est
 > versionné depuis I2, nettoyé de ses métadonnées (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 29/11/2026 (V1 close ; V2 : chantier E clos ; chantier T, T3 livré) — À LIRE D'ABORD
+## ▶ ÉTAT AU 30/11/2026 (V1 close ; V2 : chantier E clos ; chantier T, T4 livré) — À LIRE D'ABORD
 
 **Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418` ; plan v1.35 figé, DEB-Q140). V2 : plan
-`specifications/plan-v2.md`. **Chantier E clos le 29/11/2026** (E1 à E8, A8, A8c ; E8 `63e23c3`). Cas de sonde dans
-`C:\Dev\Sondes\Demonstrateur\Cas\` (export du 29/11/2026 : 19 cas ; dépôts d'E8). Synthèses n° 1 et n° 2 hors dépôt.
-**Chantier T** (triage, plan-v2 §6) : T0 (`4d1a9b2`) ; **T1 atteint** (sondes hors dépôt : catégorie 84 / 84, 0 refus ni
-acceptation à tort ; référence des parcours 45 / 67, `rapport-parcours-20261129-200946.json`) ; T1d (`db30ae2`) ;
-**T2 atteint** (`30fffd6`, **1123 MESURÉS**, publié, sauvegardé) ; **T3 livré** (Infrastructure et Web, plan-v2 §6.7 ;
-forme : DEB-Q207 à DEB-Q214) : 1181 tests ESTIMÉS (Infrastructure 288, Web 267), Vitest 550 (réplique).
-**Prochaine action** : appliquer **T3** (ligne enchaînée, couverture) ; puis critère de T3 : sonde de classement, et
-sonde de parcours avec `-Reference` sur une base de sonde neuve (`LISEZMOI-T1.md` §2, §3) ; publier, sauvegarder ;
-nouvelle session ; **T4** (front : badge, choix de la catégorie).
+`specifications/plan-v2.md`. **Chantier E clos le 29/11/2026** (E1 à E8 ; E8 `63e23c3`). Cas de sonde dans
+`C:\Dev\Sondes\Demonstrateur\Cas\` (19 cas). Synthèses n° 1 et n° 2 hors dépôt.
+**Chantier T** (triage, plan-v2 §6) : **T1 atteint** (catégorie 84 / 84 ; référence des parcours 45 / 67,
+`rapport-parcours-20261129-200946.json`) ; **T2 atteint** (`30fffd6`) ; **T3 appliqué** (`1ac3a51`, **1181 MESURÉS**,
+publié, sauvegardé), sondes arrêtées par un 503 (**DEB-A14**) : critère de T3 en attente (DEB-Q215) ; **T4 livré** (front :
+badge et choix de la catégorie, DEB-Q216 à DEB-Q220, plan-v2 §6.8) : Vitest 591 (réplique), aucun code C#.
+**Prochaine action** : appliquer **T4** (ligne enchaînée), `npm test`, critère au navigateur (profil `Scenarise`,
+plan-v2 §6.4) ; publier, sauvegarder ; quand Albert répond : sondes de T3, l'une après l'autre (`LISEZMOI-T1.md` §2,
+§3 ; base neuve, `-Reference`, journal du site relu : aucune ligne `DEB-Q205`) ; résultats → chantier T atteint ou non.
 **Ouverture de la session suivante** (site arrêté : il verrouille les DLL de `bin\Debug`) :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
     # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre toutes
     # les pièces et donner leur compte.
 
-**Décisions récentes** : DEB-Q143 à DEB-Q214 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A10,
-DEB-A12 (V2, chantier T) ; DEB-A13 (Firefox, sans correction : DEB-Q168).
+**Décisions récentes** : DEB-Q143 à DEB-Q220 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A10,
+DEB-A12 (V2, chantier T) ; DEB-A13 (Firefox, sans correction : DEB-Q168) ; DEB-A14 (503 des sondes, DEB-Q215).
 **Questions ouvertes** : DEB-Q128 (appliquée, à confirmer), DEB-Q109 à DEB-Q111 (V2).
 
 ## §0. Protocole (propre au projet)
@@ -40,11 +40,11 @@ DEB-A12 (V2, chantier T) ; DEB-A13 (Firefox, sans correction : DEB-Q168).
 | Couverture | `ExpressionBesoin/coverage-baseline.json` (100 / 100 depuis `a73cb7e`), `ExpressionBesoin/coverage-dette.txt` (vide) ; projets mesurés : Domain.Tests, Application.Tests, Infrastructure.Tests, Web.Tests ; assemblies attendues : Domain, Application, Infrastructure, Web |
 | Outils | SDK 10.0.403, bloqué par `global.json` (`rollForward: disable`, DEB-Q47), à la RACINE du dépôt depuis HY3 (DEB-A2) ; garde `VerifierSdk` (`Directory.Build.props`, `SdkAttendu`) ; .NET 11 installé, non utilisé ; `.config/dotnet-tools.json` : dotnet-coverage 18.12.0, ReportGenerator 5.6.0 (HY1) |
 | Paquets | `nuget.config` du projet : nuget.org seul (DEB-Q11) ; versions centralisées dans `Directory.Packages.props` |
-| Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 17 fichiers depuis E3) ; contrats partagés `tests/contrats/{fiche,consultation,tour,liste,dictee,menage,depot-cas}-reference.json` |
+| Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 18 fichiers depuis T4) ; contrats partagés `tests/contrats/{fiche,consultation,tour,liste,dictee,menage,depot-cas}-reference.json` |
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque ; versions exactes (`.npmrc`) |
 | Données | fictives, jamais réelles ; base SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` (`appsettings.Localhost.json`) ; serveurs `appsettings.{Staging,Production}.json` (`D:\Donnees\Demonstrateur-data[-staging]`, à confirmer) ; variable `Fiches__Base` prioritaire ; rien dans `appsettings.json` |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, branche `main` ; publication par le développeur seul (`Publier-Branche -Confirmer`, Git Credential Manager) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q214, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (ouverte, V2), DEB-A11 (close par A8c), DEB-A12 (ouverte, V2), DEB-A13 (ouverte, Firefox), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF67 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E, T (V2 : T0, T1, T1b, T1c, T1d, T2, T3 ; E1 à E6, E6b, E6c, E6d, E3, E3b, E3c, E3d, E3e, E7, E8, E8b ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q220, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (ouverte, V2), DEB-A11 (close par A8c), DEB-A12 (ouverte, V2), DEB-A13 (ouverte, Firefox), DEB-A14 (ouverte, 503 des sondes), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF78 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E, T (V2 : T0, T1, T1b, T1c, T1d, T2, T3, T4 ; T1e proposé ; E1 à E6, E6b, E6c, E6d, E3, E3b, E3c, E3d, E3e, E7, E8, E8b ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -78,18 +78,19 @@ de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la cl�
 | F — front | F1, F1b, F1c, F2, F2c, F3, F3b | clos le 21/11/2026 : F1 (`bfaaf97`), F2 (`ba3aafd`), F3 (`ce06fe6`) ; `TestsFront` attendu d'OT2 |
 | Hygiène | HY1, HY1b, HY2, HY3 | clos le 21/11/2026 : HY1 (`d307a91`), HY2 (`9b21bdb`), HY3 (`fcdb37a`) |
 | L — cycle de vie | L1, L1b, L2, L2b | clos le 21/11/2026 : L1 (`b275507`), L2 (`ec192e6`) |
-| A — IA réelle | A1 à A7 (A7 relivré en A7a à A7c), A6, A6b ; A8 (V2) | clos le 22/11/2026 : Albert API (DEB-Q83), A7a (`868f549`), A6 (`3b81591`) ; repris en V2 : A8 (`1116342`, DEB-A9), A8c (`882cb76`, DEB-A11) atteints ; A8d (documents) |
+| A — IA réelle | A1 à A7 (A7 relivré en A7a à A7c), A6, A6b ; A8 (V2) | clos le 22/11/2026 (Albert API, DEB-Q83 ; A6 `3b81591`) ; repris en V2 : A8 (`1116342`), A8c (`882cb76`) atteints, A8d |
 | S — saisie vocale | S1, S1b | clos le 23/11/2026 : S1 (`e19ad55`), S1b (`390922e`) |
 | R — recette | R1, R1b | clos le 28/11/2026 : R1 (`892e27e`), recette conforme ; R1b (`5d21418`) ; **V1 close** (C5) |
-| E — ergonomie et démonstration (V2) | E1 à E8, E3 à E3e, E8b | clos le 29/11/2026 (ouvert le 28/11/2026, DEB-Q149) : E1 (`38b0805`), E2 (`da22b23`), E4 (`2f75f7d`), E5 (`5b57111`), E6 (`3043f78`), E6c (`eeca802`), E6d (`ed55bfb`), E3 (`86a6e21`, avec E3d `e1c3da1`, E3e `0688bd9`), E7 (`4c230b9`), E8 (`63e23c3`) ; E8b (documents) |
-| T — triage de la demande (V2) | T0 à T1d, T2 à T4 | ouvert le 29/11/2026 (DEB-Q187) : T0 (`4d1a9b2`) ; T1 atteint (sondes hors dépôt, T1b, T1c) ; T1d (`db30ae2`) ; T2 (`30fffd6`) atteint ; T3 livré ; T4 à suivre (plan-v2 §6.4) |
+| E — ergonomie et démonstration (V2) | E1 à E8, E3 à E3e, E8b | clos le 29/11/2026 (ouvert le 28/11/2026, DEB-Q149) ; dernier lot E8 (`63e23c3`), E8b (documents) ; commits de chaque lot : plan-v2 §2 |
+| T — triage de la demande (V2) | T0 à T1d, T2 à T4 | ouvert le 29/11/2026 (DEB-Q187) : T0 (`4d1a9b2`) ; T1 atteint (sondes hors dépôt, T1b, T1c) ; T1d (`db30ae2`) ; T2 (`30fffd6`) atteint ; T3 (`1ac3a51`) appliqué, sondes en attente (DEB-A14) ; T4 livré (plan-v2 §6.4) |
 
-Dernière mesure (`Compter-Tests` de l'ouverture du 29/11/2026, HEAD `30fffd6`, 0 échec) : Domain 425, Application 178,
-Infrastructure 250, Web 247, Architecture 23, **total 1123** ; Vitest **550**, 17 fichiers ; cliquet 100 / 100.
+Dernière mesure (`Compter-Tests` de l'ouverture du 30/11/2026, HEAD `1ac3a51`, 0 échec) : Domain 425, Application 178,
+Infrastructure 288, Web 267, Architecture 23, **total 1181** ; Vitest 550 au poste (591 ESTIMÉS avec T4, 18 fichiers) ;
+cliquet 100 / 100.
 
 ## §2. Points ouverts
 
-1. Chantier T (plan-v2 §6.4) : T3 livré, son critère se juge par les deux sondes ; T4 (front : badge, choix ; références `fiche-classee`, `categories`). Sondes,
+1. Chantier T (plan-v2 §6.4) : T4 livré ; critère de T3 et du chantier par les deux sondes, après DEB-A14. Sondes,
    jeu d'essai (39 demandes, 12 parcours) et rapports HORS DÉPÔT : `C:\Dev\Sondes\Demonstrateur\T1\` (LISEZMOI-T1.md) ;
    grille et consignes mesurées dans le dépôt : `specifications/triage/`.
    Sauvegarde : `C:\Dev\Sauvegardes` encore « provisoire » ; dossier définitif à fixer côté harnais.
@@ -112,7 +113,7 @@ Détail, date et justification de chaque numéro : plan §8. Résumé par thème
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q187 à DEB-Q214 | Chantier T, triage de la demande (plan-v2 §6) : sept catégories, liste fermée ; « dans le périmètre » à trois issues, « incertain » → question fixe générale, « non » seul refuse ; rubriques obligatoires selon une grille en données (`specifications/triage/`), contrôlée au démarrage ; classement par appel séparé au premier message, consignes mesurées mot pour mot ; catégorie champ de la fiche, changeable par l'agent ; mode dégradé = dix rubriques ; qualification d'incident hors de T ; critère mesuré par sondes automatisées ; lots T2, T3, T4 (29/11/2026). DEB-Q200 : AG Grid, évolution après T. DEB-Q201 à DEB-Q206 (forme de T2) : classement `init` de la fiche, net ou non ; grille en paramètre, anciennes signatures en mode dégradé ; classifieur avant l'IA principale, « non » et « incertain » sans elle ; réponse à la question fixe lue dans l'historique ; panne du classifieur rattrapée par `ServiceFiches` ; grille contrôlée (retire seulement). DEB-Q207 à DEB-Q214 (forme de T3) : requête de la sonde ; `IChatClient` direct, chaîne HTTP commune, 20 s, panne journalisée ; scénarisé = développement ; consignes et grille embarquées par lien, empreintes figées ; `classement` en dernier (stockage par code, API avec libellé) ; projections selon la grille ; `PUT …/categorie`, `GET api/categories`. |
+| DEB-Q187 à DEB-Q220 | Chantier T, triage de la demande (plan-v2 §6) : sept catégories, liste fermée ; « dans le périmètre » à trois issues, « incertain » → question fixe générale, « non » seul refuse ; rubriques obligatoires selon une grille en données (`specifications/triage/`), contrôlée au démarrage ; classement par appel séparé au premier message, consignes mesurées mot pour mot ; catégorie champ de la fiche, changeable par l'agent ; mode dégradé = dix rubriques ; qualification d'incident hors de T ; critère mesuré par sondes automatisées ; lots T2, T3, T4 (29/11/2026). DEB-Q200 : AG Grid, évolution après T. DEB-Q201 à DEB-Q206 (forme de T2) : classement `init` de la fiche, net ou non ; grille en paramètre, anciennes signatures en mode dégradé ; classifieur avant l'IA principale, « non » et « incertain » sans elle ; réponse à la question fixe lue dans l'historique ; panne du classifieur rattrapée par `ServiceFiches` ; grille contrôlée (retire seulement). DEB-Q207 à DEB-Q214 (forme de T3) : requête de la sonde ; `IChatClient` direct, chaîne HTTP commune, 20 s, panne journalisée ; scénarisé = développement ; consignes et grille embarquées par lien, empreintes figées ; `classement` en dernier (stockage par code, API avec libellé) ; projections selon la grille ; `PUT …/categorie`, `GET api/categories`. DEB-Q215 : T4 avant les sondes de T3 (DEB-A14). DEB-Q216 à DEB-Q220 (forme de T4) : `classement` exigé par le front ; badge dans la jauge (« à confirmer », « Sans catégorie ») ; liste « Catégorie » si modifiable, chargée après la consultation, choix immédiat, invite sauf catégorie nette ; liste des fiches et .docx inchangés. |
 | DEB-Q177 | Pause de synthèse à la fin d'un chantier, sujet choisi par le développeur, sans lot ; document hors dépôt, références traduites en phrases (29/11/2026). |
 | DEB-Q169 à DEB-Q176 | V2, thème RGAA (E6 à E6c) : thème posé avant le premier affichage (script du `<head>`, règle de `choisirTheme`) ; bascule au libellé du thème proposé ; choix mémorisé, sinon système ; contrastes RGAA mesurés sur le CSS compilé (texte 4,5:1, composants 3:1, boutons désactivés compris) ; barre sur `--barre-fond` (#0a58ca) (28/11/2026). |
 | DEB-Q168 | DEB-A13 sans changement de code ; Edge navigateur de démonstration ; réglage de Firefox noté au §0 ; sous IIS, nom du serveur déclaré aux navigateurs par stratégie (reliquat, avec DEB-Q167) (28/11/2026). |
@@ -171,7 +172,7 @@ ExpressionBesoin/
                                         menage (purs, E3), PageListe ; src/features/dialogue/ etat, vue, dictee, maquettes (purs),
                                         PageDialogue, PageParties, PageMaquettePartagee, PageMaquetteEtapes (coquilles,
                                         E2) ; src/styles/main.scss (en-tête collant, colonne Dialogue collante sur gris
-                                        clair, jauge compacte) ; tests/ (Vitest, 17 fichiers ; contrastes mesurés sur le CSS compilé, E6) et
+                                        clair, jauge compacte) ; tests/ (Vitest, 18 fichiers, `categorie` en T4 ; contrastes mesurés sur le CSS compilé, E6) et
                                         tests/contrats/*-reference.json ; node_modules/ (DEB-D6)
   tests/  Directory.Build.props ; ExpressionBesoin.{Domain,Application,Infrastructure,Web,Architecture}.Tests
           (table de vérité des fonctions pures, intégration au schéma de production, UsineWeb et son schéma
@@ -188,7 +189,7 @@ ExpressionBesoin/
 | Stockage | JSON v1 (DEB-Q28) ; SQLite `user_version = 2`, tables `Fiches`, `Echanges`, `Transitions` (CHECK : six transitions) | `CodecFicheTests`, `DepotFichesSqliteTests`, `SchemaFichesTests` |
 | API des fiches | plan §5 ; refus `fiche.introuvable`, `agent.inconnu`, `rubrique.inconnue`, `message.vide`, `document.nonValidee`, `decision.inconnue` ; 404 / 409 / 422, panne 503 `panne.technique` ; en-tête `X-Agent` ; `DELETE api/fiches` → `{ supprimees }` (E3) et `GET api/fiches/cas` → fichier `cas-sonde-AAAAMMJJ.json` (`{ version: 1, cas }`, fiches validées, E3b), refus `menage.indisponible` (422) hors `Demonstration:Menage` ; `POST api/fiches/cas/depot` → `{ cas, fichier }`, fichier horodaté dans `Demonstration:DossierCas` (E8), refus `cas.depotIndisponible` (422) ; `PUT api/fiches/{id}/categorie { categorie }` → fiche, refus `categorie.inconnue` ; `GET api/categories` → `[{ code, libelle }]` (T3) | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests` |
 | Cycle de vie | `Transitions.Entre`, `EtapeDe` ; `cycle` = `[{ etape, avant, apres, acteur, le }]` en dernier champ de la consultation, lu strictement par le front | `TransitionsTests`, `SchemaFichesTests`, `ParcoursFicheTests`, `contrats.test.ts` |
-| JSON de l'API | `Web/Api/Vues.cs`, camelCase, énumérations par leur nom, encodeur relâché ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement` (T3 : compteurs selon la grille ; `{ categorie, libelle, nette }` ou null) | `FicheVueTests` (octets des `*-reference.json`), `contrats.test.ts` |
+| JSON de l'API | `Web/Api/Vues.cs`, camelCase, énumérations par leur nom, encodeur relâché ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement` (T3 : compteurs selon la grille ; `{ categorie, libelle, nette }` ou null, exigé par le front depuis T4) | `FicheVueTests` (octets des `*-reference.json`), `contrats.test.ts`, `categorie.test.ts` |
 | Pages | `GET /` (« Nouvelle fiche » et liste, `data-page="liste"`) ; `GET /Home/Dialogue/{id}` → `data-page="dialogue" data-fiche data-dictee`, 404 sans Guid non vide ; identité Windows exigée (401 sans identité), `Home/Error` et API anonymes ; barre en trois zones, nom encodé dans `#utilisateur-courant` (E5) ; script `#theme-initial` dans le `<head>`, bascule `#theme-bascule` avant l'utilisateur, deux libellés selon le thème (E6b), clé `expressionBesoin.theme` (E6) | `PointsFichesTests`, `AuthentificationTests`, `ThemeTests`, `themeInitial.test.ts` |
 | Message d'un tour | message de l'IA sans ses phrases en « ? », puis « Libellé : » et la candidate de l'IA si elle passe les garde-fous (DEB-Q119), sinon la question type ; ou relance fixe (DEB-Q102) ; hors périmètre sans relance ; c'est lui qui est enregistré | `DialogueTests`, `DecisionsFichesTests` |
 | IA réelle | profil `IA:Profils:{IA:Profil}` ; `POST {Point}/chat/completions`, `json_schema` strict `reponse_fiche` ; température et plafond de jetons seulement s'ils sont configurés ; consignes fixes, empreinte figée ; messages `role` + `content` en chaîne ; 429 : DEB-Q87 ; réponse vide : DEB-Q112 | `PromptFicheTests`, `AssistantIAAlbertTests`, `CorpsRequeteTests`, `CompositionIATests`, `ConfigurationEnvironnementsTests` |
@@ -197,15 +198,12 @@ ExpressionBesoin/
 
 ## §6. Reliquat, hygiène, leçons
 
-Anomalies : DEB-A7 ouverte, V2 (dictée au milieu d'une phrase : majuscule et point final de Whisper, mot court perdu ;
-DEB-Q135, DEB-Q141) ; DEB-A9 (question reposée en boucle, l'IA rangeant la réponse dans une autre rubrique) close
-par A8 (DEB-Q160) ; DEB-A11 (gemma ne propose pas l'intitulé d'une demande claire, l'application le demande) close
-par A8c (DEB-Q162) ; DEB-A12 ouverte (réponse qui renseigne aussi une autre rubrique, rangée par l'IA dans la seule
-rubrique questionnée : question superflue ensuite ; DEB-Q164 : chantier « catégorie de la demande ») ; DEB-A13 ouverte (Firefox ne fait pas l'authentification Windows
-automatique vers `localhost`, adresse non déclarée : fenêtre de connexion, 401 si elle est annulée ; Edge sans invite ;
-DEB-Q168 : sans correction) ; DEB-A10 ouverte (« prêt d'un vélo 2.0 » accepté comme demande de matériel ; DEB-Q161 : chantier
-« catégorie de la demande », pistes plan-v2 §5) ; DEB-A8 (sélecteur d'agent hors de la barre en petit
-écran) corrigée par E1c (DEB-Q151) ; DEB-A1 à DEB-A6 closes (DEB-A6 par la recette du 28/11/2026) : historique.
+Anomalies ouvertes : DEB-A7 (dictée au milieu d'une phrase : majuscule et point final de Whisper, mot court perdu ;
+DEB-Q135) ; DEB-A10 (« prêt d'un vélo 2.0 » accepté comme demande de matériel ; DEB-Q161, chantier T) ; DEB-A12 (réponse
+qui renseigne aussi une autre rubrique : question superflue ; DEB-Q164, chantier T) ; DEB-A13 (Firefox sans
+authentification Windows automatique vers `localhost` ; DEB-Q168 : sans correction) ; DEB-A14 (503 « service inactif »
+pendant les sondes du 30/11/2026, cause non établie ; DEB-Q215). Closes (historique) : DEB-A1 à DEB-A6, DEB-A8, DEB-A9,
+DEB-A11.
 **Évolutions V2** (DEB-D4 ; chantier E puis « catégorie de la demande » décidés, DEB-Q139, DEB-Q149) : maquettes
 (E2) et ménage (E3) ; qualification d'incident (DEB-Q110, séparée du chantier T par DEB-Q188) ; liste des fiches en
 AG Grid, tri et filtre par colonne (DEB-Q200, chantier après T) ; deux catégories par demande (union des grilles) ;
@@ -213,14 +211,14 @@ déploiement (synthèse n° 2, hors dépôt) : `modulepreload` des imports du ma
 `dist/assets`, compression, `appsettings.Localhost.json` hors du paquet publié, profil de simulation `Staging` ; relance groupée (DEB-Q111) ; ponctuation d'une dictée au curseur (DEB-A7) ; courriel
 au chef de service, habilitations, instruction XA / SICCRF, rapprochement de demandes, tableau de bord, synthèse
 CODIR / COPIL, export PDF ; livraison IIS (authentification Windows réglée dans IIS, DEB-Q167) et dictée sur un serveur (HTTPS) ; renommage d'`AssistantIAAlbert`, adaptateur
-natif Claude (DEB-Q106) ; version optimiste des fiches (DEB-Q26), journal Serilog (DEB-Q73). Toute idée nouvelle
+natif Claude (DEB-Q106) ; version optimiste des fiches (DEB-Q26), journal Serilog (DEB-Q73) ; sonde de parcours qui
+marque « à rejouer » un cas sans classement et compte deux appels au premier message (T1e, hors dépôt). Toute idée nouvelle
 s'ajoute ici.
 
 ## §7. Prochaine session
 
-Acquis : V1 close (C5) ; chantier E clos ; chantier T : T1 et T2 atteints, T3 livré (DEB-Q207 à DEB-Q214). Audit
-honnête : T3 écrit sans compilateur C# chez l'assistant (syntaxe par tree-sitter, références JSON par réplique Python,
-Vitest sur une réplique, ni typage ni exécution C#) : la compilation et les tests du poste tranchent ; mutations de T2
-et T3 non jouées ; requête réelle du classifieur jugée par la sonde de parcours. Plan ordonné : T3 ; sondes ; publier,
-sauvegarder ; T4. Pièces : celles
-d'`Ouvrir-Session` (9), avec leur compte.
+Acquis : V1 close (C5) ; chantier E clos ; chantier T : T1 et T2 atteints, T3 appliqué (1181 MESURÉS), T4 livré
+(DEB-Q215 à DEB-Q220). Audit honnête : T4 vérifié sur une réplique du ClientApp (Node 22 au lieu de 26 : `tsc -b`, 591
+Vitest, couverture du front 100 %, `vite build`, mutations MF68 à MF78 détectées) ; rendu au navigateur non vu ; sondes
+de T3 non jouées (DEB-A14). Plan ordonné : T4 ; critère au navigateur ; publier, sauvegarder ; sondes de T3 quand
+Albert répond. Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.

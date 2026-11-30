@@ -1473,3 +1473,23 @@
   de la solution par tree-sitter (éprouvé sur un fichier fautif) ; références JSON produites par une réplique Python de
   la grille ; Vitest sur une réplique du ClientApp (550 passés, références régénérées comprises) ; octets, fins de ligne.
   Non vérifié : typage, compilation, exécution des tests C#, couverture, mutations, appel réel d'Albert.
+
+## 30/11/2026 — T3 appliqué ; DEB-A14 ; DEB-Q215 à DEB-Q220 ; lot T4 (front du triage)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 249 entrées dans l'archive, HEAD
+  `1ac3a51`, rien de masqué) ; `Compter-Tests` : **1181 MESURÉS**, 0 échec (Domain 425, Application 178, Infrastructure
+  288, Web 267, Architecture 23), égaux aux comptes ESTIMÉS de T3 ; T3 commité par la ligne enchaînée (couverture
+  mesurée avant le commit ; sortie non jointe, déduit du commit), publié et sauvegardé.
+- Sondes de T3 : risque de quota exposé (le premier message coûte deux appels à Albert depuis T3 ; une panne du
+  classement passe en mode dégradé sans 503, invisible de la sonde) ; parade : sondes l'une après l'autre, cadence de la
+  sonde de parcours abaissée, journal du site relu (`DEB-Q205`) : aucune ligne. Les sondes s'arrêtent sur un 503
+  « service inactif » : **DEB-A14** ouverte (cause non établie, Albert ou proxy soupçonnés), plus tard. Évolution
+  proposée, non livrée : T1e (sonde de parcours qui marque « à rejouer » un cas sans classement).
+- DEB-Q215 (choix du développeur : T4 avant la preuve des sondes de T3) ; forme de T4 DEB-Q216 à DEB-Q220 (« continue »).
+- Lot T4 : front seul (`contrats`, `api`, `statuts`, `vue`, `etat`, `PageParties`, `PageDialogue`), `tests/categorie.test.ts`
+  (41 tests). Vérifié chez l'assistant : `tsc -b` et Vitest exécutés sur une réplique du ClientApp (Node 22, `npm ci`
+  du lock, moteur forcé) : 591 tests passés, couverture du front 100 % (406 instructions, 319 branches) ; `vite build`
+  réussi ; mutations MF68 à MF78 sur une copie jetable, chacune détectée ; grille « materiel » recoupée sur
+  `specifications/triage/grille-T1.json` ; octets, fins de ligne (CRLF) par script. Non vérifié : rendu au navigateur,
+  compilation et tests C# du poste (aucun `.cs` touché), Node 26 du poste.
+

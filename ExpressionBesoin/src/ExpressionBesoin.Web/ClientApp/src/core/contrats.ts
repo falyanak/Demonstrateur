@@ -21,6 +21,15 @@ export interface EnTeteVue { readonly demandeur: string; readonly bureau: string
 
 export interface DecisionVue { readonly type: TypeDecision; readonly auteur: string; readonly le: string; readonly commentaire: string | null }
 
+/**
+ * Catégorie de la demande retenue pour la fiche (lot T3, DEB-Q212) : code et libellé du catalogue du serveur, jamais
+ * recopiés par le front (DEB-Q213) ; `nette` faux pour l'issue « incertain » du triage (DEB-Q202).
+ */
+export interface ClassementVue { readonly categorie: string; readonly libelle: string; readonly nette: boolean }
+
+/** Une catégorie de la liste fermée (`GET api/categories`, lot T3, DEB-Q213), dans l'ordre du catalogue. */
+export interface CategorieVue { readonly code: string; readonly libelle: string }
+
 export interface FicheVue {
   readonly id: string;
   readonly numero: string | null;
@@ -34,6 +43,8 @@ export interface FicheVue {
   readonly prochaineRubrique: string | null;
   readonly confirmeeLe: string | null;
   readonly decisions: readonly DecisionVue[];
+  /** `null` sans classement (mode dégradé, fiche antérieure à T3) ; champ exigé (DEB-Q216). */
+  readonly classement: ClassementVue | null;
 }
 
 export type AuteurEchange = "Agent" | "IA";
@@ -161,6 +172,13 @@ function lireDecision(v: unknown, c: string): DecisionVue {
   };
 }
 
+/** Classement d'une fiche : `null`, ou objet complet ; champ absent → `ContratInvalide` (DEB-Q216, comme `cycle`). */
+function lireClassement(v: unknown, c: string): ClassementVue | null {
+  if (v === null) return null;
+  const o = objet(v, c);
+  return { categorie: texte(o, "categorie", c), libelle: texte(o, "libelle", c), nette: booleen(o, "nette", c) };
+}
+
 /** Fiche reçue de l'API, vérifiée champ par champ. Pure. */
 export function lireFiche(valeur: unknown, chemin = "fiche"): FicheVue {
   const o = objet(valeur, chemin);
@@ -184,7 +202,18 @@ export function lireFiche(valeur: unknown, chemin = "fiche"): FicheVue {
     prochaineRubrique: texteOuNul(o, "prochaineRubrique", chemin),
     confirmeeLe: texteOuNul(o, "confirmeeLe", chemin),
     decisions: tableau(o, "decisions", chemin, lireDecision),
+    classement: lireClassement(o["classement"], `${chemin}.classement`),
   };
+}
+
+/** Catégories de la liste fermée (GET api/categories, lot T3), dans l'ordre du serveur. Pure. */
+export function lireCategories(valeur: unknown): CategorieVue[] {
+  if (!Array.isArray(valeur)) throw new ContratInvalide("categories", "un tableau");
+  return valeur.map((v, i) => {
+    const c = `categories[${i}]`;
+    const o = objet(v, c);
+    return { code: texte(o, "code", c), libelle: texte(o, "libelle", c) };
+  });
 }
 
 function lireEchange(v: unknown, c: string): EchangeVue {

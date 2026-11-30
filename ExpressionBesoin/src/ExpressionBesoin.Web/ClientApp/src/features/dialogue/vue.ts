@@ -1,4 +1,4 @@
-import type { Etape, FicheVue, RubriqueVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
+import type { CategorieVue, Etape, FicheVue, RubriqueVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
 import { dateHeure } from "../../core/dates.ts";
 import { badgeStatut, type Badge } from "../../core/statuts.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
@@ -206,4 +206,49 @@ export function lignesCycle(cycle: readonly TransitionVue[], fuseau: string): Li
     acteur: transition.acteur,
     le: dateHeure(transition.le, fuseau),
   }));
+}
+
+/** Fiche sans classement : mode dégradé, ou fiche antérieure à T3 (DEB-Q217). */
+export const SANS_CATEGORIE = "Sans catégorie";
+
+/**
+ * Badge de la catégorie (T4, DEB-Q217), à côté du statut : libellé du serveur ; « à confirmer » pour l'issue
+ * « incertain » (classement non net, DEB-Q202) ; « Sans catégorie » sans classement. Couleurs déjà mesurées par
+ * contrastes.test.ts. Pure.
+ */
+export function badgeCategorie(fiche: FicheVue): Badge {
+  const classement = fiche.classement;
+  if (classement === null) return { texte: SANS_CATEGORIE, couleur: "secondary" };
+  return classement.nette ? { texte: classement.libelle, couleur: "light" } : { texte: `${classement.libelle} · à confirmer`, couleur: "warning" };
+}
+
+/** Une option de la liste « Catégorie » ; `valeur` vide = invite, non choisissable. */
+export interface OptionCategorie {
+  readonly valeur: string;
+  readonly libelle: string;
+}
+
+/** Liste « Catégorie » de la fiche (T4, DEB-Q218) : options dans l'ordre du serveur et option choisie. */
+export interface ChoixCategorie {
+  readonly options: readonly OptionCategorie[];
+  readonly selection: string;
+}
+
+export const INVITE_CHOISIR = "— Choisir —";
+export const INVITE_CONFIRMER = "— Confirmer ou choisir —";
+
+/**
+ * Liste « Catégorie » (T4, DEB-Q218), `null` quand elle n'est pas montrée : fiche absente ou non modifiable (le Domaine
+ * décide, DEB-Q50), catégories non chargées. Seule une catégorie NETTE et connue est présélectionnée ; sinon l'invite est
+ * choisie, si bien que choisir la catégorie proposée « à confirmer » est un changement, que le serveur rend net
+ * (`Fiche.ChangerCategorie`). Pure.
+ */
+export function choixCategorie(etat: EtatDialogue): ChoixCategorie | null {
+  const fiche = etat.fiche;
+  if (fiche === null || !fiche.modifiable || etat.categories.length === 0) return null;
+  const options = etat.categories.map((categorie: CategorieVue) => ({ valeur: categorie.code, libelle: categorie.libelle }));
+  const classement = fiche.classement;
+  if (classement !== null && classement.nette && options.some((option) => option.valeur === classement.categorie)) return { options, selection: classement.categorie };
+  const invite = classement !== null && !classement.nette ? INVITE_CONFIRMER : INVITE_CHOISIR;
+  return { options: [{ valeur: "", libelle: invite }, ...options], selection: "" };
 }

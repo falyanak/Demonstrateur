@@ -1,5 +1,5 @@
 import type { Issue } from "../../core/api.ts";
-import type { ConsultationVue, ErreurVue, FicheVue, TourVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
+import type { CategorieVue, ConsultationVue, ErreurVue, FicheVue, TourVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
 import { CIBLE_MESSAGE, insererTexte } from "./dictee.ts";
 
 // État de la page Dialogue (DEB-Q49) : réducteur PUR, état × événement → état. Aucune règle métier (DEB-Q50) : la fiche
@@ -45,6 +45,8 @@ export interface EtatDialogue {
   readonly erreur: ErreurVue | null;
   readonly dictee: EtatDictee;
   readonly ecran: Ecran;
+  /** Liste fermée des catégories (`GET api/categories`, T4, DEB-Q218) : vide tant qu'elle n'est pas chargée. */
+  readonly categories: readonly CategorieVue[];
 }
 
 export type Evenement =
@@ -69,7 +71,11 @@ export type Evenement =
   /** Choix de l'agent (« Aller à la fiche », « Revoir la conversation », DEB-Q145). */
   | { readonly type: "ecran"; readonly ecran: Ecran }
   /** Alerte fermée par l'agent (E4, DEB-Q156). */
-  | { readonly type: "fermerErreur" };
+  | { readonly type: "fermerErreur" }
+  /** Catégories chargées (T4, DEB-Q218). */
+  | { readonly type: "categories"; readonly categories: readonly CategorieVue[] }
+  /** Catégories non chargées : erreur affichée, attente en cours inchangée (le choix reste absent, le badge seul). */
+  | { readonly type: "categoriesEchec"; readonly erreur: ErreurVue };
 
 export const ETAT_INITIAL: EtatDialogue = {
   fiche: null,
@@ -84,6 +90,7 @@ export const ETAT_INITIAL: EtatDialogue = {
   erreur: null,
   dictee: DICTEE_INACTIVE,
   ecran: "dialogue",
+  categories: [],
 };
 
 /**
@@ -92,6 +99,14 @@ export const ETAT_INITIAL: EtatDialogue = {
  */
 export function ecranPour(fiche: FicheVue): Ecran {
   return fiche.prochaineRubrique === null || fiche.statut !== "Brouillon" ? "fiche" : "dialogue";
+}
+
+/**
+ * Catégories à charger après la consultation (T4, DEB-Q218) : seulement si la fiche est arrivée, pour qu'un échec ne
+ * remplace pas l'erreur de la consultation (`fiche.introuvable`) ; une seule fois. Pure.
+ */
+export function categoriesAcharger(etat: EtatDialogue): boolean {
+  return etat.fiche !== null && etat.categories.length === 0;
 }
 
 /** Départ d'un appel : `null` si un appel est déjà en cours (la page n'en lance pas un second). Pure. */
@@ -202,5 +217,9 @@ export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue 
       return { ...etat, ecran: evenement.ecran };
     case "fermerErreur":
       return { ...etat, erreur: null };
+    case "categories":
+      return { ...etat, categories: evenement.categories };
+    case "categoriesEchec":
+      return { ...etat, erreur: evenement.erreur };
   }
 }

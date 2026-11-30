@@ -4,8 +4,8 @@ import type { Statut } from "./contrats.ts";
 
 export interface Badge {
   readonly texte: string;
-  /** Suffixe de couleur Bootstrap (`text-bg-…`). */
-  readonly couleur: "secondary" | "warning" | "info" | "primary" | "success" | "danger";
+  /** Suffixe de couleur Bootstrap (`text-bg-…`) ; `light` : badge de la catégorie (T4), affiché avec une bordure. */
+  readonly couleur: "secondary" | "warning" | "info" | "primary" | "success" | "danger" | "light";
 }
 
 const STATUTS: Readonly<Record<Statut, Badge>> = {

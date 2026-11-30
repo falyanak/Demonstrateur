@@ -3,7 +3,7 @@ import type { FicheVue, TypeDecision } from "../../core/contrats.ts";
 import { FUSEAU } from "../../core/dates.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
 import type { EtatDialogue, Evenement } from "./etat.ts";
-import { actions, badgeStatut, blocs, CYCLE_VIDE, DECISIONS, lignesCycle, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
+import { actions, badgeCategorie, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
 
 // Parties de la page Dialogue (E2, DEB-Q147) : COQUILLE sans décision, extraite de PageDialogue.ts sans changement du
 // DOM (conversation, en-tête et rubriques de la fiche, circuit, cycle de vie) ; les maquettes (PageMaquette*.ts) ne font
@@ -100,8 +100,15 @@ export function rendreConversation(a: Atelier, options: { readonly classe?: stri
   return el("section", options.classe ?? "col-lg-5 dialogue-colonne", undefined, {}, [...entete, fil, saisie]);
 }
 
+/** Badge de la catégorie (T4, DEB-Q217), bordé, précédé d'un intitulé lu par les lecteurs d'écran seulement. */
+export function pastilleCategorie(fiche: FicheVue): HTMLSpanElement {
+  const badge = badgeCategorie(fiche);
+  return el("span", `badge text-bg-${badge.couleur} border`, undefined, {}, [el("span", "visually-hidden", "Catégorie : "), document.createTextNode(badge.texte)]);
+}
+
 /**
- * Jauge de la fiche : numéro (ou « Nouvelle fiche »), badge du statut, progression des rubriques obligatoires ;
+ * Jauge de la fiche : numéro (ou « Nouvelle fiche »), badges du statut et de la catégorie (T4), progression des rubriques
+ * obligatoires de la catégorie (T3) ;
  * `compacte` (maquette « par étapes », bouton d'écran à droite) : passe à la ligne en petit écran (main.scss).
  */
 export function rendreJauge(fiche: FicheVue, extras: readonly Node[] = [], compacte = false): HTMLElement {
@@ -109,15 +116,41 @@ export function rendreJauge(fiche: FicheVue, extras: readonly Node[] = [], compa
   const barre = el("div", "progress flex-grow-1", undefined, { role: "progressbar", "aria-label": "Rubriques obligatoires renseignées", "aria-valuenow": String(avance.pourcent), "aria-valuemin": "0", "aria-valuemax": "100" }, [
     el("div", "progress-bar", undefined, { style: `width: ${avance.pourcent}%` }),
   ]);
-  return el("div", `d-flex align-items-center gap-2 mb-1${compacte ? " jauge-compacte" : ""}`, undefined, {}, [el("h2", "h5 mb-0", titreFiche(fiche)), pastille(badgeStatut(fiche.statut)), barre, el("span", "small text-nowrap", avance.texte), ...extras]);
+  return el("div", `d-flex align-items-center gap-2 mb-1${compacte ? " jauge-compacte" : ""}`, undefined, {}, [el("h2", "h5 mb-0", titreFiche(fiche)), pastille(badgeStatut(fiche.statut)), pastilleCategorie(fiche), barre, el("span", "small text-nowrap", avance.texte), ...extras]);
 }
 
-/** En-tête de la fiche (titre, badge, jauge ; ligne du demandeur), collé en haut de la zone qui défile (E1, DEB-Q142). */
-export function rendreEnteteFiche(fiche: FicheVue, extras: readonly Node[] = [], compacte = false): HTMLElement {
+/**
+ * En-tête de la fiche (titre, badges, jauge ; ligne du demandeur, suivie de `choix` : liste « Catégorie », T4), collé en
+ * haut de la zone qui défile (E1, DEB-Q142).
+ */
+export function rendreEnteteFiche(fiche: FicheVue, extras: readonly Node[] = [], compacte = false, choix: readonly Node[] = []): HTMLElement {
   return el("div", "fiche-entete mb-2", undefined, {}, [
     rendreJauge(fiche, extras, compacte),
-    el("p", "small text-body-secondary mb-0", `${fiche.enTete.demandeur} — ${fiche.enTete.bureau} ; valideur : ${fiche.enTete.valideur}`),
+    el("div", "d-flex flex-wrap align-items-center column-gap-3 row-gap-1", undefined, {}, [
+      el("p", "small text-body-secondary mb-0", `${fiche.enTete.demandeur} — ${fiche.enTete.bureau} ; valideur : ${fiche.enTete.valideur}`),
+      ...choix,
+    ]),
   ]);
+}
+
+/**
+ * Liste « Catégorie » (T4, DEB-Q218) : aucune si `choixCategorie` n'en montre pas ; un choix part aussitôt
+ * (`PUT …/categorie`), une requête à la fois ; la fiche reçue met à jour badge, jauge et prochaine rubrique.
+ */
+export function rendreChoixCategorie(a: Atelier): HTMLElement[] {
+  const choix = choixCategorie(a.etat());
+  if (choix === null) return [];
+  const liste = a.commande(el("select", "form-select form-select-sm w-auto", undefined, { id: "choix-categorie" }), (e) => actions(e).editer);
+  for (const option of choix.options) {
+    const element = new Option(option.libelle, option.valeur, false, option.valeur === choix.selection);
+    element.disabled = option.valeur === "";
+    liste.append(element);
+  }
+  liste.addEventListener("change", () => {
+    const categorie = liste.value;
+    void a.executer(() => a.client.changerCategorie(a.id, categorie), (f) => ({ type: "fiche", fiche: f }));
+  });
+  return [el("div", "d-flex align-items-center gap-2", undefined, {}, [el("label", "form-label small mb-0", "Catégorie", { for: "choix-categorie" }), liste])];
 }
 
 /** Rubriques par bloc : saisie, « Enregistrer », dictée, proposition à accepter ou rejeter (DEB-Q51). */
@@ -169,7 +202,7 @@ export function rendreFiche(a: Atelier, options: { readonly classe?: string; rea
   const fiche = a.etat().fiche;
   const section = el("section", options.classe ?? "col-lg-7");
   if (fiche === null) return section;
-  section.append(rendreEnteteFiche(fiche, options.extrasEntete, options.compacte), ...(options.apresEntete ?? []), ...rendreRubriques(a, fiche), rendreCircuit(a), rendreCycle(a));
+  section.append(rendreEnteteFiche(fiche, options.extrasEntete, options.compacte, rendreChoixCategorie(a)), ...(options.apresEntete ?? []), ...rendreRubriques(a, fiche), rendreCircuit(a), rendreCycle(a));
   return section;
 }
 
