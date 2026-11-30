@@ -1533,3 +1533,19 @@
   est choisi par le développeur (DEB-D4).
 - Lot T5b (documents) : prompt de reprise, plan-v2 v2.32 (§2, §4, §6.4, §6.9), cette entrée. Vérifié chez l'assistant :
   octets, fins de ligne (CRLF seules), absence de BOM comme les originaux, taille du prompt. Aucun code touché.
+
+## 30/11/2026 — Ouverture du chantier K (latence du classifieur) ; lot K0 (documents)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 250 entrées dans l'archive, HEAD
+  `e1e6f5b`, rien de masqué) ; `Compter-Tests` : **1181 MESURÉS**, 0 échec ; T5b commité, publié et sauvegardé.
+- DEB-Q224 : « recommandation ok » : chantier suivant = latence du classifieur (DEB-Q222). DEB-Q225 à DEB-Q227 :
+  « recommandations ok » : lettre K, objet et critère, mesure avant la forme.
+- Lecture des sondes (zip `T1-sondes.zip`, 18 fichiers, version T1c, sans les rapports du 30/11, reçus ensuite à part) :
+  `DureeMs` de `Sonder-Classement.ps1` compte l'attente de cadence et le nouvel essai d'un 429. Rapport du 30/11 :
+  14 appels au-delà de 8 s, tous aux rangs de la cadence ; les 103 autres, 3,0 s au plus (plan-v2 §7.3). DEB-Q228 :
+  « recommandations ok » : hypothèse de DEB-Q222 retirée, objet de K ramené à la mesure.
+- Écart : les sondes du zip (T1c) sont antérieures aux rapports du 30/11 (champs `reprise`, `complet`, `arret`) ; K1
+  attend la version courante (règles §4).
+- Lot K0 (documents) : prompt de reprise, plan-v2 v2.33 (§2, §4, §7), cette entrée. Vérifié chez l'assistant : rangs et
+  durées recalculés en Python sur les trois rapports de classement ; octets, fins de ligne (CRLF seules), absence de
+  BOM, taille du prompt. Aucun code touché.
