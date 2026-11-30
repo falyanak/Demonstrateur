@@ -1503,3 +1503,21 @@
 - Critère au navigateur (Edge, profil `Scenarise`, plan-v2 §6.4) : constat validé par le développeur. **T4 atteint.**
   Le critère du chantier T (§6.2) attend toujours les sondes de T3, suspendues par DEB-A14 (DEB-Q215).
 - Lot T4b (documents) : prompt de reprise, plan-v2 v2.30 (§2), cette entrée.
+
+## 30/11/2026 — sondes de T3 rejouées : T3 et chantier T atteints ; DEB-A14 close ; lot T5 (documents)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 250 entrées dans l'archive, HEAD
+  `882ba5d`, rien de masqué) ; `Compter-Tests` : **1181 MESURÉS**, 0 échec ; T4b commité, publié et sauvegardé. Le
+  bloc ÉTAT disait encore « appliquer T4b » : corrigé par T5 (le numéro DEB-HY3 évoqué en séance n'est pas pris).
+- Sonde de classement (`rapport-classement-20261130-201629.json`) : 117 réponses, 0 erreur ; catégorie 84 / 84 ;
+  0 refus et 0 acceptation à tort ; 0 instable. Latence : 7 réponses au-delà de 20 s (22 à 42 s).
+- Sonde de parcours (`rapport-parcours-20261130-203346.json`, `-Reference`, site `0.1.0+882ba5d`, base neuve) :
+  12 cas, 55 tours, questions pertinentes 43 / 43, 0 suspect, 0 cas plus long que la référence, `PARCOURS CONFORME` ;
+  journal du site (`site-sonde.log`) : aucune ligne `DEB-Q205` ni `503`.
+- Vérifié chez l'assistant : verdicts recalculés en Python sur les résultats bruts des deux rapports (comptes,
+  instabilité par demande, questions = tours − 1). Non vérifié : comparaison des tours cas par cas avec la référence
+  (rapport de T1b hors dépôt, non reçu) : verdict de la sonde retenu.
+- **T3 atteint ; chantier T atteint et clos** (plan-v2 §6.2, §6.9). DEB-Q221 : DEB-A14 close (cause non établie,
+  panne passagère extérieure) ; DEB-Q222 : latence du classifieur au reliquat, sans code. DEB-Q223 POSÉE : fermer
+  DEB-A10 et DEB-A12, traitées par T (recommandation : oui).
+- Lot T5 (documents) : prompt de reprise, plan-v2 v2.31 (§2, §4, §6.4, §6.9), cette entrée.
