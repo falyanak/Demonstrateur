@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 30/11/2026 par le lot T4 (V2 : chantier T, front du triage ; DEB-Q215 à DEB-Q220, DEB-A14). Règles génériques : harnais central,
+> Mis à jour le 30/11/2026 par le lot T4b (V2 : chantier T, T4 atteint ; DEB-A14 ouverte). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,18 +8,18 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026). Le modèle `FEB.docx` est
 > versionné depuis I2, nettoyé de ses métadonnées (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 30/11/2026 (V1 close ; V2 : chantier E clos ; chantier T, T4 livré) — À LIRE D'ABORD
+## ▶ ÉTAT AU 30/11/2026 (V1 close ; V2 : chantier E clos ; chantier T, T4 atteint) — À LIRE D'ABORD
 
 **Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418` ; plan v1.35 figé, DEB-Q140). V2 : plan
 `specifications/plan-v2.md`. **Chantier E clos le 29/11/2026** (E1 à E8 ; E8 `63e23c3`). Cas de sonde dans
 `C:\Dev\Sondes\Demonstrateur\Cas\` (19 cas). Synthèses n° 1 et n° 2 hors dépôt.
 **Chantier T** (triage, plan-v2 §6) : **T1 atteint** (catégorie 84 / 84 ; référence des parcours 45 / 67,
 `rapport-parcours-20261129-200946.json`) ; **T2 atteint** (`30fffd6`) ; **T3 appliqué** (`1ac3a51`, **1181 MESURÉS**,
-publié, sauvegardé), sondes arrêtées par un 503 (**DEB-A14**) : critère de T3 en attente (DEB-Q215) ; **T4 livré** (front :
-badge et choix de la catégorie, DEB-Q216 à DEB-Q220, plan-v2 §6.8) : Vitest 591 (réplique), aucun code C#.
-**Prochaine action** : appliquer **T4** (ligne enchaînée), `npm test`, critère au navigateur (profil `Scenarise`,
-plan-v2 §6.4) ; publier, sauvegarder ; quand Albert répond : sondes de T3, l'une après l'autre (`LISEZMOI-T1.md` §2,
-§3 ; base neuve, `-Reference`, journal du site relu : aucune ligne `DEB-Q205`) ; résultats → chantier T atteint ou non.
+publié, sauvegardé), sondes arrêtées par un 503 (**DEB-A14**) : critère de T3 en attente (DEB-Q215) ; **T4 atteint**
+(`cf83b31`, front : badge et choix de la catégorie, plan-v2 §6.8 ; **591 Vitest MESURÉS** ; constat Edge validé).
+**Prochaine action** : appliquer **T4b** (documents) ; quand Albert répond : sondes de T3, l'une après l'autre
+(`LISEZMOI-T1.md` §2, §3 ; base neuve, `-Reference`, journal du site relu : aucune ligne `DEB-Q205`) ; résultats →
+chantier T atteint ou non.
 **Ouverture de la session suivante** (site arrêté : il verrouille les DLL de `bin\Debug`) :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
@@ -40,7 +40,7 @@ DEB-A12 (V2, chantier T) ; DEB-A13 (Firefox, sans correction : DEB-Q168) ; DEB-A
 | Couverture | `ExpressionBesoin/coverage-baseline.json` (100 / 100 depuis `a73cb7e`), `ExpressionBesoin/coverage-dette.txt` (vide) ; projets mesurés : Domain.Tests, Application.Tests, Infrastructure.Tests, Web.Tests ; assemblies attendues : Domain, Application, Infrastructure, Web |
 | Outils | SDK 10.0.403, bloqué par `global.json` (`rollForward: disable`, DEB-Q47), à la RACINE du dépôt depuis HY3 (DEB-A2) ; garde `VerifierSdk` (`Directory.Build.props`, `SdkAttendu`) ; .NET 11 installé, non utilisé ; `.config/dotnet-tools.json` : dotnet-coverage 18.12.0, ReportGenerator 5.6.0 (HY1) |
 | Paquets | `nuget.config` du projet : nuget.org seul (DEB-Q11) ; versions centralisées dans `Directory.Packages.props` |
-| Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 18 fichiers depuis T4) ; contrats partagés `tests/contrats/{fiche,consultation,tour,liste,dictee,menage,depot-cas}-reference.json` |
+| Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 18 fichiers) ; contrats partagés `tests/contrats/{fiche,consultation,tour,liste,dictee,menage,depot-cas}-reference.json` |
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque ; versions exactes (`.npmrc`) |
 | Données | fictives, jamais réelles ; base SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` (`appsettings.Localhost.json`) ; serveurs `appsettings.{Staging,Production}.json` (`D:\Donnees\Demonstrateur-data[-staging]`, à confirmer) ; variable `Fiches__Base` prioritaire ; rien dans `appsettings.json` |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, branche `main` ; publication par le développeur seul (`Publier-Branche -Confirmer`, Git Credential Manager) |
@@ -82,15 +82,14 @@ de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la cl�
 | S — saisie vocale | S1, S1b | clos le 23/11/2026 : S1 (`e19ad55`), S1b (`390922e`) |
 | R — recette | R1, R1b | clos le 28/11/2026 : R1 (`892e27e`), recette conforme ; R1b (`5d21418`) ; **V1 close** (C5) |
 | E — ergonomie et démonstration (V2) | E1 à E8, E3 à E3e, E8b | clos le 29/11/2026 (ouvert le 28/11/2026, DEB-Q149) ; dernier lot E8 (`63e23c3`), E8b (documents) ; commits de chaque lot : plan-v2 §2 |
-| T — triage de la demande (V2) | T0 à T1d, T2 à T4 | ouvert le 29/11/2026 (DEB-Q187) : T0 (`4d1a9b2`) ; T1 atteint (sondes hors dépôt, T1b, T1c) ; T1d (`db30ae2`) ; T2 (`30fffd6`) atteint ; T3 (`1ac3a51`) appliqué, sondes en attente (DEB-A14) ; T4 livré (plan-v2 §6.4) |
+| T — triage de la demande (V2) | T0 à T1d, T2 à T4 | ouvert le 29/11/2026 (DEB-Q187) : T0 (`4d1a9b2`) ; T1 atteint (sondes hors dépôt, T1b, T1c) ; T1d (`db30ae2`) ; T2 (`30fffd6`) atteint ; T3 (`1ac3a51`) appliqué, sondes en attente (DEB-A14) ; T4 (`cf83b31`) atteint |
 
-Dernière mesure (`Compter-Tests` de l'ouverture du 30/11/2026, HEAD `1ac3a51`, 0 échec) : Domain 425, Application 178,
-Infrastructure 288, Web 267, Architecture 23, **total 1181** ; Vitest 550 au poste (591 ESTIMÉS avec T4, 18 fichiers) ;
-cliquet 100 / 100.
+Dernière mesure (`Compter-Tests` de l'ouverture du 30/11/2026, HEAD `cf83b31`, 0 échec) : Domain 425, Application 178,
+Infrastructure 288, Web 267, Architecture 23, **total 1181** ; Vitest **591** au poste (18 fichiers) ; cliquet 100 / 100.
 
 ## §2. Points ouverts
 
-1. Chantier T (plan-v2 §6.4) : T4 livré ; critère de T3 et du chantier par les deux sondes, après DEB-A14. Sondes,
+1. Chantier T (plan-v2 §6.4) : T4 atteint ; critère de T3 et du chantier par les deux sondes, après DEB-A14. Sondes,
    jeu d'essai (39 demandes, 12 parcours) et rapports HORS DÉPÔT : `C:\Dev\Sondes\Demonstrateur\T1\` (LISEZMOI-T1.md) ;
    grille et consignes mesurées dans le dépôt : `specifications/triage/`.
    Sauvegarde : `C:\Dev\Sauvegardes` encore « provisoire » ; dossier définitif à fixer côté harnais.
@@ -217,8 +216,6 @@ s'ajoute ici.
 
 ## §7. Prochaine session
 
-Acquis : V1 close (C5) ; chantier E clos ; chantier T : T1 et T2 atteints, T3 appliqué (1181 MESURÉS), T4 livré
-(DEB-Q215 à DEB-Q220). Audit honnête : T4 vérifié sur une réplique du ClientApp (Node 22 au lieu de 26 : `tsc -b`, 591
-Vitest, couverture du front 100 %, `vite build`, mutations MF68 à MF78 détectées) ; rendu au navigateur non vu ; sondes
-de T3 non jouées (DEB-A14). Plan ordonné : T4 ; critère au navigateur ; publier, sauvegarder ; sondes de T3 quand
-Albert répond. Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.
+Acquis : V1 close (C5) ; chantier E clos ; chantier T : T1, T2 et T4 atteints (591 Vitest MESURÉS, constat Edge du
+développeur), T3 appliqué (1181 MESURÉS). Audit honnête : sondes de T3 non jouées (DEB-A14), donc critère de T3 et du
+chantier non prouvés. Plan ordonné : T4b ; publier, sauvegarder ; sondes de T3 quand Albert répond. Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.

@@ -1493,3 +1493,13 @@
   `specifications/triage/grille-T1.json` ; octets, fins de ligne (CRLF) par script. Non vérifié : rendu au navigateur,
   compilation et tests C# du poste (aucun `.cs` touché), Node 26 du poste.
 
+## 30/11/2026 — T4 atteint ; lot T4b (documents)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 250 entrées dans l'archive, HEAD
+  `cf83b31`, rien de masqué) ; `Compter-Tests` : **1181 MESURÉS**, 0 échec, inchangés (T4 ne touche aucun `.cs`) ; T4
+  commité, publié et sauvegardé (relevé d'`Ouvrir-Session` : 0 commit à publier, sauvegarde à HEAD).
+- `npm test` au poste (Vitest 5.1.1, Node du poste) : 18 fichiers, **591 MESURÉS**, 0 échec, égaux au compte relevé
+  sur la réplique de l'assistant (`categorie.test.ts` : 41).
+- Critère au navigateur (Edge, profil `Scenarise`, plan-v2 §6.4) : constat validé par le développeur. **T4 atteint.**
+  Le critère du chantier T (§6.2) attend toujours les sondes de T3, suspendues par DEB-A14 (DEB-Q215).
+- Lot T4b (documents) : prompt de reprise, plan-v2 v2.30 (§2), cette entrée.
