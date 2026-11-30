@@ -1521,3 +1521,15 @@
   panne passagère extérieure) ; DEB-Q222 : latence du classifieur au reliquat, sans code. DEB-Q223 POSÉE : fermer
   DEB-A10 et DEB-A12, traitées par T (recommandation : oui).
 - Lot T5 (documents) : prompt de reprise, plan-v2 v2.31 (§2, §4, §6.4, §6.9), cette entrée.
+
+## 30/11/2026 — DEB-Q223 : DEB-A10 et DEB-A12 closes ; lot T5b (documents)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 250 entrées dans l'archive, HEAD
+  `c669a28`, rien de masqué) ; `Compter-Tests` : **1181 MESURÉS**, 0 échec ; T5 commité, publié et sauvegardé.
+- Le bloc ÉTAT disait encore « appliquer T5 » (même décalage qu'à l'ouverture précédente : le prompt est écrit dans le
+  lot qu'il décrit). Parade : le bloc ÉTAT de T5b décrit l'état APRÈS le commit du lot qui l'écrit, et le dit.
+- DEB-Q223 : « recommandation ok » : DEB-A10 et DEB-A12 closes, traitées par le chantier T (plan-v2 §6.9).
+- Prompt condensé (ligne du chantier T au §3, §6, §7) : 30 267 → 29 522 octets. Aucun chantier ouvert ; le suivant
+  est choisi par le développeur (DEB-D4).
+- Lot T5b (documents) : prompt de reprise, plan-v2 v2.32 (§2, §4, §6.4, §6.9), cette entrée. Vérifié chez l'assistant :
+  octets, fins de ligne (CRLF seules), absence de BOM comme les originaux, taille du prompt. Aucun code touché.
