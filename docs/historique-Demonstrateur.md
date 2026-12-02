@@ -1596,3 +1596,17 @@
   parenthèses et crochets ; fins de ligne CRLF seules (contrôle éprouvé sur un fichier mixte), absence de BOM comme les
   originaux ; tables de vérité recalculées par une réplique Python (deux mutations détectées) ; taille du prompt.
   NON vérifié : compilation C# et exécution des tests (aucun SDK .NET chez l'assistant), couverture.
+
+## 02/12/2026 — Ouverture du soir ; lot K2b (documents : K2 mesuré, pièces de K3)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 250 entrées dans l'archive, rien de
+  masqué), HEAD `df84469` = K2 ; 0 commit à publier, sauvegarde sur `df84469` : K2 publié et sauvegardé ;
+  `Compter-Tests` : **1215 MESURÉS** (Domain 437, Application 199, Infrastructure 288, Web 268, Architecture 23),
+  0 échec, égal à l'estimation de K2. `LISEZMOI-T1.md` joint en plus, hors dépôt.
+- Préalable de K3 (demande du développeur) : vérifier que la sonde de parcours, hors dépôt, lit la question en
+  DERNIÈRE ligne du message, puisque K2 place `Triage.ClassementManquant` en tête (`AvecClassementManquant` : phrase,
+  `Dialogue.Separateur` = deux sauts de ligne, puis le message composé). `Ouvrir-Session` ne copie que des fichiers
+  du dépôt ou du harnais : le prompt nomme les 5 fichiers de `C:\Dev\Sondes\Demonstrateur\T1\` à joindre à la main
+  (`Sonder-Parcours.ps1`, `Sonde-T.psm1`, `Sonde-T.Tests.ps1`, `verification\replique_sonde.py`, `LISEZMOI-T1.md`),
+  soit 14 pièces ; un correctif éventuel de la sonde partira de leur version courante, avec ses tests Pester.
+- Lot K2b : prompt de reprise (bloc ÉTAT, §0, §1, §2, §7 ; 30 690 octets), cette entrée. Aucun code.

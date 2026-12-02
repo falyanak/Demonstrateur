@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 02/12/2026 par le lot K2 (code du chantier K, DEB-Q234 à DEB-Q237). Règles génériques : harnais central,
+> Mis à jour le 02/12/2026 par le lot K2b (documents : K2 mesuré, pièces hors dépôt de K3). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,24 +8,24 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026). Le modèle `FEB.docx` est
 > versionné depuis I2, nettoyé de ses métadonnées (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 02/12/2026 (V1 close ; V2 : chantiers E et T clos ; chantier K, K2) — À LIRE D'ABORD
+## ▶ ÉTAT AU 02/12/2026 (V1 close ; V2 : chantiers E et T clos ; chantier K, K2b) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (K2) : la session qui le reçoit trouve K2 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (K2b) : la session qui le reçoit trouve K2b à HEAD.
 
 **Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418` ; plan v1.35 figé, DEB-Q140). V2 : plan
 `specifications/plan-v2.md`. Chantiers **E** (29/11/2026) et **T** (30/11/2026) clos. **Chantier K** (DEB-Q224,
-plan-v2 §7) : K0, K1 (468 appels, médiane 1,4 s, deux appels lents à 19,9 et 20,6 s), K1b (critère 2 non tenu) ;
-**K2** (code) : classement retenté sur la demande initiale, trois essais au plus par fiche, phrase fixe en tête du
-message de chaque tour où il manque, classement rattrapé sans arrêt du dialogue (non net pour « non » et
-« incertain »), délai porté à 30 s (DEB-Q232 à DEB-Q237).
-**Prochaine action** : K2 publié et sauvegardé (`Publier-Branche -Confirmer`, puis `Sauvegarder-Depots`). Puis K3
-(critère 5) : sondes de classement et de parcours rejouées l'après-midi, dans le quota (500 requêtes par 24 heures
-glissantes) ; vérifier d'abord que la sonde de parcours lit la question en DERNIÈRE ligne du message (phrase fixe en tête).
+plan-v2 §7) : K0, K1 (médiane 1,4 s, deux appels à 19,9 et 20,6 s), K1b (critère 2 non tenu) ; **K2** (code,
+DEB-Q232 à DEB-Q237 : classement retenté, phrase fixe en tête du tour où il manque, délai 30 s) publié, sauvegardé,
+1215 tests MESURÉS (`df84469`).
+**Prochaine action** : K2b publié et sauvegardé. Puis K3 (critère 5), en commençant par relire la sonde de parcours :
+sous K2, le message d'un tour où le classement manque est `Triage.ClassementManquant` + `"\n\n"` + message composé ;
+la question (« Libellé : … ? ») reste la DERNIÈRE ligne ; la sonde doit la lire là, jamais en première ligne. Ensuite
+sondes de classement et de parcours l'après-midi, dans le quota (500 requêtes par 24 h glissantes).
 **Ouverture de la session suivante** (site arrêté : il verrouille les DLL de `bin\Debug`) :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
-    # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre toutes
-    # les pièces et donner leur compte.
+    # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces 9
+    # pièces ET 5 fichiers hors dépôt (§7), 14 en tout, et donner ce compte.
 
 **Décisions récentes** : DEB-Q143 à DEB-Q237 (plan-v2 §4). **Anomalies ouvertes** : DEB-A7 (V2, DEB-Q135) ; DEB-A13
 (Firefox, sans correction : DEB-Q168). **Questions ouvertes** : DEB-Q128 (appliquée, à confirmer), DEB-Q109 à
@@ -45,7 +45,7 @@ DEB-Q111 (V2).
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque ; versions exactes (`.npmrc`) |
 | Données | fictives, jamais réelles ; base SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` (`appsettings.Localhost.json`) ; serveurs `appsettings.{Staging,Production}.json` (`D:\Donnees\Demonstrateur-data[-staging]`, à confirmer) ; variable `Fiches__Base` prioritaire ; rien dans `appsettings.json` |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, branche `main` ; publication par le développeur seul (`Publier-Branche -Confirmer`, Git Credential Manager) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q237, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (close, DEB-Q223), DEB-A11 (close par A8c), DEB-A12 (close, DEB-Q223), DEB-A13 (ouverte, Firefox), DEB-A14 (close, DEB-Q221), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF78 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E, T, K (V2 : K0, K1 (hors dépôt), K1b, K2 ; T0, T1, T1b, T1c, T1d, T2, T3, T4, T4b, T5, T5b ; T1e proposé ; E1 à E6, E6b, E6c, E6d, E3, E3b, E3c, E3d, E3e, E7, E8, E8b ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q237, DEB-A1 à DEB-A6 (closes), DEB-A7 (ouverte, V2), DEB-A8 (close par E1c), DEB-A9 (close par A8), DEB-A10 (close, DEB-Q223), DEB-A11 (close par A8c), DEB-A12 (close, DEB-Q223), DEB-A13 (ouverte, Firefox), DEB-A14 (close, DEB-Q221), DEB-HY1, DEB-HY2 (closes) ; mutations M1 à M10, MF1 à MF78 (front) ; lettres de chantier prises : P, B, I, F, L, A, S, R, HY, E, T, K (V2 : K0, K1 (hors dépôt), K1b, K2, K2b ; T0, T1, T1b, T1c, T1d, T2, T3, T4, T4b, T5, T5b ; T1e proposé ; E1 à E6, E6b, E6c, E6d, E3, E3b, E3c, E3d, E3e, E7, E8, E8b ; A8, A8c, A8d reprennent le chantier A ; « A9 » évité, homonyme de DEB-A9, DEB-Q163) ; « N » écarté (Helpdesk N1) |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -86,12 +86,12 @@ de fin de la V1 : `specifications/plan-demonstrateur.md` (v1.35, figé à la cl�
 | T — triage de la demande (V2) | T0 à T1d, T2 à T5b | clos le 30/11/2026 (ouvert le 29/11/2026, DEB-Q187) : T1 atteint (sondes hors dépôt) ; T2 (`30fffd6`), T3 (`1ac3a51`, sondes rejouées le 30/11/2026), T4 (`cf83b31`) atteints ; T4b, T5 (`c669a28`), T5b (documents) ; plan-v2 §2, §6 |
 | K — classement sous latence (V2) | K0, K1, K1b ; K2, K3 | ouvert le 30/11/2026 (DEB-Q224) ; K0 (`6167bed`) ; K1 atteint (hors dépôt) ; K1b (`a01c086`) ; K2 (code, DEB-Q234 à DEB-Q237) ; plan-v2 §7 |
 
-Dernière mesure (`Compter-Tests` de l'ouverture du 02/12/2026, HEAD `a01c086`, 0 échec) : Domain 425, Application 178,
-Infrastructure 288, Web 267, Architecture 23, **total 1181** ; Vitest **591** au poste (18 fichiers) ; cliquet 100 / 100. K2 : 1215 ESTIMÉS.
+Dernière mesure (`Compter-Tests` de l'ouverture du 02/12/2026 au soir, HEAD `df84469` = K2, 0 échec) : Domain 437,
+Application 199, Infrastructure 288, Web 268, Architecture 23, **total 1215** ; Vitest **591** au poste (18 fichiers, front inchangé par K2) ; cliquet 100 / 100.
 
 ## §2. Points ouverts
 
-1. Chantier K (plan-v2 §7) : K3 (sondes rejouées l'après-midi). Sondes, jeu d'essai et rapports HORS
+1. Chantier K (plan-v2 §7) : K3 (sonde de parcours relue, puis sondes rejouées l'après-midi). Sondes, jeu d'essai et rapports HORS
    DÉPÔT : `C:\Dev\Sondes\Demonstrateur\T1\` (version K1, LISEZMOI-T1.md), cas déposés dans
    `C:\Dev\Sondes\Demonstrateur\Cas\` ; à rejouer à tout changement des consignes ou de la grille, versées dans le
    dépôt : `specifications/triage/`. Quota d'Albert : 500 requêtes par 24 heures glissantes ; une passe de classement
@@ -220,7 +220,7 @@ nouvelle s'ajoute ici.
 
 ## §7. Prochaine session
 
-Acquis : V1 close (C5) ; chantiers E et T clos (1181 tests et 591 Vitest MESURÉS) ; K1 atteint (plan-v2 §7.4) ; K2
-livré (1215 tests ESTIMÉS ; critère 3 prouvé par l'API, `ClassementEnPanneApiTests`, sans panne simulable au navigateur).
-Plan ordonné : K2 publié et sauvegardé ; sonde de parcours relue ; K3.
-Pièces : celles d'`Ouvrir-Session` (9), avec leur compte.
+Acquis : V1 close (C5) ; chantiers E et T clos ; K1 atteint (plan-v2 §7.4) ; K2 publié et sauvegardé (1215 tests
+MESURÉS ; critère 3 prouvé par l'API, `ClassementEnPanneApiTests`, sans panne simulable au navigateur) ; K2b (documents).
+Plan ordonné : K2b publié et sauvegardé ; sonde de parcours relue (ÉTAT) ; K3.
+Pièces : les 9 d'`Ouvrir-Session`, plus 5 fichiers hors dépôt de `C:\Dev\Sondes\Demonstrateur\T1\` : `Sonder-Parcours.ps1`, `Sonde-T.psm1`, `Sonde-T.Tests.ps1`, `verification\replique_sonde.py`, `LISEZMOI-T1.md` ; 14 en tout, avec leur compte.
