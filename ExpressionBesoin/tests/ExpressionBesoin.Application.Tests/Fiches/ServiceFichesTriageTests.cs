@@ -8,7 +8,8 @@ namespace ExpressionBesoin.Application.Tests.Fiches;
 
 /// <summary>
 /// Lot T2 : coquille du tour avec classifieur et grille (DEB-Q201, DEB-Q203 à DEB-Q205) : ce qui est appelé, écrit ou
-/// non. Chaque parcours est joué en réponses immédiates et différées (branches des machines asynchrones).
+/// non. Chaque parcours est joué en réponses immédiates et différées (branches des machines asynchrones). Lot K2 :
+/// classement manquant signalé, nouvel essai sur la demande initiale, borné, classement rattrapé (DEB-Q232 à DEB-Q237).
 /// </summary>
 public sealed class ServiceFichesTriageTests
 {
@@ -150,7 +151,7 @@ public sealed class ServiceFichesTriageTests
     // --- Messages suivants, pannes ---
 
     [Fact]
-    public async Task Apres_le_premier_message_le_classifieur_n_est_plus_appele()
+    public async Task Apres_le_premier_message_sans_essai_manque_le_classifieur_n_est_plus_appele()
     {
         var banc = Monter(false, ClasseMateriel, ReponseSansProposition);
         banc.Depot.Placer(Brouillon(), Historique(new Echange(AuteurEchange.Agent, "Bonjour", CreeeLe), new Echange(AuteurEchange.IA, "Bienvenue", CreeeLe)));
@@ -177,6 +178,8 @@ public sealed class ServiceFichesTriageTests
         Assert.Equal(10, Assert.Single(banc.Assistant.Recus).Manquantes.Count);
         Assert.Null(tour.Fiche.Classement);
         Assert.Equal(1, banc.Depot.Enregistrements);
+        Assert.StartsWith(Triage.ClassementManquant + Dialogue.Separateur, tour.Message);
+        Assert.Equal(tour.Message, banc.Depot.HistoriqueDe(Id)[1].Texte);
     }
 
     [Theory]
@@ -192,6 +195,7 @@ public sealed class ServiceFichesTriageTests
 
         Assert.Single(banc.Assistant.Recus);
         Assert.Null(tour.Fiche.Classement);
+        Assert.True(Triage.SignaleClassementManquant(tour.Message));
     }
 
     [Theory]
@@ -211,6 +215,84 @@ public sealed class ServiceFichesTriageTests
 
         Assert.Empty(banc.Assistant.Recus);
         Assert.Equal(0, banc.Depot.Enregistrements);
+    }
+
+    // --- Nouvel essai après un essai manqué (lot K2) ---
+
+    private const string QuestionApplication = "Application ou service concerné : Quelle application ou quel équipement est concerné ?";
+
+    /// <summary>Historique après <paramref name="echecs"/> essais manqués : demande initiale, puis questions signalées et réponses.</summary>
+    private static ListeImmuable<Echange> ApresEchecs(int echecs) =>
+        Historique(
+        [
+            new(AuteurEchange.Agent, "Il me faudrait une souris", CreeeLe),
+            .. Enumerable.Range(0, echecs).SelectMany(rang => new[]
+            {
+                new Echange(AuteurEchange.IA, Triage.AvecClassementManquant(QuestionApplication), CreeeLe),
+                new Echange(AuteurEchange.Agent, "réponse " + rang, CreeeLe),
+            }).SkipLast(1),
+        ]);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Nouvel_essai_sur_la_demande_initiale_classe_la_fiche_sans_signal(bool differe)
+    {
+        var banc = Monter(differe, ClasseMateriel, ReponseSansProposition);
+        banc.Depot.Placer(Brouillon(), ApresEchecs(1));
+
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Pour mon poste", Annulation));
+
+        Assert.Equal(new[] { "Il me faudrait une souris" }, banc.Classifieur.Recus.ToArray());
+        Assert.Equal(8, Assert.Single(banc.Assistant.Recus).Manquantes.Count);
+        Assert.Equal(new Classement(Categorie.Materiel, true), tour.Fiche.Classement);
+        Assert.False(Triage.SignaleClassementManquant(tour.Message));
+        Assert.Equal(tour.Fiche, banc.Depot.FicheDe(Id));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Nouvel_essai_rattrape_incertain_sans_arret_classement_non_net(bool differe)
+    {
+        var banc = Monter(differe, ClasseIncertain, ReponseSansProposition);
+        banc.Depot.Placer(Brouillon(), ApresEchecs(2));
+
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Pour la salle du conseil", Annulation));
+
+        Assert.Single(banc.Classifieur.Recus);
+        Assert.Equal(10, Assert.Single(banc.Assistant.Recus).Manquantes.Count);
+        Assert.False(tour.HorsPerimetre);
+        Assert.Equal(new Classement(Categorie.ReseauTelephonie, false), banc.Depot.FicheDe(Id)!.Classement);
+        Assert.False(Triage.SignaleClassementManquant(tour.Message));
+    }
+
+    [Fact]
+    public async Task Nouvel_essai_en_panne_signale_encore()
+    {
+        var banc = Monter(false, ClasseMateriel, ReponseSansProposition);
+        banc.Classifieur.Panne = new HttpRequestExceptionFactice("classifieur injoignable");
+        banc.Depot.Placer(Brouillon(), ApresEchecs(2));
+
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Pour mon poste", Annulation));
+
+        Assert.Single(banc.Classifieur.Recus);
+        Assert.True(Triage.SignaleClassementManquant(tour.Message));
+        Assert.Equal(3, banc.Depot.HistoriqueDe(Id).Count(echange => Triage.SignaleClassementManquant(echange.Texte)));
+    }
+
+    [Fact]
+    public async Task Apres_trois_essais_manques_plus_d_appel_ni_de_signal()
+    {
+        var banc = Monter(false, ClasseMateriel, ReponseSansProposition);
+        banc.Depot.Placer(Brouillon(), ApresEchecs(3));
+
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Pour mon poste", Annulation));
+
+        Assert.Empty(banc.Classifieur.Recus);
+        Assert.Single(banc.Assistant.Recus);
+        Assert.Null(tour.Fiche.Classement);
+        Assert.False(Triage.SignaleClassementManquant(tour.Message));
     }
 
     // --- Soumission, catégorie ---

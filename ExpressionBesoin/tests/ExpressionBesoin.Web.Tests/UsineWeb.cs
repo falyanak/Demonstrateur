@@ -189,6 +189,21 @@ public sealed class UsinePanne : UsineWeb
 }
 
 /// <summary>
+/// Classement de la demande en panne (lot K2) : le classifieur lève à chaque appel ; l'IA principale reste scénarisée.
+/// Sert à montrer, par l'API, le classement manquant signalé et le nouvel essai borné (DEB-Q232, DEB-Q235).
+/// </summary>
+public sealed class UsineClassementEnPanne : UsineWeb
+{
+    protected override void Remplacer(IServiceCollection services) => services.AddSingleton<IClassifieurDemande, ClassifieurEnPanne>();
+
+    private sealed class ClassifieurEnPanne : IClassifieurDemande
+    {
+        public ValueTask<string> Classer(string demande, CancellationToken annulation) =>
+            throw new HttpRequestException("Classifieur injoignable (essai).");
+    }
+}
+
+/// <summary>
 /// Dictée offerte, modèle simulé (lot S1) : la réponse dépend du nombre d'octets d'échantillons reçus, pour jouer chaque
 /// issue de la route sans réseau : 2 → blanc (silence), 6 → panne, sinon <see cref="Texte"/>.
 /// </summary>

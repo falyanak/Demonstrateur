@@ -77,6 +77,17 @@ public static class Triage
     public const string QuestionPerimetre =
         "Votre demande concerne-t-elle un outil informatique : un équipement, un logiciel, une application, un compte, le réseau ou le téléphone ?";
 
+    /// <summary>
+    /// Phrase fixe placée en tête du message d'un tour dont le classement a été tenté sans aboutir (chantier K, DEB-Q232,
+    /// DEB-Q236, DEB-Q237) : panne, délai dépassé, réponse illisible ou sans catégorie. En tête, pour que la question de
+    /// l'application reste la dernière ligne du message (<see cref="Dialogue.RubriqueQuestionnee"/>, <see cref="EstQuestionPerimetre"/>).
+    /// </summary>
+    public const string ClassementManquant =
+        "La catégorie de la demande n'a pas pu être déterminée : vous pouvez la choisir dans la fiche.";
+
+    /// <summary>Nombre maximal d'appels du classifieur pour une fiche, premier message compris (DEB-Q235).</summary>
+    public const int EssaisClassement = 3;
+
     private static readonly FrozenDictionary<string, Perimetre> Perimetres = new Dictionary<string, Perimetre>
     {
         ["oui"] = Perimetre.Oui,
@@ -121,6 +132,20 @@ public static class Triage
         classement.Categorie is { } categorie && classement.Perimetre != Perimetre.Non
             ? new Classement(categorie, classement.Perimetre == Perimetre.Oui)
             : null;
+
+    /// <summary>
+    /// Classement rattrapé après le premier message (chantier K, DEB-Q234) : le dialogue n'est jamais arrêté ; net pour
+    /// « oui », NON NET pour « incertain » et « non » (badge « à confirmer », les dix rubriques obligatoires, DEB-Q199 ; le
+    /// chef de service tranche, refuser à tort bloquerait l'agent) ; aucun sans catégorie.
+    /// </summary>
+    public static Classement? ClassementRattrape(ClassementDemande classement) =>
+        classement.Categorie is { } categorie ? new Classement(categorie, classement.Perimetre == Perimetre.Oui) : null;
+
+    /// <summary>Message d'un tour précédé de <see cref="ClassementManquant"/> (DEB-Q232), séparé comme les parties d'un message composé.</summary>
+    public static string AvecClassementManquant(string message) => ClassementManquant + Dialogue.Separateur + message;
+
+    /// <summary>Vrai si le message de l'application signale un classement manquant : un essai du classifieur a échoué (DEB-Q235).</summary>
+    public static bool SignaleClassementManquant(string messageIA) => messageIA.StartsWith(ClassementManquant, StringComparison.Ordinal);
 
     /// <summary>Vrai si le message de l'application se termine par la question fixe : le message suivant de l'agent y répond (DEB-Q204).</summary>
     public static bool EstQuestionPerimetre(string messageIA) => messageIA.EndsWith(QuestionPerimetre, StringComparison.Ordinal);

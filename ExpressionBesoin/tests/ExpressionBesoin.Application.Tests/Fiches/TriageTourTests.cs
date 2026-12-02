@@ -8,7 +8,8 @@ namespace ExpressionBesoin.Application.Tests.Fiches;
 
 /// <summary>
 /// Lot T2 : décisions pures du triage d'un tour (DEB-Q201 à DEB-Q205) et du contexte selon la grille (DEB-Q194).
-/// Attendus écrits à la main d'après la grille T1 (réplique Python de l'ordre de questionnement).
+/// Attendus écrits à la main d'après la grille T1 (réplique Python de l'ordre de questionnement). Lot K2 : essai du
+/// classifieur, nouvel essai borné, classement rattrapé et classement manquant signalé (DEB-Q232 à DEB-Q237).
 /// </summary>
 public sealed class TriageTourTests
 {
@@ -18,6 +19,21 @@ public sealed class TriageTourTests
 
     private static TourPrepare Preparer(FicheBesoin fiche, string message, params Echange[] historique) =>
         Valeur(DecisionsFiches.PreparerTour(fiche, Historique(historique), Id, message, GrilleT1));
+
+    private static EssaiClassement Essai(string? texte) => new(texte);
+
+    private const string QuestionApplication = "Application ou service concerné : Quelle application ou quel équipement est concerné ?";
+
+    /// <summary>Historique après <paramref name="echecs"/> essais manqués du classement (premier message, puis réponses de l'agent).</summary>
+    private static Echange[] ApresEchecs(int echecs) =>
+    [
+        new(AuteurEchange.Agent, "Il me faudrait une souris", CreeeLe),
+        .. Enumerable.Range(0, echecs).SelectMany(rang => new[]
+        {
+            new Echange(AuteurEchange.IA, Triage.AvecClassementManquant(QuestionApplication), CreeeLe),
+            new Echange(AuteurEchange.Agent, "réponse " + rang, CreeeLe),
+        }).SkipLast(1),
+    ];
 
     private static FicheBesoin Remplir(FicheBesoin fiche, params Rubrique[] rubriques) =>
         rubriques.Aggregate(fiche, (courante, rubrique) => Saisir(courante, rubrique, "valeur de " + Catalogue.Definition(rubrique).Code));
@@ -65,6 +81,51 @@ public sealed class TriageTourTests
         Assert.False(DecisionsFiches.AClasser(Preparer(Classee(Categorie.Materiel), "Il me faudrait une souris")));
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    [InlineData(4, false)]
+    public void Nouvel_essai_apres_un_essai_manque_borne_a_trois_essais(int echecs, bool attendu)
+    {
+        var tour = Preparer(Brouillon(), "Pour mon poste", ApresEchecs(echecs));
+
+        Assert.Equal(echecs, DecisionsFiches.EchecsClassement(tour.Contexte.Historique));
+        Assert.Equal(attendu, DecisionsFiches.AClasser(tour));
+    }
+
+    [Fact]
+    public void Pas_de_nouvel_essai_pour_une_fiche_classee_ni_apres_un_arret_du_triage()
+    {
+        var horsPerimetre = new[]
+        {
+            new Echange(AuteurEchange.Agent, "Ma trottinette de service a un pneu crevé", CreeeLe),
+            new Echange(AuteurEchange.IA, Dialogue.HorsPerimetre, CreeeLe),
+        };
+
+        Assert.False(DecisionsFiches.AClasser(Preparer(Classee(Categorie.Materiel, nette: false), "Pour mon poste", ApresEchecs(1))));
+        Assert.False(DecisionsFiches.AClasser(Preparer(Brouillon(), "C'est urgent", horsPerimetre)));
+    }
+
+    [Fact]
+    public void Echecs_comptes_sur_les_messages_de_l_application_seulement()
+    {
+        var historique = Historique(
+            new Echange(AuteurEchange.Agent, Triage.AvecClassementManquant("recopié par l'agent"), CreeeLe),
+            new Echange(AuteurEchange.IA, QuestionApplication, CreeeLe),
+            new Echange(AuteurEchange.IA, Triage.AvecClassementManquant(QuestionApplication), CreeeLe));
+
+        Assert.Equal(1, DecisionsFiches.EchecsClassement(historique));
+        Assert.Equal(0, DecisionsFiches.EchecsClassement(Historique()));
+    }
+
+    [Fact]
+    public void Demande_initiale_relue_dans_l_historique()
+    {
+        Assert.Equal("Il me faudrait une souris", DecisionsFiches.DemandeInitiale(Preparer(Brouillon(), "Il me faudrait une souris")));
+        Assert.Equal("Il me faudrait une souris", DecisionsFiches.DemandeInitiale(Preparer(Brouillon(), "Pour mon poste", ApresEchecs(2))));
+    }
+
     // --- Triage ---
 
     [Fact]
@@ -78,11 +139,19 @@ public sealed class TriageTourTests
     [Theory]
     [InlineData("pas du json")]
     [InlineData("""{ "categorie": "materiel", "perimetre": "peut-être" }""")]
-    public void Reponse_illisible_du_classifieur_mode_degrade(string texte)
+    public void Reponse_illisible_du_classifieur_mode_degrade_signale(string texte)
     {
         var tour = Preparer(Brouillon(), "Il me faudrait une souris");
 
-        Assert.Equal(new SuiteTriage(tour, null), DecisionsFiches.Trier(tour, texte));
+        Assert.Equal(new SuiteTriage(tour, null, true), DecisionsFiches.Trier(tour, Essai(texte)));
+    }
+
+    [Fact]
+    public void Panne_du_classifieur_mode_degrade_signale()
+    {
+        var tour = Preparer(Brouillon(), "Il me faudrait une souris");
+
+        Assert.Equal(new SuiteTriage(tour, null, true), DecisionsFiches.Trier(tour, Essai(null)));
     }
 
     [Fact]
@@ -90,9 +159,10 @@ public sealed class TriageTourTests
     {
         var tour = Preparer(Brouillon(), "Il me faudrait une souris");
 
-        var suite = DecisionsFiches.Trier(tour, ClasseMateriel);
+        var suite = DecisionsFiches.Trier(tour, Essai(ClasseMateriel));
 
         Assert.Null(suite.Arret);
+        Assert.False(suite.ClassementManquant);
         Assert.Equal(new Classement(Categorie.Materiel, true), suite.Tour.Fiche.Classement);
         Assert.Equal(tour.Fiche.Champs, suite.Tour.Fiche.Champs);
         Assert.Same(GrilleT1, suite.Tour.Grille);
@@ -106,13 +176,13 @@ public sealed class TriageTourTests
     }
 
     [Fact]
-    public void Oui_sans_categorie_le_tour_continue_sans_classement()
+    public void Oui_sans_categorie_le_tour_continue_sans_classement_signale()
     {
         var tour = Preparer(Brouillon(), "Il me faudrait une souris");
 
-        var suite = DecisionsFiches.Trier(tour, """{ "categorie": "aucune", "perimetre": "oui" }""");
+        var suite = DecisionsFiches.Trier(tour, Essai("""{ "categorie": "aucune", "perimetre": "oui" }"""));
 
-        Assert.Equal(new SuiteTriage(tour, null), suite);
+        Assert.Equal(new SuiteTriage(tour, null, true), suite);
     }
 
     [Fact]
@@ -120,7 +190,7 @@ public sealed class TriageTourTests
     {
         var tour = Preparer(Brouillon(), "Ma trottinette de service a un pneu crevé");
 
-        var suite = DecisionsFiches.Trier(tour, ClasseHorsPerimetre);
+        var suite = DecisionsFiches.Trier(tour, Essai(ClasseHorsPerimetre));
 
         Assert.Equal(new SuiteTriage(tour, new ArretTriage(Brouillon(), "Cette demande ne relève pas du service informatique.", true)), suite);
     }
@@ -130,9 +200,10 @@ public sealed class TriageTourTests
     {
         var tour = Preparer(Brouillon(), DemandeVisio);
 
-        var suite = DecisionsFiches.Trier(tour, ClasseIncertain);
+        var suite = DecisionsFiches.Trier(tour, Essai(ClasseIncertain));
 
         Assert.Same(tour, suite.Tour);
+        Assert.False(suite.ClassementManquant);
         var arret = Assert.IsType<ArretTriage>(suite.Arret);
         Assert.Equal(Triage.QuestionPerimetre, arret.Message);
         Assert.False(arret.HorsPerimetre);
@@ -156,7 +227,7 @@ public sealed class TriageTourTests
     {
         var tour = Preparer(Classee(Categorie.ReseauTelephonie, nette: false), "oui, l'écran et la caméra", QuestionPosee());
 
-        Assert.Equal(new SuiteTriage(tour, null), DecisionsFiches.Trier(tour, ClasseHorsPerimetre));
+        Assert.Equal(new SuiteTriage(tour, null), DecisionsFiches.Trier(tour, Essai(ClasseHorsPerimetre)));
     }
 
     [Fact]
@@ -171,6 +242,72 @@ public sealed class TriageTourTests
         Assert.False(DecisionsFiches.AttendReponse(Historique(new Echange(AuteurEchange.Agent, Triage.QuestionPerimetre, CreeeLe))));
         Assert.False(DecisionsFiches.AttendReponse(Historique()));
         Assert.True(DecisionsFiches.AttendReponse(Historique(reponse, ancienne)));
+    }
+
+    // --- Classement rattrapé après le premier message (lot K2, DEB-Q234) ---
+
+    [Fact]
+    public void Rattrape_oui_classe_net_et_applique_la_grille()
+    {
+        var tour = Preparer(Brouillon(), "Pour mon poste", ApresEchecs(1));
+
+        var suite = DecisionsFiches.Trier(tour, Essai(ClasseMateriel));
+
+        Assert.Equal(new SuiteTriage(suite.Tour, null), suite);
+        Assert.Equal(new Classement(Categorie.Materiel, true), suite.Tour.Fiche.Classement);
+        Assert.Equal("Pour mon poste", suite.Tour.Contexte.Message);
+        Assert.Equal(tour.Contexte.Historique, suite.Tour.Contexte.Historique);
+        Assert.Equal(8, suite.Tour.Contexte.Manquantes.Count);
+    }
+
+    [Theory]
+    [InlineData("""{ "categorie": "reseauTelephonie", "perimetre": "incertain" }""")]
+    [InlineData("""{ "categorie": "reseauTelephonie", "perimetre": "non" }""")]
+    public void Rattrape_incertain_ou_non_sans_arret_classement_non_net_dix_rubriques(string texte)
+    {
+        var tour = Preparer(Brouillon(), "Pour la salle du conseil", ApresEchecs(2));
+
+        var suite = DecisionsFiches.Trier(tour, Essai(texte));
+
+        Assert.Null(suite.Arret);
+        Assert.False(suite.ClassementManquant);
+        Assert.Equal(new Classement(Categorie.ReseauTelephonie, false), suite.Tour.Fiche.Classement);
+        Assert.Equal(10, suite.Tour.Contexte.Manquantes.Count);
+        Assert.Equal(tour.Fiche.Champs, suite.Tour.Fiche.Champs);
+    }
+
+    [Theory]
+    [InlineData(ClasseHorsPerimetre)]
+    [InlineData("""{ "categorie": "aucune", "perimetre": "incertain" }""")]
+    [InlineData("pas du json")]
+    public void Rattrape_sans_categorie_ou_illisible_sans_arret_signale(string texte)
+    {
+        var tour = Preparer(Brouillon(), "Pour mon poste", ApresEchecs(1));
+
+        Assert.Equal(new SuiteTriage(tour, null, true), DecisionsFiches.Trier(tour, Essai(texte)));
+    }
+
+    // --- Classement manquant signalé (lot K2, DEB-Q232) ---
+
+    [Fact]
+    public void Signaler_place_la_phrase_en_tete_du_message_rendu_et_enregistre()
+    {
+        var issue = Valeur(DecisionsFiches.ConclureTour(Preparer(Brouillon(), "Il me faudrait une souris"), ReponseSansProposition, Debut, Fin));
+
+        var signalee = DecisionsFiches.Signaler(issue);
+
+        var attendu = "La catégorie de la demande n'a pas pu être déterminée : vous pouvez la choisir dans la fiche.\n\n" + issue.Tour.Message;
+        Assert.Equal(attendu, signalee.Tour.Message);
+        Assert.Equal(
+            new[]
+            {
+                new Echange(AuteurEchange.Agent, "Il me faudrait une souris", Debut),
+                new Echange(AuteurEchange.IA, attendu, Fin),
+            },
+            signalee.Echanges.ToArray());
+        Assert.Equal(issue.Fiche, signalee.Fiche);
+        Assert.Equal(issue.Tour with { Message = attendu }, signalee.Tour);
+        Assert.Equal(1, DecisionsFiches.EchecsClassement(signalee.Echanges));
     }
 
     // --- Arrêt ---

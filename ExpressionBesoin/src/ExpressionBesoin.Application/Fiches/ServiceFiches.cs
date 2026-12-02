@@ -12,7 +12,8 @@ namespace ExpressionBesoin.Application.Fiches;
 /// propage : rien n'est écrit après elle (DEB-Q22). Toute écriture de fiche porte la transition de son cycle de vie
 /// déduite par <see cref="Transitions.Entre"/> (DEB-Q75), datée de l'instant de la décision : l'horloge est lue UNE fois
 /// par création, saisie ou étape du cycle (la même lecture date la fiche et sa transition).
-/// Triage (chantier T) : <paramref name="classifieur"/> appelé au premier message (<c>null</c> : jamais, mode dégradé) ;
+/// Triage (chantier T) : <paramref name="classifieur"/> appelé au premier message, puis après un essai manqué (chantier K ;
+/// <c>null</c> : jamais, mode dégradé) ;
 /// <paramref name="grille"/> des rubriques obligatoires par catégorie (<see cref="GrilleObligatoires.Aucune"/> : les dix
 /// rubriques du catalogue).
 /// </summary>
@@ -64,9 +65,10 @@ public sealed class ServiceFiches(
     }
 
     /// <summary>
-    /// Tour de dialogue : lire, préparer (pur), classer au premier message, trier (pur), appeler l'IA, conclure (pur),
-    /// écrire fiche et échanges ensemble. Un tour arrêté par le triage (« non », « incertain », réponse « non » à la
-    /// question fixe) n'appelle pas l'IA principale (DEB-Q203, DEB-Q204).
+    /// Tour de dialogue : lire, préparer (pur), classer s'il y a lieu (premier message, puis nouvel essai après un essai
+    /// manqué, chantier K), trier (pur), appeler l'IA, conclure (pur), signaler un classement manquant (pur, DEB-Q232),
+    /// écrire fiche et échanges ensemble. Un tour arrêté par le triage (« non », « incertain » au premier message,
+    /// réponse « non » à la question fixe) n'appelle pas l'IA principale (DEB-Q203, DEB-Q204).
     /// </summary>
     public async ValueTask<Resultat<TourDialogue>> EnvoyerMessage(Guid id, string? message, CancellationToken annulation)
     {
@@ -79,8 +81,10 @@ public sealed class ServiceFiches(
             return refus!;
         }
 
-        var classement = DecisionsFiches.AClasser(prepare) ? await Classer(prepare.Contexte.Message, annulation) : null;
-        var (tour, arret) = DecisionsFiches.Trier(prepare, classement);
+        var essai = classifieur is not null && DecisionsFiches.AClasser(prepare)
+            ? new EssaiClassement(await Classer(classifieur, DecisionsFiches.DemandeInitiale(prepare), annulation))
+            : null;
+        var (tour, arret, manquant) = DecisionsFiches.Trier(prepare, essai);
         var (issue, refusIA) = arret is null
             ? DecisionsFiches.ConclureTour(tour, await assistant.Repondre(tour.Contexte, annulation), debut, horloge.GetUtcNow()).Ouvrir()
             : (DecisionsFiches.Arreter(tour, arret, debut, horloge.GetUtcNow()), null);
@@ -89,9 +93,11 @@ public sealed class ServiceFiches(
             return refusIA!;
         }
 
+        var ecrite = manquant ? DecisionsFiches.Signaler(issue) : issue;
+
         // Un tour ne change jamais le statut (fusion du Domaine sur une fiche Brouillon) : aucune transition.
-        await depot.Enregistrer(issue.Fiche, issue.Echanges, null, annulation);
-        return Resultat.Succes(issue.Tour);
+        await depot.Enregistrer(ecrite.Fiche, ecrite.Echanges, null, annulation);
+        return Resultat.Succes(ecrite.Tour);
     }
 
     public ValueTask<Resultat<FicheBesoin>> ModifierChamp(Guid id, string rubrique, string? valeur, CancellationToken annulation) =>
@@ -148,19 +154,14 @@ public sealed class ServiceFiches(
     }
 
     /// <summary>
-    /// Appel du classifieur (DEB-Q205) : <c>null</c> sans classifieur ou en panne (toute exception, sauf l'annulation de
-    /// la requête elle-même) ; une panne du triage ne bloque jamais un tour (DEB-Q199).
+    /// Appel du classifieur (DEB-Q205) : <c>null</c> en panne (toute exception, sauf l'annulation de la requête
+    /// elle-même) ; une panne du triage ne bloque jamais un tour (DEB-Q199).
     /// </summary>
-    private async ValueTask<string?> Classer(string demande, CancellationToken annulation)
+    private static async ValueTask<string?> Classer(IClassifieurDemande appele, string demande, CancellationToken annulation)
     {
-        if (classifieur is null)
-        {
-            return null;
-        }
-
         try
         {
-            return await classifieur.Classer(demande, annulation);
+            return await appele.Classer(demande, annulation);
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !annulation.IsCancellationRequested)
         {

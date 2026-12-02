@@ -15,8 +15,18 @@ internal sealed record TourPrepare(FicheBesoin Fiche, ContexteTour Contexte, Gri
 /// </summary>
 internal sealed record ArretTriage(FicheBesoin Fiche, string Message, bool HorsPerimetre);
 
-/// <summary>Suite d'un tour après le triage : tour à poursuivre (classement posé s'il y a lieu), ou arrêt.</summary>
-internal sealed record SuiteTriage(TourPrepare Tour, ArretTriage? Arret);
+/// <summary>
+/// Suite d'un tour après le triage : tour à poursuivre (classement posé s'il y a lieu), ou arrêt ;
+/// <paramref name="ClassementManquant"/> : le classement a été tenté sans aboutir, le message du tour le dira
+/// (<see cref="DecisionsFiches.Signaler"/>, chantier K, DEB-Q232).
+/// </summary>
+internal sealed record SuiteTriage(TourPrepare Tour, ArretTriage? Arret, bool ClassementManquant = false);
+
+/// <summary>
+/// Essai du classifieur pour un tour (chantier K) : <paramref name="Texte"/> = réponse brute, <c>null</c> en panne
+/// (exception, délai dépassé : DEB-Q205). Pas d'essai du tout → pas d'instance.
+/// </summary>
+internal sealed record EssaiClassement(string? Texte);
 
 /// <summary>Issue d'un tour à écrire : fiche fusionnée, échanges à ajouter à l'historique, réponse au client.</summary>
 internal sealed record IssueTour(FicheBesoin Fiche, ListeImmuable<Echange> Echanges, TourDialogue Tour);
@@ -85,39 +95,84 @@ internal static class DecisionsFiches
     }
 
     /// <summary>
-    /// Le classifieur est appelé au premier message de l'agent seulement, pour une fiche sans classement (DEB-Q195,
-    /// DEB-Q203) ; jamais pour la réponse à la question fixe, qui n'est pas un premier message.
+    /// Faut-il appeler le classifieur ? Seulement pour une fiche sans classement : au premier message de l'agent
+    /// (DEB-Q195, DEB-Q203), puis à chaque tour qui suit un essai manqué (chantier K, DEB-Q232), tant que les essais
+    /// signalés dans l'historique (<see cref="EchecsClassement"/>) restent sous <see cref="Triage.EssaisClassement"/>
+    /// (DEB-Q235). Jamais après un arrêt du triage (« non », question fixe) ni pour la réponse à la question fixe : aucun
+    /// essai n'y a manqué.
     /// </summary>
-    public static bool AClasser(TourPrepare tour) => tour.Fiche.Classement is null && PremierMessage(tour.Contexte.Historique);
+    public static bool AClasser(TourPrepare tour)
+    {
+        if (tour.Fiche.Classement is not null)
+        {
+            return false;
+        }
+
+        var echecs = EchecsClassement(tour.Contexte.Historique);
+        return echecs == 0 ? PremierMessage(tour.Contexte.Historique) : echecs < Triage.EssaisClassement;
+    }
+
+    /// <summary>
+    /// Demande soumise au classifieur : la première demande de l'agent, relue dans l'historique (DEB-Q232) ; au premier
+    /// message, le message du tour.
+    /// </summary>
+    public static string DemandeInitiale(TourPrepare tour) =>
+        tour.Contexte.Historique.FirstOrDefault(echange => echange.Auteur == AuteurEchange.Agent)?.Texte ?? tour.Contexte.Message;
 
     /// <summary>
     /// Triage du tour, avant l'IA principale (DEB-Q203, DEB-Q204). Réponse de l'agent à la question fixe (dernier message
     /// de l'application, <see cref="AttendReponse"/>) : « non » → arrêt hors périmètre (<see cref="Dialogue.HorsPerimetre"/>),
-    /// toute autre réponse → tour poursuivi. Sinon, <paramref name="texteClassement"/> (réponse brute du classifieur,
-    /// <c>null</c> s'il n'a pas été appelé ou en panne) : « non » → arrêt hors périmètre ; « incertain » → arrêt sur la
-    /// question fixe, classement non net posé ; « oui » → classement net posé et contexte recalculé selon la grille ;
-    /// absente ou illisible → tour poursuivi sans classement (mode dégradé, DEB-Q199, DEB-Q205).
+    /// toute autre réponse → tour poursuivi. Sinon, sans <paramref name="essai"/> (classifieur non appelé) → tour
+    /// poursuivi tel quel. Essai au premier message : « non » → arrêt hors périmètre ; « incertain » → arrêt sur la
+    /// question fixe, classement non net posé ; « oui » → classement net posé et contexte recalculé selon la grille.
+    /// Essai rattrapé après le premier message (chantier K, DEB-Q234) : jamais d'arrêt, classement de
+    /// <see cref="Triage.ClassementRattrape"/>, contexte recalculé. Panne, réponse illisible (DEB-Q236) ou sans classement
+    /// possible → tour poursuivi sans classement (mode dégradé, DEB-Q199, DEB-Q205), classement manquant signalé (DEB-Q232).
     /// </summary>
-    public static SuiteTriage Trier(TourPrepare tour, string? texteClassement)
+    public static SuiteTriage Trier(TourPrepare tour, EssaiClassement? essai)
     {
         if (AttendReponse(tour.Contexte.Historique))
         {
             return new SuiteTriage(tour, Triage.ReponseNegative(tour.Contexte.Message) ? HorsPerimetre(tour.Fiche) : null);
         }
 
-        if (texteClassement is null)
+        if (essai is null)
         {
             return new SuiteTriage(tour, null);
         }
 
-        return Triage.Lire(texteClassement).Match(
-            classement => classement.Perimetre switch
-            {
-                Perimetre.Non => new SuiteTriage(tour, HorsPerimetre(tour.Fiche)),
-                Perimetre.Incertain => new SuiteTriage(tour, new ArretTriage(Classer(tour.Fiche, classement), Triage.QuestionPerimetre, false)),
-                _ => new SuiteTriage(Preparer(Classer(tour.Fiche, classement), tour.Contexte.Message, tour.Contexte.Historique, tour.Grille), null),
-            },
-            _ => new SuiteTriage(tour, null));
+        var lu = essai.Texte is { } texte ? Triage.Lire(texte).Match<ClassementDemande?>(classement => classement, _ => null) : null;
+        if (lu is null)
+        {
+            return Manquant(tour);
+        }
+
+        if (!PremierMessage(tour.Contexte.Historique))
+        {
+            return Poursuivre(tour, Triage.ClassementRattrape(lu));
+        }
+
+        return lu.Perimetre switch
+        {
+            Perimetre.Non => new SuiteTriage(tour, HorsPerimetre(tour.Fiche)),
+            Perimetre.Incertain => new SuiteTriage(tour, new ArretTriage(Classer(tour.Fiche, lu), Triage.QuestionPerimetre, false)),
+            _ => Poursuivre(tour, Triage.ClassementDe(lu)),
+        };
+    }
+
+    /// <summary>
+    /// Issue d'un tour dont le classement a manqué (DEB-Q232) : <see cref="Triage.ClassementManquant"/> en tête du message
+    /// rendu et du message enregistré de l'application ; fiche et échange de l'agent inchangés.
+    /// </summary>
+    public static IssueTour Signaler(IssueTour issue)
+    {
+        var message = Triage.AvecClassementManquant(issue.Tour.Message);
+        var dernier = issue.Echanges.Count - 1;
+        return issue with
+        {
+            Echanges = issue.Echanges.Remplacer(dernier, issue.Echanges[dernier] with { Texte = message }),
+            Tour = issue.Tour with { Message = message },
+        };
     }
 
     /// <summary>
@@ -246,6 +301,13 @@ internal static class DecisionsFiches
     internal static bool AttendReponse(ListeImmuable<Echange> historique) =>
         historique.LastOrDefault(echange => echange.Auteur == AuteurEchange.IA) is { } dernier && Triage.EstQuestionPerimetre(dernier.Texte);
 
+    /// <summary>
+    /// Essais manqués du classifieur pour la fiche : messages de l'application qui le signalent
+    /// (<see cref="Triage.SignaleClassementManquant"/>), relus dans l'historique, sans état ajouté à la fiche (DEB-Q235).
+    /// </summary>
+    internal static int EchecsClassement(ListeImmuable<Echange> historique) =>
+        historique.Count(echange => echange.Auteur == AuteurEchange.IA && Triage.SignaleClassementManquant(echange.Texte));
+
     internal static string? ProchaineRubrique(FicheBesoin fiche) => ProchaineRubrique(fiche, GrilleObligatoires.Aucune);
 
     internal static string? ProchaineRubrique(FicheBesoin fiche, GrilleObligatoires grille) =>
@@ -269,6 +331,20 @@ internal static class DecisionsFiches
     /// <summary>Fiche classée d'après la réponse du classifieur (<see cref="Triage.ClassementDe"/>, DEB-Q202).</summary>
     private static FicheBesoin Classer(FicheBesoin fiche, ClassementDemande classement) =>
         fiche with { Classement = Triage.ClassementDe(classement) };
+
+    /// <summary>
+    /// Tour poursuivi après un essai lu : <paramref name="classement"/> posé et contexte recalculé selon la grille ; sans
+    /// classement possible, tour inchangé et classement manquant signalé (DEB-Q232).
+    /// </summary>
+    private static SuiteTriage Poursuivre(TourPrepare tour, Classement? classement) =>
+        classement is null
+            ? Manquant(tour)
+            : new SuiteTriage(
+                Preparer(tour.Fiche with { Classement = classement }, tour.Contexte.Message, tour.Contexte.Historique, tour.Grille),
+                null);
+
+    /// <summary>Tour poursuivi tel quel, classement manquant signalé (DEB-Q232).</summary>
+    private static SuiteTriage Manquant(TourPrepare tour) => new(tour, null, true);
 
     /// <summary>Arrêt hors périmètre (« non », DEB-Q203, DEB-Q204) : fiche inchangée, message fixe.</summary>
     private static ArretTriage HorsPerimetre(FicheBesoin fiche) => new(fiche, Dialogue.HorsPerimetre, true);

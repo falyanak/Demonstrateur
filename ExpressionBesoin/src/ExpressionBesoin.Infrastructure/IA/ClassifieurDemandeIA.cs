@@ -18,8 +18,11 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// </summary>
 public sealed class ClassifieurDemandeIA : IClassifieurDemande, IDisposable
 {
-    /// <summary>Délai d'un appel de classement, nouvel essai sur 429 compris (DEB-Q208).</summary>
-    public static readonly TimeSpan Delai = TimeSpan.FromSeconds(20);
+    /// <summary>
+    /// Délai d'un appel de classement, nouvel essai sur 429 compris (DEB-Q208) : 30 s depuis le lot K2 (DEB-Q233), environ
+    /// 1,5 fois le maximum mesuré par K1 (20,6 s sur 468 appels, plan-v2 §7.4).
+    /// </summary>
+    public static readonly TimeSpan Delai = TimeSpan.FromSeconds(30);
 
     public const string MessageReponseVide = "Le classement de la demande a rendu une réponse vide.";
 

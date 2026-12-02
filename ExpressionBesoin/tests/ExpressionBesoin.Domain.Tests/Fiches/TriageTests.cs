@@ -126,6 +126,61 @@ public sealed class TriageTests
         Assert.Null(Triage.ClassementDe(new ClassementDemande(perimetre, avecCategorie ? Categorie.Materiel : null)));
     }
 
+    // --- Classement rattrapé après le premier message (lot K2, DEB-Q234) ---
+
+    [Theory]
+    [InlineData(Perimetre.Oui, true)]
+    [InlineData(Perimetre.Incertain, false)]
+    [InlineData(Perimetre.Non, false)]
+    public void Rattrape_avec_categorie_net_pour_oui_seulement(Perimetre perimetre, bool nette)
+    {
+        Assert.Equal(new Classement(Categorie.Materiel, nette), Triage.ClassementRattrape(new ClassementDemande(perimetre, Categorie.Materiel)));
+    }
+
+    [Theory]
+    [InlineData(Perimetre.Oui)]
+    [InlineData(Perimetre.Incertain)]
+    [InlineData(Perimetre.Non)]
+    public void Rattrape_sans_categorie_aucun_classement(Perimetre perimetre)
+    {
+        Assert.Null(Triage.ClassementRattrape(new ClassementDemande(perimetre, null)));
+    }
+
+    // --- Classement manquant (lot K2, DEB-Q232, DEB-Q235, DEB-Q237) ---
+
+    [Fact]
+    public void Phrase_du_classement_manquant_et_nombre_d_essais_tels_que_decides()
+    {
+        Assert.Equal(
+            "La catégorie de la demande n'a pas pu être déterminée : vous pouvez la choisir dans la fiche.",
+            Triage.ClassementManquant);
+        Assert.Equal(3, Triage.EssaisClassement);
+    }
+
+    [Fact]
+    public void Phrase_en_tete_la_question_reste_la_derniere_ligne()
+    {
+        const string question = "Situation actuelle : Que se passe-t-il aujourd'hui, concrètement ?";
+
+        var message = Triage.AvecClassementManquant(question);
+
+        Assert.Equal(
+            "La catégorie de la demande n'a pas pu être déterminée : vous pouvez la choisir dans la fiche.\n\n" + question,
+            message);
+        Assert.Equal(Rubrique.SituationActuelle, Dialogue.RubriqueQuestionnee(message));
+        Assert.True(Triage.SignaleClassementManquant(message));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Situation actuelle : Que se passe-t-il aujourd'hui, concrètement ?")]
+    [InlineData("Avant tout : La catégorie de la demande n'a pas pu être déterminée : vous pouvez la choisir dans la fiche.")]
+    [InlineData("la catégorie de la demande n'a pas pu être déterminée : vous pouvez la choisir dans la fiche.")]
+    public void Message_sans_la_phrase_en_tete_non_signale(string message)
+    {
+        Assert.False(Triage.SignaleClassementManquant(message));
+    }
+
     // --- Question fixe et réponse de l'agent (DEB-Q197, DEB-Q204) ---
 
     [Fact]

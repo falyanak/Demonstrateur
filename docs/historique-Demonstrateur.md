@@ -1577,3 +1577,22 @@
 - Lot K1b (documents) : prompt de reprise, plan-v2 v2.34 (§2, §4, §7.1, §7.2, §7.4), cette entrée. Vérifié chez
   l'assistant : mesures recalculées en Python sur les six rapports de classement ; octets, fins de ligne (CRLF seules),
   absence de BOM, taille du prompt (30 332 octets). Aucun code touché.
+
+## 02/12/2026 — Ouverture de K2 ; lot K2 (code du classement sous latence)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 250 entrées dans l'archive, HEAD
+  `a01c086`, rien de masqué) ; `Compter-Tests` : **1181 MESURÉS**, 0 échec. K1b publié et sauvegardé ensuite (seconde
+  ouverture du 2/12 : 0 commit à publier, sauvegarde sur `a01c086`, 1181 MESURÉS ; archive au même commit).
+- Lecture du code à l'ouverture : `AClasser` exigeait le premier message, `Trier` reprenait les arrêts du premier message
+  pour tout essai, le classifieur recevait le message du tour ; un nouvel essai sans borne aurait ajouté 30 s à chaque
+  tour pendant une panne durable et retenté sans fin un « non » sans catégorie. DEB-Q234 à DEB-Q237 posées, tranchées
+  « Recommandation : oui » : rattrapage sans arrêt (non net pour « non » et « incertain ») ; trois essais au plus,
+  comptés par la phrase dans l'historique ; réponse illisible = panne ; phrase à chaque essai manqué, en tête du message.
+- Critère 3 (« panne simulée au navigateur ») : le classifieur partage le profil de l'IA principale, aucune panne du
+  seul classement ne se simule sur le poste sans code ; prouvé par l'API (`ClassementEnPanneApiTests`, usine de test).
+- Lot K2 : Domaine (`Triage`), Application (`DecisionsFiches`, `ServiceFiches`), Infrastructure (délai 30 s), tests
+  (Domaine 437, Application 199, Infrastructure 288, Web 268, Architecture 23 : **1215 ESTIMÉS**), plan-v2 v2.35 (§2,
+  §4, §7.1, §7.2, §7.5), prompt de reprise, cette entrée. Vérifié chez l'assistant : équilibre des accolades,
+  parenthèses et crochets ; fins de ligne CRLF seules (contrôle éprouvé sur un fichier mixte), absence de BOM comme les
+  originaux ; tables de vérité recalculées par une réplique Python (deux mutations détectées) ; taille du prompt.
+  NON vérifié : compilation C# et exécution des tests (aucun SDK .NET chez l'assistant), couverture.

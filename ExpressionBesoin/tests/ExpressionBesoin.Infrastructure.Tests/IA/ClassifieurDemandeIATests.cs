@@ -187,7 +187,7 @@ public sealed class ClassifieurDemandeIATests
         var options = ClassifieurDemandeIA.OptionsClassement(Profil);
         var claude = ClassifieurDemandeIA.OptionsClassement(ProfilClaude);
 
-        Assert.Equal(TimeSpan.FromSeconds(20), ClassifieurDemandeIA.Delai);
+        Assert.Equal(TimeSpan.FromSeconds(30), ClassifieurDemandeIA.Delai);
         Assert.NotSame(options, ClassifieurDemandeIA.OptionsClassement(Profil));
         Assert.Equal(((float?)0.1f, (int?)null), (options.Temperature, options.MaxOutputTokens));
         Assert.Equal(((float?)null, (int?)4096), (claude.Temperature, claude.MaxOutputTokens));

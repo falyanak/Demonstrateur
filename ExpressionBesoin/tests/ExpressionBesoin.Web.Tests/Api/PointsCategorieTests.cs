@@ -132,3 +132,35 @@ public sealed class PointsCategorieTests(UsineWeb usine, UsineMenage menage) : I
         Assert.Equal(("developpement", "Développement", true), Classement(cas.GetProperty("fiche")));
     }
 }
+
+/// <summary>
+/// Classement en panne, de bout en bout par l'API (lot K2, DEB-Q232, DEB-Q235) : chaque tour répond (200), sans
+/// classement ; les trois premiers messages portent la phrase du classement manquant en tête, le quatrième non (plus
+/// d'essai). La phrase est enregistrée avec le tour et relue à la consultation.
+/// </summary>
+public sealed class ClassementEnPanneApiTests(UsineClassementEnPanne usine) : IClassFixture<UsineClassementEnPanne>
+{
+    [Fact]
+    public async Task Classement_manquant_signale_trois_fois_puis_plus_d_essai()
+    {
+        using var client = usine.CreateClient();
+        var id = await Creer(client);
+        var signales = new List<bool>();
+
+        foreach (var message in new[] { Demande, "Pour tout le bureau", "Dès que possible", "Rien d'autre" })
+        {
+            var (statut, tour) = await Appeler(client, HttpMethod.Post, $"/api/fiches/{id}/messages", new { message });
+            Assert.Equal(HttpStatusCode.OK, statut);
+            Assert.Equal(JsonValueKind.Null, tour.GetProperty("fiche").GetProperty("classement").ValueKind);
+            signales.Add(tour.GetProperty("message").GetString()!.StartsWith(
+                "La catégorie de la demande n'a pas pu être déterminée : vous pouvez la choisir dans la fiche.\n\n",
+                StringComparison.Ordinal));
+        }
+
+        Assert.Equal(new[] { true, true, true, false }, signales.ToArray());
+        var (_, consultation) = await Appeler(client, HttpMethod.Get, $"/api/fiches/{id}");
+        Assert.StartsWith(
+            "La catégorie de la demande n'a pas pu être déterminée",
+            consultation.GetProperty("historique")[1].GetProperty("texte").GetString());
+    }
+}
