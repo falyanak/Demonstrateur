@@ -1549,3 +1549,31 @@
 - Lot K0 (documents) : prompt de reprise, plan-v2 v2.33 (§2, §4, §7), cette entrée. Vérifié chez l'assistant : rangs et
   durées recalculés en Python sur les trois rapports de classement ; octets, fins de ligne (CRLF seules), absence de
   BOM, taille du prompt. Aucun code touché.
+
+## 01/12 et 02/12/2026 — K1 atteint (hors dépôt) ; critère 2 non tenu ; lot K1b (documents)
+
+- K1 (sonde de classement version K1, hors dépôt, bâtie le 30/11/2026 sur la version T1e du poste) : `AppelMs` = échange
+  HTTP seul, attentes de cadence et de nouvel essai relevées à part. Passes complètes : 30/11 à 21 h 43 et 21 h 54 ;
+  1/12 à 11 h 17 (70 appels, arrêt sur budget « reste du jour 12 ») repris le 2/12 à 9 h 45 (47 appels) ; 2/12 à
+  10 h 27, passe neuve sans reprise (DEB-Q229, demande du développeur, quotas connus).
+- Session du 2/12 sans commit : DEB-Q229 à DEB-Q231 et la correction ci-dessous notés en note de passation, versés ici.
+- Ouverture du 2/12 : 12 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 250 entrées dans l'archive,
+  HEAD `6167bed`, rien de masqué) ; `Compter-Tests` : **1181 MESURÉS**, 0 échec ; tests du harnais 1010 sous Pester 4
+  et 3.
+- Recalcul de l'assistant sur les rapports bruts (plan-v2 §7.4) : 468 appels distincts, 0 erreur, 0 nouvel essai,
+  médiane 1,4 s ; deux appels lents, 19,9 s (`ecrit:CT-01`) et 20,6 s (`export:EB-2026-0017`), rien entre 4,5 et
+  19,9 s ; classement conforme à chaque passe (84 / 84). Le rapport du 2/12 à 9 h 45 reprend à l'identique les 70
+  mesures du 1/12 : le total de 421 de la note de passation les comptait deux fois.
+- Critère 1 atteint ; critère 2 non tenu. DEB-Q230 à DEB-Q233 : « recommandations ok » : quota en production au
+  reliquat ; code en K2 ; phrase fixe au tour en panne, classement retenté tant que la fiche n'en a pas ; délai du
+  classement porté à 30 s (mode lent d'Albert vers 20 s, mesuré après l'accord donné à 20 s).
+- Quota : 500 requêtes par 24 heures glissantes (T1e) ; l'arrêt du 1/12 se recalcule exactement (500 − 418 requêtes du
+  soir du 30/11 − 70 = 12) ; question du décompte levée.
+- Correction : le prompt de K0 disait la version courante des sondes à joindre, le zip reçu étant T1c ; le poste
+  portait déjà T1e, sur laquelle K1 a été bâtie (`LISEZMOI-T1.md`, version K1, reçu le 2/12). Le zip `T1-sondes` joint
+  de nouveau le 2/12 était toujours T1c.
+- Leçon générique à verser aux règles de travail par un lot du harnais : références lisibles, tout identifiant cité
+  au développeur porte un libellé parlant (prompt §2, point 5 f).
+- Lot K1b (documents) : prompt de reprise, plan-v2 v2.34 (§2, §4, §7.1, §7.2, §7.4), cette entrée. Vérifié chez
+  l'assistant : mesures recalculées en Python sur les six rapports de classement ; octets, fins de ligne (CRLF seules),
+  absence de BOM, taille du prompt (30 332 octets). Aucun code touché.
