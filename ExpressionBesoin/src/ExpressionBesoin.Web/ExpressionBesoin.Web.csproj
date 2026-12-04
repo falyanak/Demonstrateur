@@ -21,6 +21,12 @@
   <ItemGroup>
     <InternalsVisibleTo Include="ExpressionBesoin.Web.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Réglages du poste (chemins locaux, ménage, dépôt de cas : DEB-Q148, DEB-Q185) jamais dans le paquet publié (W1,
+         DEB-Q263) ; garde-fou : PublicationTests (Architecture). Le RuntimeIdentifier vient du profil de publication
+         (Properties/PublishProfiles/IIS-win-x64.pubxml), jamais du .csproj (modèle générique §4.1). -->
+    <Content Update="appsettings.Localhost.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
 
   <!-- Front (gabarit F8, cibles MSBuild). node_modules est versionné (DEB-D6) : npm ci ne tourne que s'il manque. -->
   <ItemGroup>

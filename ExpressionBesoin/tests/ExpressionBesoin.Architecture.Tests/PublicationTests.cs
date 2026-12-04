@@ -1,0 +1,59 @@
+namespace ExpressionBesoin.Architecture.Tests;
+
+/// <summary>
+/// Paquet publié pour IIS (W1, DEB-Q263), lu dans les vrais fichiers de la solution : réglages du poste jamais publiés,
+/// fichiers des serveurs toujours publiés ; profil Windows x64, dépendant du framework, ReadyToRun ; aucun
+/// RuntimeIdentifier dans les .csproj de src (modèle générique §4.1).
+/// </summary>
+public sealed class PublicationTests
+{
+    private const string FichierPoste = "appsettings.Localhost.json";
+
+    private static readonly string DossierWeb = Path.Combine(SolutionTests.Racine, "src", ReglesSolution.Web);
+
+    private static string TexteWeb => File.ReadAllText(Path.Combine(DossierWeb, ReglesSolution.Web + ".csproj"));
+
+    [Fact]
+    public void Les_reglages_du_poste_ne_sont_jamais_publies()
+    {
+        Assert.True(File.Exists(Path.Combine(DossierWeb, FichierPoste)), $"{FichierPoste} attendu dans {DossierWeb}");
+        Assert.True(AnalysePublication.ExclutDuPaquet(TexteWeb, FichierPoste), $"{FichierPoste} doit être retiré du paquet publié");
+    }
+
+    [Fact]
+    public void Les_autres_appsettings_sont_publies()
+    {
+        var texte = TexteWeb;
+        var exclus = Directory.GetFiles(DossierWeb, "appsettings*.json")
+            .Select(chemin => Path.GetFileName(chemin))
+            .Where(nom => !string.Equals(nom, FichierPoste, StringComparison.OrdinalIgnoreCase))
+            .Where(nom => AnalysePublication.ExclutDuPaquet(texte, nom!))
+            .ToArray();
+
+        Assert.Empty(exclus);
+    }
+
+    [Fact]
+    public void Profil_IIS_win_x64_dependant_du_framework_ReadyToRun()
+    {
+        var chemin = Path.Combine(DossierWeb, "Properties", "PublishProfiles", "IIS-win-x64.pubxml");
+        Assert.True(File.Exists(chemin), $"profil de publication attendu : {chemin}");
+        var proprietes = AnalysePublication.Proprietes(File.ReadAllText(chemin));
+
+        Assert.Equal("win-x64", proprietes.GetValueOrDefault("RuntimeIdentifier"));
+        Assert.Equal("false", proprietes.GetValueOrDefault("SelfContained"));
+        Assert.Equal("true", proprietes.GetValueOrDefault("PublishReadyToRun"));
+    }
+
+    [Fact]
+    public void Aucun_RuntimeIdentifier_dans_les_csproj_de_src()
+    {
+        var fautifs = Directory.GetDirectories(Path.Combine(SolutionTests.Racine, "src"))
+            .Select(dossier => Path.Combine(dossier, Path.GetFileName(dossier) + ".csproj"))
+            .Where(csproj => AnalysePublication.Proprietes(File.ReadAllText(csproj)).Keys
+                .Any(cle => cle is "RuntimeIdentifier" or "RuntimeIdentifiers"))
+            .ToArray();
+
+        Assert.Empty(fautifs);
+    }
+}

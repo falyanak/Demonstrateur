@@ -25,6 +25,24 @@ public sealed class EnvironnementExtensionsTests
     public void IsLocalhost_lit_le_nom_de_l_environnement(string nom, bool attendu) =>
         Assert.Equal(attendu, new EnvironnementEssai(nom).IsLocalhost());
 
+    /// <summary>Page d'erreur générique (DEB-A16) : partout sauf sur le poste, Development compris (serveur, DEB-Q248).</summary>
+    [Theory]
+    [InlineData("Localhost", false)]
+    [InlineData("localhost", false)]
+    [InlineData("Development", true)]
+    [InlineData("Staging", true)]
+    [InlineData("Production", true)]
+    [InlineData("", true)]
+    [InlineData(null, true)]
+    public void PageErreurExigee_partout_sauf_sur_le_poste(string? nom, bool attendu) =>
+        Assert.Equal(attendu, EnvironnementExtensions.PageErreurExigee(nom));
+
+    [Theory]
+    [InlineData("Development", true)]
+    [InlineData("LOCALHOST", false)]
+    public void ExigePageErreur_lit_le_nom_de_l_environnement(string nom, bool attendu) =>
+        Assert.Equal(attendu, new EnvironnementEssai(nom).ExigePageErreur());
+
     private sealed class EnvironnementEssai(string nom) : IHostEnvironment
     {
         public string EnvironmentName { get; set; } = nom;

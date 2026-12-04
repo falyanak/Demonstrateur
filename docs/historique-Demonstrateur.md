@@ -1714,3 +1714,15 @@
 - Lot W0 : plan-v3 v3.0 (créé ; DEB-Q256 à DEB-Q260 tranchées, DEB-Q261 à DEB-Q264 POSÉES, critère du chantier W),
   prompt de reprise (réécrit et condensé pour l'ouverture de la V3), `harnais.config.psd1` (`Session.Documents`), cette
   entrée. Aucun code.
+
+## 04/12/2026 — Soir (fin, suite) ; W1 (code : DEB-A16, paquet de publication)
+
+- W0 appliqué et commité (`ca8a8a1`, 4 fichiers). DEB-Q261 à DEB-Q264 : « recommandations ok ».
+- Constat à l'application de W0 : le chargeur du harnais v1.9.0 liste ses commandes, sans `Livrer-Executable` ; W2
+  attend un lot du harnais (DEB-Q264).
+- Lot W1 : page d'erreur partout sauf en `Localhost` (`ExigePageErreur`, pur), test d'intégration en `Development` et
+  en `Production` par un contrôleur d'essai qui lève ; `appsettings.Localhost.json` retiré du paquet publié ; profil
+  `IIS-win-x64.pubxml` ; garde-fous du paquet dans les tests d'architecture (`AnalysePublication`, pur, et
+  `PublicationTests`). Comptes ESTIMÉS : 1351. Vérifié chez l'assistant : syntaxe C# (tree-sitter, éprouvé sur un cas
+  fautif), XML bien formé, table de vérité d'`ExclutDuPaquet` et attendus des vrais fichiers recalculés par une
+  réplique Python, octets ; ni compilation ni exécution (aucun SDK .NET).

@@ -25,7 +25,9 @@ var app = builder.Build();
 
 CompositionFiches.Initialiser(app.Services);
 
-if (!app.Environment.IsLocalhost() && !app.Environment.IsDevelopment())
+// Page d'erreur générique partout sauf sur le poste (DEB-A16, DEB-Q252) : en Development, environnement d'un serveur
+// (DEB-Q248), elle intercepte l'exception avant la page d'exception du développeur qu'ASP.NET Core y ajoute d'office.
+if (app.Environment.ExigePageErreur())
 {
     app.UseExceptionHandler("/Home/Error");
 }

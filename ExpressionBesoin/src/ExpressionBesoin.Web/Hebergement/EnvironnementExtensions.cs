@@ -12,4 +12,12 @@ public static class EnvironnementExtensions
 
     internal static bool EstLocalhost(string? nomEnvironnement) =>
         string.Equals(nomEnvironnement, Localhost, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Page d'erreur générique exigée (DEB-A16, DEB-Q252) : partout sauf sur le poste. Development désigne un serveur
+    /// (DEB-Q248) : la pile d'appels d'une exception n'y est jamais montrée au visiteur.
+    /// </summary>
+    public static bool ExigePageErreur(this IHostEnvironment environnement) => PageErreurExigee(environnement.EnvironmentName);
+
+    internal static bool PageErreurExigee(string? nomEnvironnement) => !EstLocalhost(nomEnvironnement);
 }
