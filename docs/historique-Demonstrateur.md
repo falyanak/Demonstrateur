@@ -1676,3 +1676,24 @@
   un serveur (reliquat).
 - Lot G1b : plan-v2 v2.39 (§2, §4, §8.5 nouveau), prompt de reprise (bloc ÉTAT, §0, §1, §2, §3, §7), cette entrée.
   Aucun code ; couverture mesurée par la ligne enchaînée.
+
+## 04/12/2026 — Soir (suite) ; G2 (sonde de transport hors dépôt) et G2b (documents : fin de la V2)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 259 entrées dans l'archive, rien de
+  masqué), HEAD `cd9b3c0` = G1b, 0 commit à publier, sauvegarde du jour sur ce HEAD ; `Compter-Tests` : 1324 mesurés,
+  0 échec.
+- DEB-Q253 (instrument de G2 : sonde de transport, car la sonde de classement ne traverse pas le transport du site) et
+  DEB-Q254 (règles de chaque optimisation) « recommandations ok » ; DEB-Q255 (point final de la V2, demande du
+  développeur : « il nous faut arriver à un point final ») : « fin à la clôture de G », option recommandée.
+- Sonde G2 (`C:\Dev\Sondes\Demonstrateur\G2\Sonder-Transport.cs`, hors dépôt) : version 1 arrêtée à la restauration
+  (NU1301 : 407 du proxy vers nuget.org ; une application d'un seul fichier active `PublishAot`, qui réclame le
+  compilateur AOT) ; version 2 (`PublishAot=false`, `RestoreIgnoreFailedSources=true`) : `--test` 21 sur 21, mutation
+  de contrôle non jouée. Vérifié chez l'assistant : syntaxe C# (tree-sitter, éprouvé sur un cas fautif), attendus
+  recalculés par Python, octets ; ni compilation ni exécution (aucun SDK .NET).
+- Mesure (`rapport-transport-20261204-202212.json`, runtime 11.0.0) : compteur fiable (1 connexion par paire, 0 sur
+  connexion ouverte) ; connexion neuve 110,5 ms contre 45,9 ms ouverte (+64,7 ms) ; HTTP/2 négocié à travers le
+  tunnel, −2,0 % ; gzip servi, 1 861 octets économisés au plus ; quota 374 → 373 (`GET /models` non compté). Trois
+  optimisations écartées, verdicts recalculés par l'assistant : critère 6 tenu, aucun lot G2c.
+- Lot G2b : plan-v2 v2.40 (§1, §2, §4 : DEB-Q253 à DEB-Q255, §8, §8.6 et §9 nouveaux), prompt de reprise (bloc ÉTAT,
+  §0, §1, §2, §3, §6, §7), cette entrée. Aucun code. Chantiers A et G clos ; reste la publication, la sauvegarde et le
+  contrôle de clôture de la V2 (plan-v2 §9).
