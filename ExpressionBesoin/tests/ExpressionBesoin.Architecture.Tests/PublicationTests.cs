@@ -2,8 +2,8 @@ namespace ExpressionBesoin.Architecture.Tests;
 
 /// <summary>
 /// Paquet publié pour IIS (W1, DEB-Q263), lu dans les vrais fichiers de la solution : réglages du poste jamais publiés,
-/// fichiers des serveurs toujours publiés ; profil Windows x64, dépendant du framework, ReadyToRun ; aucun
-/// RuntimeIdentifier dans les .csproj de src (modèle générique §4.1).
+/// fichiers des serveurs toujours publiés ; profil Windows x64, dépendant du framework, sans ReadyToRun (W1b, DEB-Q265 :
+/// publication hors ligne) ; aucun RuntimeIdentifier dans les .csproj de src (modèle générique §4.1).
 /// </summary>
 public sealed class PublicationTests
 {
@@ -34,7 +34,7 @@ public sealed class PublicationTests
     }
 
     [Fact]
-    public void Profil_IIS_win_x64_dependant_du_framework_ReadyToRun()
+    public void Profil_IIS_win_x64_dependant_du_framework_sans_ReadyToRun()
     {
         var chemin = Path.Combine(DossierWeb, "Properties", "PublishProfiles", "IIS-win-x64.pubxml");
         Assert.True(File.Exists(chemin), $"profil de publication attendu : {chemin}");
@@ -42,7 +42,8 @@ public sealed class PublicationTests
 
         Assert.Equal("win-x64", proprietes.GetValueOrDefault("RuntimeIdentifier"));
         Assert.Equal("false", proprietes.GetValueOrDefault("SelfContained"));
-        Assert.Equal("true", proprietes.GetValueOrDefault("PublishReadyToRun"));
+        // ReadyToRun réclamerait nuget.org à chaque publication (paquets absents du SDK) : build hors ligne (DEB-Q265).
+        Assert.Equal("false", proprietes.GetValueOrDefault("PublishReadyToRun"));
     }
 
     [Fact]

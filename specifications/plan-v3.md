@@ -1,14 +1,14 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.1 du 04/12/2026 (lot W1 : code de DEB-A16 et du paquet de publication, DEB-Q261 à DEB-Q264 tranchées ;
-> 3.0 au lot W0, qui crée ce plan : DEB-Q260). La V2 est close (contrôle de clôture du 04/12/2026 :
+> Version 3.2 du 04/12/2026 (lot W1b : publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
+> DEB-A16 et du paquet de publication, DEB-Q261 à DEB-Q264 tranchées ; 3.0 au lot W0, qui crée ce plan : DEB-Q260). La V2 est close (contrôle de clôture du 04/12/2026 :
 > `Ouvrir-Session` conforme, HEAD `0013f458b8ff` = G2b, 0 commit à publier, sauvegarde du jour sur ce HEAD, 1324 tests
 > mesurés sans échec) ; son plan `specifications/plan-v2.md` (v2.40) est figé, comme celui de la V1
 > (`specifications/plan-demonstrateur.md`, v1.35) : ils restent la référence des décisions DEB-Q1 à DEB-Q255, lisibles
 > dans l'archive de chaque session. Ce plan-ci ne recopie rien : il n'ajoute que les chantiers de la V3 et leurs
 > décisions (DEB-Q256 et suivantes). Arbitrages : DEB-Q256, DEB-Q257, DEB-Q259, DEB-Q260 : « recommandations ok »
 > (04/12/2026) ; DEB-Q258 : réponse du développeur (04/12/2026) ; DEB-Q261 à DEB-Q264 : POSÉES par W0, « recommandations ok »
-> (04/12/2026).
+> (04/12/2026) ; DEB-Q265 : acceptée par l'application de W1b ; DEB-Q266 : POSÉE par W1b.
 
 ## 1. Principe et fin de la V3
 
@@ -24,7 +24,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (code, livré) ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (profil sans ReadyToRun) ; §3 |
 | 2 | (lettre à fixer) — grille des demandes | Liste des fiches triable et filtrable par colonne (DEB-Q200) ; l'ouverture compare AG Grid à un tri et un filtre purs sur le tableau actuel (DEB-Q61 : quelques dizaines de lignes) | à ouvrir après W |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
@@ -65,7 +65,7 @@ poste (DEB-Q258, DEB-Q261), rejoué ensuite sur le serveur de développement (W3
 | # | Critère | Preuve sur le poste |
 | --- | --- | --- |
 | 1 | DEB-A16 corrigée : page d'erreur partout sauf en `Localhost` (DEB-Q252) | tables de vérité ; test d'intégration en `Development` (exception → page d'erreur, sans pile) ; mutation détectée |
-| 2 | Paquet de publication (DEB-Q263) : `Release`, `win-x64`, dépendant du framework, ReadyToRun ; `appsettings.Localhost.json` absent du paquet, garde-fou MÉCANIQUE (test d'architecture sur le `.csproj`) ; `wwwroot/dist` et `.vite/manifest.json` présents | `Appliquer-Lot` ; `dotnet publish` avec le profil : contenu du dossier relevé |
+| 2 | Paquet de publication (DEB-Q263, DEB-Q265) : `Release`, `win-x64`, dépendant du framework, sans ReadyToRun (publication hors ligne) ; `appsettings.Localhost.json` absent du paquet, garde-fou MÉCANIQUE (test d'architecture sur le `.csproj`) ; `wwwroot/dist` et `.vite/manifest.json` présents | `Appliquer-Lot` ; `dotnet publish` avec le profil : contenu du dossier relevé |
 | 3 | Livraison par `Livrer-Executable` (DEB-Q264) sur l'IIS local : copie dans `releases/<version>`, bascule, `GET api/sante` rend la version publiée ; retour arrière éprouvé : contrôle en échec → version précédente servie, commande en échec | sortie de la commande, `api/sante` avant et après |
 | 4 | Au navigateur (Edge), `https://localhost/Demonstrateur/` : nom Windows affiché sans invite ; liste ; nouvelle fiche ; un tour avec Albert par le proxy explicite sous l'identité du pool (DEB-Q262) ; .docx téléchargé ; un message dicté ; aucune requête en 404 (onglet Réseau) ; `api/sante` anonyme ; journal du site sans 503 | captures, onglet Réseau, journal (observateur d'événements ou `stdoutLog` le temps de la mesure) |
 | 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
@@ -78,7 +78,8 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | Lot | Contenu | Critère de fin |
 | --- | --- | --- |
 | W0 | Ouverture de la V3 : ce plan, DEB-Q256 à DEB-Q264, prompt de reprise, `Session.Documents` réduit au prompt et à ce plan (DEB-Q260) ; documents seuls | `Appliquer-Lot W0` vert et commité ; `Ouvrir-Session` suivante : 8 pièces |
-| W1 | Code : DEB-A16 (critère 1), profil de publication et exclusion d'`appsettings.Localhost.json` avec son test d'architecture (critère 2) ; tests, mutations | critères 1 et 2 ; `Appliquer-Lot W1` vert, couverture 100 / 100, commité |
+| W1 | Code : DEB-A16 (critère 1), profil de publication et exclusion d'`appsettings.Localhost.json` avec son test d'architecture (critère 2) ; tests, mutations | critères 1 et 2 ; `Appliquer-Lot W1` vert, couverture 100 / 100, commité. **Tenu** pour les tests (`bdf9221`, 1351 MESURÉS) ; publication d'essai en échec (407 du proxy vers nuget.org, paquets de ReadyToRun) : W1b |
+| W1b | Profil sans ReadyToRun (DEB-Q265), garde-fou du test d'architecture inversé ; mutations M19 à M23 sur clone jetable | `Appliquer-Lot W1b` vert, commité ; publication par le profil seul : hors ligne, `appsettings.Localhost.json` absent, manifeste et `web.config` présents ; 5 mutations détectées sur 5 |
 | W2 | IIS local : réglages du poste (commandes prêtes à copier, console administrateur, hors dépôt), section `Livraison` de `harnais.config.psd1`, livraison et retour arrière, parcours au navigateur. **Préalable** (constat de W1) : le harnais v1.9.0 n'offre pas `Livrer-Executable` (commandes affichées par le chargeur le 04/12/2026) : un lot du harnais (chantier OT) la livre d'abord (DEB-Q264) | critères 3 et 4 sur l'IIS local |
 | W2b | Documents : mesures de W2, décisions nées en W2 | commité, publié, sauvegardé |
 | W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
@@ -87,18 +88,25 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 
 | Couche | Fichiers |
 | --- | --- |
-| Web | `Hebergement/EnvironnementExtensions` : `ExigePageErreur`, `PageErreurExigee` (pur : partout sauf `Localhost`) ; `Program` : `UseExceptionHandler` selon elle ; `.csproj` : `Content Update="appsettings.Localhost.json" CopyToPublishDirectory="Never"` ; `Properties/PublishProfiles/IIS-win-x64.pubxml` (`win-x64`, `SelfContained` faux, ReadyToRun) |
+| Web | `Hebergement/EnvironnementExtensions` : `ExigePageErreur`, `PageErreurExigee` (pur : partout sauf `Localhost`) ; `Program` : `UseExceptionHandler` selon elle ; `.csproj` : `Content Update="appsettings.Localhost.json" CopyToPublishDirectory="Never"` ; `Properties/PublishProfiles/IIS-win-x64.pubxml` (`win-x64`, `SelfContained` faux ; ReadyToRun retiré par W1b) |
 | Tests Web | `EnvironnementExtensionsTests` (+9 cas) ; `PageErreurTests` : contrôleur d'essai qui lève, en `Development` et en `Production` : 500, page « Erreur », ni type, ni message, ni nom du contrôleur (le composé démarre aussi en `Development`, où les services sont validés au démarrage) |
-| Tests Architecture | `AnalysePublication` (pur : `ExclutDuPaquet`, `Proprietes`) et sa table de vérité ; `PublicationTests` : réglages du poste jamais publiés, autres `appsettings` publiés, profil `win-x64` dépendant du framework ReadyToRun, aucun `RuntimeIdentifier` dans les `.csproj` de src |
+| Tests Architecture | `AnalysePublication` (pur : `ExclutDuPaquet`, `Proprietes`) et sa table de vérité ; `PublicationTests` : réglages du poste jamais publiés, autres `appsettings` publiés, profil `win-x64` dépendant du framework sans ReadyToRun (W1b), aucun `RuntimeIdentifier` dans les `.csproj` de src |
 
-Comptes ESTIMÉS : Web 331 → 342, Architecture 23 → 39, total 1324 → 1351. Mutations prévues : M19 (condition d'origine
-de `Program`), M20 (ligne `Content Update` retirée), M21 (`PublishReadyToRun` faux), M22 (`Include` accepté par
+Comptes MESURÉS par `Appliquer-Lot W1` : Web 342, Architecture 39, total 1351 ; couverture 3245/3245 lignes,
+1333/1333 branches. Le composé démarre en `Development` (validation des services). Publication d'essai par le profil
+(ReadyToRun) : NU1301, 407 du proxy vers nuget.org ; même profil avec `-p:PublishReadyToRun=false` : restauration et
+publication hors ligne, 47 fichiers, `appsettings.Localhost.json` absent, `appsettings.Development.json`,
+`wwwroot/dist/.vite/manifest.json` et `web.config` présents ; avertissement NU1900 (audit des vulnérabilités injoignable)
+sans effet. W1b : `PublishReadyToRun` à `false`, exigé par `PublicationTests`. Mutations prévues : M19 (condition d'origine
+de `Program`), M20 (ligne `Content Update` retirée), M21 (`PublishReadyToRun` vrai, après W1b), M22 (`Include` accepté par
 `ExclutDuPaquet`), M23 (fichier de `Development` retiré du paquet).
 
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q266 | (04/12/2026, POSÉE ; recommandation : oui) Droits d'administrateur sur l'IIS local (le développeur ouvre la console IIS en administrateur local, par Gestion de l'ordinateur) : élévation utilisée UNE fois, pour préparer l'IIS (pool, application, variables du pool, droit Modification du compte du développeur sur `C:\inetpub\Demonstrateur`, chemin physique fixe `C:\inetpub\Demonstrateur\current`, jonction de dossiers vers la version en service) ; chaque livraison ensuite SANS élévation, sous le compte du développeur : copie dans `releases\<version>`, `app_offline.htm` posé, jonction repointée, `app_offline.htm` retiré, `api/sante` contrôlé, retour arrière par le même chemin. Raison : le harnais exécuté sous un autre compte n'aurait ni `C:\Dev`, ni les réglages, ni la clé de l'utilisateur. Hypothèse à éprouver en W2 ; à préciser : compte du développeur élevé (UAC) ou administrateur local distinct |
+| DEB-Q265 | (04/12/2026, mesure conforme ; recommandation : oui ; acceptée par l'application de W1b ; révise DEB-Q263 sur ce seul point) Publication SANS ReadyToRun : ReadyToRun réclame des paquets absents du SDK (runtimes `win-x64`, Crossgen2), donc nuget.org, que le proxy refuse (407) ; le projet tient un build hors ligne (DEB-D6) ; le pool `AlwaysRunning` et préchargé (DEB-Q261) ne démarre qu'à un recyclage. Démarrage lent mesuré un jour → évolution. Écarté : identifiants du proxy dans `nuget.config` (aucun secret en fichier) |
 | DEB-Q261 à DEB-Q264 | (04/12/2026, « recommandations ok ») Tranchées telles que posées ci-dessous ; DEB-Q264 : `Livrer-Executable` absente du harnais v1.9.0, lot du harnais avant W2 |
 | DEB-Q264 | (04/12/2026, POSÉE ; recommandation : oui) La livraison passe par `Livrer-Executable` du harnais central (modèle générique §10, lot OT3, spécification §6.11), paramétrée par une section `Livraison` du projet ; aucun script de livraison dans le projet (modèle générique §5). La spécification n'est pas dans les pièces des sessions du projet : la session qui bâtit W2 reçoit `C:\Dev\Harnais\docs\specification-harnais-central.md` (ou s'ouvre par `Ouvrir-Session -AvecHarnais`). Si la commande manque ou ne couvre pas la cible (chemin physique d'une application IIS, redémarrage du pool, contrôle de `api/sante` sous `PathBase`, retour arrière), l'écart est un lot du harnais (chantier OT), jamais du projet |
 | DEB-Q263 | (04/12/2026, POSÉE ; recommandation : oui) Périmètre de W : DEB-A16, paquet de publication (profil `Release`, `win-x64`, dépendant du framework : le Hosting Bundle est requis par IIS de toute façon ; ReadyToRun, modèle générique §10.1), `appsettings.Localhost.json` exclu du paquet par le `.csproj` et garde-fou au test d'architecture, livraison et retour arrière. Hors de W, au reliquat : optimisations de déploiement de la synthèse n° 2 (`modulepreload`, cache immuable de `dist/assets`, compression), à trancher sur mesure s'il y a lieu (comme DEB-Q243) ; une variable à la fois |
@@ -110,7 +118,7 @@ de `Program`), M20 (ligne `Content Update` retirée), M21 (`PublishReadyToRun` f
 | DEB-Q257 | (04/12/2026, « recommandations ok ») Chantiers de la V3, dans l'ordre : W (mise en service sur IIS), grille des demandes (DEB-Q200), qualification d'incident (DEB-Q110). Raisons : W est le but déclaré du chantier G et presque sans quota d'Albert ; la grille est déterministe ; la qualification, la plus coûteuse en sondes et en quota, vient quand le reste est stable |
 | DEB-Q256 | (04/12/2026, « recommandations ok » ; décision du développeur d'ouvrir la V3 : « on poursuit avec v3 ») Point final de la V3, comme DEB-D4 et DEB-Q255 : liste fermée des chantiers de DEB-Q257, fin à la clôture du dernier, contrôle de clôture (§6), plan alors figé ; idées nouvelles au reliquat, pour une V4 |
 
-Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
+Questions ouvertes : DEB-Q266 ; DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
 DEB-Q111 (reliquat ; DEB-Q110 devient le chantier 3).
 
 ## 5. Anomalies

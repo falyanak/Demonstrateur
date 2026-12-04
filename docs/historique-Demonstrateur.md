@@ -1726,3 +1726,16 @@
   `PublicationTests`). Comptes ESTIMÉS : 1351. Vérifié chez l'assistant : syntaxe C# (tree-sitter, éprouvé sur un cas
   fautif), XML bien formé, table de vérité d'`ExclutDuPaquet` et attendus des vrais fichiers recalculés par une
   réplique Python, octets ; ni compilation ni exécution (aucun SDK .NET).
+
+## 04/12/2026 — Soir (fin, suite) ; mesure de W1, W1b (publication sans ReadyToRun)
+
+- `Appliquer-Lot W1` puis commit `bdf9221` par la ligne enchaînée : 1351 tests MESURÉS (Web 342, Architecture 39, les
+  autres inchangés), 0 échec ; couverture 3245/3245 lignes, 1333/1333 branches ; le composé démarre en `Development`.
+- Publication d'essai par le profil : NU1301, 407 du proxy vers nuget.org (paquets de ReadyToRun absents du cache et du
+  SDK). Même profil avec `-p:PublishReadyToRun=false` : hors ligne, 47 fichiers, `appsettings.Localhost.json` absent,
+  `appsettings.Development.json`, manifeste de Vite et `web.config` présents ; NU1900 (audit injoignable) sans effet.
+- Information du développeur : console IIS ouverte en administrateur local par Gestion de l'ordinateur. DEB-Q265
+  (sans ReadyToRun, révise DEB-Q263) POSÉE puis appliquée par W1b ; DEB-Q266 (élévation une fois, livraisons sans
+  élévation par jonction et `app_offline.htm`) POSÉE.
+- Lot W1b : profil `PublishReadyToRun` à `false`, `PublicationTests` l'exige ; plan-v3 v3.2, prompt de reprise, cette
+  entrée. Tests inchangés en nombre (1351).
