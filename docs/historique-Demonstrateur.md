@@ -1629,3 +1629,27 @@
 - Lot G0 : plan-v2 v2.36 (§2, §4, §8 nouveau), prompt de reprise (bloc ÉTAT, §0, §1 condensé pour la V1, §2, §3
   condensé pour DEB-Q165 à DEB-Q176, §7), cette entrée. Aucun code. Vérifié chez l'assistant : fins de ligne CRLF
   seules (contrôle éprouvé sur un fichier mixte), absence de BOM comme les originaux, taille du prompt.
+
+## 04/12/2026 — Après-midi ; lot K3b (documents : sondes de K3, chantier K clos)
+
+- Pièces hors dépôt reçues : `LISEZMOI-T1.md`, `Sonde-T.psm1`, `Sonde-T.Tests.ps1`, `Sonder-Parcours.ps1`,
+  `verification\replique_sonde.py`, version K3 (02/12/2026). Relecture contre le code à HEAD : la sonde ne lit pas le
+  texte de la question (rubrique prise dans `fiche.prochaineRubrique`, calculée par `Dialogue.ProchaineRubrique` sur la
+  même fiche et la même grille que la question du message) ; phrase recopiée identique à `Triage.ClassementManquant`
+  (93 caractères) ; relevé tour par tour conforme à `DecisionsFiches.AClasser` et `Trier`. Aucun correctif. Réplique
+  Python rejouée, 187 tests comptés. Sur le poste : BOM des scripts, Pester 187 sur 187, `Muter-K3` 7 sur 7.
+- Relecture du code : DEB-A15 (premier message « incertain » sans catégorie : question fixe, fiche sans classement, sans
+  phrase ni nouvel essai). DEB-Q246 (plus tard) et DEB-Q247 (numéros « DEB-Q238, DEB-Q239 » de la sonde, jamais
+  versionnés, homonymes des décisions du chantier G : règles versées sous DEB-Q249 et DEB-Q250, pas de relivraison)
+  tranchées « OK ». DEB-Q245 « recommandation ok » ; DEB-Q248 (environnement `Development`, demande du développeur)
+  « recommandation ok ».
+- G0 publié (`origin/main` = `6d733de`) et sauvegardé.
+- K3, après-midi : site au HEAD `6d733de`, base de sonde neuve, journal par `Tee-Object` (avertissements `NU1900` de
+  NuGet sans accès à nuget.org, sans effet). Classement `rapport-classement-20261204-164013.json` : 117 réponses,
+  0 erreur, 84 / 84, aucun refus ni acceptation à tort, aucune demande instable ; latence médiane 1,8 s, p95 9,6 s,
+  maximum 25,4 s (5 au-delà de 10 s, sous le délai de 30 s). Parcours `rapport-parcours-20261204-164848.json` : 12 cas
+  finis, 42 / 42 questions pertinentes, 0 suspect, 54 tours, aucun cas plus long que la référence, triage `c` à chaque
+  tour. Verdicts recalculés sur les résultats bruts. Critère 5 tenu : **chantier K clos**.
+- Lot K3b : plan-v2 v2.37 (§2, §4 : DEB-Q245 à DEB-Q250, §7.1, §7.2, §7.6 nouveau, §8), prompt de reprise condensé
+  (bloc ÉTAT, §0 à §3, §6, §7 ; §3 : décisions DEB-Q138 à DEB-Q177 en une ligne), cette entrée. Aucun code. Commit
+  conditionné au journal du site (aucune ligne `DEB-Q205` ni réponse 503).
