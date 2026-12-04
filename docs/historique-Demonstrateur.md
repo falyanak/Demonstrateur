@@ -1610,3 +1610,22 @@
   (`Sonder-Parcours.ps1`, `Sonde-T.psm1`, `Sonde-T.Tests.ps1`, `verification\replique_sonde.py`, `LISEZMOI-T1.md`),
   soit 14 pièces ; un correctif éventuel de la sonde partira de leur version courante, avec ses tests Pester.
 - Lot K2b : prompt de reprise (bloc ÉTAT, §0, §1, §2, §7 ; 30 690 octets), cette entrée. Aucun code.
+
+## 04/12/2026 — Ouverture ; lot G0 (documents : ouverture du chantier G, passerelle sortante)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 250 entrées dans l'archive, rien de
+  masqué), HEAD `e917ff6` = K2b ; 0 commit à publier, sauvegarde sur `e917ff6` : K2b publié et sauvegardé ;
+  `Compter-Tests` : **1215 MESURÉS**, 0 échec. Les 5 fichiers de sonde hors dépôt (K3) non joints : sans objet pour
+  cette session.
+- Demande du développeur : intégrer un proxy pour joindre Albert depuis le serveur IIS, avec les meilleures pratiques
+  d'optimisation des requêtes HTTP. Lecture du code : trois `SocketsHttpHandler` (assistant, classifieur, dictée),
+  proxy du système, identifiants Windows remis au proxy, aucun délai de connexion propre. Sous IIS, l'identité du pool
+  n'a pas les réglages Internet d'un utilisateur : connexion directe, refusée, 503 après 30 puis 60 s. Poste : le
+  développeur confirme que `GetSystemWebProxy().GetProxy(...)` rend l'adresse d'un proxy pour Albert.
+- DEB-Q238 à DEB-Q244 posées puis tranchées « recommandations ok » : proxy sortant (pas inverse) ; G0 maintenant, K3,
+  puis G1 (une variable à la fois) ; lettre G ; `Reseau:Proxy` par environnement, lecture pure, arrêt au démarrage ;
+  transport unique, connexion bornée à 10 s ; autres optimisations mesurées en G2 ; preuve sur le poste, IIS à la
+  livraison. DEB-Q245 POSÉE au lot (dépôt public : adresse du proxy des serveurs en variable d'environnement machine).
+- Lot G0 : plan-v2 v2.36 (§2, §4, §8 nouveau), prompt de reprise (bloc ÉTAT, §0, §1 condensé pour la V1, §2, §3
+  condensé pour DEB-Q165 à DEB-Q176, §7), cette entrée. Aucun code. Vérifié chez l'assistant : fins de ligne CRLF
+  seules (contrôle éprouvé sur un fichier mixte), absence de BOM comme les originaux, taille du prompt.
