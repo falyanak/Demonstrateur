@@ -15,7 +15,8 @@ namespace ExpressionBesoin.Web.Hebergement;
 /// <see cref="Temperature"/> et <see cref="JetonsMax"/> facultatifs, non envoyés si absents ; <see cref="ModeleTranscription"/>
 /// facultatif (dictée, lot S1, DEB-Q132 : absent → dictée indisponible). Seul le profil courant est
 /// vérifié ; aucune bascule implicite : valeur absente, inconnue ou incomplète → arrêt au démarrage, message explicite qui
-/// ne cite jamais la clé.
+/// ne cite jamais la clé. Les adaptateurs réels sont composés sur le transport UNIQUE du site (lot G1, DEB-Q242), reçu en
+/// paramètre.
 /// </summary>
 public static class CompositionIA
 {
@@ -43,9 +44,9 @@ public static class CompositionIA
     /// Adaptateur choisi par la configuration finale (lu à la résolution, vérifié au démarrage) ; <paramref name="journal"/>
     /// reçoit le diagnostic d'une réponse vide de l'IA réelle (DEB-Q114).
     /// </summary>
-    public static IAssistantIA Creer(IConfiguration configuration, ILogger journal) =>
+    public static IAssistantIA Creer(IConfiguration configuration, ILogger journal, HttpMessageHandler transport) =>
         Lire(cle => configuration[cle]) is { } options
-            ? (IAssistantIA)AssistantIAAlbert.Creer(options, journal: journal)
+            ? (IAssistantIA)AssistantIAAlbert.Creer(options, transport, journal: journal)
             : new AssistantIAScenarise();
 
     /// <summary>
@@ -53,18 +54,18 @@ public static class CompositionIA
     /// température et le plafond de jetons du profil, avec les consignes mesurées embarquées ; IA scénarisée → classement
     /// fixe, sans réseau. <paramref name="journal"/> reçoit l'avertissement d'une panne du classement (mode dégradé).
     /// </summary>
-    public static IClassifieurDemande CreerClassifieur(IConfiguration configuration, ILogger journal) =>
+    public static IClassifieurDemande CreerClassifieur(IConfiguration configuration, ILogger journal, HttpMessageHandler transport) =>
         Lire(cle => configuration[cle]) is { } options
-            ? (IClassifieurDemande)ClassifieurDemandeIA.Creer(options, RessourcesTriage.Texte(RessourcesTriage.NomConsignes), journal: journal)
+            ? (IClassifieurDemande)ClassifieurDemandeIA.Creer(options, RessourcesTriage.Texte(RessourcesTriage.NomConsignes), transport, journal: journal)
             : new ClassifieurDemandeScenarise();
 
     /// <summary>
     /// Dictée du profil courant (lot S1, DEB-Q132) : transcripteur Whisper sur le point et la clé du profil s'il porte un
     /// <see cref="ModeleTranscription"/>, sinon aucun (IA scénarisée comprise) : bouton masqué, route refusée.
     /// </summary>
-    public static ServiceDictee CreerDictee(IConfiguration configuration) =>
+    public static ServiceDictee CreerDictee(IConfiguration configuration, HttpMessageHandler transport) =>
         new(Lire(cle => configuration[cle]) is { ModeleTranscription: { } modele } options
-            ? TranscripteurWhisper.Creer(options, modele)
+            ? TranscripteurWhisper.Creer(options, modele, transport)
             : null);
 
     /// <summary>

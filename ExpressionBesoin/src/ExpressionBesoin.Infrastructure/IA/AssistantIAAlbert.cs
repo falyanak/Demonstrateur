@@ -41,15 +41,15 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
     }
 
     /// <summary>
-    /// Assemblage. <paramref name="transport"/> remplace le réseau (tests) ; à défaut, connexions directes ou par le proxy
-    /// du système, auquel seul sont remis les identifiants Windows (proxy d'entreprise, HTTP 407 ; comme CSAgent).
+    /// Assemblage sur <paramref name="transport"/>, le transport unique du site (lot G1, DEB-Q242 : proxy réglé par
+    /// environnement, identifiants Windows remis au seul proxy) ou un faux réseau (tests) ; jamais libéré par l'adaptateur.
     /// <paramref name="attendre"/> remplace l'attente du nouvel essai (tests). Les nouvels essais du client OpenAI sont
     /// désactivés : un seul, décidé par <see cref="LimiteDebit"/>. <paramref name="journal"/> reçoit le diagnostic d'une
     /// réponse vide (DEB-Q114) ; à défaut, rien n'est écrit. Chaîne HTTP : <see cref="ClientCompatibleOpenAI"/> (lot T3).
     /// </summary>
     public static AssistantIAAlbert Creer(
         OptionsIA options,
-        HttpMessageHandler? transport = null,
+        HttpMessageHandler transport,
         Func<TimeSpan, CancellationToken, Task>? attendre = null,
         ILogger? journal = null)
     {

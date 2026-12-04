@@ -158,11 +158,25 @@ public sealed class TranscripteurWhisperTests
         Assert.Equal(2, faux.Requetes.Count);
     }
 
+    /// <summary>Transport partagé (lot G1, DEB-Q242) : libérer un transcripteur ne libère pas le transport.</summary>
     [Fact]
-    public void Transport_par_defaut_sans_appel_reseau_a_la_creation()
+    public async Task Transport_partage_jamais_libere()
     {
-        using var transcripteur = TranscripteurWhisper.Creer(Options, "whisper-large-v3");
-        Assert.IsAssignableFrom<ITranscripteur>(transcripteur);
-        Assert.Equal(new[] { "fr", "dictee.wav" }, new[] { TranscripteurWhisper.Langue, TranscripteurWhisper.NomFichier });
+        var faux = new FauxFournisseurIA(
+            () => FauxFournisseurIA.Reponse(HttpStatusCode.OK, "{\"text\":\"Bonjour\"}"),
+            () => FauxFournisseurIA.Reponse(HttpStatusCode.OK, "{\"text\":\"Bonjour\"}"));
+        using (var premier = TranscripteurWhisper.Creer(Options, "whisper-large-v3", faux))
+        {
+            Assert.Equal("Bonjour", await premier.Transcrire(Wav, Annulation));
+        }
+
+        using var second = TranscripteurWhisper.Creer(Options, "whisper-large-v3", faux);
+
+        Assert.Equal("Bonjour", await second.Transcrire(Wav, Annulation));
+        Assert.Equal((false, 2), (faux.Libere, faux.Requetes.Count));
     }
+
+    [Fact]
+    public void Champs_du_formulaire() =>
+        Assert.Equal(new[] { "fr", "dictee.wav" }, new[] { TranscripteurWhisper.Langue, TranscripteurWhisper.NomFichier });
 }

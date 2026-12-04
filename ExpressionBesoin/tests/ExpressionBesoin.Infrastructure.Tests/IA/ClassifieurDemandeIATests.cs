@@ -174,11 +174,20 @@ public sealed class ClassifieurDemandeIATests
         Assert.NotNull(await Record.ExceptionAsync(async () => await classifieur.Classer(Demande, Essais.Annulation)));
     }
 
+    /// <summary>Transport partagé (lot G1, DEB-Q242) : libérer un classifieur ne libère pas le transport.</summary>
     [Fact]
-    public void Transport_par_defaut_sans_appel_reseau_a_la_creation()
+    public async Task Transport_partage_jamais_libere()
     {
-        using var classifieur = ClassifieurDemandeIA.Creer(Profil, Consignes);
-        Assert.IsAssignableFrom<IClassifieurDemande>(classifieur);
+        var faux = new FauxFournisseurIA(() => FauxFournisseurIA.Completion(Reponse), () => FauxFournisseurIA.Completion(Reponse));
+        using (var premier = ClassifieurDemandeIA.Creer(Profil, Consignes, faux))
+        {
+            Assert.Equal(Reponse, await premier.Classer(Demande, Essais.Annulation));
+        }
+
+        using var second = ClassifieurDemandeIA.Creer(Profil, Consignes, faux);
+
+        Assert.Equal(Reponse, await second.Classer(Demande, Essais.Annulation));
+        Assert.Equal((false, 2), (faux.Libere, faux.Requetes.Count));
     }
 
     [Fact]

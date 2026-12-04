@@ -1,7 +1,9 @@
+using System.Net;
 using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Infrastructure.IA;
 using ExpressionBesoin.Web.Hebergement;
+using ExpressionBesoin.Web.Tests.Api;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -10,7 +12,8 @@ namespace ExpressionBesoin.Web.Tests;
 
 /// <summary>
 /// Choix de l'adaptateur IA par profils nommés (lot A6, DEB-Q105, DEB-Q126) : table de vérité de
-/// <see cref="CompositionIA.Lire"/> sur une configuration en mémoire, puis démarrage.
+/// <see cref="CompositionIA.Lire"/> sur une configuration en mémoire, puis démarrage ; transport unique des trois
+/// adaptateurs réels (lot G1, DEB-Q242).
 /// </summary>
 public sealed class CompositionIATests
 {
@@ -246,8 +249,9 @@ public sealed class CompositionIATests
         var valeurs = Avec("IA:Profils:Albert:ModeleTranscription", modele);
         valeurs["IA:Profil"] = profil;
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(valeurs).Build();
+        using var transport = new TransportEnregistreur();
 
-        Assert.Equal(disponible, CompositionIA.CreerDictee(configuration).Disponible);
+        Assert.Equal(disponible, CompositionIA.CreerDictee(configuration, transport).Disponible);
     }
 
     /// <summary>Classifieur de la demande selon le profil courant (lot T3, DEB-Q209) : IA réelle du profil, ou scénarisé.</summary>
@@ -259,8 +263,9 @@ public sealed class CompositionIATests
         var valeurs = Complete();
         valeurs["IA:Profil"] = profil;
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(valeurs).Build();
+        using var transport = new TransportEnregistreur();
 
-        var classifieur = CompositionIA.CreerClassifieur(configuration, NullLogger.Instance);
+        var classifieur = CompositionIA.CreerClassifieur(configuration, NullLogger.Instance, transport);
 
         Assert.Equal(attendu, classifieur.GetType().Name);
         (classifieur as IDisposable)?.Dispose();
@@ -302,5 +307,39 @@ public sealed class CompositionIATests
         var exception = Record.Exception(() => usine.CreateClient());
         Assert.NotNull(exception);
         Assert.Contains($"Variable d'environnement {UsineWeb.VariableCleEssai} absente ou vide", exception.ToString());
+    }
+
+    /// <summary>Proxy sortant absent (lot G1, DEB-Q241) : arrêt au démarrage, même avec l'IA scénarisée.</summary>
+    [Fact]
+    public void Demarrage_sans_proxy_s_arrete()
+    {
+        using var usine = new UsineSansProxy();
+        var exception = Record.Exception(() => usine.CreateClient());
+        Assert.NotNull(exception);
+        Assert.Contains("Configuration Reseau:Proxy:Mode : Systeme, Aucun ou Explicite attendu", exception.ToString());
+    }
+
+    /// <summary>
+    /// Transport unique (lot G1, DEB-Q242) : un premier message (classement, puis assistant) et une dictée passent tous par
+    /// le transport enregistré au conteneur, qu'aucun adaptateur ne libère.
+    /// </summary>
+    [Fact]
+    public async Task Un_seul_transport_pour_l_assistant_le_classifieur_et_la_dictee()
+    {
+        using var usine = new UsineTransport();
+        using var client = usine.CreateClient();
+        var id = await EssaisApi.Creer(client);
+
+        await EssaisApi.Appeler(client, HttpMethod.Post, $"/api/fiches/{id}/messages", new { message = EssaisApi.Demande });
+        using var wav = new ByteArrayContent(Convert.FromHexString(PointsDicteeTests.ReferenceHex));
+        using var dictee = await client.PostAsync("/api/dictee", wav, EssaisApi.Annulation);
+
+        var requetes = usine.Transport.Requetes.ToArray();
+        Assert.Equal(HttpStatusCode.OK, dictee.StatusCode);
+        Assert.Same(usine.Transport, usine.Services.GetRequiredService<HttpMessageHandler>());
+        Assert.Single(requetes, requete => requete.Chemin == "/v1/chat/completions" && requete.Corps.Contains(PromptTriage.NomSchema, StringComparison.Ordinal));
+        Assert.Single(requetes, requete => requete.Chemin == "/v1/chat/completions" && requete.Corps.Contains(PromptFiche.NomSchema, StringComparison.Ordinal));
+        Assert.Single(requetes, requete => requete.Chemin == "/v1/audio/transcriptions");
+        Assert.False(usine.Transport.Libere);
     }
 }

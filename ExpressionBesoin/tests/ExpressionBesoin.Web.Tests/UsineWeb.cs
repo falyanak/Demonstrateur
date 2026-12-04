@@ -1,4 +1,7 @@
+using System.Collections.Concurrent;
+using System.Net;
 using System.Security.Claims;
+using System.Text;
 using System.Text.Encodings.Web;
 using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
@@ -25,7 +28,8 @@ namespace ExpressionBesoin.Web.Tests;
 /// Negotiate de la composition exige un serveur Kestrel (<c>IConnectionItemsFeature</c>) et traite chaque requête ; sous
 /// le serveur de test, il est retiré et remplacé par <see cref="SchemaEssai"/>, qui reconnaît <see cref="Utilisateur"/>
 /// (<see cref="UtilisateurEssai"/> par défaut ; personne s'il est nul). <see cref="UsineNegotiate"/> garde la composition
-/// réelle, sans requête.
+/// réelle, sans requête. Proxy sortant (lot G1) : mode explicite sur une adresse d'essai jamais jointe, sans identifiants,
+/// fixé ici pour ne dépendre ni du fichier de <c>Production</c> (sans adresse, DEB-Q245) ni des réglages du poste.
 /// </summary>
 public class UsineWeb : WebApplicationFactory<Program>
 {
@@ -37,6 +41,9 @@ public class UsineWeb : WebApplicationFactory<Program>
 
     /// <summary>Variable de la clé du profil d'essai, propre aux tests.</summary>
     public const string VariableCleEssai = "DEB_CLE_IA_ESSAI";
+
+    /// <summary>Adresse du proxy des tests (lot G1) : jamais jointe, aucune requête ne part sur le réseau.</summary>
+    public const string ProxyEssai = "http://proxy.essai:3128";
 
     /// <summary>Utilisateur Windows simulé des pages (lot E5), sous la forme <c>DOMAINE\nom</c>.</summary>
     public const string UtilisateurEssai = @"ESSAI\agent.essai";
@@ -64,6 +71,9 @@ public class UsineWeb : WebApplicationFactory<Program>
     /// <summary>Valeur de <see cref="CompositionFiches.CleDossierCas"/> (lot E8) ; nulle par défaut : dépôt indisponible.</summary>
     protected virtual string? DossierCas => null;
 
+    /// <summary>Mode du proxy sortant (lot G1) ; nul : section absente, le démarrage doit s'arrêter.</summary>
+    protected virtual string? ModeDuProxy => CompositionReseau.Explicite;
+
     /// <summary>Dossier temporaire de l'usine, supprimé avec elle.</summary>
     protected string DossierEssai => _dossier;
 
@@ -87,6 +97,9 @@ public class UsineWeb : WebApplicationFactory<Program>
                 [VariableCleEssai] = CleIA,
                 [CompositionFiches.CleMenage] = Menage,
                 [CompositionFiches.CleDossierCas] = DossierCas,
+                [$"{CompositionReseau.CleSection}:{CompositionReseau.Mode}"] = ModeDuProxy,
+                [$"{CompositionReseau.CleSection}:{CompositionReseau.Adresse}"] = ModeDuProxy is null ? null : ProxyEssai,
+                [$"{CompositionReseau.CleSection}:{CompositionReseau.Identifiants}"] = ModeDuProxy is null ? null : CompositionReseau.Aucun,
             }));
         builder.ConfigureTestServices(services =>
         {
@@ -120,6 +133,12 @@ public class UsineWeb : WebApplicationFactory<Program>
 public sealed class UsineSansBase : UsineWeb
 {
     protected override string? Base => null;
+}
+
+/// <summary>Configuration sans proxy sortant (lot G1, DEB-Q241) : le démarrage doit s'arrêter, explicitement.</summary>
+public sealed class UsineSansProxy : UsineWeb
+{
+    protected override string? ModeDuProxy => null;
 }
 
 /// <summary>Pages demandées sans identité (lot E5) : 401 ; l'API et la page d'erreur restent anonymes (DEB-Q166).</summary>
@@ -168,6 +187,52 @@ public sealed class UsineAlbert : UsineWeb
 
     /// <summary>Fausse clé construite par concaténation : une archive ne la masque pas (règles §13).</summary>
     protected override string CleIA => "cle-" + "essai";
+}
+
+/// <summary>
+/// IA réelle (profil d'essai, dictée comprise) sur un transport enregistreur à la place du transport unique (lot G1,
+/// DEB-Q242) : l'assistant, le classifieur et la dictée doivent tous passer par lui, sans réseau.
+/// </summary>
+public sealed class UsineTransport : UsineWeb
+{
+    public TransportEnregistreur Transport { get; } = new();
+
+    protected override string ProfilIA => ProfilEssai;
+
+    /// <summary>Fausse clé construite par concaténation : une archive ne la masque pas (règles §13).</summary>
+    protected override string CleIA => "cle-" + "essai";
+
+    protected override void Remplacer(IServiceCollection services) => services.AddSingleton<HttpMessageHandler>(Transport);
+}
+
+/// <summary>
+/// Transport d'essai (lot G1) : garde l'adresse et le corps de chaque requête ; rend une transcription à la dictée et une
+/// réponse <c>chat.completion</c> de contenu <c>{}</c> à toute autre requête.
+/// </summary>
+public sealed class TransportEnregistreur : HttpMessageHandler
+{
+    private const string Completion =
+        "{\"id\":\"chatcmpl-essai\",\"object\":\"chat.completion\",\"created\":1763715600,\"model\":\"modele-essai\","
+        + "\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{}\"},\"finish_reason\":\"stop\"}],"
+        + "\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":1,\"total_tokens\":2}}";
+
+    public ConcurrentQueue<(string Chemin, string Corps)> Requetes { get; } = new();
+
+    public bool Libere { get; private set; }
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage requete, CancellationToken annulation)
+    {
+        var chemin = requete.RequestUri!.AbsolutePath;
+        Requetes.Enqueue((chemin, requete.Content is null ? "" : await requete.Content.ReadAsStringAsync(annulation)));
+        var corps = chemin.EndsWith("/audio/transcriptions", StringComparison.Ordinal) ? "{\"text\":\"Bonjour\"}" : Completion;
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(corps, Encoding.UTF8, "application/json") };
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        Libere = true;
+        base.Dispose(disposing);
+    }
 }
 
 /// <summary>IA réelle (profil d'essai) sans clé : le démarrage doit s'arrêter, explicitement (DEB-Q86, A6).</summary>

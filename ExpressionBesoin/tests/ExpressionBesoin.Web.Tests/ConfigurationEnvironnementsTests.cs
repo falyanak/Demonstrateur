@@ -1,4 +1,5 @@
 using ExpressionBesoin.Infrastructure.IA;
+using ExpressionBesoin.Infrastructure.Reseau;
 using ExpressionBesoin.Web.Hebergement;
 using Microsoft.Extensions.Configuration;
 
@@ -8,13 +9,15 @@ namespace ExpressionBesoin.Web.Tests;
 /// Dossier de données et IA fixés par environnement (DEB-Q54, DEB-Q55 ; DEB-Q126 pour l'IA) : chaque fichier
 /// <c>appsettings.{environnement}.json</c> du projet Web porte un chemin ABSOLU de base, distinct des autres, et le profil
 /// de l'IA ; <c>appsettings.json</c> ne porte que le catalogue des profils (ni emplacement ni profil implicite sur un
-/// serveur oublié), aucun fichier ne porte de clé. Fichiers lus depuis les sources, trouvés en remontant jusqu'à la
-/// solution.
+/// serveur oublié), aucun fichier ne porte de clé. Proxy sortant (lot G1, DEB-Q241, DEB-Q245) : proxy du système sur le
+/// poste, explicite sur les serveurs, adresse jamais dans un fichier. Environnement <c>Development</c> = serveur de
+/// développement (DEB-Q248). Fichiers lus depuis les sources, trouvés en remontant jusqu'à la solution.
 /// </summary>
 public sealed class ConfigurationEnvironnementsTests
 {
     [Theory]
     [InlineData("Localhost", @"C:\Dev\Demonstrateur-data\fiches.db")]
+    [InlineData("Development", @"D:\Donnees\Demonstrateur-data-development\fiches.db")]
     [InlineData("Staging", @"D:\Donnees\Demonstrateur-data-staging\fiches.db")]
     [InlineData("Production", @"D:\Donnees\Demonstrateur-data\fiches.db")]
     public void Chaque_environnement_fixe_son_chemin_de_base(string environnement, string attendu)
@@ -35,6 +38,7 @@ public sealed class ConfigurationEnvironnementsTests
     /// </summary>
     [Theory]
     [InlineData("appsettings.Localhost.json", "True", true)]
+    [InlineData("appsettings.Development.json", null, false)]
     [InlineData("appsettings.Staging.json", null, false)]
     [InlineData("appsettings.Production.json", null, false)]
     [InlineData("appsettings.json", null, false)]
@@ -51,6 +55,7 @@ public sealed class ConfigurationEnvironnementsTests
     /// </summary>
     [Theory]
     [InlineData("appsettings.Localhost.json", @"C:\Dev\Sondes\Demonstrateur\Cas")]
+    [InlineData("appsettings.Development.json", null)]
     [InlineData("appsettings.Staging.json", null)]
     [InlineData("appsettings.Production.json", null)]
     [InlineData("appsettings.json", null)]
@@ -68,6 +73,7 @@ public sealed class ConfigurationEnvironnementsTests
     /// </summary>
     [Theory]
     [InlineData("Localhost")]
+    [InlineData("Development")]
     [InlineData("Staging")]
     [InlineData("Production")]
     public void Chaque_environnement_choisit_son_profil(string environnement)
@@ -103,6 +109,51 @@ public sealed class ConfigurationEnvironnementsTests
             (new Uri("https://api.anthropic.com/v1"), "claude-sonnet-5-5", "cle-claude", (float?)null, (int?)4096, (string?)null),
             (claude.Point, claude.Modele, claude.Cle, claude.Temperature, claude.JetonsMax, claude.ModeleTranscription));
         Assert.Null(Profil(configuration, CompositionIA.Scenarise));
+    }
+
+    /// <summary>Poste (lot G1, DEB-Q241) : proxy du système de la session du développeur, comme avant G1.</summary>
+    [Fact]
+    public void Poste_proxy_du_systeme() =>
+        Assert.Same(ReglageProxy.Systeme, CompositionReseau.Reglage(Lire("appsettings.json", "appsettings.Localhost.json")));
+
+    /// <summary>
+    /// Serveurs (lot G1, DEB-Q241, DEB-Q245, DEB-Q248) : proxy explicite, identifiants de l'identité du pool ; le fichier ne
+    /// porte pas l'adresse, posée par la variable MACHINE <c>Reseau__Proxy__Adresse</c> : absente, le site ne démarre pas.
+    /// </summary>
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Staging")]
+    [InlineData("Production")]
+    public void Serveur_proxy_explicite_adresse_hors_fichier(string environnement)
+    {
+        var fichiers = new[] { "appsettings.json", $"appsettings.{environnement}.json" };
+        var variable = new Dictionary<string, string?> { ["Reseau:Proxy:Adresse"] = UsineWeb.ProxyEssai };
+
+        var sansVariable = Assert.Throws<InvalidOperationException>(() => CompositionReseau.Reglage(Lire(fichiers)));
+        var reglage = CompositionReseau.Reglage(new ConfigurationBuilder().AddConfiguration(Lire(fichiers)).AddInMemoryCollection(variable).Build());
+
+        Assert.Contains("variable d'environnement MACHINE Reseau__Proxy__Adresse", sansVariable.Message);
+        Assert.Equal(
+            (ModeProxy.Explicite, (Uri?)new Uri(UsineWeb.ProxyEssai), 0, IdentifiantsProxy.Pool),
+            (reglage.Mode, reglage.Adresse, reglage.Contournements.Count, reglage.Identifiants));
+    }
+
+    /// <summary>
+    /// Aucun fichier ne porte d'adresse de proxy ni de contournement (dépôt public, DEB-D2, DEB-Q245) ; la configuration
+    /// commune ne porte aucun réglage du proxy (comme <c>Fiches:Base</c>, DEB-Q55).
+    /// </summary>
+    [Theory]
+    [InlineData("appsettings.json")]
+    [InlineData("appsettings.Localhost.json")]
+    [InlineData("appsettings.Development.json")]
+    [InlineData("appsettings.Staging.json")]
+    [InlineData("appsettings.Production.json")]
+    public void Aucune_adresse_de_proxy_dans_un_fichier(string fichier)
+    {
+        var proxy = Lire(fichier).GetSection(CompositionReseau.CleSection);
+
+        Assert.Equal(((string?)null, false), (proxy[CompositionReseau.Adresse], proxy.GetSection(CompositionReseau.Contournements).Exists()));
+        Assert.Equal(fichier == "appsettings.json", !proxy.Exists());
     }
 
     [Fact]

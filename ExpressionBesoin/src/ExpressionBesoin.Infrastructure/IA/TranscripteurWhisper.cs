@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Http.Headers;
 using ExpressionBesoin.Application.Dictee;
 
@@ -32,25 +31,22 @@ public sealed class TranscripteurWhisper : ITranscripteur, IDisposable
     }
 
     /// <summary>
-    /// Assemblage, comme <see cref="AssistantIAAlbert.Creer"/> : <paramref name="transport"/> remplace le réseau (tests) ;
-    /// à défaut, connexions directes ou par le proxy du système, identifiants Windows remis au seul proxy ;
-    /// <paramref name="attendre"/> remplace l'attente du nouvel essai (tests).
+    /// Assemblage, comme <see cref="AssistantIAAlbert.Creer"/> : sur <paramref name="transport"/>, le transport unique du
+    /// site (lot G1, DEB-Q242) ou un faux réseau (tests), jamais libéré par le transcripteur ; <paramref name="attendre"/>
+    /// remplace l'attente du nouvel essai (tests).
     /// </summary>
     public static TranscripteurWhisper Creer(
         OptionsIA options,
         string modele,
-        HttpMessageHandler? transport = null,
+        HttpMessageHandler transport,
         Func<TimeSpan, CancellationToken, Task>? attendre = null)
     {
         var maillon = new GestionnaireLimiteDebit(attendre ?? Attendre)
         {
-            InnerHandler = transport ?? new SocketsHttpHandler
-            {
-                DefaultProxyCredentials = CredentialCache.DefaultCredentials,
-                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-            },
+            InnerHandler = transport,
         };
-        var http = new HttpClient(maillon) { Timeout = options.Delai };
+        // disposeHandler: false : libérer le maillon libérerait le transport partagé (DEB-Q242).
+        var http = new HttpClient(maillon, disposeHandler: false) { Timeout = options.Delai };
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", options.Cle);
         return new TranscripteurWhisper(http, Adresse(options.Point), modele);
     }

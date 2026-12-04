@@ -260,11 +260,23 @@ public sealed class AssistantIAAlbertTests
         Assert.Equal(2, faux.Requetes.Count);
     }
 
+    /// <summary>
+    /// Transport partagé (lot G1, DEB-Q242) : libérer un assistant ne libère pas le transport, qu'un autre client utilise
+    /// encore.
+    /// </summary>
     [Fact]
-    public void Transport_par_defaut_sans_appel_reseau_a_la_creation()
+    public async Task Transport_partage_jamais_libere()
     {
-        using var assistant = AssistantIAAlbert.Creer(Options);
-        Assert.IsAssignableFrom<IAssistantIA>(assistant);
+        var faux = new FauxFournisseurIA(() => FauxFournisseurIA.Completion(Reponse), () => FauxFournisseurIA.Completion(Reponse));
+        using (var premier = Assistant(faux))
+        {
+            Assert.Equal(Reponse, await premier.Repondre(Contexte(), Essais.Annulation));
+        }
+
+        using var second = Assistant(faux);
+
+        Assert.Equal(Reponse, await second.Repondre(Contexte(), Essais.Annulation));
+        Assert.Equal((false, 2), (faux.Libere, faux.Requetes.Count));
     }
 
     [Fact]

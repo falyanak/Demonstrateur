@@ -5,6 +5,7 @@ using ExpressionBesoin.Infrastructure.Documents;
 using ExpressionBesoin.Infrastructure.Fiches;
 using ExpressionBesoin.Infrastructure.IA;
 using ExpressionBesoin.Infrastructure.Organisation;
+using ExpressionBesoin.Infrastructure.Reseau;
 using ExpressionBesoin.Infrastructure.Sqlite;
 
 namespace ExpressionBesoin.Web.Hebergement;
@@ -48,17 +49,25 @@ public static class CompositionFiches
         services.AddSingleton<IReferentielOrganisation, ReferentielOrganisationFictif>();
         // Un seul exemplaire : le gabarit est lu, décompressé et vérifié une fois (plan §4, performance).
         services.AddSingleton<IGenerateurDocument>(_ => GenerateurDocumentFeb.DepuisRessource());
+        // Transport HTTP UNIQUE des appels sortants (lot G1, DEB-Q242), proxy réglé par environnement (Reseau:Proxy,
+        // DEB-Q241) : une réserve de connexions pour l'assistant, le classifieur et la dictée ; libéré par le conteneur.
+        services.AddSingleton<HttpMessageHandler>(fournisseur =>
+            TransportHttp.Creer(CompositionReseau.Reglage(fournisseur.GetRequiredService<IConfiguration>())));
         // IA compatible OpenAI (Albert API, lot A1 ; Claude, A6) ou scénarisée (hors réseau, DEB-Q41), selon IA:Profil (A6).
         services.AddSingleton<IAssistantIA>(fournisseur => CompositionIA.Creer(
             fournisseur.GetRequiredService<IConfiguration>(),
-            fournisseur.GetRequiredService<ILogger<AssistantIAAlbert>>()));
+            fournisseur.GetRequiredService<ILogger<AssistantIAAlbert>>(),
+            fournisseur.GetRequiredService<HttpMessageHandler>()));
         // Dictée (lot S1) : transcripteur du profil courant s'il a un modèle de transcription, sinon indisponible (DEB-Q132).
-        services.AddSingleton(fournisseur => CompositionIA.CreerDictee(fournisseur.GetRequiredService<IConfiguration>()));
+        services.AddSingleton(fournisseur => CompositionIA.CreerDictee(
+            fournisseur.GetRequiredService<IConfiguration>(),
+            fournisseur.GetRequiredService<HttpMessageHandler>()));
         // Triage (lot T3, DEB-Q210) : grille embarquée, lue et contrôlée une fois ; classifieur du profil courant (DEB-Q209).
         services.AddSingleton(_ => Grille(RessourcesTriage.Texte(RessourcesTriage.NomGrille)));
         services.AddSingleton<IClassifieurDemande>(fournisseur => CompositionIA.CreerClassifieur(
             fournisseur.GetRequiredService<IConfiguration>(),
-            fournisseur.GetRequiredService<ILogger<ClassifieurDemandeIA>>()));
+            fournisseur.GetRequiredService<ILogger<ClassifieurDemandeIA>>(),
+            fournisseur.GetRequiredService<HttpMessageHandler>()));
         services.AddSingleton(fournisseur => new ServiceFiches(
             fournisseur.GetRequiredService<IDepotFiches>(),
             fournisseur.GetRequiredService<IAssistantIA>(),
@@ -114,9 +123,10 @@ public static class CompositionFiches
                 $"Grille embarquée {RessourcesTriage.NomGrille} (specifications/triage/grille-T1.json) : {refus.Message} ({refus.Code})"));
 
     /// <summary>
-    /// Au démarrage : dossier de la base créé, schéma initialisé, gabarit FEB chargé et vérifié, adaptateur IA choisi
-    /// (configuration de l'IA vérifiée, sans appel réseau), dictée composée (lot S1), dossier des cas de sonde lu (lot E8),
-    /// grille du triage contrôlée et classifieur choisi (lot T3).
+    /// Au démarrage : dossier de la base créé, schéma initialisé, gabarit FEB chargé et vérifié, proxy sortant lu et
+    /// transport composé (lot G1, même avec l'IA scénarisée : une configuration fautive n'attend pas le changement de
+    /// profil), adaptateur IA choisi (configuration de l'IA vérifiée, sans appel réseau), dictée composée (lot S1), dossier
+    /// des cas de sonde lu (lot E8), grille du triage contrôlée et classifieur choisi (lot T3).
     /// </summary>
     public static void Initialiser(IServiceProvider services)
     {
@@ -124,6 +134,7 @@ public static class CompositionFiches
         Directory.CreateDirectory(Path.GetDirectoryName(options.Chemin)!);
         services.GetRequiredService<DepotFichesSqlite>().Initialiser();
         services.GetRequiredService<IGenerateurDocument>();
+        services.GetRequiredService<HttpMessageHandler>();
         services.GetRequiredService<IAssistantIA>();
         services.GetRequiredService<ServiceDictee>();
         services.GetRequiredService<DepotCas>();
@@ -139,6 +150,6 @@ public static class CompositionFiches
             ? chemin
             : throw new InvalidOperationException(
                 $"Configuration {CleBase} : chemin ABSOLU du fichier SQLite attendu (reçu « {configure} ») ; " +
-                "voir appsettings.{environnement}.json (Localhost, Staging, Production) ou la variable Fiches__Base.");
+                "voir appsettings.{environnement}.json (Localhost, Development, Staging, Production) ou la variable Fiches__Base.");
     }
 }

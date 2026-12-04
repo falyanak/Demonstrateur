@@ -9,7 +9,8 @@ internal sealed record RequeteRecue(HttpMethod Methode, Uri Adresse, string? Aut
 
 /// <summary>
 /// Faux fournisseur d'IA compatible OpenAI, sans réseau (DEB-Q88) : rend les réponses dans l'ordre et garde chaque requête
-/// reçue. Une requête de trop fait échouer le test.
+/// reçue. Une requête de trop fait échouer le test. <see cref="Libere"/> dit si un client l'a libéré : le transport partagé
+/// ne doit jamais l'être (lot G1, DEB-Q242).
 /// </summary>
 internal sealed class FauxFournisseurIA(params Func<HttpResponseMessage>[] reponses) : HttpMessageHandler
 {
@@ -18,6 +19,14 @@ internal sealed class FauxFournisseurIA(params Func<HttpResponseMessage>[] repon
     private int _rang;
 
     public List<RequeteRecue> Requetes { get; } = [];
+
+    public bool Libere { get; private set; }
+
+    protected override void Dispose(bool disposing)
+    {
+        Libere = true;
+        base.Dispose(disposing);
+    }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage requete, CancellationToken annulation)
     {

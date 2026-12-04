@@ -50,14 +50,14 @@ public sealed class ClassifieurDemandeIA : IClassifieurDemande, IDisposable
     /// <summary>
     /// Assemblage sur le point, le modèle, la clé, la température et le plafond de jetons de <paramref name="profil"/>, avec
     /// le délai <see cref="Delai"/>. <paramref name="consignes"/> : texte embarqué des consignes mesurées
-    /// (<c>RessourcesTriage</c>). <paramref name="transport"/>, <paramref name="attendre"/> : comme
-    /// <see cref="AssistantIAAlbert.Creer"/> (tests) ; <paramref name="journal"/> : avertissement d'une panne et diagnostic
+    /// (<c>RessourcesTriage</c>). <paramref name="transport"/> (partagé, jamais libéré), <paramref name="attendre"/> : comme
+    /// <see cref="AssistantIAAlbert.Creer"/> ; <paramref name="journal"/> : avertissement d'une panne et diagnostic
     /// d'une réponse vide ; à défaut, rien n'est écrit.
     /// </summary>
     public static ClassifieurDemandeIA Creer(
         OptionsIA profil,
         string consignes,
-        HttpMessageHandler? transport = null,
+        HttpMessageHandler transport,
         Func<TimeSpan, CancellationToken, Task>? attendre = null,
         ILogger? journal = null)
     {
