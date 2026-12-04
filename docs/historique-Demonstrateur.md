@@ -1751,3 +1751,13 @@
   CONFORMES : témoins 2 sur 2 à 0, mutations détectées 5 sur 5 ». Critère 1 tenu ; DEB-A16 close.
 - Lot W1c : plan-v3 v3.3, prompt de reprise (session suivante ouverte avec `-AvecHarnais` pour le lot du harnais de
   `Livrer-Executable`), cette entrée. DEB-Q266 toujours à préciser.
+
+## 04/12/2026 — Soir (fin, suite) ; W1d (documents)
+
+- Session ouverte par `Ouvrir-Session -AvecHarnais` (HEAD `91c663807fde` = W1c, harnais `e83434199c21` v1.9.0) :
+  11 pièces conformes (tailles, SHA-256, 265 et 60 entrées d'archive) ; 1351 tests et 1010 tests du harnais (Pester
+  4.10.1 et 3.4.0) sans échec ; avertissements : 4 commits à publier, 4 non sauvegardés.
+- DEB-Q266 précisée par le développeur : « un autre compte administrateur local ». Tranchée : IIS préparé une fois
+  sous ce compte ; livraisons sous le compte du développeur, sans élévation ; certificat pris dans le magasin de
+  l'ordinateur ; droit du pool sur la base posé par le développeur après la création du pool.
+- Lot W1d : plan-v3 v3.4, prompt de reprise, cette entrée. Documents seuls.
