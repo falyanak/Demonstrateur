@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.4 du 04/12/2026 (lot W1d : DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
+> Version 3.5 du 04/12/2026 (lot W2 : DEB-Q267 à DEB-Q269, section `Livraison`, préparation de l'IIS local) ; 3.4 au
+> lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
 > DEB-A16 et du paquet de publication, DEB-Q261 à DEB-Q264 tranchées ; 3.0 au lot W0, qui crée ce plan : DEB-Q260). La V2 est close (contrôle de clôture du 04/12/2026 :
 > `Ouvrir-Session` conforme, HEAD `0013f458b8ff` = G2b, 0 commit à publier, sauvegarde du jour sur ce HEAD, 1324 tests
@@ -9,7 +10,8 @@
 > dans l'archive de chaque session. Ce plan-ci ne recopie rien : il n'ajoute que les chantiers de la V3 et leurs
 > décisions (DEB-Q256 et suivantes). Arbitrages : DEB-Q256, DEB-Q257, DEB-Q259, DEB-Q260 : « recommandations ok »
 > (04/12/2026) ; DEB-Q258 : réponse du développeur (04/12/2026) ; DEB-Q261 à DEB-Q264 : POSÉES par W0, « recommandations ok »
-> (04/12/2026) ; DEB-Q265 : acceptée par l'application de W1b ; DEB-Q266 : POSÉE par W1b, tranchée par le développeur (04/12/2026, W1d).
+> (04/12/2026) ; DEB-Q265 : acceptée par l'application de W1b ; DEB-Q266 : POSÉE par W1b, tranchée par le développeur (04/12/2026, W1d) ;
+> DEB-Q267 à DEB-Q269 : POSÉES à l'ouverture de la session de W2, « recommandations ok » (04/12/2026).
 
 ## 1. Principe et fin de la V3
 
@@ -25,7 +27,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; W2 attend un lot du harnais (`Livrer-Executable`) ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) ; §3 |
 | 2 | (lettre à fixer) — grille des demandes | Liste des fiches triable et filtrable par colonne (DEB-Q200) ; l'ouverture compare AG Grid à un tri et un filtre purs sur le tableau actuel (DEB-Q61 : quelques dizaines de lignes) | à ouvrir après W |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
@@ -60,6 +62,18 @@ poste (DEB-Q258, DEB-Q261), rejoué ensuite sur le serveur de développement (W3
   `Reseau__Proxy__Adresse` arrêterait au démarrage le profil `Localhost` du même poste (lecture stricte, DEB-Q251 : clé
   du mode explicite en mode `Systeme`) ; la base du site sous IIS reste distincte de celle de `dotnet run`. DEB-Q245
   inchangée pour les serveurs.
+- Clé d'Albert (DEB-Q267) : `ALBERT_API_KEY` en variable du POOL, saisie masquée par l'administrateur (deux fois,
+  comparées), jamais affichée ni écrite ailleurs ; en clair dans `applicationHost.config`, lisible des seuls
+  administrateurs et de SYSTEM ; serveurs : l'exploitation décide (W3).
+- Certificat (DEB-Q268) : « IIS Express Development Certificate » (`CN=localhost`) de `Cert:\LocalMachine\My`, approuvé
+  (`Cert:\LocalMachine\Root`) ; absent ou non approuvé : la préparation s'arrête, décision distincte.
+- Préparation (W2) : deux scripts HORS DÉPÔT dans `C:\Dev\Sondes\Demonstrateur\W2\`, aperçu puis `-Confirmer`.
+  `Preparer-IIS-Developpeur.ps1 -Etape Commande` (compte du développeur et proxy relevés sous SON profil ; écrit
+  `commande-administrateur.txt`) ; `Preparer-IIS-Administrateur.ps1` (compte administrateur distinct, console élevée :
+  Hosting Bundle et authentification Windows contrôlés, certificat, pool, application sur `C:\inetpub\Demonstrateur\current`,
+  authentification anonyme et Windows, liaison HTTPS, variables du pool, dossiers, droit Modification du développeur ;
+  relecture complète) ; `Preparer-IIS-Developpeur.ps1 -Etape Droits` (droit du pool sur la base ; écriture et jonction
+  éprouvées sans élévation dans la cible). Aucune installation (Hosting Bundle, fonctionnalités d'IIS) par script.
 
 ### 3.3 Critère de fin
 
@@ -83,8 +97,9 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W1b | Profil sans ReadyToRun (DEB-Q265), garde-fou du test d'architecture inversé ; mutations M19 à M23 sur clone jetable | `Appliquer-Lot W1b` vert, commité ; publication par le profil seul : hors ligne, `appsettings.Localhost.json` absent, manifeste et `web.config` présents ; 5 mutations détectées sur 5. **Tenu** (§3.5) |
 | W1c | Documents : mesures de W1 et W1b, DEB-A16 close | `Appliquer-Lot W1c` vert et commité |
 | W1d | Documents : DEB-Q266 tranchée (administrateur local distinct) | `Appliquer-Lot W1d` vert et commité |
-| W2 | IIS local : réglages du poste (commandes prêtes à copier, hors dépôt : celles de l'administrateur local distinct, puis celles du développeur, DEB-Q266), section `Livraison` de `harnais.config.psd1`, livraison et retour arrière, parcours au navigateur. **Préalable** (constat de W1) : le harnais v1.9.0 n'offre pas `Livrer-Executable` (commandes affichées par le chargeur le 04/12/2026) : un lot du harnais (chantier OT) la livre d'abord (DEB-Q264) | critères 3 et 4 sur l'IIS local |
-| W2b | Documents : mesures de W2, décisions nées en W2 | commité, publié, sauvegardé |
+| W2 | Configuration (`HarnaisMinimal` 1.10.0, section `Livraison`) et documents ; hors dépôt : scripts de préparation de l'IIS (§3.2). Sur le poste ensuite : préparation (administrateur, puis développeur), contrôle TLS de `https://localhost/` sous Windows PowerShell 5.1, première livraison (jonction créée, HAR-Q44). Préalable levé : harnais OT3 (v1.10.0) | `Appliquer-Lot W2` vert, commité, publié, sauvegardé ; « PRÉPARATION CONFORME », « DROITS CONFORMES » ; `Livrer-Executable -Confirmer` : « LIVRAISON RÉUSSIE », `api/sante` rend la version publiée de W2 |
+| W2b | Documents : mesures de W2 ; puis livraison avec `-EssaiRetourArriere` (DEB-Q269) | commité, publié, sauvegardé ; « RETOUR ARRIÈRE FAIT » : `api/sante` rend de nouveau la version de W2, entrée `retour-arriere` dans `livraisons.json` |
+| W2c | Documents : mesures de W2b ; puis livraison normale (bascule réelle entre deux versions) et parcours au navigateur | critères 3 et 4 sur l'IIS local ; commité, publié, sauvegardé |
 | W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
 
 ### 3.5 Réalisé par W1 (code)
@@ -115,6 +130,9 @@ de `Program`), M20 (ligne `Content Update` retirée), M21 (`PublishReadyToRun` v
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q269 | (04/12/2026, POSÉE à l'ouverture de la session de W2 ; recommandation : oui ; « recommandations ok ») Ordre de preuve du critère 3 : un HEAD ne se livre qu'une fois (HAR-Q40) et un retour arrière à la première livraison ne fait que retirer la jonction : trois livraisons. W2 → première livraison (jonction créée) ; W2b → livraison avec `-EssaiRetourArriere`, la version de W2 doit être servie de nouveau ; W2c → livraison normale, bascule réelle d'une version à l'autre, critère 4 sur cette version |
+| DEB-Q268 | (04/12/2026, POSÉE à l'ouverture de la session de W2 ; recommandation : oui ; « recommandations ok ») Certificat HTTPS de l'IIS local : « IIS Express Development Certificate » (`CN=localhost`, clé privée, valide) de `Cert:\LocalMachine\My`, approuvé par l'installation de Visual Studio (`Cert:\LocalMachine\Root`) ; choisi par règle explicite (le plus tardif, puis la plus petite empreinte) ; absent ou non approuvé : la préparation s'arrête, décision distincte. Écarté : certificat de `dotnet dev-certs` (magasin de l'utilisateur, illisible du compte administrateur distinct, DEB-Q266 a) |
+| DEB-Q267 | (04/12/2026, POSÉE à l'ouverture de la session de W2 ; recommandation : oui ; « recommandations ok ») Clé d'Albert sous IIS : le pool ne voit pas les variables du compte du développeur, et le critère 4 exige un tour avec Albert. `ALBERT_API_KEY` posée en variable du POOL par le script de l'administrateur, saisie masquée deux fois et comparée, jamais affichée, jamais dans le dépôt, un script ni la conversation ; en clair dans `applicationHost.config` (administrateurs et SYSTEM seuls) : acceptable pour la preuve locale ; serveur : l'exploitation décide (W3). Écarté : variable machine (lisible de tous les processus) ; fichier protégé par DPAPI (code nouveau, hors de W) |
 | DEB-Q266 | (04/12/2026, POSÉE par W1b ; recommandation : oui ; tranchée, lot W1d) Droits d'administrateur sur l'IIS local (le développeur ouvre la console IIS en administrateur local, par Gestion de l'ordinateur) : élévation utilisée UNE fois, pour préparer l'IIS (pool, application, variables du pool, droit Modification du compte du développeur sur `C:\inetpub\Demonstrateur`, chemin physique fixe `C:\inetpub\Demonstrateur\current`, jonction de dossiers vers la version en service) ; chaque livraison ensuite SANS élévation, sous le compte du développeur : copie dans `releases\<version>`, `app_offline.htm` posé, jonction repointée, `app_offline.htm` retiré, `api/sante` contrôlé, retour arrière par le même chemin. Raison : le harnais exécuté sous un autre compte n'aurait ni `C:\Dev`, ni les réglages, ni la clé de l'utilisateur. **Tranchée par le développeur (04/12/2026, « un autre compte administrateur local »)** : l'élévation se fait sous un compte administrateur local DISTINCT ; le compte du développeur reste sans droit d'administration. Conséquences : (a) les réglages de l'administrateur ne lisent rien du profil du développeur : certificat HTTPS `localhost` pris dans le magasin de l'ORDINATEUR (`Cert:\LocalMachine\My`), jamais dans celui de l'utilisateur ; adresse du proxy fournie en valeur ; (b) ordre : l'administrateur crée le pool avant tout droit donné à `IIS AppPool\Demonstrateur` (compte virtuel inconnu avant) ; le droit Modification du pool sur `C:\Dev\Demonstrateur-data-iis` est posé ensuite par le développeur, propriétaire du dossier, sans élévation ; (c) aucune étape de livraison n'exige d'élévation : copie, `app_offline.htm`, jonction (`mklink /J`, sans privilège) ; la livraison ne recycle jamais le pool (droit d'administrateur). À éprouver en W2 : relance de l'application par ANCM au retrait d'`app_offline.htm` après changement de cible de la jonction ; la preuve reste `api/sante` (version attendue, sinon retour arrière) |
 | DEB-Q265 | (04/12/2026, mesure conforme ; recommandation : oui ; acceptée par l'application de W1b ; révise DEB-Q263 sur ce seul point) Publication SANS ReadyToRun : ReadyToRun réclame des paquets absents du SDK (runtimes `win-x64`, Crossgen2), donc nuget.org, que le proxy refuse (407) ; le projet tient un build hors ligne (DEB-D6) ; le pool `AlwaysRunning` et préchargé (DEB-Q261) ne démarre qu'à un recyclage. Démarrage lent mesuré un jour → évolution. Écarté : identifiants du proxy dans `nuget.config` (aucun secret en fichier) |
 | DEB-Q261 à DEB-Q264 | (04/12/2026, « recommandations ok ») Tranchées telles que posées ci-dessous ; DEB-Q264 : `Livrer-Executable` absente du harnais v1.9.0, lot du harnais avant W2 |

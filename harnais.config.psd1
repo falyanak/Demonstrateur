@@ -1,11 +1,13 @@
 ﻿# Configuration du dépôt Demonstrateur (spécification du harnais central §4). Type Projet depuis le lot P0 (Documents
 # au lot P0a) ; solution ExpressionBesoin (DEB-D1). Données seulement, lues par Import-PowerShellDataFile.
 # Documents de session : prompt de reprise et plan de la V3 ; plans V1 et V2 figés, lus dans l'archive (DEB-Q260, W0).
+# Livraison (W2, DEB-Q264) : Livrer-Executable du harnais v1.10.0 vers l'IIS local (cible IisJonction, spécification
+# §4.7, §6.11) ; IIS préparé une fois par l'administrateur local distinct (DEB-Q266), hors dépôt.
 @{
     Schema         = 1
     Depot          = 'Demonstrateur'
     Type           = 'Projet'
-    HarnaisMinimal = '1.9.0'
+    HarnaisMinimal = '1.10.0'
 
     Archive = @{
         Nom           = 'Demonstrateur.zip'
@@ -37,6 +39,16 @@
         Base                = 'ExpressionBesoin/coverage-baseline.json'
         Dette               = 'ExpressionBesoin/coverage-dette.txt'
         Rapport             = 'ExpressionBesoin/coverage-report'
+    }
+
+    Livraison = @{
+        Projet     = 'ExpressionBesoin/src/ExpressionBesoin.Web/ExpressionBesoin.Web.csproj'
+        Profil     = 'IIS-win-x64'
+        Cible      = 'IisJonction'
+        Racine     = 'C:\inetpub\Demonstrateur'
+        UrlSante   = 'https://localhost/Demonstrateur/api/sante'
+        DelaiSante = 60
+        Conserver  = 3
     }
 
     Session = @{

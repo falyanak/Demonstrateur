@@ -1761,3 +1761,24 @@
   sous ce compte ; livraisons sous le compte du développeur, sans élévation ; certificat pris dans le magasin de
   l'ordinateur ; droit du pool sur la base posé par le développeur après la création du pool.
 - Lot W1d : plan-v3 v3.4, prompt de reprise, cette entrée. Documents seuls.
+
+## 04/12/2026 — Nuit ; W2 (configuration de la livraison, préparation de l'IIS local)
+
+- Session ouverte par `Ouvrir-Session -AvecHarnais` (`20261204-215516`) : HEAD `cb5113a7d027` (W1d), harnais
+  `6f7d4d32abcc` (OT3, v1.10.0) ; 11 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 265 et 64 entrées d'archive,
+  égales aux totaux de `MASQUAGE.txt`, aucune valeur masquée) ; « ÉTAT : conforme », 0 commit à publier, sauvegarde du
+  jour sur HEAD ; 1351 tests sans échec ; 1136 tests du harnais sous Pester 4.10.1 et 3.4.0 : OT3 mesuré.
+- Constats en préparant W2 : la clé d'Albert n'atteint pas le pool (variables du compte du développeur) alors que le
+  critère 4 exige un tour avec Albert ; le certificat de DEB-Q266 (a) n'avait pas de provenance ; HAR-A8 absente des
+  documents du harnais (inscrite par OT3b, HAR-Q45). DEB-Q267 (clé en variable du pool, saisie masquée), DEB-Q268
+  (certificat IIS Express de l'ordinateur), DEB-Q269 (trois livraisons : W2, W2b avec `-EssaiRetourArriere`, W2c)
+  POSÉES ; « recommandations ok » (04/12/2026).
+- Lot W2 : `harnais.config.psd1` (`HarnaisMinimal` 1.10.0, section `Livraison` : projet Web, profil `IIS-win-x64`,
+  cible `IisJonction`, racine `C:\inetpub\Demonstrateur`, `https://localhost/Demonstrateur/api/sante`, 60 s, 3 versions) ;
+  plan-v3 v3.5 ; prompt de reprise ; cette entrée. Code et tests inchangés (1351).
+- Hors dépôt, livrés en fichiers `.ps1` (UTF-8 avec BOM, CRLF) : `Preparer-IIS-Administrateur.ps1` (aperçu par défaut,
+  `-Confirmer`, relecture complète ; prérequis contrôlés et jamais installés) et `Preparer-IIS-Developpeur.ps1`
+  (`-Etape Commande`, `-Etape Droits`). Vérifié chez l'assistant : équilibre des chaînes, commentaires, parenthèses,
+  accolades et crochets par un contrôle Python (témoins : les fichiers du module du harnais ; 3 mutations détectées sur 3),
+  octets, BOM et fins de ligne. NON vérifié : analyse par `Parser::ParseFile` (PowerShell indisponible chez l'assistant :
+  à faire sur le poste avant tout lancement), Microsoft.Web.Administration, `netsh`, `icacls`, IIS réel.
