@@ -1653,3 +1653,26 @@
 - Lot K3b : plan-v2 v2.37 (§2, §4 : DEB-Q245 à DEB-Q250, §7.1, §7.2, §7.6 nouveau, §8), prompt de reprise condensé
   (bloc ÉTAT, §0 à §3, §6, §7 ; §3 : décisions DEB-Q138 à DEB-Q177 en une ligne), cette entrée. Aucun code. Commit
   conditionné au journal du site (aucune ligne `DEB-Q205` ni réponse 503).
+
+## 04/12/2026 — Soir ; lots G1 (code) et G1b (documents : mesures de G1)
+
+- Ouverture : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 250 entrées dans l'archive, rien de
+  masqué), HEAD `5cce9b3` = K3b ; `Compter-Tests` : 1215 mesurés, 0 échec.
+- Lot G1 (`612422b`) : `Reseau:Proxy` lu par `CompositionReseau.Lire` (pure, `Resultat`) ; `Infrastructure/Reseau/` :
+  `ReglageProxy`, `Contournement` (pur), `ProxyExplicite`, `TransportHttp` (un `SocketsHttpHandler` : connexion 10 s,
+  inactivité 2 min, durée de vie 5 min) ; transport enregistré une fois au Web, passé aux trois adaptateurs, jamais
+  libéré par eux (`HttpClient` sans `disposeHandler`), obligatoire dans leurs `Creer` ; `appsettings.Development.json`
+  (DEB-Q248) ; `UsineWeb` fixe un proxy d'essai. DEB-Q251 (lecture stricte) et DEB-Q252 (DEB-A16 : page d'exception du
+  développeur en `Development`, serveur) POSÉES au lot. Vérifié chez l'assistant : syntaxe C# (tree-sitter, éprouvé sur
+  un cas fautif), équilibre des délimiteurs, octets (CRLF, sans BOM), tables des contournements et messages de refus
+  recalculés par réplique Python ; aucun SDK .NET : compilation et tests au poste.
+- Mutations M11 à M18 sur clone jetable de `612422b` : 8 détectées sur 8, échecs égaux aux estimations (2, 1, 2, 1, 3,
+  1, 1, 1) ; totaux Infrastructure 334, Web 331 (estimés 334 et 331).
+- Parcours au navigateur, IA réelle : `Systeme` (dictée 200, 620 ms ; message 200, 8,9 s) ; `Explicite` par variables
+  de la console, adresse de `GetSystemWebProxy` (dictée 200, 775 ms ; message 200, 10,3 s) ; `Explicite` vers
+  `http://192.0.2.1:8080` : dictée 503 en 2,2 s, message lisible ; l'adresse REFUSE la connexion sur le réseau du poste
+  (10061), le délai de 10 s n'est pas mesuré (prouvé par test et M12). Critères 1 à 4 tenus.
+- DEB-Q251, DEB-Q252 « recommandations ok » : lecture stricte gardée ; DEB-A16 plus tard, avant toute publication sur
+  un serveur (reliquat).
+- Lot G1b : plan-v2 v2.39 (§2, §4, §8.5 nouveau), prompt de reprise (bloc ÉTAT, §0, §1, §2, §3, §7), cette entrée.
+  Aucun code ; couverture mesurée par la ligne enchaînée.
