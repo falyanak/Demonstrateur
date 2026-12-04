@@ -1,5 +1,6 @@
 ﻿# Configuration du dépôt Demonstrateur (spécification du harnais central §4). Type Projet depuis le lot P0 (Documents
 # au lot P0a) ; solution ExpressionBesoin (DEB-D1). Données seulement, lues par Import-PowerShellDataFile.
+# Documents de session : prompt de reprise et plan de la V3 ; plans V1 et V2 figés, lus dans l'archive (DEB-Q260, W0).
 @{
     Schema         = 1
     Depot          = 'Demonstrateur'
@@ -39,7 +40,7 @@
     }
 
     Session = @{
-        Documents        = @('docs/prompt-reprise-Demonstrateur.md', 'specifications/plan-demonstrateur.md', 'specifications/plan-v2.md')
+        Documents        = @('docs/prompt-reprise-Demonstrateur.md', 'specifications/plan-v3.md')
         DocumentsHarnais = @('regles/regles-de-travail.md', 'regles/harnais-modele-generique.md', 'regles/gabarit-frontend-vite-aspnet.md')
         AvecHarnais      = $false
         Verifications    = @('Etat-Depot', 'Compter-Tests')

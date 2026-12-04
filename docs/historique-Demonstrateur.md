@@ -1697,3 +1697,20 @@
 - Lot G2b : plan-v2 v2.40 (§1, §2, §4 : DEB-Q253 à DEB-Q255, §8, §8.6 et §9 nouveaux), prompt de reprise (bloc ÉTAT,
   §0, §1, §2, §3, §6, §7), cette entrée. Aucun code. Chantiers A et G clos ; reste la publication, la sauvegarde et le
   contrôle de clôture de la V2 (plan-v2 §9).
+
+## 04/12/2026 — Soir (fin) ; contrôle de clôture de la V2, ouverture de la V3 (W0)
+
+- Contrôle de clôture de la V2 (plan-v2 §9) : 9 pièces contrôlées (tailles et SHA-256 conformes à `PIECES.txt`, 259
+  entrées dans l'archive, rien de masqué), HEAD `0013f458b8ff` = G2b, `Ouvrir-Session` « ÉTAT : conforme », 0 commit à
+  publier, sauvegarde du jour sur ce HEAD, `Compter-Tests` : 1324 mesurés, 0 échec. Critères 1 à 4 tenus : **V2 close**,
+  plan-v2 figé (v2.40). Aucun lot.
+- Ouverture de la V3, décision du développeur (« on poursuit avec v3 ») : DEB-Q256 (point final : liste fermée, fin à
+  la clôture du dernier chantier), DEB-Q257 (W, grille des demandes, qualification d'incident), DEB-Q259 (lettre W),
+  DEB-Q260 (plan-v3 ; plans V1 et V2 hors des pièces de session, 8 pièces) : « recommandations ok » ; DEB-Q258 : « je
+  peux utiliser un serveur IIS local en attendant d'accéder au serveur web de développement ».
+- Constat à la lecture du code (`0013f45`) : aucun profil de publication ; `appsettings.Localhost.json` publié avec le
+  reste ; une variable MACHINE `Reseau__Proxy__Adresse` sur le poste arrêterait le profil `Localhost` (lecture stricte,
+  DEB-Q251), d'où les variables au niveau du pool de l'IIS local (DEB-Q261, POSÉE).
+- Lot W0 : plan-v3 v3.0 (créé ; DEB-Q256 à DEB-Q260 tranchées, DEB-Q261 à DEB-Q264 POSÉES, critère du chantier W),
+  prompt de reprise (réécrit et condensé pour l'ouverture de la V3), `harnais.config.psd1` (`Session.Documents`), cette
+  entrée. Aucun code.

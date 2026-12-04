@@ -1,0 +1,108 @@
+# Plan de la V3 du démonstrateur « Expression de besoin »
+
+> Version 3.0 du 04/12/2026 (lot W0, qui crée ce plan : DEB-Q260). La V2 est close (contrôle de clôture du 04/12/2026 :
+> `Ouvrir-Session` conforme, HEAD `0013f458b8ff` = G2b, 0 commit à publier, sauvegarde du jour sur ce HEAD, 1324 tests
+> mesurés sans échec) ; son plan `specifications/plan-v2.md` (v2.40) est figé, comme celui de la V1
+> (`specifications/plan-demonstrateur.md`, v1.35) : ils restent la référence des décisions DEB-Q1 à DEB-Q255, lisibles
+> dans l'archive de chaque session. Ce plan-ci ne recopie rien : il n'ajoute que les chantiers de la V3 et leurs
+> décisions (DEB-Q256 et suivantes). Arbitrages : DEB-Q256, DEB-Q257, DEB-Q259, DEB-Q260 : « recommandations ok »
+> (04/12/2026) ; DEB-Q258 : réponse du développeur (04/12/2026) ; DEB-Q261 à DEB-Q264 : POSÉES par W0.
+
+## 1. Principe et fin de la V3
+
+Règles de la V1 et de la V2 inchangées : un chantier à la fois (DEB-Q141), critère de fin vérifiable sur le poste écrit
+avant tout code, clean architecture, décisions pures testées par table de vérité, coquilles sans décision, aucune règle
+métier dans le front (DEB-Q50), couverture 100 / 100, tests Vitest des fonctions pures du front.
+
+**Fin de la V3** (DEB-Q256) : liste FERMÉE de trois chantiers (§2) ; la V3 se termine à la clôture du dernier, constatée
+par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise
+§6), pour une V4 ouverte seulement par décision du développeur.
+
+## 2. Chantiers de la V3 (DEB-Q257)
+
+| Ordre | Chantier | Objet | État |
+| --- | --- | --- | --- |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (documents) ; §3 |
+| 2 | (lettre à fixer) — grille des demandes | Liste des fiches triable et filtrable par colonne (DEB-Q200) ; l'ouverture compare AG Grid à un tri et un filtre purs sur le tableau actuel (DEB-Q61 : quelques dizaines de lignes) | à ouvrir après W |
+| 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
+
+## 3. Chantier W — mise en service sur IIS
+
+Ouvert le 04/12/2026 (DEB-Q257, lettre DEB-Q259). Objet : le site publié tourne sous IIS dans l'environnement d'un
+serveur (`Development`, DEB-Q248), en sous-application, joint Albert par le proxy sortant de G, et chaque livraison se
+prouve par `GET api/sante` avec retour arrière automatique (modèle générique §10). Prouvé d'abord sur l'IIS local du
+poste (DEB-Q258, DEB-Q261), rejoué ensuite sur le serveur de développement (W3).
+
+### 3.1 Constat à l'ouverture (code de `0013f45`)
+
+| Point | Aujourd'hui | Conséquence sous IIS |
+| --- | --- | --- |
+| Page d'erreur (DEB-A16) | `UseExceptionHandler` posé hors `Localhost` ET hors `Development` | en `Development` (serveur), ASP.NET Core ajoute d'office la page d'exception du développeur : pile d'appels visible de tout visiteur |
+| Paquet publié | aucun profil de publication ; tout `appsettings*.json` est du contenu publié | `appsettings.Localhost.json` (chemins du poste, `Demonstration:Menage`, `Demonstration:DossierCas`) part sur le serveur ; ménage et dépôt de cas ouverts si l'environnement y valait `Localhost` |
+| Environnement | `Development` complet depuis G1 (`Fiches:Base`, `IA:Profil`, proxy `Explicite` + `Pool`, sans adresse) | adresse du proxy à fournir hors fichier (DEB-Q245) ; le front lit le manifeste de Vite (`ViteTags` : seul `Localhost` vise le serveur de Vite) |
+| Authentification | Negotiate sous Kestrel ; pages MVC sous `RequireAuthorization()`, API anonyme (DEB-Q166) | sous IIS en processus, l'authentification Windows d'IIS sert (DEB-Q167) : IIS doit accepter l'anonyme ET Windows, pour que l'API reste anonyme et que les pages demandent l'identité ; à vérifier au navigateur (critère 4) |
+| Dictée | micro du navigateur | exige HTTPS hors `localhost` ; sur l'IIS local, la liaison HTTPS `localhost` suffit |
+
+### 3.2 Cible provisoire : IIS local du poste (DEB-Q258, DEB-Q261)
+
+- Application `Demonstrateur` sous le site par défaut (sous-application : le cas exigeant, `PathBase`, `base: "./"`,
+  `Url.resolve`, gabarit F8) : `https://localhost/Demonstrateur/`, liaison HTTPS par le certificat de développement
+  `localhost` du poste.
+- Pool DÉDIÉ `Demonstrateur` : sans code managé, `AlwaysRunning`, `idleTimeout = 0`, un processus, identité
+  `ApplicationPoolIdentity` (DEB-Q262) ; ASP.NET Core Hosting Bundle 10.0.x installé (module ANCM).
+- Variables posées AU NIVEAU DU POOL (`environmentVariables` d'`applicationHost.config`, IIS 10), jamais au niveau de la
+  machine du poste : `ASPNETCORE_ENVIRONMENT = Development`, `Reseau__Proxy__Adresse` (adresse rendue par
+  `GetSystemWebProxy`, comme au critère 4 de G), `Fiches__Base = C:\Dev\Demonstrateur-data-iis\fiches.db` (dossier
+  créé avant, droit Modification à `IIS AppPool\Demonstrateur`). Raison : une variable MACHINE
+  `Reseau__Proxy__Adresse` arrêterait au démarrage le profil `Localhost` du même poste (lecture stricte, DEB-Q251 : clé
+  du mode explicite en mode `Systeme`) ; la base du site sous IIS reste distincte de celle de `dotnet run`. DEB-Q245
+  inchangée pour les serveurs.
+
+### 3.3 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | DEB-A16 corrigée : page d'erreur partout sauf en `Localhost` (DEB-Q252) | tables de vérité ; test d'intégration en `Development` (exception → page d'erreur, sans pile) ; mutation détectée |
+| 2 | Paquet de publication (DEB-Q263) : `Release`, `win-x64`, dépendant du framework, ReadyToRun ; `appsettings.Localhost.json` absent du paquet, garde-fou MÉCANIQUE (test d'architecture sur le `.csproj`) ; `wwwroot/dist` et `.vite/manifest.json` présents | `Appliquer-Lot` ; `dotnet publish` avec le profil : contenu du dossier relevé |
+| 3 | Livraison par `Livrer-Executable` (DEB-Q264) sur l'IIS local : copie dans `releases/<version>`, bascule, `GET api/sante` rend la version publiée ; retour arrière éprouvé : contrôle en échec → version précédente servie, commande en échec | sortie de la commande, `api/sante` avant et après |
+| 4 | Au navigateur (Edge), `https://localhost/Demonstrateur/` : nom Windows affiché sans invite ; liste ; nouvelle fiche ; un tour avec Albert par le proxy explicite sous l'identité du pool (DEB-Q262) ; .docx téléchargé ; un message dicté ; aucune requête en 404 (onglet Réseau) ; `api/sante` anonyme ; journal du site sans 503 | captures, onglet Réseau, journal (observateur d'événements ou `stdoutLog` le temps de la mesure) |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
+
+Critère 4 rejoué sur le serveur de développement par W3 (adresse du proxy et chemins confirmés par l'exploitation,
+DEB-Q244, DEB-Q245, DEB-Q248).
+
+### 3.4 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| W0 | Ouverture de la V3 : ce plan, DEB-Q256 à DEB-Q264, prompt de reprise, `Session.Documents` réduit au prompt et à ce plan (DEB-Q260) ; documents seuls | `Appliquer-Lot W0` vert et commité ; `Ouvrir-Session` suivante : 8 pièces |
+| W1 | Code : DEB-A16 (critère 1), profil de publication et exclusion d'`appsettings.Localhost.json` avec son test d'architecture (critère 2) ; tests, mutations | critères 1 et 2 ; `Appliquer-Lot W1` vert, couverture 100 / 100, commité |
+| W2 | IIS local : réglages du poste (commandes prêtes à copier, console administrateur, hors dépôt), section `Livraison` de `harnais.config.psd1`, livraison et retour arrière, parcours au navigateur | critères 3 et 4 sur l'IIS local |
+| W2b | Documents : mesures de W2, décisions nées en W2 | commité, publié, sauvegardé |
+| W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
+
+## 4. Arbitrages et décisions
+
+| N° | Arbitrage ou décision |
+| --- | --- |
+| DEB-Q264 | (04/12/2026, POSÉE ; recommandation : oui) La livraison passe par `Livrer-Executable` du harnais central (modèle générique §10, lot OT3, spécification §6.11), paramétrée par une section `Livraison` du projet ; aucun script de livraison dans le projet (modèle générique §5). La spécification n'est pas dans les pièces des sessions du projet : la session qui bâtit W2 reçoit `C:\Dev\Harnais\docs\specification-harnais-central.md` (ou s'ouvre par `Ouvrir-Session -AvecHarnais`). Si la commande manque ou ne couvre pas la cible (chemin physique d'une application IIS, redémarrage du pool, contrôle de `api/sante` sous `PathBase`, retour arrière), l'écart est un lot du harnais (chantier OT), jamais du projet |
+| DEB-Q263 | (04/12/2026, POSÉE ; recommandation : oui) Périmètre de W : DEB-A16, paquet de publication (profil `Release`, `win-x64`, dépendant du framework : le Hosting Bundle est requis par IIS de toute façon ; ReadyToRun, modèle générique §10.1), `appsettings.Localhost.json` exclu du paquet par le `.csproj` et garde-fou au test d'architecture, livraison et retour arrière. Hors de W, au reliquat : optimisations de déploiement de la synthèse n° 2 (`modulepreload`, cache immuable de `dist/assets`, compression), à trancher sur mesure s'il y a lieu (comme DEB-Q243) ; une variable à la fois |
+| DEB-Q262 | (04/12/2026, POSÉE ; recommandation : oui) Identité du pool vers le proxy : `ApplicationPoolIdentity` (le proxy voit le compte machine du poste) essayée et MESURÉE d'abord ; un 407 est un résultat, pas une panne du code : le pool passe alors sous un compte de service demandé à l'exploitation (DEB-Q241), jamais sous le compte du développeur, qui ne prouverait rien pour le serveur ; 407 sans compte de service disponible → partie « Albert » du critère 4 rejouée en W3, notée comme telle |
+| DEB-Q261 | (04/12/2026, POSÉE ; recommandation : oui) Réglages de l'IIS local tels que décrits au §3.2 : sous-application `/Demonstrateur`, HTTPS `localhost`, pool dédié, environnement `Development` (le fichier même qui ira sur le serveur), variables au niveau du POOL (une variable machine du proxy arrêterait le profil `Localhost` du poste, DEB-Q251), base `C:\Dev\Demonstrateur-data-iis\fiches.db`. Écarté : environnement `Localhost` sous IIS (il viserait le serveur de Vite et ouvrirait ménage et dépôt de cas) ; variables machine ; `web.config` (régénéré à la publication, DEB-Q241) |
+| DEB-Q260 | (04/12/2026, « recommandations ok ») Plan séparé `specifications/plan-v3.md`, créé par W0 ; plans de la V1 et de la V2 figés, retirés de `Session.Documents` (lisibles dans l'archive de chaque session) : 8 pièces par session au lieu de 9 |
+| DEB-Q259 | (04/12/2026, « recommandations ok ») Lettre du chantier de mise en service : **W** ; écartées M (mutations M1 à M18), V (V1, V2, V3), D, C, N (raisons déjà actées) ; les lettres des deux autres chantiers sont fixées à leur ouverture |
+| DEB-Q258 | (04/12/2026, réponse du développeur : « je peux utiliser un serveur IIS local en attendant d'accéder au serveur web de développement ») Chantier W ouvert maintenant, prouvé d'abord sur l'IIS local du poste (réglages : DEB-Q261) ; le serveur de développement (chemins, adresse du proxy, identité du pool à confirmer avec l'exploitation) est la cible de W3 |
+| DEB-Q257 | (04/12/2026, « recommandations ok ») Chantiers de la V3, dans l'ordre : W (mise en service sur IIS), grille des demandes (DEB-Q200), qualification d'incident (DEB-Q110). Raisons : W est le but déclaré du chantier G et presque sans quota d'Albert ; la grille est déterministe ; la qualification, la plus coûteuse en sondes et en quota, vient quand le reste est stable |
+| DEB-Q256 | (04/12/2026, « recommandations ok » ; décision du développeur d'ouvrir la V3 : « on poursuit avec v3 ») Point final de la V3, comme DEB-D4 et DEB-Q255 : liste fermée des chantiers de DEB-Q257, fin à la clôture du dernier, contrôle de clôture (§6), plan alors figé ; idées nouvelles au reliquat, pour une V4 |
+
+Questions ouvertes : DEB-Q261 à DEB-Q264 (POSÉES par W0) ; DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
+DEB-Q111 (reliquat ; DEB-Q110 devient le chantier 3).
+
+## 5. Anomalies
+
+Ouvertes à l'ouverture de la V3 : DEB-A16 (corrigée par W1) ; DEB-A7, DEB-A13, DEB-A15 au reliquat, non bloquantes.
+
+## 6. Clôture de la V3 (DEB-Q256)
+
+Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v2 §9 : chantiers clos, dernier lot appliqué, publié et
+sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V3 close, ce plan figé.
