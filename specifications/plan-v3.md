@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.2 du 04/12/2026 (lot W1b : publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
+> Version 3.3 du 04/12/2026 (lot W1c : mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
+> publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
 > DEB-A16 et du paquet de publication, DEB-Q261 à DEB-Q264 tranchées ; 3.0 au lot W0, qui crée ce plan : DEB-Q260). La V2 est close (contrôle de clôture du 04/12/2026 :
 > `Ouvrir-Session` conforme, HEAD `0013f458b8ff` = G2b, 0 commit à publier, sauvegarde du jour sur ce HEAD, 1324 tests
 > mesurés sans échec) ; son plan `specifications/plan-v2.md` (v2.40) est figé, comme celui de la V1
@@ -24,7 +25,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (profil sans ReadyToRun) ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W2 attend un lot du harnais (`Livrer-Executable`) et DEB-Q266 ; §3 |
 | 2 | (lettre à fixer) — grille des demandes | Liste des fiches triable et filtrable par colonne (DEB-Q200) ; l'ouverture compare AG Grid à un tri et un filtre purs sur le tableau actuel (DEB-Q61 : quelques dizaines de lignes) | à ouvrir après W |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
@@ -79,7 +80,8 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | --- | --- | --- |
 | W0 | Ouverture de la V3 : ce plan, DEB-Q256 à DEB-Q264, prompt de reprise, `Session.Documents` réduit au prompt et à ce plan (DEB-Q260) ; documents seuls | `Appliquer-Lot W0` vert et commité ; `Ouvrir-Session` suivante : 8 pièces |
 | W1 | Code : DEB-A16 (critère 1), profil de publication et exclusion d'`appsettings.Localhost.json` avec son test d'architecture (critère 2) ; tests, mutations | critères 1 et 2 ; `Appliquer-Lot W1` vert, couverture 100 / 100, commité. **Tenu** pour les tests (`bdf9221`, 1351 MESURÉS) ; publication d'essai en échec (407 du proxy vers nuget.org, paquets de ReadyToRun) : W1b |
-| W1b | Profil sans ReadyToRun (DEB-Q265), garde-fou du test d'architecture inversé ; mutations M19 à M23 sur clone jetable | `Appliquer-Lot W1b` vert, commité ; publication par le profil seul : hors ligne, `appsettings.Localhost.json` absent, manifeste et `web.config` présents ; 5 mutations détectées sur 5 |
+| W1b | Profil sans ReadyToRun (DEB-Q265), garde-fou du test d'architecture inversé ; mutations M19 à M23 sur clone jetable | `Appliquer-Lot W1b` vert, commité ; publication par le profil seul : hors ligne, `appsettings.Localhost.json` absent, manifeste et `web.config` présents ; 5 mutations détectées sur 5. **Tenu** (§3.5) |
+| W1c | Documents : mesures de W1 et W1b, DEB-A16 close | `Appliquer-Lot W1c` vert et commité |
 | W2 | IIS local : réglages du poste (commandes prêtes à copier, console administrateur, hors dépôt), section `Livraison` de `harnais.config.psd1`, livraison et retour arrière, parcours au navigateur. **Préalable** (constat de W1) : le harnais v1.9.0 n'offre pas `Livrer-Executable` (commandes affichées par le chargeur le 04/12/2026) : un lot du harnais (chantier OT) la livre d'abord (DEB-Q264) | critères 3 et 4 sur l'IIS local |
 | W2b | Documents : mesures de W2, décisions nées en W2 | commité, publié, sauvegardé |
 | W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
@@ -97,7 +99,14 @@ Comptes MESURÉS par `Appliquer-Lot W1` : Web 342, Architecture 39, total 1351 ;
 (ReadyToRun) : NU1301, 407 du proxy vers nuget.org ; même profil avec `-p:PublishReadyToRun=false` : restauration et
 publication hors ligne, 47 fichiers, `appsettings.Localhost.json` absent, `appsettings.Development.json`,
 `wwwroot/dist/.vite/manifest.json` et `web.config` présents ; avertissement NU1900 (audit des vulnérabilités injoignable)
-sans effet. W1b : `PublishReadyToRun` à `false`, exigé par `PublicationTests`. Mutations prévues : M19 (condition d'origine
+sans effet. W1b : `PublishReadyToRun` à `false`, exigé par `PublicationTests`.
+
+Mesures de W1b (04/12/2026) : `Appliquer-Lot W1b` puis commit `592193f` : 1351 tests, 0 échec ; couverture 3245/3245
+lignes, 1333/1333 branches. Publication par le profil seul, sans surcharge : restauration sans NU1301, 47 fichiers,
+`appsettings.Localhost.json` absent, manifeste et `web.config` présents. Mutations sur clone jetable (script hors dépôt
+`Mutations-W1.ps1`, `SkipViteBuild`) : témoins Web et Architecture à 0 ; M19 à M23 détectées, **5 sur 5**. **Critères 1
+et 2 tenus ; DEB-A16 close.** Leçon : un script de plusieurs lignes donné dans la conversation a perdu ses `$`
+(paires lues comme des formules par l'affichage) ; un script se livre en fichier `.ps1`. Mutations prévues : M19 (condition d'origine
 de `Program`), M20 (ligne `Content Update` retirée), M21 (`PublishReadyToRun` vrai, après W1b), M22 (`Include` accepté par
 `ExclutDuPaquet`), M23 (fichier de `Development` retiré du paquet).
 
@@ -123,7 +132,8 @@ DEB-Q111 (reliquat ; DEB-Q110 devient le chantier 3).
 
 ## 5. Anomalies
 
-Ouvertes à l'ouverture de la V3 : DEB-A16 (corrigée par W1) ; DEB-A7, DEB-A13, DEB-A15 au reliquat, non bloquantes.
+DEB-A16 : corrigée par W1, close par W1c (test d'intégration en `Development`, mutation M19 détectée). DEB-A7, DEB-A13,
+DEB-A15 au reliquat, non bloquantes.
 
 ## 6. Clôture de la V3 (DEB-Q256)
 

@@ -1739,3 +1739,15 @@
   élévation par jonction et `app_offline.htm`) POSÉE.
 - Lot W1b : profil `PublishReadyToRun` à `false`, `PublicationTests` l'exige ; plan-v3 v3.2, prompt de reprise, cette
   entrée. Tests inchangés en nombre (1351).
+
+## 04/12/2026 — Soir (fin, suite) ; mesures de W1b, W1c (documents)
+
+- `Appliquer-Lot W1b` puis commit `592193f` : 1351 tests, 0 échec ; couverture 3245/3245 lignes, 1333/1333 branches.
+  Publication par le profil seul : restauration sans NU1301, 47 fichiers, `appsettings.Localhost.json` absent,
+  manifeste et `web.config` présents : critère 2 tenu.
+- Mutations : le script donné dans la conversation a perdu ses `$` à l'affichage (`LASTEXITCODE` non reconnu), rien
+  n'a été fait hors du clone de `%TEMP%` ; relivré en fichier hors dépôt `Mutations-W1.ps1` (UTF-8 avec BOM, analysé
+  sur le poste par `Parser::ParseFile` avant exécution ; PowerShell indisponible chez l'assistant) : « MUTATIONS
+  CONFORMES : témoins 2 sur 2 à 0, mutations détectées 5 sur 5 ». Critère 1 tenu ; DEB-A16 close.
+- Lot W1c : plan-v3 v3.3, prompt de reprise (session suivante ouverte avec `-AvecHarnais` pour le lot du harnais de
+  `Livrer-Executable`), cette entrée. DEB-Q266 toujours à préciser.
