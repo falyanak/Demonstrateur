@@ -2012,3 +2012,21 @@
   `Mutations-U2.ps1` (M30 à M40). Chez l'assistant : attendus par réplique Python indépendante, règles du code comparées
   à la réplique (108 / 108, 1728 / 1728) ; aucune compilation C# ni exécution de PowerShell (aucun SDK, aucun
   PowerShell) : la compilation et les comptes du poste font foi. Octets : CRLF sans BOM comme les originaux.
+
+## 05/12/2026 — Soir ; session `20261205-220828`, mesures de U2 (lot U2b)
+
+- Session `20261205-220828` (`Ouvrir-Session -AvecHarnais`) : 11 pièces conformes (tailles et SHA-256 de `PIECES.txt` ;
+  278 et 64 entrées d'archive, égales aux totaux de `MASQUAGE.txt`, aucune valeur masquée) ; HEAD `9115dd64653e` (U2),
+  publié et sauvegardé ; harnais `6ad2d6d86f6e` (OT12, v1.11.0) ; « ÉTAT : conforme » ; `Compter-Tests` (Debug) : 1499,
+  0 échec (Domain 561 : estimation de U2 tenue) ; harnais : 1162 tests sous Pester 4.10.1 et 3.4.0.
+- Mesures demandées par l'assistant, sorties jointes en fichiers (`Tee-Object`) : `Mutations-U2.ps1` : « 11 detectee(s)
+  sur 11 » (M30 à M40, témoin 561 sans échec, clone supprimé) ; `Lancer-Couverture` sur HEAD : 3507/3507 lignes,
+  1505/1505 branches, « COUVERTURE CONFORME ». **Critère 1 de U tenu.**
+- Demande du développeur : « n'oublie pas le point technique sur la valeur du proxy qui sera utilisée sur les serveurs ».
+  Point établi d'après le code de G1 (`CompositionReseau.Lire`, `TransportHttp`, `ProxyExplicite`) : forme de l'adresse,
+  origine, questions à l'exploitation, place de la variable, preuve. **DEB-Q294** posée, « recommandation ok » : variable
+  du POOL (révise DEB-Q245 sur la place), texte « MACHINE » corrigé en W3. Le développeur a ensuite proposé l'adresse
+  dans les `appsettings.{environnement}.json` hors `Localhost` ; question posée (dépôt public, adresse gardée par
+  l'historique) : « Garder la variable », DEB-Q245 maintenue sur ce point.
+- Lot U2b (plan-v3 v3.20, §3.10, §4, §8.5, §8.8) : documents seuls. Prompt de reprise : bloc ÉTAT, §2.4 condensé (OT12
+  livré au harnais, HAR-Q47), session suivante avec le harnais (OT12b). Octets : CRLF sans BOM comme les originaux.

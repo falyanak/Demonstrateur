@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.19 du 05/12/2026 (lot U2 : domaine pur de U, DEB-Q289 à DEB-Q293, §8.7) ; 3.18 au lot U1b (mesures de U1, DEB-Q285 à DEB-Q288, §8.5, §8.6) ; 3.17 au lot U0 (ouverture du chantier U, qualification d'incident, DEB-Q279 à DEB-Q284, §8) ; 3.16 au lot X2b (mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.20 du 05/12/2026 (lot U2b : mesures de U2, critère 1 de U tenu, §8.8 ; DEB-Q294, préalables de W3, §3.10) ;
+> 3.19 au lot U2 (domaine pur de U, DEB-Q289 à DEB-Q293, §8.7) ; 3.18 au lot U1b (mesures de U1, DEB-Q285 à DEB-Q288, §8.5, §8.6) ; 3.17 au lot U0 (ouverture du chantier U, qualification d'incident, DEB-Q279 à DEB-Q284, §8) ; 3.16 au lot X2b (mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -20,7 +21,8 @@
 > (05/12/2026) ; DEB-Q277, DEB-Q278 : POSÉES après la livraison de X2c, réponses du développeur (05/12/2026) ; DEB-Q279 à DEB-Q284 :
 > POSÉES à l'ouverture de la session de U0, « recommandations ok » (05/12/2026) ; DEB-Q285 à DEB-Q287 : POSÉES pendant U1,
 > « Recommandation OK » (05/12/2026) ; DEB-Q288 : POSÉE après les sondes de U1, « Recommandation : oui » (05/12/2026) ; DEB-Q289 à DEB-Q293 : POSÉES à l'ouverture de
-> la session de U2, « recommandations ok » (05/12/2026).
+> la session de U2, « recommandations ok » (05/12/2026) ; DEB-Q294 : POSÉE dans la session de U2b, « recommandation ok »
+> (05/12/2026).
 
 ## 1. Principe et fin de la V3
 
@@ -36,9 +38,9 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
-| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (code : domaine pur, DEB-Q289 à DEB-Q293) ; §8 |
+| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (documents) ; §8 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -112,7 +114,7 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W2c | Documents : mesures de W2b (§3.7) ; puis livraison normale (bascule réelle entre deux versions) et parcours au navigateur, dans l'entreprise (tour avec Albert par le proxy) | critères 3 et 4 sur l'IIS local ; commité, publié, sauvegardé. **Tenu** (§3.8 ; critère 4 par DEB-Q271) |
 | W2d | Code : icône vide déclarée par le layout (DEB-A17), test `IconeTests` ; documents : mesures de W2c (§3.8), DEB-Q271, DEB-A17, DEB-HY3 ; puis livraison de W2d (bascule de `38f02ee` vers W2d) | `Appliquer-Lot W2d` vert, couverture 100 / 100, commité, publié, sauvegardé ; mutation M24 détectée (script hors dépôt `Mutations-W2d.ps1`, clone jetable) ; « LIVRAISON RÉUSSIE » ; onglet Réseau (journal conservé, cache désactivé, liste et page Dialogue rechargées) : aucune requête `favicon.ico`, aucun 404 |
 | W2e | Documents : mesures de W2d (§3.9) ; DEB-A17 close ; W clos sur l'IIS local, les critères 1 à 5 étant tenus (W3 attend l'accès au serveur) | commité, publié, sauvegardé |
-| W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
+| W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué ; valeur du proxy : préalables et contrôles du §3.10 (DEB-Q294), adresse en variable du POOL, texte « MACHINE » du message d'arrêt et de ses deux tests corrigé | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
 
 ### 3.5 Réalisé par W1 (code)
 
@@ -214,10 +216,32 @@ sauvegardé). Reste W3 (serveur de développement), ouvert quand l'accès arrive
 chantier de la V3, W3 rejoint le reliquat (§3.4). Prochain chantier : grille des demandes (§2), lettre et critère fixés à
 son ouverture, dans une nouvelle session.
 
+### 3.10 Préalables de W3 : valeur du proxy des serveurs (DEB-Q294)
+
+Rappel du code (G1) : en mode `Explicite`, `CompositionReseau.Lire` ne contrôle que la FORME de l'adresse (http(s)
+absolue, sans chemin ni compte) ; aucun proxy n'est joint au démarrage ; une seule adresse sert pour toute destination
+hors contournements, aucun script PAC n'est évalué ; `Identifiants` = `Pool` remet les `DefaultCredentials` de
+l'identité du pool (sous `ApplicationPoolIdentity` : le compte machine du serveur). L'adresse n'est jamais écrite dans un
+document, un journal ni la conversation (DEB-Q245) : on n'en décrit que la forme.
+
+| Point | Règle | Raison |
+| --- | --- | --- |
+| Forme | adresse du proxy lui-même : `http://`, nom DNS complet, `:port` | URL d'un script PAC ou WPAD : chemin, donc arrêt au démarrage (`reseau.adresseInvalide`) ; adresse IP : SPN Kerberos impossible, au mieux NTLM du compte machine, souvent refusé (407) ; alias DNS seulement si l'exploitation confirme le SPN ; `https://` seulement pour un proxy qui écoute en TLS (le tunnel `CONNECT` porte déjà le TLS jusqu'à Albert) |
+| Origine | donnée par l'exploitation pour la zone réseau du serveur | jamais recopiée du poste : la valeur de l'IIS local vient de `GetSystemWebProxy` (PAC des postes, compte du développeur) ; hors VPN, le PAC répond DIRECT et `GetProxy` rend la destination elle-même, qu'une adresse sans chemin ferait prendre pour le proxy |
+| Questions à l'exploitation | identité acceptée (compte machine du serveur, ou compte de service, DEB-Q262) ; `albert.api.etalab.gouv.fr:443` autorisé ; inspection TLS (si oui : racine de l'entreprise dans `Cert:\LocalMachine\Root` du serveur) ; contournements internes éventuels | sans ces réponses, un échec du critère 4 ne se distingue pas |
+| Place | variable du POOL (`environmentVariables` d'`applicationHost.config`), comme sur l'IIS local (DEB-Q261) ; MACHINE seulement si l'exploitation l'impose | limitée au site, prise au recyclage du pool ; une variable MACHINE n'est vue de `w3wp` qu'après redémarrage de WAS ou du serveur |
+| Preuve | un tour avec Albert (critère 4 de W3) | `api/sante` ne passe pas par le proxy : « LIVRAISON RÉUSSIE » ne prouve pas l'adresse ; lecture : 407 → identité refusée ; 503 en 10 s au plus (délai de connexion du transport) → adresse injoignable ; erreur de certificat → inspection TLS |
+
+Code changé au lot W3 seulement : message `reseau.adresseAbsente` et commentaires de `CompositionReseau` qui disent
+« variable d'environnement MACHINE », figés par `CompositionReseauTests` et `ConfigurationEnvironnementsTests`. Choix du
+développeur dans la même session : l'adresse reste hors des `appsettings.{environnement}.json` versionnés (dépôt public ;
+une adresse publiée resterait dans l'historique) ; DEB-Q245 maintenue sur ce point.
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q294 | (05/12/2026, POSÉE dans la session de U2b ; recommandation : oui ; « recommandation ok ») Valeur du proxy des serveurs (W3) : forme, origine, questions à l'exploitation et preuve fixées au §3.10 ; adresse posée en variable du POOL, comme sur l'IIS local (DEB-Q261), MACHINE seulement si l'exploitation l'impose ; texte « MACHINE » du message d'arrêt et des deux tests qui le figent corrigé au lot W3, aucun code avant. Révise DEB-Q245 sur ce seul point (place de la variable). Écarté par le développeur dans la même session : adresse dans les `appsettings.{environnement}.json` (dépôt public, DEB-Q245 maintenue) |
 | DEB-Q293 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Périmètre de U2 : le Domaine porte aussi le choix pur de la prochaine question (fait ou rubrique) et sa rédaction (libellé, puis candidate de l'IA si elle passe `Dialogue.QuestionValide`, sinon question type de la checklist) : `Incidents.Relancer`. Schémas, consignes, codec, API et branchement dans le cas d'usage : U3 |
 | DEB-Q292 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Catégorie changée par l'agent (`Brouillon`, T) : nature et faits GARDÉS. Raison : les quatre faits sont communs à toutes les catégories (DEB-Q286) et seul le classifieur rend la nature ; tranche le point laissé au lot du domaine par le §8.2 |
 | DEB-Q291 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Fait relevé de nouveau : la valeur relevée plus tard REMPLACE la précédente (l'agent peut se corriger) ; un fait « inconnu » au relevé garde sa valeur. Raison : relevé de tous les messages (DEB-Q285) ; relevés identiques aux trois passes de U1 (§8.6) |
@@ -538,7 +562,8 @@ Urgence haute : `securite` = `oui`, ou `bloque` = `oui` et `contournement` = `no
 | U0 | Documents : ouverture, DEB-Q279 à DEB-Q284, ce §8 ; prompt de reprise, historique | `Appliquer-Lot U0` vert, commité, publié, sauvegardé |
 | U1 | Hors dépôt : jeu d'essai étiqueté avec le développeur, sondes adaptées, consignes candidates ; mesure de référence, puis mesure des consignes candidates | sorties des sondes relevées ; consignes retenues ; mesures consignées par un lot de documents (U1b). **Tenu** (§8.6) |
 | U1b | Documents : mesures de U1 (§8.6), DEB-Q285 à DEB-Q288 ; prompt de reprise, historique | `Appliquer-Lot U1b` vert, commité, publié, sauvegardé |
-| U2 | Domaine : nature, checklist, faits, priorité (purs) ; checklist en données ; tests, mutations | critère 1 ; `Appliquer-Lot U2` vert, couverture 100 / 100, commité |
+| U2 | Domaine : nature, checklist, faits, priorité (purs) ; checklist en données ; tests, mutations | critère 1 ; `Appliquer-Lot U2` vert, couverture 100 / 100, commité. **Tenu** (§8.8) |
+| U2b | Documents : mesures de U2 (§8.8), DEB-Q294 (§3.10) ; prompt de reprise, historique | `Appliquer-Lot U2b` vert, commité ; publié par `Publier-Branche -Confirmer` seul (preuve d'OT12, sans DEB-D9) ; sauvegardé |
 | U3 | Application, Infrastructure, Web : schémas `triage_demande` et du dialogue, consignes retenues, JSON de la fiche, API ; contrats partagés ; tests, mutations | `Appliquer-Lot U3` vert, couverture 100 / 100, `npm test` vert, commité |
 | U4 | Front : badge « Priorité » sur la page Dialogue ; tests Vitest, mutations ; livraison | critère 4 ; « LIVRAISON RÉUSSIE » |
 | U5 | Sondes finales sur le HEAD livré ; documents : mesures, clôture de U | critères 2, 3 et 5 : U clos |
@@ -606,3 +631,19 @@ périmètre qualifié, **M37** nature lue à l'envers, **M38** valeur de checkli
 être noté demandé, **M40** `faits` de l'IA ignorés. Attendu : 11 sur 11.
 Comptes ESTIMÉS (cas de théorie comptés un à un) : Domain 437 + 124 = **561**, total **1499** ; à mesurer par
 `Appliquer-Lot U2`.
+
+### 8.8 Mesures de U2 (05/12/2026)
+
+Session `20261205-220828` (`Ouvrir-Session -AvecHarnais`) : 11 pièces conformes (tailles et SHA-256 de `PIECES.txt` ;
+278 et 64 entrées d'archive, égales aux totaux de `MASQUAGE.txt`, aucune valeur masquée) ; HEAD `9115dd64653e` (U2),
+harnais `6ad2d6d86f6e` (OT12, v1.11.0) ; « ÉTAT : conforme », 0 commit à publier, sauvegarde du jour sur HEAD.
+
+| Mesure | Résultat |
+| --- | --- |
+| `Compter-Tests` (Debug) | Domain **561**, Application 201, Infrastructure 354, Web 344, Architecture 39 : **1499 MESURÉS**, 0 échec ; estimation de U2 tenue au test près |
+| `Lancer-Couverture` (HEAD, sans relève de la base) | lignes 3507/3507, branches 1505/1505 (3284 et 1367 avant U2), « COUVERTURE CONFORME » |
+| `Mutations-U2.ps1` (clone jetable de HEAD) | témoin : Domain 561, 0 échec ; échecs par mutation : M30 3, M31 5, M32 2, M33 16, M34 8, M35 2, M36 1, M37 3, M38 2, M39 2, M40 1 ; « MUTATIONS : 11 detectee(s) sur 11 », clone supprimé |
+| Harnais | 1162 tests sous Pester 4.10.1 et 3.4.0, sans échec (estimation d'OT12 tenue) |
+
+**Critère 1 tenu.** Prochain lot : U3 (Application, Infrastructure, Web : schémas, consignes retenues, codec, API,
+branchement ; §8.5).
