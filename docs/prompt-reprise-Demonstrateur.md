@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 05/12/2026 par le lot X2d (état de la grille gardé pour l'onglet, « Réinitialiser », DEB-Q277 ; mesures de X2c). Règles génériques : harnais central,
+> Mis à jour le 05/12/2026 par le lot X2b (mesures de X2d ; chantier X clos). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,25 +8,22 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026) ; pour W2, la spécification
 > du harnais central ci-dessus (DEB-Q264). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 05/12/2026 (V1 et V2 closes ; V3 : W clos sur l'IIS local, chantier X ouvert) — À LIRE D'ABORD
+## ▶ ÉTAT AU 05/12/2026 (V1 et V2 closes ; V3 : W clos sur l'IIS local, X clos) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (X2d) : la session qui le reçoit trouve X2d à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (X2b) : la session qui le reçoit trouve X2b à HEAD.
 
 **Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418`) ; **V2 close** (04/12/2026, `0013f458b8ff`, plan-v2 v2.40
 figé). **V3 ouverte** (`specifications/plan-v3.md`) : liste fermée de trois chantiers (DEB-Q256, DEB-Q257). **W clos sur
 l'IIS local** (W2e, `e652fe5`, sauvegardé ; W3 attend l'accès au serveur de développement). **X — grille des demandes**
 ouvert le 05/12/2026 par X0 (`9836f0c`, plan-v3 §7) : tri et filtre PURS sur le tableau actuel, aucune dépendance
 (DEB-Q273) ; colonne Catégorie par un schéma SQLite 3 (DEB-Q274) ; tri et filtres (DEB-Q275) ; qualification d'incident
-ensuite (DEB-Q110). **X1b** (`485639f`) : critère 1 tenu. **X2** (`98285ba`, plan-v3 §7.5) : livré sur l'IIS local
-(base copiée avant : `C:\Dev\Demonstrateur-data-iis\avant-X2\fiches.db`, schéma 2) ; tri, filtres, colonne Catégorie
-vérifiés au navigateur ; écarts DEB-A18, DEB-A19. **X2c** (`6cafb53`) : DEB-A19 corrigée ; le retour par le lien de
-l'en-tête remettait la grille à zéro. **X2d** (plan-v3 §7.7, DEB-Q277) : état gardé pour l'onglet (`sessionStorage`),
-bouton « Réinitialiser » ; Vitest attendu 687 ; banc Chromium chez l'assistant 12 sur 12. Petit écran : DEB-Q278.
-**Prochaine action**, sorties envoyées ensuite pour X2b : (1) X2d par la ligne enchaînée AVEC couverture (§0) ;
-(2) `npm test` (687) ; (3) `Publier-Branche -Confirmer`, `Sauvegarder-Depots` ; (4) `Livrer-Executable` (aperçu, puis
-`-Confirmer`) ; (5) Edge, liste : trier, filtrer ; ouvrir une fiche puis revenir par le lien « Expression de besoin »
-→ même tri, mêmes filtres, même compteur ; idem par le bouton Précédent et par F5 ; « Réinitialiser » → grille et
-champs à zéro ; onglet neuf → à zéro ; un `GET api/fiches` par affichage, aucun 404, console sans erreur.
+ensuite (DEB-Q110). **X clos le 05/12/2026** (X2b, plan-v3 §7.8) : X1b (`485639f`) serveur et schéma 3 ; X2, X2c, X2d
+(`937e079`) front : tri, filtres, colonne Catégorie, état gardé pour l'onglet et « Réinitialiser » (DEB-Q277), défilement
+horizontal en petit écran (DEB-Q278) ; `937e079` servie sur l'IIS local.
+**Prochaine action** : X2b par la ligne enchaînée (documents seuls : sans couverture), `Publier-Branche -Confirmer`,
+`Sauvegarder-Depots` ; puis, dans une NOUVELLE session, ouvrir le chantier 3 (qualification d'incident, DEB-Q110 ;
+lettre, critère de fin et sondes fixés à l'ouverture, plan-v3 §2) ; W3 dès que le serveur de développement est
+accessible.
 Le poste (`dotnet run`) migre sa base au premier démarrage.
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`) ; sans
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais (DEB-Q264) :
@@ -36,7 +33,7 @@ Le poste (`dotnet run`) migre sa base au premier démarrage.
     # 8 pièces et donner ce compte.
 
 **Décisions récentes** : DEB-Q272 à DEB-Q278 (chantier X, plan-v3 §4, §7) ; DEB-Q256 à DEB-Q271 (W) ; harnais : HAR-Q46
-(§2.4). **Anomalies ouvertes** : DEB-A18 (X2d, à mesurer), DEB-A19 (corrigée par X2c, mesurée) ; reliquat : DEB-A7, DEB-A13, DEB-A15. Hygiène : DEB-HY3 (§6).
+(§2.4). **Anomalies ouvertes** : reliquat : DEB-A7, DEB-A13, DEB-A15. Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q128 (appliquée, à confirmer) ; DEB-Q109, DEB-Q111 (reliquat).
 
 ## §0. Protocole (propre au projet)
@@ -53,7 +50,7 @@ Le poste (`dotnet run`) migre sa base au premier démarrage.
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`) ; hors de l'entreprise, en attendant OT12 (HAR-Q46) : `git -c "http.https://github.com.proxy=" push origin main` (proxy neutralisé pour cet appel seul) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q278, DEB-A1 à DEB-A19 (ouvertes : A7, A13, A15, A18, A19), DEB-HY1 à DEB-HY3 ; mutations M1 à M29, MF1 à MF99 ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e ; W3 prévu), X (X0, X1, X1b, X2, X2c, X2d ; X2b prévu) ; écartées : N, C, D, M, V, Q, J, O ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q278, DEB-A1 à DEB-A19 (ouvertes : A7, A13, A15, A18, A19), DEB-HY1 à DEB-HY3 ; mutations M1 à M29, MF1 à MF99 ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e ; W3 prévu), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos) ; écartées : N, C, D, M, V, Q, J, O ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -88,12 +85,12 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V1 : P, B, I, F, HY, L, A, S, R | P0a à R1b | **V1 close** (C5, R1b `5d21418`) ; plan v1 §7, historique |
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
 | W — mise en service sur IIS (V3) | W0 à W2e | ouvert le 04/12/2026 (DEB-Q257) ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code) ; W1b (`592193f`) ; W1c (documents) : critères 1 et 2 tenus ; W1d (`cb5113a`, documents) : DEB-Q266 ; W2 (`53e1ac7`, configuration, DEB-Q267 à DEB-Q269) : tenu, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : tenu, retour arrière éprouvé ; W2c (`38f02ee`, documents) : tenu, critères 3 et 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : tenu ; W2e (`e652fe5`, documents) : **W clos sur l'IIS local** (05/12/2026) ; W3 en attente ; plan-v3 §3 |
-| X — grille des demandes (V3) | X0 à X2d | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (`485639f`) : critère 1 tenu ; X2 (`98285ba`) livré : DEB-A18, DEB-A19 ; X2c (`6cafb53`) ; X2d (DEB-Q277, état de l'onglet) ; X2b mesures prévu ; plan-v3 §7 |
+| X — grille des demandes (V3) | X0 à X2d, X2b | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (`485639f`) : critère 1 tenu ; X2 (`98285ba`) livré : DEB-A18, DEB-A19 ; X2c (`6cafb53`) ; X2d (`937e079`, DEB-Q277) ; X2b : **X clos** (05/12/2026) ; plan-v3 §7 |
 | Qualification d'incident (V3) | — | après la grille ; lettre fixée à l'ouverture |
 
 Dernière mesure (session de X2, HEAD `485639f` = X1b) : Domain 437, Application 201, Infrastructure 354, Web 344,
 Architecture 39, **total 1375**, 0 échec ; « COUVERTURE CONFORME » (100 / 100) ; Vitest **595** (18 fichiers). X2 :
-C# inchangé ; X2 (`98285ba`) : 1375, couverture 3284/3284, 1367/1367 ; Vitest **668** ; X2c (`6cafb53`) : 1375, Vitest 686 ; X2d : Vitest 687 chez l'assistant.
+C# inchangé ; X2 (`98285ba`) : 1375, couverture 3284/3284, 1367/1367 ; Vitest **668** ; X2c (`6cafb53`) : Vitest 686 ; X2d (`937e079`) : 1375, couverture 3284/3284 et 1367/1367, Vitest **687**.
 
 ## §2. Points ouverts
 
@@ -127,7 +124,9 @@ C# inchangé ; X2 (`98285ba`) : 1375, couverture 3284/3284, 1367/1367 ; Vitest *
    un libellé parlant ; (g) variables d'un site IIS posées au niveau du pool quand le poste porte aussi un profil de
    développement (DEB-Q261) ; (h) `powershell.exe -Command "…"` entre guillemets doubles : la console appelante
    remplace `$_` avant l'appel (guillemets simples) ; (i) un identifiant cité par un script hors dépôt est inscrit
-   dans un document versionné du même lot (DEB-Q270, citée par les scripts de W2 avant son inscription).
+   dans un document versionné du même lot (DEB-Q270, citée par les scripts de W2 avant son inscription) ; (j) un
+   comportement de navigation du front (retour arrière, liens, actualisation) se vérifie au banc Chromium avant
+   livraison (X2, X2c : deux tours au navigateur ; X2d vérifié au banc, juste au premier essai).
 
 ## §3. Décisions ACTÉES — ne pas rouvrir
 
@@ -218,9 +217,9 @@ Acquis : V1 et V2 closes ; V3 ouverte par W0 ; critères 1 et 2 de W tenus (W1, 
 tranchée (W1d) ; harnais OT3 mesuré (1136 tests) ; W2 tenu (IIS local préparé, première livraison servie) ; W2b tenu
 (retour arrière éprouvé) ; W2c tenu (bascule réelle, parcours, DEB-Q271) ; W2d tenu (DEB-A17, M24 détectée) ; **W clos
 sur l'IIS local** (W2e, `e652fe5`) ; **chantier X ouvert** (X0 `9836f0c` : DEB-Q272 à DEB-Q275, critère au plan-v3
-§7.2) ; X1b tenu (critère 1 : 1375 tests, couverture conforme, M25 à M29) ; X2 et X2c livrés sur l'IIS local ; X2d bâti (DEB-Q277).
-Plan ordonné : X2d appliqué, publié, sauvegardé, livré, vérifié au navigateur (bloc ÉTAT) ; X2b (mesures, X clos) ; W3 dès que le serveur de développement est accessible ; puis qualification
-d'incident.
+§7.2) ; **X clos** (X2b, plan-v3 §7.8 : critères 1 à 5, DEB-A18 et DEB-A19 closes, `937e079` servie).
+Plan ordonné : X2b commité, publié, sauvegardé ; W3 dès que le serveur de développement est accessible ; puis qualification
+d'incident (chantier 3, nouvelle session).
 Pièces : celles d'`Ouvrir-Session` (8), avec leur compte. Leçons : `dotnet` choisit son SDK d'après le `global.json` du
 dossier COURANT (un script hors dépôt se place à la racine du dépôt ou du clone) ; le `TargetPath` d'un projet de tests
 est une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot` compile en Release : un diagnostic relance la `.dll` Release. Leçon : un script de plusieurs lignes se livre en

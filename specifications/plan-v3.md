@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.15 du 05/12/2026 (lot X2d : mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.16 du 05/12/2026 (lot X2b : mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -34,7 +34,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur ; §3 |
-| 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (DEB-Q277 : état de l'onglet, « Réinitialiser ») ; X2b prévu ; §7 |
+| 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
 ## 3. Chantier W — mise en service sur IIS
@@ -248,7 +248,8 @@ DEB-Q111 (reliquat ; DEB-Q110 devient le chantier 3). DEB-Q200 révisée par DEB
 DEB-A18 (05/12/2026, relevée au parcours de X2) : au retour arrière depuis une fiche, la liste revient sans son tri ni ses
 filtres, contrairement à DEB-Q275 : Edge recharge la page, et l'état ne vivait qu'en mémoire. Correction : DEB-Q276, lot
 X2c, mutations MF91 à MF95 ; « maintenant ». DEB-A19 (même parcours) : en largeur étroite, la liste Statut affiche « Tou ».
-Correction : largeur minimale des listes de filtres (`.grille-filtre-liste`, 7,5 rem), lot X2c ; « maintenant ». Mesure de
+Correction : largeur minimale des listes de filtres (`.grille-filtre-liste`, 7,5 rem), lot X2c ; « maintenant ». **DEB-A18
+et DEB-A19 closes par X2b** (mesures de X2d, §7.8). Mesure de
 X2c : « Tous » entier ; le retour arrière n'a pas pu être distingué du retour par le lien de l'en-tête, qui remettait la
 grille à zéro (DEB-Q277, lot X2d).
 
@@ -301,7 +302,7 @@ Placé après le §6 pour garder valides les renvois existants (§4 décisions, 
 | X2 | Front : `grille.ts` pur, badge de la catégorie commun dans `core`, `PageListe.ts` ; tests Vitest, mutations ; livraison sur l'IIS local | critères 2 et 3 ; `Appliquer-Lot X2` vert, commité ; « LIVRAISON RÉUSSIE » |
 | X2c | Code : état de la grille dans l'entrée d'historique (DEB-Q276, DEB-A18), largeur des listes de filtres (DEB-A19) ; tests, mutations ; livraison | `Appliquer-Lot X2c` vert, couverture 100 / 100, `npm test` vert, commité, publié, sauvegardé ; « LIVRAISON RÉUSSIE » ; au navigateur : tri et filtres gardés au retour arrière, « Tous » entier |
 | X2d | Code : état de la grille dans le stockage de session de l'onglet, bouton « Réinitialiser » (DEB-Q277) ; tests, mutations, banc Chromium chez l'assistant ; livraison | `Appliquer-Lot X2d` vert, couverture 100 / 100, `npm test` vert, commité, publié, sauvegardé ; « LIVRAISON RÉUSSIE » ; au navigateur : état gardé au retour arrière, au retour par le lien de l'en-tête et à F5 ; « Réinitialiser » remet à zéro |
-| X2b | Documents : mesures de X2d (§7.7), critère 4 | critères 4 et 5 : X clos |
+| X2b | Documents : mesures de X2d (§7.7), critère 4 | critères 4 et 5 : X clos. **Tenu** (§7.8) |
 
 ### 7.4 Réalisé par X1 (code)
 
@@ -417,3 +418,30 @@ l'en-tête depuis une fiche et F5 qui gardent tri, filtres, compteur et `aria-so
 affichage ; « Réinitialiser » : grille et champs à zéro, aucune requête, focus gardé ; onglet neuf à zéro ; liste
 Statut à 120 px en fenêtre de 420 px ; console sans erreur. Témoin : le même banc sur le build de X2c échoue au retour
 par le lien de l'en-tête (le constat du développeur est reproduit). NON vérifié : Edge sous IIS (sur le poste).
+
+Mesures de X2d (05/12/2026) : `Appliquer-Lot X2d` puis commit `937e079` : 6 fichiers ; 1375 tests ; couverture
+3284/3284, 1367/1367, « COUVERTURE CONFORME » ; `npm test` **687** sur 687, 19 fichiers ; publié (`6cafb53..937e079`) ;
+sauvegardé (`937e079426bd`, 29 510 Kio). `Livrer-Executable -Confirmer` : 1375 tests en Release, `releases\0.1.0-937e079`,
+bascule depuis `6cafb53`, rétention : `ebce618` supprimée (gardées : `98285ba`, `6cafb53`, `937e079`, toutes au schéma 3) ;
+« LIVRAISON RÉUSSIE ». Edge (développeur) : « tout est ok » : tri et filtres gardés au retour par le lien de l'en-tête,
+au bouton Précédent, à F5 ; « Réinitialiser » remet tout à zéro ; Ctrl+F5 garde aussi tri et filtres, conduite voulue
+par DEB-Q277 (Ctrl+F5 ne contourne que le cache HTTP, l'onglet et son stockage de session restent).
+
+### 7.8 Clôture de X
+
+**X clos le 05/12/2026**, critères du §7.2 tenus :
+
+| # | Critère | Preuve |
+| --- | --- | --- |
+| 1 | Serveur : résumé avec `classement`, schéma 3, migration | X1b (`485639f`) : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5 (§7.4) ; base de l'IIS local migrée, catégories des fiches antérieures remplies (§7.5) |
+| 2 | Front pur `grille.ts` | tables de vérité Vitest, attendus par réplique Python ; MF81 à MF99 détectées (§7.5 à §7.7) |
+| 3 | Aucune dépendance | `package.json` et `package-lock.json` inchangés à chaque lot X2 |
+| 4 | Au navigateur, sur l'IIS local | tri, filtres, compteur, message, colonne Catégorie (X2) ; état gardé (X2d, DEB-Q277) ; un `GET api/fiches` par affichage, aucun 404, console sans erreur ; petit écran : DEB-Q278 |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert, publié, sauvegardé | X2d (`937e079`) ; X2b (documents) commité, publié, sauvegardé |
+
+DEB-A18 et DEB-A19 closes. La copie `C:\Dev\Demonstrateur-data-iis\avant-X2\fiches.db` (schéma 2) ne sert plus au retour
+arrière : aucune version gardée dans `releases` n'est antérieure au schéma 3 ; elle peut être gardée comme archive.
+Leçon : un comportement de navigation (retour arrière, liens, actualisation) se vérifie au banc Chromium AVANT
+livraison (X2 et X2c livrés sans ce banc, deux tours au navigateur). Reste à la V3 : W3 (serveur de développement,
+quand l'accès arrive) et le chantier 3, qualification d'incident (§2), lettre et critère fixés à son ouverture, dans
+une nouvelle session.

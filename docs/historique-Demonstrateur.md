@@ -1948,3 +1948,13 @@
 - Lot X2d (plan-v3 v3.15, §7.7). Vérifié chez l'assistant : Vitest 687, `tsc -b`, `vite build`, MF96 à MF99 (4 sur 4) ;
   banc Chromium (Playwright, pages et API imitées) 12 constats sur 12 ; témoin : le banc sur X2c reproduit l'échec du
   lien de l'en-tête. NON vérifié : Edge sous IIS. Octets : CRLF sans BOM comme les originaux.
+
+## 05/12/2026 — Soir ; X2d mesuré et livré, lot X2b : X clos
+
+- `Appliquer-Lot X2d` puis commit `937e079` : 1375 tests, couverture 3284/3284 et 1367/1367 ; `npm test` 687 ; publié ;
+  sauvegardé (`937e079426bd`) ; `Livrer-Executable -Confirmer` : « LIVRAISON RÉUSSIE » (`937e079` servie, `ebce618`
+  supprimée par la rétention).
+- Edge : « tout est ok » ; « Réinitialiser » fonctionne (question du développeur sur son rôle, levée par formulaire) ;
+  Ctrl+F5 garde tri et filtres, conduite voulue par DEB-Q277.
+- Lot X2b (plan-v3 v3.16, §7.8) : documents seuls ; **X clos**, critères 1 à 5 ; DEB-A18 et DEB-A19 closes. Leçon (j)
+  au prompt §2.4 : banc Chromium avant toute livraison qui touche la navigation.
