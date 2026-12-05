@@ -1782,3 +1782,20 @@
   accolades et crochets par un contrôle Python (témoins : les fichiers du module du harnais ; 3 mutations détectées sur 3),
   octets, BOM et fins de ligne. NON vérifié : analyse par `Parser::ParseFile` (PowerShell indisponible chez l'assistant :
   à faire sur le poste avant tout lancement), Microsoft.Web.Administration, `netsh`, `icacls`, IIS réel.
+
+## 04/12/2026 — Nuit (suite) ; mesures de W2, W2b (documents)
+
+- Session ouverte par `Ouvrir-Session -AvecHarnais` (`20261204-232846`) : HEAD `53e1ac7e3241` (W2), harnais
+  `db6895bf3584` (OT3b, v1.10.0) ; 11 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 265 et 64 entrées
+  d'archive, égales aux totaux de `MASQUAGE.txt`, aucune valeur masquée) ; « ÉTAT : conforme », 0 commit à publier,
+  sauvegarde du jour sur HEAD ; 1351 tests et 1136 tests du harnais (Pester 4.10.1 et 3.4.0) sans échec.
+- Scripts de préparation analysés sur le poste (`Controler-Scripts-W2.ps1`, hors dépôt, `Parser::ParseFile`) : 0
+  erreur. Préparation déjà faite avant la session, relevée puis rejouée : « PRÉPARATION CONFORME : rien à faire »,
+  « DROITS CONFORMES ». Première livraison déjà faite (22:21:58 UTC) : entrée `servie`, `0.1.0+53e1ac7…`, jonction
+  créée ; `api/sante` en HTTPS sous Windows PowerShell 5.1 rend cette version : **W2 tenu** (plan-v3 §3.6).
+- Écart relevé : les scripts de W2 citent DEB-Q270 (approbation du certificat par le compte du développeur), absente
+  des documents de W2 (règles §10 : un numéro n'existe que dans un document versionné). Tranchée par le développeur
+  (« compte du développeur ») et inscrite par W2b, formulation reconstituée ; révise DEB-Q268 sur ce point.
+- Erreur de l'assistant : contrôle TLS donné en `powershell.exe -Command "…"` ; la console appelante a remplacé `$_`
+  (« .Exception.Message » non reconnu). Relivré entre guillemets simples, conforme. Leçon (h) du prompt, §2.4.
+- Lot W2b : plan-v3 v3.6 (§3.6, DEB-Q270), prompt de reprise, cette entrée. Documents seuls ; tests inchangés (1351).
