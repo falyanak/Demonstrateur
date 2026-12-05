@@ -64,6 +64,16 @@ public sealed record FicheBesoin(
     /// </summary>
     public Classement? Classement { get; init; }
 
+    /// <summary>
+    /// Qualification d'un incident (chantier U, DEB-Q280 à DEB-Q282) : faits relevés et faits demandés ; <c>null</c> pour
+    /// une demande. Posée au classement (<see cref="Incidents.QualificationInitiale"/>), gardée quand l'agent change la
+    /// catégorie (DEB-Q292). Propriété <c>init</c> hors du constructeur, comme <see cref="Classement"/>.
+    /// </summary>
+    public Qualification? Qualification { get; init; }
+
+    /// <summary>Nature de la fiche (DEB-Q280) : incident si elle porte une qualification ; un état incohérent est impossible.</summary>
+    public Nature Nature => Qualification is null ? Nature.Demande : Nature.Incident;
+
     public Champ ChampDe(Rubrique rubrique) => Champs[(int)rubrique];
 
     /// <summary>Seule une fiche au statut Brouillon se modifie (DEB-Q16).</summary>

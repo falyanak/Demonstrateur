@@ -1,0 +1,29 @@
+{
+  "description": "Checklist des faits d'un incident (chantier U, DEB-Q282, DEB-Q286) : les quatre faits communs de la priorité, dans l'ordre où l'application les demande (DEB-Q285). Codes et valeurs : ceux de consignes-U-releve.txt (DEB-Q288) ; libellé placé devant la question ; question type posée quand l'IA n'en rédige pas de valide. Lue et contrôlée par ChecklistIncident.Lire (lot U2), embarquée au lot U3.",
+  "faits": [
+    {
+      "code": "impact",
+      "libelle": "Personnes touchées",
+      "question": "Qui est touché par l'incident : vous seul, votre service, ou plusieurs services ?",
+      "valeurs": ["personne", "service", "tous"]
+    },
+    {
+      "code": "bloque",
+      "libelle": "Travail bloqué",
+      "question": "L'incident vous empêche-t-il, vous ou vos collègues, de faire votre travail ?",
+      "valeurs": ["oui", "non"]
+    },
+    {
+      "code": "contournement",
+      "libelle": "Solution de remplacement",
+      "question": "Avez-vous un autre moyen de faire ce travail en attendant la réparation ?",
+      "valeurs": ["oui", "non"]
+    },
+    {
+      "code": "securite",
+      "libelle": "Sécurité",
+      "question": "Soupçonnez-vous une attaque, un piratage, une fraude ou un virus ?",
+      "valeurs": ["oui", "non"]
+    }
+  ]
+}

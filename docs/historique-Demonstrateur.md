@@ -1993,3 +1993,22 @@
   contournement est cité (U-I07, U-I15), à surveiller en U5.
 - Lot U1b (plan-v3 v3.18, §8.6) : documents seuls. Prompt de reprise condensé (dernière mesure détaillée de X renvoyée au
   plan-v3 §7). Octets : CRLF sans BOM comme les originaux.
+
+## 05/12/2026 — Soir ; session `20261205-195726`, lot U2 (domaine pur de U)
+
+- Session `20261205-195726` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 269 entrées d'archive, égales aux
+  totaux de `MASQUAGE.txt`, aucune valeur masquée) ; HEAD `2d1393724fdc` (U1b), publié et sauvegardé ; « ÉTAT :
+  conforme » ; `Compter-Tests` (Debug) : 1375, 0 échec.
+- Passation du développeur : **DEB-D9** prise et tranchée (« Recommandation : oui ») : chaque `Publier-Branche -Confirmer`
+  est suivi de la ligne de push de dépannage et du contrôle `git log --oneline origin/main..HEAD`, tant qu'OT12 n'est pas
+  livré ; inscrite au §3 du prompt par U2. Aucun autre numéro pris depuis U1b.
+- **DEB-Q289 à DEB-Q293** posées à l'ouverture, « recommandations ok » : fait demandé une fois ; faits avant les
+  rubriques ; valeur relevée plus tard gagnante ; nature et faits gardés au changement de catégorie ; prochaine question
+  choisie et rédigée par le Domaine. Pièces hors dépôt jointes à la demande de l'assistant : `consignes-U-classement.txt`,
+  `consignes-U-releve.txt`, `Sonder-Releve.ps1` (forme du relevé lue par le Domaine).
+- Lot U2 (plan-v3 v3.19, §4, §8.7) : `Qualification.cs`, `ChecklistIncident.cs`, `Incidents.cs` (nouveaux) ;
+  `FicheBesoin`, `Triage`, `ReponseIA` (propriétés `init`) ; `specifications/triage/checklist-U.json` ; tests Domain
+  (`PrioriteTests`, `IncidentsTests`, `QualificationTests`, `ChecklistIncidentTests`, `EssaisIncident`). Hors dépôt :
+  `Mutations-U2.ps1` (M30 à M40). Chez l'assistant : attendus par réplique Python indépendante, règles du code comparées
+  à la réplique (108 / 108, 1728 / 1728) ; aucune compilation C# ni exécution de PowerShell (aucun SDK, aucun
+  PowerShell) : la compilation et les comptes du poste font foi. Octets : CRLF sans BOM comme les originaux.

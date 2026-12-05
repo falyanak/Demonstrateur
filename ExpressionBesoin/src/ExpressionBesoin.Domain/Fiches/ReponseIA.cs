@@ -41,6 +41,13 @@ public sealed record ReponseIA(
     ListeImmuable<QuestionCandidate> Questions)
 {
     /// <summary>
+    /// Faits d'incident relevés par l'IA (chantier U, DEB-Q282), lus de l'objet <c>faits</c> comme un relevé
+    /// (<see cref="ReleveFaits"/>) ; jamais un motif de refus : absent, nul ou non objet → <see cref="Faits.Aucun"/>.
+    /// Propriété <c>init</c> hors du constructeur : les constructions existantes restent inchangées.
+    /// </summary>
+    public Faits Faits { get; init; }
+
+    /// <summary>
     /// Lecture du texte rendu par l'IA. Une seule clôture <c>```json</c> (ou <c>```</c>) autour du JSON est tolérée.
     /// JSON invalide ou forme inattendue (racine non objet, <c>message</c> absent ou vide, <c>horsPerimetre</c> non
     /// booléen, <c>propositions</c> non tableau) → refus, la fiche reste inchangée. Une proposition fautive (rubrique
@@ -149,7 +156,10 @@ public sealed record ReponseIA(
             }
         }
 
-        return Resultat.Succes(new ReponseIA(message, retenues, ecartees, horsPerimetre, LireQuestions(racine)));
+        return Resultat.Succes(new ReponseIA(message, retenues, ecartees, horsPerimetre, LireQuestions(racine))
+        {
+            Faits = ReleveFaits.Dans(racine, "faits"),
+        });
     }
 
     private static ListeImmuable<QuestionCandidate> LireQuestions(JsonElement racine)

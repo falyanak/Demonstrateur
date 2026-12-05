@@ -64,7 +64,14 @@ public static class Categories
 public sealed record Classement(Categorie Categorie, bool Nette);
 
 /// <summary>Réponse du classifieur relue (DEB-Q195) : issue de périmètre, catégorie (<c>null</c> : « aucune », absente ou inconnue).</summary>
-public sealed record ClassementDemande(Perimetre Perimetre, Categorie? Categorie);
+public sealed record ClassementDemande(Perimetre Perimetre, Categorie? Categorie)
+{
+    /// <summary>
+    /// Nature de la demande (chantier U, DEB-Q280) ; <see cref="Nature.Demande"/> par défaut. Propriété <c>init</c> hors du
+    /// constructeur : les constructions existantes restent inchangées (comme <see cref="FicheBesoin.Classement"/>).
+    /// </summary>
+    public Nature Nature { get; init; }
+}
 
 /// <summary>
 /// Triage de la demande (chantier T, plan-v2 §6) : lecture de la réponse du classifieur (DEB-Q195, DEB-Q205), classement
@@ -97,10 +104,12 @@ public static class Triage
 
     /// <summary>
     /// Lecture du texte rendu par le classifieur : <c>{ "categorie": code, "perimetre": "oui" | "non" | "incertain",
-    /// "justification": texte }</c> (consignes <c>specifications/triage/consignes-T1.txt</c>). Une clôture <c>```json</c>
-    /// est tolérée, comme pour <see cref="ReponseIA.Lire"/> ; casse ignorée. JSON invalide, racine non objet, périmètre
-    /// absent ou inconnu → refus (la coquille passe alors en mode dégradé, DEB-Q199). Catégorie « aucune », absente ou
-    /// inconnue → <c>null</c>, sans refus ; la justification n'est pas lue (elle sert aux sondes).
+    /// "nature": "incident" | "demande", "justification": texte }</c> (consignes <c>specifications/triage/consignes-T1.txt</c>,
+    /// <c>nature</c> depuis le chantier U, DEB-Q280). Une clôture <c>```json</c> est tolérée, comme pour
+    /// <see cref="ReponseIA.Lire"/> ; casse ignorée. JSON invalide, racine non objet, périmètre absent ou inconnu → refus (la
+    /// coquille passe alors en mode dégradé, DEB-Q199). Catégorie « aucune », absente ou inconnue → <c>null</c>, sans refus ;
+    /// nature absente ou autre que « incident » → <see cref="Nature.Demande"/>, sans refus (une fiche n'est jamais qualifiée
+    /// à tort) ; la justification n'est pas lue (elle sert aux sondes).
     /// </summary>
     public static Resultat<ClassementDemande> Lire(string texte)
     {
@@ -191,7 +200,10 @@ public static class Triage
         Categorie? categorie = ReponseIA.Texte(racine, "categorie") is { } nom && Categories.EssayerTrouver(nom, out var trouvee)
             ? trouvee
             : null;
-        return Resultat.Succes(new ClassementDemande(perimetre, categorie));
+        var nature = string.Equals(ReponseIA.Texte(racine, "nature"), "incident", StringComparison.OrdinalIgnoreCase)
+            ? Nature.Incident
+            : Nature.Demande;
+        return Resultat.Succes(new ClassementDemande(perimetre, categorie) { Nature = nature });
     }
 
     private static Refus FormeInvalide(string detail) =>

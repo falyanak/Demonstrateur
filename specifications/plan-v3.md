@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.18 du 05/12/2026 (lot U1b : mesures de U1, DEB-Q285 à DEB-Q288, §8.5, §8.6) ; 3.17 au lot U0 (ouverture du chantier U, qualification d'incident, DEB-Q279 à DEB-Q284, §8) ; 3.16 au lot X2b (mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.19 du 05/12/2026 (lot U2 : domaine pur de U, DEB-Q289 à DEB-Q293, §8.7) ; 3.18 au lot U1b (mesures de U1, DEB-Q285 à DEB-Q288, §8.5, §8.6) ; 3.17 au lot U0 (ouverture du chantier U, qualification d'incident, DEB-Q279 à DEB-Q284, §8) ; 3.16 au lot X2b (mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -19,7 +19,8 @@
 > « recommandations ok » (05/12/2026) ; DEB-Q276, avec DEB-A18 et DEB-A19 : POSÉES après la livraison de X2, « maintenant »
 > (05/12/2026) ; DEB-Q277, DEB-Q278 : POSÉES après la livraison de X2c, réponses du développeur (05/12/2026) ; DEB-Q279 à DEB-Q284 :
 > POSÉES à l'ouverture de la session de U0, « recommandations ok » (05/12/2026) ; DEB-Q285 à DEB-Q287 : POSÉES pendant U1,
-> « Recommandation OK » (05/12/2026) ; DEB-Q288 : POSÉE après les sondes de U1, « Recommandation : oui » (05/12/2026).
+> « Recommandation OK » (05/12/2026) ; DEB-Q288 : POSÉE après les sondes de U1, « Recommandation : oui » (05/12/2026) ; DEB-Q289 à DEB-Q293 : POSÉES à l'ouverture de
+> la session de U2, « recommandations ok » (05/12/2026).
 
 ## 1. Principe et fin de la V3
 
@@ -37,7 +38,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
-| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (documents, DEB-Q285 à DEB-Q288) ; §8 |
+| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (code : domaine pur, DEB-Q289 à DEB-Q293) ; §8 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -217,6 +218,11 @@ son ouverture, dans une nouvelle session.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q293 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Périmètre de U2 : le Domaine porte aussi le choix pur de la prochaine question (fait ou rubrique) et sa rédaction (libellé, puis candidate de l'IA si elle passe `Dialogue.QuestionValide`, sinon question type de la checklist) : `Incidents.Relancer`. Schémas, consignes, codec, API et branchement dans le cas d'usage : U3 |
+| DEB-Q292 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Catégorie changée par l'agent (`Brouillon`, T) : nature et faits GARDÉS. Raison : les quatre faits sont communs à toutes les catégories (DEB-Q286) et seul le classifieur rend la nature ; tranche le point laissé au lot du domaine par le §8.2 |
+| DEB-Q291 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Fait relevé de nouveau : la valeur relevée plus tard REMPLACE la précédente (l'agent peut se corriger) ; un fait « inconnu » au relevé garde sa valeur. Raison : relevé de tous les messages (DEB-Q285) ; relevés identiques aux trois passes de U1 (§8.6) |
+| DEB-Q290 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Ordre des faits et des rubriques (renvoyé à U1 par DEB-Q282) : pour une fiche `incident`, les faits encore nécessaires sont demandés AVANT les rubriques. Raison : la priorité est l'information utile d'un incident ; 2 faits au plus restent à demander par cas (§8.6) |
+| DEB-Q289 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Fait sans réponse : chaque fait n'est demandé qu'UNE fois ; la fiche garde la liste des faits demandés ; un fait demandé resté inconnu laisse la priorité « à qualifier ». Raison : sinon la même question reviendrait à chaque tour (limite de DEB-Q284) ; conduite attendue de U-I18 et U-I19 (§8.6) |
 | DEB-Q288 | (05/12/2026, POSÉE après les sondes de U1 ; recommandation : oui ; « Recommandation : oui ») Consignes retenues telles que mesurées (§8.6) : `consignes-U-classement.txt` (consignes de T mot pour mot, plus la nature et deux exemples) et `consignes-U-releve.txt` (quatre faits, « inconnu » permis) ; versées dans `specifications/triage/` au lot U3, empreinte figée par un test (comme DEB-Q195). Point à surveiller en U5 : sans la réponse au fait « bloque », l'IA lit « bloque = non » quand l'agent cite un contournement (U-I07, U-I15, trois passes sur trois) ; sans effet sur les seuils (U-I07 rendrait P4 au lieu de P3) ; aucune consigne changée avant la mesure de U5 (une variable à la fois) |
 | DEB-Q287 | (05/12/2026, POSÉE pendant U1 ; recommandation : oui ; « Recommandation OK ») Mesure des consignes du dialogue avant tout code par une sonde de RELEVÉ hors dépôt (`U\Sonder-Releve.ps1`), appel direct à Albert : messages de l'agent (demande, réponses aux rubriques sous les questions du catalogue, réponses aux faits sous une question type) → schéma strict `releve_faits` (quatre faits, « inconnu » permis) ; priorité recalculée par la matrice ; contexte `avecFaits` jugé aux seuils de DEB-Q284, contexte `sansFaits` : estimation des faits restant à demander (DEB-Q285). Les tours ne se mesurent qu'au parcours final (U5), contre la référence de U1. Sonde de classement U : schéma `triage_demande` avec `nature` |
 | DEB-Q286 | (05/12/2026, POSÉE pendant U1 ; recommandation : oui ; « Recommandation OK ») Aucun fait propre à une catégorie dans U : les quatre faits communs seulement (DEB-Q282 renvoyait le choix à U1) ; faits propres au reliquat (évolutions). Raison : limite des tours (DEB-Q284), une variable à la fois |
@@ -566,3 +572,37 @@ environnement). Quota d'Albert : environ 413 requêtes le 05/12/2026 entre 18 h 
 
 **U1 tenu** : critère 2 (classement) tenu par les consignes candidates ; critère 3 tenu avant tout code pour la priorité,
 les sous-estimations et les inventions ; les tours se mesurent au parcours final (U5). Prochain lot : U2 (domaine pur).
+
+### 8.7 Réalisé par U2 (code du Domaine)
+
+| Fichier | Contenu |
+| --- | --- |
+| `Fiches/Qualification.cs` (nouveau) | énumérations `Nature` (`Demande` vaut zéro), `Fait`, `Impact`, `Urgence`, `Priorite` (`AQualifier` vaut zéro), `FaitsDemandes` (un bit par fait) ; `FaitsIncident` (codes et valeurs des consignes de relevé) ; `Faits` (structure, quatre valeurs facultatives, `EstConnu`, `Fusionner` : DEB-Q291) ; `Qualification` (faits, faits demandés : DEB-Q289) ; `ReleveFaits.Lire` (forme de `consignes-U-releve.txt` : « inconnu », valeur hors énumération ou non textuelle → inconnu, refus seulement pour un JSON invalide ou une racine non objet) ; `Priorites` (`UrgenceDe`, `Calculer` par table 3 × 3, `De(fiche)` : `null` pour une demande) |
+| `Fiches/ChecklistIncident.cs` (nouveau) | lecture et contrôle de `checklist-U.json` : les quatre faits une fois chacun ; libellé distinct de ceux des rubriques ; question type valide (`Dialogue.QuestionValide`) et jamais terminée par la question type d'une rubrique (sans quoi `RubriqueQuestionnee` la prendrait pour une rubrique) ; valeurs égales à celles du code, casse ignorée |
+| `Fiches/Incidents.cs` (nouveau) | `QualificationInitiale` (incident dans le périmètre seulement), `EstNecessaire`, `ProchainFait` (DEB-Q285, DEB-Q289), `Question`, `Relancer` (fait avant les rubriques, noté demandé : DEB-Q290, DEB-Q293), `AvecReleves` |
+| `Fiches/FicheBesoin.cs` | `Qualification` (propriété `init`, `null` pour une demande) ; `Nature` en découle (aucun état incohérent possible) |
+| `Fiches/Triage.cs` | `ClassementDemande.Nature` (propriété `init`) ; `nature` lue (« incident », casse ignorée ; tout le reste → `Demande`) |
+| `Fiches/ReponseIA.cs` | `Faits` (propriété `init`), lus de l'objet `faits` ; jamais un motif de refus |
+| `specifications/triage/checklist-U.json` (nouveau) | libellés et questions types des quatre faits ; embarqué au lot U3 |
+| Tests (Domain) | `PrioriteTests` (27 urgences, 108 priorités, matrice), `IncidentsTests` (prochain fait : 16 ensembles de faits demandés × 108 combinaisons ; qualification initiale ; question ; relance ; parcours où l'agent ignore un fait ; catégorie changée), `QualificationTests` (catalogue, fusion, faits demandés, relevé, `faits` de l'IA, nature), `ChecklistIncidentTests` (checklist U, chaque refus), `EssaisIncident` |
+
+Choix de forme : l'état « demande avec des faits » n'est pas représentable (`Nature` se déduit de `Qualification`) ; les
+propriétés nouvelles de `FicheBesoin`, `ClassementDemande` et `ReponseIA` sont `init`, hors des constructeurs : aucune
+construction des autres couches ne change. Urgence fixée seulement par les faits connus : « personne » avec
+contournement et sécurité « non », mais « bloque » inconnu, reste « à qualifier » (personne × moyenne et personne ×
+basse donnent P4, mais l'urgence n'est pas devinée, DEB-Q281) ; « bloque » n'est pas demandé quand la sécurité est déjà
+« oui » (urgence haute, DEB-Q285 : faits encore nécessaires).
+
+Vérifié chez l'assistant : attendus des tables (urgence, priorité, prochain fait) calculés par une réplique Python hors
+dépôt (`verification\replique_u2.py`), formulée autrement que le code (urgence unique sur toutes les complétions des
+faits inconnus) ; contrôle de la réplique mis en échec une fois (matrice faussée) ; règles du code transcrites et
+comparées à la réplique : 108 / 108 et 1728 / 1728 ; copie d'essai de la checklist égale au fichier versionné ; motifs
+des mutations présents une fois chacun. NON vérifié : compilation C# et tests xUnit (aucun SDK .NET chez l'assistant) ;
+script de mutations non analysé (aucun PowerShell chez l'assistant). Mutations (script hors dépôt
+`C:\Dev\Sondes\Demonstrateur\U\Mutations-U2.ps1`, clone jetable, après le commit de U2) : **M30** matrice faussée,
+**M31** sécurité ignorée, **M32** urgence devinée sans la sécurité, **M33** fait demandé redemandé, **M34**
+contournement demandé sans « bloque » = oui, **M35** relevé sans effet sur un impact connu, **M36** incident hors
+périmètre qualifié, **M37** nature lue à l'envers, **M38** valeur de checklist manquante acceptée, **M39** fait posé sans
+être noté demandé, **M40** `faits` de l'IA ignorés. Attendu : 11 sur 11.
+Comptes ESTIMÉS (cas de théorie comptés un à un) : Domain 437 + 124 = **561**, total **1499** ; à mesurer par
+`Appliquer-Lot U2`.
