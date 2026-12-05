@@ -1958,3 +1958,15 @@
   Ctrl+F5 garde tri et filtres, conduite voulue par DEB-Q277.
 - Lot X2b (plan-v3 v3.16, §7.8) : documents seuls ; **X clos**, critères 1 à 5 ; DEB-A18 et DEB-A19 closes. Leçon (j)
   au prompt §2.4 : banc Chromium avant toute livraison qui touche la navigation.
+
+## 05/12/2026 — Soir ; session `20261205-182049`, ouverture du chantier U (lot U0)
+
+- Session `20261205-182049` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 269 entrées d'archive, égales aux
+  totaux de `MASQUAGE.txt`, aucune valeur masquée) ; HEAD `babe3858f51a` (X2b) ; « ÉTAT : conforme » ; `Compter-Tests`
+  (Debug) : 1375, 0 échec.
+- Questions d'ouverture du chantier 3 par formulaire, **DEB-Q279 à DEB-Q284** : « recommandations ok » (lettre U ;
+  `nature` rendue par le classifieur ; priorité pure impact × urgence ; checklist par catégorie en données ; badge sur la
+  page Dialogue ; critère par sondes, mesure de référence avant tout code).
+- Lot U0 (plan-v3 v3.17, §2, §4, §8) : documents seuls. Prompt de reprise : bloc ÉTAT, identifiants ; liste des
+  anomalies ouvertes du §0 corrigée (DEB-A18 et DEB-A19, closes par X2b, y figuraient encore). Octets : CRLF sans BOM
+  comme les originaux.

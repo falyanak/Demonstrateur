@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.16 du 05/12/2026 (lot X2b : mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.17 du 05/12/2026 (lot U0 : ouverture du chantier U, qualification d'incident, DEB-Q279 à DEB-Q284, §8) ; 3.16 au lot X2b (mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -17,7 +17,8 @@
 > développeur »), inscrite par W2b ; DEB-Q271 : POSÉE dans la session de W2c, « recommandations ok » (05/12/2026), avec
 > DEB-A17 (« maintenant ») et DEB-HY3 (« plus tard »), relevées dans la même session ; DEB-Q272 à DEB-Q275 : POSÉES à l'ouverture de la session de X0,
 > « recommandations ok » (05/12/2026) ; DEB-Q276, avec DEB-A18 et DEB-A19 : POSÉES après la livraison de X2, « maintenant »
-> (05/12/2026) ; DEB-Q277, DEB-Q278 : POSÉES après la livraison de X2c, réponses du développeur (05/12/2026).
+> (05/12/2026) ; DEB-Q277, DEB-Q278 : POSÉES après la livraison de X2c, réponses du développeur (05/12/2026) ; DEB-Q279 à DEB-Q284 :
+> POSÉES à l'ouverture de la session de U0, « recommandations ok » (05/12/2026).
 
 ## 1. Principe et fin de la V3
 
@@ -35,7 +36,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
-| 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
+| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (documents) ; §8 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -215,6 +216,12 @@ son ouverture, dans une nouvelle session.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q284 | (05/12/2026, POSÉE à l'ouverture de la session de U0 ; recommandation : oui ; « recommandations ok ») Critère de U mesuré par sondes AUTOMATISÉES hors dépôt (comme DEB-Q192), verdict par seuil et code de sortie. Jeu d'essai étiqueté : environ 20 incidents (nature, catégories acceptées, faits et priorité attendus) et 5 demandes « non incident », trois passages par cas (DEB-Q193 a). Seuils : nature juste pour 90 % au moins des passages d'incident, aucune demande « non incident » qualifiée ; priorité exacte pour 90 % au moins des passages d'incident, **aucune sous-estimation d'un P1 ou d'un P2 attendu** ; aucun fait inventé ; pas plus de trois tours de plus par parcours qu'à la mesure de référence ; catégorie et périmètre au moins aux seuils de T (DEB-Q190). Mesure de référence sur le HEAD de l'ouverture AVANT tout code (règles §9). Quota d'Albert : environ 75 classements et 300 tours, deux fenêtres de 24 heures ; requêtes comptées par `-Apercu` avant chaque passe |
+| DEB-Q283 | (05/12/2026, POSÉE à l'ouverture de la session de U0 ; recommandation : oui ; « recommandations ok ») Périmètre de l'affichage : nature, faits relevés et priorité portés par le JSON de la fiche (champ facultatif, comme `classement`, DEB-Q28) et par l'API de la fiche, contrat partagé xUnit / Vitest ; badge « Priorité » sur la page Dialogue (P1 à P4, ou « à qualifier »), aucune requête de plus. Au reliquat (évolutions) : colonne de la grille des demandes (schéma SQLite 4) et priorité dans le .docx FEB. Raison : critère court, une variable à la fois (DEB-Q188) |
+| DEB-Q282 | (05/12/2026, POSÉE à l'ouverture de la session de U0 ; recommandation : oui ; « recommandations ok ») Recueil des faits, comme celui des rubriques (DEB-Q100, DEB-Q116) : checklist par catégorie en DONNÉES (`specifications/triage/checklist-U.json`, versionnée, embarquée et contrôlée au démarrage comme la grille d'obligatoires) ; l'application choisit le prochain fait manquant ; l'IA rédige la question et rend la valeur, parmi les valeurs énumérées du fait, dans un champ `faits` de sa réponse stricte, relue sous garde-fous purs (valeur hors énumération → ignorée) ; un appel par tour, comme aujourd'hui. Faits de la priorité communs à toutes les catégories ; faits propres à une catégorie proposés avec le jeu d'essai (U1). Écartés (DEB-Q110) : faits ou questions choisis par l'IA, sortie mêlant texte et JSON, plafond de tours |
+| DEB-Q281 | (05/12/2026, POSÉE à l'ouverture de la session de U0 ; recommandation : oui ; « recommandations ok ») Priorité P1 à P4 calculée par une fonction PURE, matrice ITIL impact × urgence ; l'IA relève des faits, elle ne propose jamais de priorité. Impact : une personne (bas), un service (moyen), tous (haut). Urgence : soupçon de sécurité (compte compromis, MFA détournée) ou travail bloqué sans contournement → haute ; bloqué avec contournement → moyenne ; non bloqué → basse. Table : impact haut × urgence haute, moyenne, basse = P1, P2, P3 ; moyen = P2, P3, P4 ; bas = P3, P4, P4. Fait nécessaire manquant → « à qualifier », jamais deviné. Table figée par les tests du lot du domaine ; révisable par une nouvelle décision, sur mesure des sondes |
+| DEB-Q280 | (05/12/2026, POSÉE à l'ouverture de la session de U0 ; recommandation : oui ; « recommandations ok ») Nature de la demande : le classifieur (appel séparé, T3, DEB-Q207) rend un champ de plus, `nature` (`incident`, `demande`), requis par le schéma strict `triage_demande` ; relu par une fonction pure, absent ou inconnu → `demande` (une fiche n'est jamais qualifiée à tort ; un incident manqué se mesure par la sonde) ; aucun appel de plus ; consignes de classement révisées et mesurées par la sonde de classement (U1) avant tout code. Seule une fiche `incident` est qualifiée ; la FEB reste produite pour toute demande (DEB-Q109 : la qualification la complète). Révise DEB-Q116 sur un point : la nature « incident / demande » est désormais stockée |
+| DEB-Q279 | (05/12/2026, POSÉE à l'ouverture de la session de U0 ; recommandation : oui ; « recommandations ok ») Lettre du chantier de la qualification d'incident : **U** (« urgence ») ; aucun lot U dans l'historique ni dans les plans ; seules restaient H, U, Y, Z ; H écartée (proche de HY) |
 | DEB-Q278 | (05/12/2026, POSÉE après la livraison de X2c ; recommandation : accepter ; « Accepter ») Fenêtre étroite : les colonnes de droite de la liste ne se voient qu'en faisant défiler le tableau horizontalement (`table-responsive`). Accepté : le défilement horizontal est toléré pour un tableau de données (RGAA 10.11, WCAG 1.4.10). Une disposition propre aux petits écrans reste une évolution possible (reliquat) |
 | DEB-Q277 | (05/12/2026, POSÉE après la livraison de X2c ; recommandation : repartir à zéro ; réponse du développeur : « Garder tri et filtres ») Mesure de X2c : le développeur revient d'une fiche par le lien « Expression de besoin » de l'en-tête (la page Dialogue n'a pas de lien de retour), nouvelle navigation qui remettait la grille à zéro (DEB-Q276). Décision : état de la grille gardé pour l'ONGLET, dans son stockage de session (`sessionStorage`, clé `Demonstrateur.grilleListe`, l'origine `https://localhost` étant partagée par les sous-applications) : retrouvé au retour arrière, au retour par le lien de l'en-tête, à F5 ; un onglet neuf part de zéro ; bouton « Réinitialiser » (nom accessible « Réinitialiser le tri et les filtres ») qui remet tri et filtres à zéro, champs compris ; relu par la fonction pure `depuisStockage` (texte ou partie illisible → valeur initiale) ; stockage indisponible → état en mémoire. Révise DEB-Q276 (historique de la page, retiré) et DEB-Q275 (« jamais stocké ») |
 | DEB-Q276 | (05/12/2026, POSÉE après la livraison de X2 avec DEB-A18 ; recommandation : maintenant ; « maintenant ») État de la grille gardé dans l'ENTRÉE D'HISTORIQUE de la page (`history.replaceState` à chaque changement, clé `grilleListe`, autres clés gardées ; relu au montage par la fonction pure `depuisHistorique`, toute partie illisible → valeur initiale ; catégorie contrôlée ensuite par `ajuster`). Raison MESURÉE : au retour arrière, Edge recharge la page (nouveau document dans l'onglet Réseau) au lieu de la restituer ; un état en mémoire seule est perdu. Conséquences : gardé aussi à l'actualisation (F5) de la même entrée ; remis à zéro par une nouvelle navigation vers l'accueil ; jamais dans un stockage du navigateur ni partagé entre onglets ; un refus de `replaceState` (fréquence bornée par le navigateur) laisse l'état en mémoire. Révise DEB-Q275 sur ce seul point (« jamais stocké » → « jamais stocké hors de l'historique de la page »). Écarté : `sessionStorage` (partagé par l'onglet entre entrées, à nettoyer) |
@@ -241,7 +248,7 @@ son ouverture, dans une nouvelle session.
 | DEB-Q256 | (04/12/2026, « recommandations ok » ; décision du développeur d'ouvrir la V3 : « on poursuit avec v3 ») Point final de la V3, comme DEB-D4 et DEB-Q255 : liste fermée des chantiers de DEB-Q257, fin à la clôture du dernier, contrôle de clôture (§6), plan alors figé ; idées nouvelles au reliquat, pour une V4 |
 
 Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
-DEB-Q111 (reliquat ; DEB-Q110 devient le chantier 3). DEB-Q200 révisée par DEB-Q273 (chemin pur).
+DEB-Q111 (reliquat ; DEB-Q110 devient le chantier U, DEB-Q279). DEB-Q200 révisée par DEB-Q273 (chemin pur).
 
 ## 5. Anomalies
 
@@ -445,3 +452,83 @@ Leçon : un comportement de navigation (retour arrière, liens, actualisation) s
 livraison (X2 et X2c livrés sans ce banc, deux tours au navigateur). Reste à la V3 : W3 (serveur de développement,
 quand l'accès arrive) et le chantier 3, qualification d'incident (§2), lettre et critère fixés à son ouverture, dans
 une nouvelle session.
+
+## 8. Chantier U — qualification d'incident
+
+Ouvert le 05/12/2026 (DEB-Q279 à DEB-Q284), après la clôture de X (§7.8). Objet : une demande qui décrit un incident
+(panne, blocage, accès perdu) est reconnue comme telle dès le classement ; l'assistant recueille, en plus des rubriques,
+les faits d'une checklist propre à sa catégorie ; l'application en calcule la priorité (P1 à P4) par une fonction pure et
+l'affiche sur la fiche. La FEB reste produite pour toute demande (DEB-Q109). Placé après le §7 pour garder valides les
+renvois existants.
+
+### 8.1 Constat à l'ouverture (code de `babe385`)
+
+| Point | Aujourd'hui |
+| --- | --- |
+| Classement | appel séparé au premier message (T3, DEB-Q207), schéma strict `triage_demande` : `categorie` (sept codes et « aucune »), `perimetre` (`oui`, `non`, `incertain`), `justification` ; relu par `Triage.Lire` (valeur inconnue → `null`, sans refus) ; consignes `specifications/triage/consignes-T1.txt` mot pour mot ; trois essais, délai 30 s (K) |
+| Nature | repérée par les consignes du dialogue pour adapter les questions (DEB-Q116), jamais stockée ; ni le classement ni la fiche ne distinguent incident et demande |
+| Dialogue | réponse stricte `message`, `propositions` (rubrique, valeur, justification), `questions` (rubrique, question), `horsPerimetre` ; l'application choisit la rubrique (DEB-Q100), l'IA rédige la question sous garde-fous (A7, A8) |
+| Grille | `specifications/triage/grille-T1.json` : rubriques obligatoires par catégorie (DEB-Q193 d), appliquée au seul classement net (DEB-Q199) |
+| Sondes | classement et parcours de T (`Sonde-T.psm1`, hors dépôt, DEB-Q192, DEB-Q193), version K3 (prompt de reprise §2) |
+| Quota | Albert : 500 requêtes par 24 heures glissantes ; une passe de classement et une de parcours (≈ 208) par fenêtre |
+
+### 8.2 Principe (DEB-Q280 à DEB-Q283)
+
+- **Nature** : `nature` (`incident`, `demande`) ajoutée au schéma `triage_demande` ; lecture pure, absent ou inconnu →
+  `demande` ; portée par le JSON de la fiche avec le classement. Seule une fiche `incident` reçoit une checklist et une
+  priorité. Conduite quand l'agent change la catégorie (`Brouillon`, T) : fixée au lot du domaine, par table de vérité.
+- **Faits** : checklist par catégorie dans `specifications/triage/checklist-U.json` (code, libellé, valeurs énumérées,
+  catégories concernées). Faits de la priorité, communs : `impact` (`personne`, `service`, `tous`), `bloque` (`oui`,
+  `non`), `contournement` (`oui`, `non`), `securite` (`oui`, `non`). Faits propres à une catégorie et ordre des faits
+  par rapport aux rubriques : proposés en U1 avec le jeu d'essai, mesurés par la sonde de référence.
+- **Recueil** : l'application choisit le prochain fait manquant (comme la rubrique, DEB-Q100) ; l'IA rédige la question
+  et rend les valeurs relevées dans `faits` ; garde-fous purs ; un appel par tour.
+- **Priorité** (DEB-Q281) : fonction pure, totale ; « à qualifier » tant qu'un fait nécessaire manque.
+
+
+| Impact \ Urgence | Haute | Moyenne | Basse |
+| --- | --- | --- | --- |
+| Haut (tous) | P1 | P2 | P3 |
+| Moyen (un service) | P2 | P3 | P4 |
+| Bas (une personne) | P3 | P4 | P4 |
+
+Urgence haute : `securite` = `oui`, ou `bloque` = `oui` et `contournement` = `non` ; moyenne : `bloque` = `oui` et
+`contournement` = `oui` ; basse : `bloque` = `non`.
+
+- **Affichage** (DEB-Q283) : badge « Priorité » sur la page Dialogue ; JSON de la fiche ; aucune requête de plus.
+
+### 8.3 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | Domaine pur : lecture de `nature`, checklist relue et contrôlée, prochain fait, lecture des `faits`, priorité | tables de vérité (matrice entière, sécurité, faits manquants, valeurs hors énumération) ; attendus par réplique indépendante ; mutations détectées |
+| 2 | Sonde de classement (DEB-Q284) : nature juste pour 90 % au moins des passages d'incident ; aucune demande « non incident » qualifiée ; catégorie et périmètre au moins aux seuils de T | sortie de la sonde, code de sortie 0 |
+| 3 | Sonde de parcours (DEB-Q284) : priorité exacte pour 90 % au moins des passages d'incident ; aucune sous-estimation d'un P1 ou d'un P2 attendu ; aucun fait inventé ; pas plus de trois tours de plus par parcours qu'à la mesure de référence | sortie de la sonde, code de sortie 0 |
+| 4 | Au navigateur (Edge), sur l'IIS local après `Livrer-Executable` : badge sur une fiche d'incident, absent sur une demande ; contrat de la fiche partagé xUnit / Vitest | onglet Réseau : aucune requête de plus, aucun 404 ; console sans erreur |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
+
+### 8.4 Sondes et quota (DEB-Q284)
+
+- Hors dépôt, `C:\Dev\Sondes\Demonstrateur\U\` ; sondes de T reprises (classement, parcours), verdict par seuil et code
+  de sortie (DEB-Q192). Données fictives, aucune donnée personnelle réelle.
+- Jeu d'essai : environ 20 incidents et 5 demandes ; pour chaque cas, demande initiale, réponses de l'agent par fait et
+  par rubrique (sinon « je ne sais pas », DEB-Q179), nature, catégories acceptées, faits et priorité attendus. Proposé par
+  l'assistant, étiquettes validées par le développeur AVANT toute mesure ; priorités attendues recalculées par une
+  réplique indépendante de la matrice.
+- Mesure de référence (U1) sur le HEAD de l'ouverture, consignes actuelles : catégorie, périmètre, tours par parcours ;
+  puis consignes candidates (classement avec `nature`, dialogue avec `faits`) mesurées avant tout code.
+- Quota : 25 cas × 3 passages = 75 classements ; parcours d'environ 300 tours ; deux fenêtres de 24 heures au moins ;
+  `-Apercu` compte les requêtes avant chaque passe.
+
+### 8.5 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| U0 | Documents : ouverture, DEB-Q279 à DEB-Q284, ce §8 ; prompt de reprise, historique | `Appliquer-Lot U0` vert, commité, publié, sauvegardé |
+| U1 | Hors dépôt : jeu d'essai étiqueté avec le développeur, sondes adaptées, consignes candidates ; mesure de référence, puis mesure des consignes candidates | sorties des sondes relevées ; consignes retenues ; mesures consignées par un lot de documents (U1b) |
+| U2 | Domaine : nature, checklist, faits, priorité (purs) ; checklist en données ; tests, mutations | critère 1 ; `Appliquer-Lot U2` vert, couverture 100 / 100, commité |
+| U3 | Application, Infrastructure, Web : schémas `triage_demande` et du dialogue, consignes retenues, JSON de la fiche, API ; contrats partagés ; tests, mutations | `Appliquer-Lot U3` vert, couverture 100 / 100, `npm test` vert, commité |
+| U4 | Front : badge « Priorité » sur la page Dialogue ; tests Vitest, mutations ; livraison | critère 4 ; « LIVRAISON RÉUSSIE » |
+| U5 | Sondes finales sur le HEAD livré ; documents : mesures, clôture de U | critères 2, 3 et 5 : U clos |
+
+Découpage révisable à la mesure de U1 (un lot correctif ne corrige que l'écart au critère, règles §2).
