@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Collections.Frozen;
+using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -209,6 +210,45 @@ public static class CodecFiche
         return CategoriesParCode.TryGetValue(code, out var categorie)
             ? new Classement(categorie, element.GetProperty("nette").GetBoolean())
             : throw new FormatException($"catégorie « {code} » inconnue.");
+    }
+
+    /// <summary>
+    /// Colonnes dénormalisées du classement (lot X1, DEB-Q274) : même code du catalogue que le JSON, netteté 1 ou 0 ;
+    /// <c>(null, null)</c> sans classement. Pure ; écrite par le dépôt à chaque enregistrement.
+    /// </summary>
+    internal static (string? Categorie, long? Nette) ColonnesClassement(Classement? classement)
+    {
+        if (classement is null)
+        {
+            return (null, null);
+        }
+
+        return (Categories.Definition(classement.Categorie).Code, classement.Nette ? 1L : 0L);
+    }
+
+    /// <summary>
+    /// Classement relu des colonnes de la liste, inverse de <see cref="ColonnesClassement"/> : <c>null</c> si les deux
+    /// sont NULL ; code EXACT du catalogue (comme le JSON) et netteté 0 ou 1 sinon. Tout autre couple (une seule colonne
+    /// remplie, code inconnu ou d'une autre casse, netteté hors de 0 et 1) lève <see cref="InvalidDataException"/> :
+    /// panne du stockage, jamais devinée. Pure.
+    /// </summary>
+    internal static Classement? ClassementDesColonnes(string? categorie, long? nette)
+    {
+        if (categorie is null && nette is null)
+        {
+            return null;
+        }
+
+        if (categorie is not null
+            && CategoriesParCode.TryGetValue(categorie, out var trouvee)
+            && nette is { } valeur
+            && valeur is 0L or 1L)
+        {
+            return new Classement(trouvee, valeur == 1L);
+        }
+
+        var texteNette = nette?.ToString(CultureInfo.InvariantCulture) ?? "NULL";
+        throw new InvalidDataException($"Colonnes du classement illisibles : catégorie « {categorie ?? "NULL"} », netteté {texteNette}.");
     }
 
     private static Champ LireChamp(JsonElement element) =>

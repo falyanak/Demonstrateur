@@ -1872,3 +1872,34 @@
 - Lot X0 : plan-v3 v3.10 (§2, §4, §7 nouveau : constat, critère de fin, lots X0 à X2b), prompt de reprise, cette entrée.
   Documents seuls. Vérifié chez l'assistant : octets, CRLF sans BOM comme les originaux, remplacements uniques, taille
   du prompt. NON vérifié : rien à compiler.
+
+## 05/12/2026 — Soir ; X0 commité, lot X1 (code du serveur et contrat de la liste)
+
+- Session `20261205-160139` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 266 entrées d'archive égales au
+  total de `MASQUAGE.txt`, aucune valeur masquée, commit `9836f0c` = X0) ; « ÉTAT : conforme », 0 commit à publier,
+  sauvegarde du jour sur HEAD ; 1353 tests sans échec.
+- Lot X1 (plan-v3 v3.11, §7.4) : schéma SQLite 3 (`Categorie`, `CategorieNette` ajoutées par le même `ALTER TABLE` à la
+  création et à la migration ; remplissage par `json_extract` ; migrations 1 → 3 et 2 → 3) ; `CodecFiche` :
+  `ColonnesClassement`, `ClassementDesColonnes` (purs) ; dépôt : colonnes écrites et relues ; `ResumeFiche` et
+  `ResumeVue` avec `classement` en dernier ; `liste-reference.json` régénéré par une réplique Python ; `lireResumes`.
+  Aide d'essai `BaseTemporaire(schéma)` et `EcrireCommeAvantX1` (requête d'écriture d'avant X1 recopiée dans le test :
+  l'adaptateur ne sait plus écrire une base au schéma 1 ou 2).
+- Vérifié chez l'assistant : SQL rejoué en sqlite3 (contrôle d'abord mis en échec sur un schéma faussé) ; Vitest 595 sur
+  595, `tsc -b`, `vite build` (`PageListe` inchangé) ; MF79 et MF80 détectées. NON vérifié : compilation C#, xUnit,
+  couverture (aucun SDK .NET ; `nuget.org` et le téléchargement du SDK refusés par le proxy de l'environnement) ;
+  `Mutations-X1.ps1` (M25 à M29) non analysé, aucun PowerShell chez l'assistant. Octets : CRLF sans BOM comme les
+  originaux ; `liste-reference.json` sans fin de ligne.
+
+## 05/12/2026 — Soir ; mesure de X1 (2 échecs), lot X1b
+
+- `Appliquer-Lot X1` (deux fois, `git restore .` entre les deux) : 19 fichiers écrits et relus ; compilation Release ;
+  Application 201, Infrastructure 355 dont **2 échecs**, Web 344 ; arrêt avant la couverture, rien de commité.
+  `npm test` : 595 sur 595. `Parser::ParseFile` de `Mutations-X1.ps1` : 0 erreur ; le script lancé avant le commit a
+  cloné X0 et s'est arrêté sur son garde-fou (M25 « trouvé 0 fois ») : conduite voulue.
+- Erreur de diagnostic de l'assistant : relances de la `.dll` Debug (restée à X0, 334 tests) prises pour la preuve d'un
+  test instable ; retirée après la relance de la `.dll` Release, qui donne les messages.
+- Échecs et correction (X1b, tous les fichiers de X1) : `ToutSupprimer_vide_les_trois_tables…` attendait `user_version`
+  2 → `SchemaFiches.Version` ; `Initialiser_leve_pour_un_contenu_illisible…` : aucune exception, le SQLite embarqué ne
+  lève pas sur `json_extract` d'un contenu mal formé (la réplique 3.53 levait) → test retiré, commentaire de
+  `RemplissageClassement` ramené à la mesure. Infrastructure attendue 354, total 1375 (ESTIMÉS). NON vérifié chez
+  l'assistant : compilation C#, xUnit.

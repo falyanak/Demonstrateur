@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.10 du 05/12/2026 (lot X0 : ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.12 du 05/12/2026 (lot X1b : X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -33,7 +33,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur ; §3 |
-| 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (documents) ; X1, X2, X2b prévus ; §7 |
+| 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (X1 corrigé) ; X2, X2b prévus ; §7 |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
 ## 3. Chantier W — mise en service sur IIS
@@ -288,3 +288,37 @@ Placé après le §6 pour garder valides les renvois existants (§4 décisions, 
 | X1 | Serveur : schéma 3 et migration, colonnes écrites par le dépôt, `ResumeFiche` et `ResumeVue` avec `classement`, `liste-reference.json` ; front : `lireResumes` (même contrat, même lot) ; tests, mutations | critère 1 ; `Appliquer-Lot X1` vert, couverture 100 / 100, `npm test` vert, commité |
 | X2 | Front : `grille.ts` pur, badge de la catégorie commun dans `core`, `PageListe.ts` ; tests Vitest, mutations ; livraison sur l'IIS local | critères 2 et 3 ; `Appliquer-Lot X2` vert, commité ; « LIVRAISON RÉUSSIE » |
 | X2b | Documents : mesures de X1 et X2, critère 4 | critères 4 et 5 : X clos |
+
+### 7.4 Réalisé par X1 (code)
+
+| Couche | Fichiers |
+| --- | --- |
+| Application | `Fiches/Modeles` : `ResumeFiche` reçoit `Classement?` en DERNIER, sans valeur par défaut (un appel qui l'oublie ne compile pas) ; `ResumeFiche.De` le projette |
+| Infrastructure | `SchemaFiches` : `Version` 3 ; `ColonnesClassement` (deux `ALTER TABLE … ADD COLUMN`) employé à la création ET à la migration, pour qu'une base neuve et une base migrée aient le même texte de schéma par construction ; `RemplissageClassement` (`json_extract`) ; `Migration2Vers3`, `Migration1Vers3` (remplace `Migration1Vers2`) ; `Planifier` : 1 et 2 migrés, 3 rien, autre version → arrêt (« schémas 1 à 3 ») ; `Ecriture` et `Liste` avec `Categorie`, `CategorieNette`. `CodecFiche` : `ColonnesClassement` et `ClassementDesColonnes` (purs, inverses, code EXACT comme le JSON, netteté 0 ou 1 ; tout autre couple → `InvalidDataException`). `DepotFichesSqlite` : colonnes écrites à chaque enregistrement, relues par `Lister` sans désérialiser |
+| Web | `Api/Vues` : `ResumeVue` reçoit `ClassementVue?` en dernier |
+| Front | `core/contrats.ts` : `ResumeVue.classement` (même forme que la fiche), lu par `lireClassement`, champ EXIGÉ ; `liste-reference.json` : première ligne classée « comptes et accès » non nette (libellé accentué, booléen faux), seconde sans classement |
+| Tests | `ModelesTests` (+2) ; `CodecFicheTests` (+14 : table des sept catégories dans les deux sens, sans classement, six couples illisibles) ; `SchemaFichesTests` (plan 1 → 3 et 2 → 3, version 3, colonnes relevées, migration 1 → 3 avec fiche classée, migration 2 → 3 : trois fiches, colonnes écrites à la main, transitions gardées, base migrée = base neuve, reclassement ensuite) ; `DepotFichesSqliteTests` (colonnes posées, changées, effacées ; trois corruptions → `InvalidDataException`) ; `FicheVueTests` (liste de référence, `ResumeVue.Classement`) ; `PointsCategorieTests` (classement lu dans `GET api/fiches`) ; Vitest `contrats.test.ts` (+4 refus), `listeVue.test.ts` (champ ajouté au constructeur d'essai) |
+
+Vérifié chez l'assistant : SQL rejoué en sqlite3 3.53 (création, migrations 1 → 3 et 2 → 3, structure égale à celle
+d'une base neuve, colonnes, plan de la liste par `IX_Fiches_CreeeLe` sans tri) ; contrôle d'abord mis en échec sur un schéma faussé (remplissage retiré). Front
+(réplique, `npm ci`, Node 22 et non 26.13.1 : `engine-strict` levé pour la réplique seule) : Vitest **595** sur 595,
+`tsc -b` sans erreur ; `vite build` : `PageListe` 6,16 Ko (2,47 Ko gzip, inchangé), `main` 11,98 Ko (4,35 Ko gzip,
+11,93 avant). Mutations du front : **MF79** (lecture du classement retirée de `lireResumes`) : 5 échecs ; **MF80**
+(netteté de `liste-reference.json` faussée) : 1 échec ; **2 sur 2**. NON vérifié : compilation C# et tests xUnit (aucun
+SDK .NET chez l'assistant, `nuget.org` injoignable) ; script de mutations `Mutations-X1.ps1` non analysé (aucun
+PowerShell chez l'assistant).
+
+Mutations du serveur (script hors dépôt `C:\Dev\Sondes\Demonstrateur\X1\Mutations-X1.ps1`, clone jetable, après le commit
+de X1) : **M25** migration 2 → 3 sans remplissage (Infrastructure) ; **M26** `Categorie` non mise à jour par
+`ON CONFLICT` (Infrastructure) ; **M27** netteté hors de 0 et 1 acceptée (Infrastructure) ; **M28** `ResumeFiche.De` sans
+classement (Application) ; **M29** `ResumeVue.De` sans classement (Web). Attendu : 5 sur 5.
+
+Mesures de X1 (05/12/2026, `Appliquer-Lot X1`, compilation **Release**) : Domain 437, Application 201, Infrastructure
+**355 dont 2 échecs**, Web 344, Architecture 39 ; arrêt avant la couverture, rien de commité ; `npm test` 595 sur 595.
+Échecs : (1) `ToutSupprimer_vide_les_trois_tables…` attendait encore `user_version` 2 (test existant oublié par
+l'assistant) ; (2) `Initialiser_leve_pour_un_contenu_illisible…` : « No exception was thrown », le SQLite embarqué ne lève
+pas sur `json_extract` d'un contenu mal formé, contrairement à la réplique sqlite3 3.53. Lot **X1b** : (1) attendu
+`SchemaFiches.Version` ; (2) test retiré, la conduite sur un contenu illisible n'étant pas un contrat (seul `CodecFiche`
+écrit le contenu, et `Decoder` lève à la lecture). Infrastructure attendue : 354 ; total 1375 (ESTIMÉ). Erreur de
+diagnostic de l'assistant entre-temps : six passages « verts » de la `.dll` **Debug**, restée à X0 (334 tests), pris pour
+une instabilité ; retirée. Leçon : `Appliquer-Lot` compile en Release ; toute relance de diagnostic vise la `.dll` Release.

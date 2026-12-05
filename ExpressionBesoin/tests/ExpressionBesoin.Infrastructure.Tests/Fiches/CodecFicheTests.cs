@@ -135,4 +135,44 @@ public sealed class CodecFicheTests
         Assert.StartsWith("Contenu de fiche illisible : ", erreur.Message, StringComparison.Ordinal);
         Assert.NotNull(erreur.InnerException);
     }
+
+    // --- Colonnes dénormalisées du classement (lot X1, DEB-Q274) ---
+
+    /// <summary>Codes écrits à la main d'après le catalogue (DEB-Q189), jamais relus du code testé.</summary>
+    [Theory]
+    [InlineData(Categorie.AssistancePoste, true, "assistancePoste", 1L)]
+    [InlineData(Categorie.ComptesAcces, false, "comptesAcces", 0L)]
+    [InlineData(Categorie.Materiel, true, "materiel", 1L)]
+    [InlineData(Categorie.Applications, false, "applications", 0L)]
+    [InlineData(Categorie.ReseauTelephonie, true, "reseauTelephonie", 1L)]
+    [InlineData(Categorie.Exploitation, false, "exploitation", 0L)]
+    [InlineData(Categorie.Developpement, true, "developpement", 1L)]
+    public void Colonnes_du_classement_code_exact_et_nettete_entiere_dans_les_deux_sens(Categorie categorie, bool nette, string code, long entier)
+    {
+        var classement = new Classement(categorie, nette);
+
+        Assert.Equal(((string?)code, (long?)entier), CodecFiche.ColonnesClassement(classement));
+        Assert.Equal(classement, CodecFiche.ClassementDesColonnes(code, entier));
+    }
+
+    [Fact]
+    public void Sans_classement_les_deux_colonnes_sont_nulles_et_se_relisent_sans_classement()
+    {
+        Assert.Equal(((string?)null, (long?)null), CodecFiche.ColonnesClassement(null));
+        Assert.Null(CodecFiche.ClassementDesColonnes(null, null));
+    }
+
+    [Theory]
+    [InlineData(null, 1L, "catégorie « NULL », netteté 1")]
+    [InlineData("materiel", null, "catégorie « materiel », netteté NULL")]
+    [InlineData("Materiel", 1L, "catégorie « Materiel », netteté 1")]
+    [InlineData("aucune", 0L, "catégorie « aucune », netteté 0")]
+    [InlineData("materiel", 2L, "catégorie « materiel », netteté 2")]
+    [InlineData("materiel", -1L, "catégorie « materiel », netteté -1")]
+    public void Colonnes_du_classement_illisibles_levent_InvalidDataException(string? categorie, long? nette, string detail)
+    {
+        var erreur = Assert.Throws<InvalidDataException>(() => CodecFiche.ClassementDesColonnes(categorie, nette));
+
+        Assert.Equal($"Colonnes du classement illisibles : {detail}.", erreur.Message);
+    }
 }

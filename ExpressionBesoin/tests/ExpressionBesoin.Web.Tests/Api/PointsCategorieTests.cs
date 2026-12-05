@@ -6,8 +6,8 @@ namespace ExpressionBesoin.Web.Tests.Api;
 
 /// <summary>
 /// Triage de la demande dans le Web (lot T3, DEB-Q209 à DEB-Q213) : classement au premier message par le classifieur
-/// scénarisé des tests (« oui », développement : dix rubriques), classement persisté et projeté, liste des catégories,
-/// choix de la catégorie par l'agent ; refus de la route.
+/// scénarisé des tests (« oui », développement : dix rubriques), classement persisté et projeté (dans la liste aussi,
+/// lot X1), liste des catégories, choix de la catégorie par l'agent ; refus de la route.
 /// </summary>
 public sealed class PointsCategorieTests(UsineWeb usine, UsineMenage menage) : IClassFixture<UsineWeb>, IClassFixture<UsineMenage>
 {
@@ -60,6 +60,9 @@ public sealed class PointsCategorieTests(UsineWeb usine, UsineMenage menage) : I
         Assert.Equal(10, tour.GetProperty("fiche").GetProperty("obligatoires").GetInt32());
         var (_, consultation) = await Appeler(client, HttpMethod.Get, $"/api/fiches/{id}");
         Assert.Equal(("developpement", "Développement", true), Classement(consultation.GetProperty("fiche")));
+        var (_, liste) = await Appeler(client, HttpMethod.Get, "/api/fiches");
+        var ligne = Assert.Single(liste.EnumerateArray(), resume => resume.GetProperty("id").GetString() == id);
+        Assert.Equal(("developpement", "Développement", true), Classement(ligne));
     }
 
     /// <summary>

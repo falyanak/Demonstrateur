@@ -195,7 +195,7 @@ public sealed class DepotFichesSqliteTests
         using var essai = new BaseTemporaire();
         var a = Brouillon(1, T0);
         var b = Soumise(2, T0.AddHours(2), "EB-2026-0001");
-        var c = Validee(3, T0.AddHours(1), "EB-2026-0002");
+        var c = Validee(3, T0.AddHours(1), "EB-2026-0002") with { Classement = new Classement(Categorie.Exploitation, true) };
         var d = Brouillon(4, T0.AddHours(2));
         foreach (var fiche in new[] { a, b, c, d })
         {
@@ -211,6 +211,49 @@ public sealed class DepotFichesSqliteTests
         Assert.Equal("valeur de intitule", resumes[1].Intitule);
         Assert.Equal(Statut.Validee, resumes[2].Statut);
         Assert.Equal(T0.AddHours(2), resumes[2].ConfirmeeLe);
+        Assert.Equal(new Classement(Categorie.Exploitation, true), resumes[2].Classement);
+        Assert.Null(resumes[3].Classement);
+    }
+
+    // --- Colonnes du classement (lot X1, DEB-Q274) ---
+
+    /// <summary>
+    /// Colonnes écrites à CHAQUE enregistrement par la projection : posées, changées, effacées ; valeurs relevées hors
+    /// adaptateur et écrites à la main ; <c>Lister</c> les relit sans désérialiser le contenu.
+    /// </summary>
+    [Fact]
+    public async Task Les_colonnes_du_classement_suivent_chaque_enregistrement_et_Lister_les_relit()
+    {
+        using var essai = new BaseTemporaire();
+        var brouillon = Brouillon(1, T0);
+        var etapes = new (FicheBesoin Fiche, string Colonnes)[]
+        {
+            (brouillon, "|"),
+            (brouillon with { Classement = new Classement(Categorie.AssistancePoste, false) }, "assistancePoste|0"),
+            (brouillon with { Classement = new Classement(Categorie.Developpement, true) }, "developpement|1"),
+            (brouillon, "|"),
+        };
+
+        foreach (var (fiche, colonnes) in etapes)
+        {
+            await essai.Depot.Enregistrer(fiche, Echanges(), null, Annulation);
+
+            Assert.Equal(colonnes, essai.Scalaire("SELECT IFNULL(Categorie, '') || '|' || IFNULL(CategorieNette, '') FROM Fiches;"));
+            Assert.Equal(new[] { ResumeFiche.De(fiche) }, (await essai.Depot.Lister(Annulation)).ToArray());
+        }
+    }
+
+    [Theory]
+    [InlineData("UPDATE Fiches SET Categorie = 'inconnue';")]
+    [InlineData("UPDATE Fiches SET CategorieNette = NULL;")]
+    [InlineData("UPDATE Fiches SET CategorieNette = 2;")]
+    public async Task Lister_leve_pour_des_colonnes_du_classement_illisibles(string corruption)
+    {
+        using var essai = new BaseTemporaire();
+        await essai.Depot.Enregistrer(Brouillon(1, T0) with { Classement = new Classement(Categorie.Materiel, true) }, Echanges(), null, Annulation);
+        essai.Executer(corruption);
+
+        await Assert.ThrowsAsync<InvalidDataException>(async () => await essai.Depot.Lister(Annulation));
     }
 
     [Fact]
@@ -287,7 +330,7 @@ public sealed class DepotFichesSqliteTests
         var reprise = Soumise(3, T0, "EB-2026-0007");
         await essai.Depot.Enregistrer(reprise, Echanges(), null, Annulation);
         Assert.Equal(reprise, await essai.Depot.Lire(reprise.Id, Annulation));
-        Assert.Equal(2L, essai.Scalaire("PRAGMA user_version;"));
+        Assert.Equal(SchemaFiches.Version, essai.Scalaire("PRAGMA user_version;"));
     }
 
     [Fact]
@@ -301,7 +344,7 @@ public sealed class DepotFichesSqliteTests
     public async Task ToutSupprimer_en_panne_leve_et_ne_supprime_rien()
     {
         // Base au schéma 1, non migrée : la table Transitions manque, la première instruction échoue (panne, DEB-Q22).
-        using var essai = new BaseTemporaire(schema1: true);
+        using var essai = new BaseTemporaire(1);
         essai.Executer(
             "INSERT INTO Fiches (Id, Demandeur, Statut, CreeeLe, Contenu) VALUES (x'00000000000000000000000000000001', 'Camille Martin', 0, 0, '{}');" +
             "INSERT INTO Echanges (FicheId, Rang, Auteur, Texte, Le) VALUES (x'00000000000000000000000000000001', 1, 0, 'a1', 0);");

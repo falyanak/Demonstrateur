@@ -118,25 +118,70 @@ internal static class Essais
 internal sealed class BaseTemporaire : IDisposable
 {
     public BaseTemporaire()
-        : this(schema1: false)
+        : this(SchemaFiches.Version)
     {
     }
 
     /// <summary>
-    /// <paramref name="schema1"/> : base au schéma 1 du lot I1 (mode WAL, tables d'origine, version 1), écrite SANS
-    /// <see cref="DepotFichesSqlite.Initialiser"/> : point de départ d'une migration (DEB-Q76).
+    /// <paramref name="schema"/> : <see cref="SchemaFiches.Version"/> → base neuve par <see cref="DepotFichesSqlite.Initialiser"/> ;
+    /// 1 → base du lot I1 (tables d'origine) ; 2 → base du lot L1 (table <c>Transitions</c> en plus, sans les colonnes du
+    /// classement de X1). Une base ancienne est écrite en mode WAL SANS <see cref="DepotFichesSqlite.Initialiser"/> :
+    /// point de départ d'une migration (DEB-Q76, DEB-Q274) ; ses fiches s'écrivent par <see cref="EcrireCommeAvantX1"/>.
     /// </summary>
-    public BaseTemporaire(bool schema1)
+    public BaseTemporaire(long schema)
     {
         Depot = new DepotFichesSqlite(Options);
-        if (schema1)
-        {
-            Executer(SchemaFiches.ModeWal);
-            Executer(SchemaFiches.TablesSchema1 + "PRAGMA user_version = 1;");
-        }
-        else
+        if (schema == SchemaFiches.Version)
         {
             Depot.Initialiser();
+            return;
+        }
+
+        Executer(SchemaFiches.ModeWal);
+        Executer(schema switch
+        {
+            1 => SchemaFiches.TablesSchema1 + "PRAGMA user_version = 1;",
+            2 => SchemaFiches.TablesSchema1 + SchemaFiches.TableTransitions + "PRAGMA user_version = 2;",
+            _ => throw new ArgumentOutOfRangeException(nameof(schema), schema, "Base ancienne : schéma 1 ou 2."),
+        });
+    }
+
+    /// <summary>
+    /// Écriture d'une fiche et de ses échanges telle que la faisaient les versions d'avant X1 (schémas 1 et 2) : requête
+    /// d'alors, recopiée ici (celle de <see cref="SchemaFiches.Ecriture"/> nomme désormais les colonnes du classement).
+    /// </summary>
+    public void EcrireCommeAvantX1(FicheBesoin fiche, params Echange[] echanges)
+    {
+        var resume = ResumeFiche.De(fiche);
+        using var connexion = Brute();
+        using var commande = connexion.CreateCommand();
+        commande.CommandText = """
+            INSERT INTO Fiches (Id, Numero, Intitule, Demandeur, Statut, CreeeLe, ConfirmeeLe, Contenu)
+            VALUES ($id, $numero, $intitule, $demandeur, $statut, $creeeLe, $confirmeeLe, $contenu);
+            """;
+        commande.Parameters.Add("$id", SqliteType.Blob).Value = resume.Id;
+        commande.Parameters.Add("$numero", SqliteType.Text).Value = (object?)resume.Numero ?? DBNull.Value;
+        commande.Parameters.Add("$intitule", SqliteType.Text).Value = (object?)resume.Intitule ?? DBNull.Value;
+        commande.Parameters.Add("$demandeur", SqliteType.Text).Value = resume.Demandeur;
+        commande.Parameters.Add("$statut", SqliteType.Integer).Value = (int)resume.Statut;
+        commande.Parameters.Add("$creeeLe", SqliteType.Integer).Value = resume.CreeeLe.UtcTicks;
+        commande.Parameters.Add("$confirmeeLe", SqliteType.Integer).Value =
+            resume.ConfirmeeLe is { } confirmeeLe ? confirmeeLe.UtcTicks : DBNull.Value;
+        commande.Parameters.Add("$contenu", SqliteType.Text).Value = CodecFiche.Encoder(fiche);
+        commande.ExecuteNonQuery();
+
+        using var ajout = connexion.CreateCommand();
+        ajout.CommandText = SchemaFiches.AjoutEchange;
+        ajout.Parameters.Add("$id", SqliteType.Blob).Value = fiche.Id;
+        var auteur = ajout.Parameters.Add("$auteur", SqliteType.Integer);
+        var texte = ajout.Parameters.Add("$texte", SqliteType.Text);
+        var le = ajout.Parameters.Add("$le", SqliteType.Integer);
+        foreach (var echange in echanges)
+        {
+            auteur.Value = (int)echange.Auteur;
+            texte.Value = echange.Texte;
+            le.Value = echange.Le.UtcTicks;
+            ajout.ExecuteNonQuery();
         }
     }
 

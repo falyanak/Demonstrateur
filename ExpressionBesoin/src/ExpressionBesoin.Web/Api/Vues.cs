@@ -144,7 +144,10 @@ public sealed record TourVue(string Message, bool HorsPerimetre, ImmutableArray<
             FicheVue.De(tour.Fiche, grille));
 }
 
-/// <summary>Ligne de la liste (<c>GET api/fiches</c>, page Liste au lot F3).</summary>
+/// <summary>
+/// Ligne de la liste (<c>GET api/fiches</c>, page Liste au lot F3) ; <c>Classement</c> en dernier (lot X1, DEB-Q274), de
+/// la forme de <see cref="ClassementVue"/>, <c>null</c> sans classement : le début du contrat est inchangé.
+/// </summary>
 public sealed record ResumeVue(
     Guid Id,
     string? Numero,
@@ -152,10 +155,19 @@ public sealed record ResumeVue(
     string Demandeur,
     string Statut,
     DateTimeOffset CreeeLe,
-    DateTimeOffset? ConfirmeeLe)
+    DateTimeOffset? ConfirmeeLe,
+    ClassementVue? Classement)
 {
     public static ResumeVue De(ResumeFiche resume) =>
-        new(resume.Id, resume.Numero, resume.Intitule, resume.Demandeur, resume.Statut.ToString(), resume.CreeeLe, resume.ConfirmeeLe);
+        new(
+            resume.Id,
+            resume.Numero,
+            resume.Intitule,
+            resume.Demandeur,
+            resume.Statut.ToString(),
+            resume.CreeeLe,
+            resume.ConfirmeeLe,
+            ClassementVue.De(resume.Classement));
 }
 
 /// <summary>Agent du sélecteur de l'en-tête (<c>GET api/agents</c>, DEB-Q6).</summary>

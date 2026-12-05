@@ -16,7 +16,11 @@ public enum AuteurEchange : byte
 /// <summary>Échange du dialogue, persisté à part de la fiche (DEB-Q21).</summary>
 public sealed record Echange(AuteurEchange Auteur, string Texte, DateTimeOffset Le);
 
-/// <summary>Ligne de la page Liste (plan §6) ; colonnes dénormalisées du dépôt (plan §4, performance).</summary>
+/// <summary>
+/// Ligne de la page Liste (plan §6) ; colonnes dénormalisées du dépôt (plan §4, performance). <c>Classement</c> en
+/// dernier (lot X1, DEB-Q274) : <c>null</c> pour une fiche sans classement ; sans valeur par défaut, pour qu'un appel qui
+/// l'oublie ne compile pas.
+/// </summary>
 public sealed record ResumeFiche(
     Guid Id,
     string? Numero,
@@ -24,7 +28,8 @@ public sealed record ResumeFiche(
     string Demandeur,
     Statut Statut,
     DateTimeOffset CreeeLe,
-    DateTimeOffset? ConfirmeeLe)
+    DateTimeOffset? ConfirmeeLe,
+    Classement? Classement)
 {
     /// <summary>Projection d'une fiche : seule source des colonnes de liste, au dépôt comme aux tests.</summary>
     public static ResumeFiche De(FicheBesoin fiche) =>
@@ -35,7 +40,8 @@ public sealed record ResumeFiche(
             fiche.EnTete.Demandeur,
             fiche.Statut,
             fiche.EnTete.CreeeLe,
-            fiche.ConfirmeeLe);
+            fiche.ConfirmeeLe,
+            fiche.Classement);
 }
 
 /// <summary>État d'une rubrique transmis à l'IA : code du contrat, libellé, valeur retenue, proposition en attente.</summary>

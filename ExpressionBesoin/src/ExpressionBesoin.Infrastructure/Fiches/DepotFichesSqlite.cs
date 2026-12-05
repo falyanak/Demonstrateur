@@ -21,8 +21,8 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
 
     /// <summary>
     /// Met la base au schéma courant (<see cref="SchemaFiches.Planifier"/>) : base neuve créée (mode WAL, tables, index,
-    /// version), base au schéma 1 migrée (DEB-Q76), en une transaction ; sans effet sur une base au schéma courant ;
-    /// lève pour une base d'une autre version. Appelé une fois, à la composition (lot F1).
+    /// version), base au schéma 1 ou 2 migrée (DEB-Q76, DEB-Q274), en une transaction ; sans effet sur une base au schéma
+    /// courant ; lève pour une base d'une autre version. Appelé une fois, à la composition (lot F1).
     /// </summary>
     public void Initialiser()
     {
@@ -200,7 +200,10 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
                         lecteur.GetString(3),
                         (Statut)lecteur.GetInt32(4),
                         Instant(lecteur.GetInt64(5)),
-                        lecteur.IsDBNull(6) ? null : Instant(lecteur.GetInt64(6))));
+                        lecteur.IsDBNull(6) ? null : Instant(lecteur.GetInt64(6)),
+                        CodecFiche.ClassementDesColonnes(
+                            TexteOuNull(lecteur, 7),
+                            lecteur.IsDBNull(8) ? null : lecteur.GetInt64(8))));
                 }
             }
             finally
@@ -278,6 +281,9 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         commande.Parameters.Add("$confirmeeLe", SqliteType.Integer).Value =
             resume.ConfirmeeLe is { } confirmeeLe ? confirmeeLe.UtcTicks : DBNull.Value;
         commande.Parameters.Add("$contenu", SqliteType.Text).Value = contenu;
+        var (categorie, nette) = CodecFiche.ColonnesClassement(resume.Classement);
+        commande.Parameters.Add("$categorie", SqliteType.Text).Value = (object?)categorie ?? DBNull.Value;
+        commande.Parameters.Add("$categorieNette", SqliteType.Integer).Value = (object?)nette ?? DBNull.Value;
         commande.ExecuteNonQuery();
     }
 

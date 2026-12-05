@@ -19,6 +19,7 @@ public sealed class ModelesTests
         Assert.Equal(Statut.Brouillon, resume.Statut);
         Assert.Equal(CreeeLe, resume.CreeeLe);
         Assert.Null(resume.ConfirmeeLe);
+        Assert.Null(resume.Classement);
     }
 
     [Fact]
@@ -30,6 +31,16 @@ public sealed class ModelesTests
         Assert.Equal("valeur de intitule", resume.Intitule);
         Assert.Equal(Statut.Validee, resume.Statut);
         Assert.Equal(Maintenant, resume.ConfirmeeLe);
+    }
+
+    [Theory]
+    [InlineData(Categorie.Developpement, false)]
+    [InlineData(Categorie.Materiel, true)]
+    public void ResumeFiche_reprend_le_classement_de_la_fiche(Categorie categorie, bool nette)
+    {
+        var classement = new Classement(categorie, nette);
+
+        Assert.Equal(classement, ResumeFiche.De(Brouillon() with { Classement = classement }).Classement);
     }
 
     [Fact]

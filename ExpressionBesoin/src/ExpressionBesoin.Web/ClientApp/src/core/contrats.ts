@@ -76,6 +76,8 @@ export interface ResumeVue {
   readonly statut: Statut;
   readonly creeeLe: string;
   readonly confirmeeLe: string | null;
+  /** Même forme que celui de la fiche (lot X1, DEB-Q274) ; `null` sans classement ; champ exigé. */
+  readonly classement: ClassementVue | null;
 }
 
 export interface ErreurVue { readonly code: string; readonly message: string }
@@ -282,6 +284,7 @@ export function lireResumes(valeur: unknown): ResumeVue[] {
       statut: parmi<Statut>(o, "statut", c, STATUTS),
       creeeLe: texte(o, "creeeLe", c),
       confirmeeLe: texteOuNul(o, "confirmeeLe", c),
+      classement: lireClassement(o["classement"], `${c}.classement`),
     };
   });
 }

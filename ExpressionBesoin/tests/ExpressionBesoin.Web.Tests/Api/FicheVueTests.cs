@@ -69,12 +69,13 @@ public sealed class FicheVueTests
             Reference());
 
     /// <summary>
-    /// Liste de référence (F3) : le résumé de la fiche de référence, puis un brouillon sans numéro ni intitulé, créé à
-    /// 23 h 30 UTC (le lendemain à Paris : la date affichée est vérifiée par Vitest).
+    /// Liste de référence (F3) : le résumé de la fiche de référence, classée « comptes et accès » sans netteté (lot X1,
+    /// DEB-Q274 : libellé accentué, booléen faux), puis un brouillon sans numéro, intitulé ni classement, créé à 23 h 30 UTC
+    /// (le lendemain à Paris : la date affichée est vérifiée par Vitest).
     /// </summary>
     internal static ResumeVue[] ListeReference() =>
     [
-        ResumeVue.De(ResumeFiche.De(Reference())),
+        ResumeVue.De(ResumeFiche.De(Reference() with { Classement = new Classement(Categorie.ComptesAcces, false) })),
         ResumeVue.De(new ResumeFiche(
             new Guid("6f1c2b3a-0000-4000-8000-0000000000c2"),
             null,
@@ -82,6 +83,7 @@ public sealed class FicheVueTests
             "Claude Petit-Lefèvre",
             Statut.Brouillon,
             new DateTimeOffset(2026, 11, 20, 23, 30, 0, TimeSpan.Zero),
+            null,
             null)),
     ];
 
@@ -173,8 +175,11 @@ public sealed class FicheVueTests
         Assert.Equal(new[] { new EcartVue(1, "inconnue", "RubriqueInconnue") }, tour.Ecartees.ToArray());
 
         Assert.Equal(
-            new ResumeVue(fiche.Id, "EB-2026-0007", "Contrôle des plates-formes e-commerce", "Camille Martin", "ACompleter", Creation, fiche.ConfirmeeLe),
+            new ResumeVue(fiche.Id, "EB-2026-0007", "Contrôle des plates-formes e-commerce", "Camille Martin", "ACompleter", Creation, fiche.ConfirmeeLe, null),
             ResumeVue.De(ResumeFiche.De(fiche)));
+        Assert.Equal(
+            new ClassementVue("materiel", "Matériel numérique", true),
+            ResumeVue.De(ResumeFiche.De(fiche with { Classement = new Classement(Categorie.Materiel, true) })).Classement);
         Assert.Equal(new AgentVue("a", "N", "B", "V"), AgentVue.De(new Agent("a", "N", "B", "V")));
     }
 
