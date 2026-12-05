@@ -1970,3 +1970,26 @@
 - Lot U0 (plan-v3 v3.17, §2, §4, §8) : documents seuls. Prompt de reprise : bloc ÉTAT, identifiants ; liste des
   anomalies ouvertes du §0 corrigée (DEB-A18 et DEB-A19, closes par X2b, y figuraient encore). Octets : CRLF sans BOM
   comme les originaux.
+
+## 05/12/2026 — Soir ; session `20261205-183045`, lot U1 (hors dépôt) tenu, lot U1b
+
+- Session `20261205-183045` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 269 entrées d'archive, égales aux
+  totaux de `MASQUAGE.txt`, aucune valeur masquée) ; HEAD `4b8be4f26864` (U0), U0 publié et sauvegardé ; « ÉTAT :
+  conforme » ; `Compter-Tests` (Debug) : 1375, 0 échec.
+- Jeu d'essai de U proposé par l'assistant (20 incidents, 5 demandes ; priorités recalculées par une réplique de la
+  matrice), étiquettes validées par le développeur (« ok étiquettes ») ; mis au format du jeu de T avec les réponses de
+  l'agent par rubrique et par fait ; dossier hors dépôt `U\` (plan-v3 §8.4), les sondes de T restant dans `T1\`.
+- Mesure de référence sur `4b8be4f` avec les sondes de T, sans changement : parcours 25 cas, 3 à 8 tours, 93 questions
+  pertinentes sur 93 ; classement 72 / 75 (U-I01 lu `reseauTelephonie`).
+- **DEB-Q285 à DEB-Q287** posées pendant U1, « Recommandation OK » : faits relevés dans tous les messages, seuls les faits
+  nécessaires demandés ; aucun fait propre à une catégorie ; sonde de relevé avant tout code.
+- Lot U1 (hors dépôt, `U1.zip`) : `Sonde-U.psm1`, `Sonder-ClassementU.ps1`, `Sonder-Releve.ps1`, consignes candidates,
+  tests, réplique, mutations. Chez l'assistant : attendus par la réplique Python, contrôle de fuite du jeu d'essai dans
+  les consignes (un exemple repris de U-I06 trouvé, remplacé), textes de mutation uniques ; installation de PowerShell
+  refusée dans son environnement, aucune exécution de Pester. Sur le poste : Pester 82 sur 82, MU1 à MU9 détectées (9
+  sur 9) ; classement U : nature 60 / 60, aucune demande qualifiée, catégorie 72 / 75 ; relevé `avecFaits` : priorité
+  exacte 60 / 60, aucune invention ; `sansFaits` : 2 faits au plus à demander par cas. **U1 tenu.**
+- **DEB-Q288** posée après les sondes, « Recommandation : oui » : consignes retenues ; « bloque » lu « non » quand un
+  contournement est cité (U-I07, U-I15), à surveiller en U5.
+- Lot U1b (plan-v3 v3.18, §8.6) : documents seuls. Prompt de reprise condensé (dernière mesure détaillée de X renvoyée au
+  plan-v3 §7). Octets : CRLF sans BOM comme les originaux.
