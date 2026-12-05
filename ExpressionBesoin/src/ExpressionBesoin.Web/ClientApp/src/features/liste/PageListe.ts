@@ -2,6 +2,7 @@ import type { ContextePage, Page } from "../../core/aiguillage.ts";
 import { erreurException } from "../../core/api.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
 import { casExportables, depotOffert, focusMenage, MENAGE_INITIAL, messageDepot, reduireMenage, vueCas, vueMenage, type AvisMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
+import { ajuster, appliquer, ariaSort, AUCUNE_CORRESPONDANCE, COLONNES, compteur, FILTRES, GRILLE_INITIALE, indexer, indicateurTri, OPTIONS_STATUT, optionsCategorie, reduireGrille, type ChampTexte, type Colonne, type EtatGrille, type EvenementGrille, type IndexGrille, type OptionGrille } from "./grille.ts";
 import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 
 // Page Liste, à l'accueil (F3, DEB-Q59) : COQUILLE sans décision. Les lignes viennent de vue.ts ; ici, seulement le DOM
@@ -12,6 +13,9 @@ import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 // bouton inactif tant que la liste affichée ne compte aucune fiche validée (lot E3e, DEB-Q183 : vueCas). Lot E8
 // (DEB-Q185) : si la zone porte data-depot="oui", bouton « Déposer les cas de sonde » à la place du lien : le serveur
 // écrit le fichier horodaté dans le dossier du poste ; un dépôt à la fois ; issue annoncée sous les boutons.
+// Grille (lot X2, DEB-Q275) : tri et filtres décidés par grille.ts sur la liste déjà chargée, aucune requête ; l'état
+// survit au rechargement (retour arrière, ménage), jamais stocké. Les lignes du tableau sont créées une fois par
+// chargement, puis seulement réordonnées : en-têtes et champs de filtre restent en place (le focus aussi).
 
 function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -43,24 +47,92 @@ function boutonMenage(vue: BoutonMenage, classe: string, cle: string, action: ()
   return bouton;
 }
 
-const ENTETES = ["N°", "Intitulé", "Demandeur", "Créée le", "Statut", "Actions"] as const;
+function ligneTableau(ligne: LigneListe, adresse: (chemin: string) => string, document: (id: string) => string): HTMLTableRowElement {
+  const actions = [lien("Ouvrir", adresse(ligne.ouvrir), "btn-outline-primary")];
+  if (ligne.telecharger) actions.push(lien("Télécharger", document(ligne.id), "btn-outline-success"));
+  return el("tr", "", undefined, [
+    el("td", "text-nowrap", ligne.numero),
+    el("td", "", ligne.intitule),
+    el("td", "", ligne.demandeur),
+    el("td", "text-nowrap", ligne.creeeLe),
+    el("td", "", undefined, [el("span", `badge text-bg-${ligne.badge.couleur}`, ligne.badge.texte)]),
+    el("td", "", undefined, [el("span", `badge text-bg-${ligne.categorie.couleur} border`, ligne.categorie.texte)]),
+    el("td", "text-nowrap", undefined, [el("div", "d-flex gap-1", undefined, actions)]),
+  ]);
+}
 
-function tableau(liste: readonly LigneListe[], adresse: (chemin: string) => string, document: (id: string) => string): HTMLTableElement {
-  const entete = el("thead", "", undefined, [el("tr", "", undefined, ENTETES.map((titre) => el("th", "", titre)))]);
-  for (const th of entete.querySelectorAll("th")) th.scope = "col";
-  const corps = el("tbody", "", undefined, liste.map((ligne) => {
-    const actions = [lien("Ouvrir", adresse(ligne.ouvrir), "btn-outline-primary")];
-    if (ligne.telecharger) actions.push(lien("Télécharger", document(ligne.id), "btn-outline-success"));
-    return el("tr", "", undefined, [
-      el("td", "text-nowrap", ligne.numero),
-      el("td", "", ligne.intitule),
-      el("td", "", ligne.demandeur),
-      el("td", "text-nowrap", ligne.creeeLe),
-      el("td", "", undefined, [el("span", `badge text-bg-${ligne.badge.couleur}`, ligne.badge.texte)]),
-      el("td", "text-nowrap", undefined, [el("div", "d-flex gap-1", undefined, actions)]),
-    ]);
-  }));
-  return el("table", "table table-sm table-hover align-middle", undefined, [entete, corps]);
+function choix(options: readonly OptionGrille[], valeur: string, nom: string, envoyer: (valeur: string) => void): HTMLSelectElement {
+  const select = el("select", "form-select form-select-sm");
+  select.setAttribute("aria-label", nom);
+  select.append(...options.map((option) => new Option(option.libelle, option.valeur, false, option.valeur === valeur)));
+  select.addEventListener("change", () => envoyer(select.value));
+  return select;
+}
+
+function champ(nom: ChampTexte, titre: string, valeur: string, envoyer: (evenement: EvenementGrille) => void): HTMLInputElement {
+  const saisie = el("input", "form-control form-control-sm");
+  saisie.type = "search";
+  saisie.value = valeur;
+  saisie.setAttribute("aria-label", `Filtrer la colonne ${titre} (contient)`);
+  saisie.addEventListener("input", () => envoyer({ type: "texte", champ: nom, valeur: saisie.value }));
+  return saisie;
+}
+
+function filtre(colonne: Colonne, titre: string, etat: EtatGrille, index: IndexGrille, envoyer: (evenement: EvenementGrille) => void): Node[] {
+  const filtreColonne = FILTRES[colonne];
+  if (filtreColonne === null) return [];
+  switch (filtreColonne.type) {
+    case "texte":
+      return [champ(filtreColonne.champ, titre, etat.filtres[filtreColonne.champ], envoyer)];
+    case "statut":
+      return [choix(OPTIONS_STATUT, etat.filtres.statut, "Filtrer la colonne Statut", (valeur) => envoyer({ type: "statut", valeur }))];
+    case "categorie":
+      return [choix(optionsCategorie(index), etat.filtres.categorie, "Filtrer la colonne Catégorie", (valeur) => envoyer({ type: "categorie", valeur }))];
+  }
+}
+
+interface Grille {
+  readonly racine: HTMLElement;
+  rendre(etat: EtatGrille): void;
+}
+
+/** Tableau triable et filtrable : en-têtes, champs et lignes créés une fois ; `rendre` ne fait que les réordonner. */
+function grille(lignesListe: readonly LigneListe[], index: IndexGrille, etat: EtatGrille, envoyer: (evenement: EvenementGrille) => void, adresse: (chemin: string) => string, document: (id: string) => string): Grille {
+  const entetes = COLONNES.map(({ colonne, titre }) => {
+    const repere = el("span", "ms-1");
+    repere.setAttribute("aria-hidden", "true");
+    const bouton = el("button", "btn btn-link btn-sm p-0 fw-semibold text-reset text-decoration-none text-nowrap", titre, [repere]);
+    bouton.type = "button";
+    bouton.addEventListener("click", () => envoyer({ type: "trier", colonne }));
+    const th = el("th", "", undefined, [bouton]);
+    th.scope = "col";
+    return { colonne, th, repere };
+  });
+  const actions = el("th", "", "Actions");
+  actions.scope = "col";
+  const filtres = el("tr", "", undefined, [...COLONNES.map(({ colonne, titre }) => el("td", "", undefined, filtre(colonne, titre, etat, index, envoyer))), el("td")]);
+  const corps = el("tbody");
+  const rangees = lignesListe.map((ligne) => ligneTableau(ligne, adresse, document));
+  const vide = el("td", "text-body-secondary", AUCUNE_CORRESPONDANCE);
+  vide.colSpan = COLONNES.length + 1;
+  const aucune = el("tr", "", undefined, [vide]);
+  const compte = el("p", "small text-body-secondary mb-1");
+  compte.setAttribute("role", "status");
+  const tableau = el("table", "table table-sm table-hover align-middle", undefined, [el("thead", "", undefined, [el("tr", "", undefined, [...entetes.map((entete) => entete.th), actions]), filtres]), corps]);
+  return {
+    racine: el("div", "", undefined, [compte, el("div", "table-responsive", undefined, [tableau])]),
+    rendre(courant: EtatGrille): void {
+      const rangs = appliquer(index, courant);
+      corps.replaceChildren(...(rangs.length === 0 ? [aucune] : rangs.flatMap((rang) => rangees[rang] ?? [])));
+      for (const { colonne, th, repere } of entetes) {
+        const sens = ariaSort(courant.tri, colonne);
+        if (sens === null) th.removeAttribute("aria-sort");
+        else th.setAttribute("aria-sort", sens);
+        repere.textContent = indicateurTri(courant.tri, colonne);
+      }
+      compte.textContent = compteur(rangs.length, lignesListe.length);
+    },
+  };
 }
 
 export const page: Page = {
@@ -85,6 +157,13 @@ export const page: Page = {
     let etatMenage: EtatMenage = MENAGE_INITIAL;
     let fiches: number | null = null;
     let cas: number | null = null;
+    // Grille : état gardé d'un chargement à l'autre (DEB-Q275) ; vue du dernier chargement, null sans tableau.
+    let etatGrille: EtatGrille = GRILLE_INITIALE;
+    let vueGrille: Grille | null = null;
+    const envoyerGrille = (evenement: EvenementGrille): void => {
+      etatGrille = reduireGrille(etatGrille, evenement);
+      vueGrille?.rendre(etatGrille);
+    };
 
     // Seule la DERNIÈRE demande s'affiche : une réponse lente arrivée après une plus récente est ignorée.
     let demande = 0;
@@ -92,6 +171,7 @@ export const page: Page = {
       const numero = ++demande;
       fiches = null;
       cas = null;
+      vueGrille = null;
       rendreMenage(null);
       zone.replaceChildren(el("p", "text-body-secondary", "Chargement…"));
       try {
@@ -105,7 +185,15 @@ export const page: Page = {
         fiches = liste.length;
         cas = casExportables(liste);
         rendreMenage(null);
-        zone.replaceChildren(liste.length === 0 ? el("p", "text-body-secondary", AUCUNE_FICHE) : tableau(liste, adresse, (id) => client.urlDocument(id)));
+        if (liste.length === 0) {
+          zone.replaceChildren(el("p", "text-body-secondary", AUCUNE_FICHE));
+          return;
+        }
+        const index = indexer(issue.valeur);
+        etatGrille = ajuster(etatGrille, index);
+        vueGrille = grille(liste, index, etatGrille, envoyerGrille, adresse, (id) => client.urlDocument(id));
+        vueGrille.rendre(etatGrille);
+        zone.replaceChildren(vueGrille.racine);
       } catch (exception) {
         if (numero === demande) zone.replaceChildren(el("p", "text-danger", erreurException(exception).message));
       }

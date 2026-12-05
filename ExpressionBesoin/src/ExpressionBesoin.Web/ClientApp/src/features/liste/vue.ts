@@ -1,3 +1,4 @@
+import { badgeClassement } from "../../core/categorie.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
 import type { ResumeVue } from "../../core/contrats.ts";
 import { dateCourte } from "../../core/dates.ts";
@@ -19,6 +20,8 @@ export interface LigneListe {
   /** Date de création, jj/mm/aaaa dans le fuseau. */
   readonly creeeLe: string;
   readonly badge: Badge;
+  /** Badge de la catégorie (lot X2, DEB-Q274) : celui de la page Dialogue (core/categorie.ts). */
+  readonly categorie: Badge;
   /** Action « Ouvrir » (DEB-Q60) : chemin applicatif de la page Dialogue, à résoudre. */
   readonly ouvrir: string;
   /** Action « Télécharger » : fiche validée seulement (409 sinon, plan §5). */
@@ -36,6 +39,7 @@ export function lignes(resumes: readonly ResumeVue[], fuseau: string): LigneList
     demandeur: resume.demandeur,
     creeeLe: dateCourte(resume.creeeLe, fuseau),
     badge: badgeStatut(resume.statut),
+    categorie: badgeClassement(resume.classement),
     ouvrir: cheminDialogue(resume.id),
     telecharger: resume.statut === "Validee",
   }));

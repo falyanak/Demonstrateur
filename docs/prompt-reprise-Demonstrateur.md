@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 05/12/2026 par le lot X1b (X1 corrigé après mesure : schéma 3, résumé avec `classement`, contrat de la liste). Règles génériques : harnais central,
+> Mis à jour le 05/12/2026 par le lot X2 (grille du front : tri, filtres, colonne Catégorie ; mesures de X1b). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,21 +10,28 @@
 
 ## ▶ ÉTAT AU 05/12/2026 (V1 et V2 closes ; V3 : W clos sur l'IIS local, chantier X ouvert) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (X1b) : la session qui le reçoit trouve X1b à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (X2) : la session qui le reçoit trouve X2 à HEAD.
 
 **Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418`) ; **V2 close** (04/12/2026, `0013f458b8ff`, plan-v2 v2.40
 figé). **V3 ouverte** (`specifications/plan-v3.md`) : liste fermée de trois chantiers (DEB-Q256, DEB-Q257). **W clos sur
 l'IIS local** (W2e, `e652fe5`, sauvegardé ; W3 attend l'accès au serveur de développement). **X — grille des demandes**
 ouvert le 05/12/2026 par X0 (`9836f0c`, plan-v3 §7) : tri et filtre PURS sur le tableau actuel, aucune dépendance
 (DEB-Q273) ; colonne Catégorie par un schéma SQLite 3 (DEB-Q274) ; tri et filtres (DEB-Q275) ; qualification d'incident
-ensuite (DEB-Q110). **X1** (code, plan-v3 §7.4) : schéma 3 et migration, `classement` en dernier du résumé et de
-`GET api/fiches`, `lireResumes` ; X1 mesuré avec 2 échecs (Release), non commité ; **X1b** le remplace (plan-v3 §7.4).
-**Prochaine action** : X1b par la ligne enchaînée AVEC couverture (§0), puis publier (`Publier-Branche -Confirmer` dans
-l'entreprise), sauvegarder ; `npm test` (attendu : 595) ; mutations M25 à M29 par
-`C:\Dev\Sondes\Demonstrateur\X1\Mutations-X1.ps1` (hors dépôt, APRÈS le commit : il clone HEAD ; `ParseFile` : 0 erreur) ;
-envoyer les sorties. Puis **X2** (front pur `grille.ts`, livraison sur l'IIS local), bâti après ces sorties.
-**Avant toute livraison du schéma 3 sur l'IIS local** (X2) : copie de `C:\Dev\Demonstrateur-data-iis\fiches.db` (une
-version antérieure refuse le schéma 3, DEB-Q274). Le poste (`dotnet run`) migre sa base au premier démarrage.
+ensuite (DEB-Q110). **X1b** (`485639f`, plan-v3 §7.4) : schéma 3, `classement` en dernier du résumé et de
+`GET api/fiches` ; 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5 : **critère 1 tenu**. **X2** (front, plan-v3
+§7.5) : `grille.ts` pur, colonne Catégorie, tri et filtres ; Vitest attendu 668 (19 fichiers).
+**Prochaine action**, dans l'ordre, sorties envoyées ensuite pour X2b : (1) X2 par la ligne enchaînée AVEC couverture
+(§0) ; (2) `npm test` (668) ; (3) publier (`Publier-Branche -Confirmer` dans l'entreprise), `Sauvegarder-Depots` ;
+(4) copie de la base de l'IIS local, site arrêté le temps de la copie (une version antérieure refuse le schéma 3,
+DEB-Q274 ; mode WAL : `fiches.db*`) :
+
+    Set-Location C:\Dev\Demonstrateur; New-Item -ItemType Directory -Force C:\Dev\Demonstrateur-data-iis\avant-X2 | Out-Null; Set-Content C:\inetpub\Demonstrateur\current\app_offline.htm 'Copie de la base'; Start-Sleep -Seconds 10; Copy-Item C:\Dev\Demonstrateur-data-iis\fiches.db* C:\Dev\Demonstrateur-data-iis\avant-X2\; Remove-Item C:\inetpub\Demonstrateur\current\app_offline.htm; Get-ChildItem C:\Dev\Demonstrateur-data-iis\avant-X2
+
+(5) `Livrer-Executable` (§0 ; aperçu, puis `-Confirmer`) ; un retour arrière servirait l'ancienne version sur une base
+déjà migrée : remettre alors la copie ; (6) critère 4 au navigateur (plan-v3 §7.2 : chaque colonne dans les deux sens,
+au clavier aussi ; filtres combinés ; compteur ; message ; catégories des fiches classées avant la migration ; onglet
+Réseau : un seul `GET api/fiches` par affichage, aucune requête au tri ni au filtre, aucun 404 ; console sans erreur).
+Le poste (`dotnet run`) migre sa base au premier démarrage.
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`) ; sans
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais (DEB-Q264) :
 
@@ -46,11 +53,11 @@ version antérieure refuse le schéma 3, DEB-Q274). Le poste (`dotnet run`) migr
 | Couverture | `ExpressionBesoin/coverage-baseline.json` (100 / 100 depuis `a73cb7e`), `coverage-dette.txt` (vide) ; mesurés : Domain, Application, Infrastructure, Web |
 | Outils | SDK 10.0.403 bloqué par `global.json` à la racine (`rollForward: disable`, DEB-Q47, DEB-A2) ; garde `VerifierSdk` ; .NET 11 installé, non utilisé ; dotnet-coverage 18.12.0, ReportGenerator 5.6.0 |
 | Paquets | `nuget.config` : nuget.org seul (DEB-Q11) ; versions centralisées (`Directory.Packages.props`) |
-| Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 18 fichiers) ; contrats `tests/contrats/*-reference.json` |
+| Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 19 fichiers) ; contrats `tests/contrats/*-reference.json` |
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`) ; hors de l'entreprise, en attendant OT12 (HAR-Q46) : `git -c "http.https://github.com.proxy=" push origin main` (proxy neutralisé pour cet appel seul) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q275, DEB-A1 à DEB-A17 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M29, MF1 à MF80 ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e ; W3 prévu), X (X0, X1, X1b ; X2, X2b prévus) ; écartées : N, C, D, M, V, Q, J, O ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q275, DEB-A1 à DEB-A17 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M29, MF1 à MF90 ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e ; W3 prévu), X (X0, X1, X1b, X2 ; X2b prévu) ; écartées : N, C, D, M, V, Q, J, O ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -85,12 +92,12 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V1 : P, B, I, F, HY, L, A, S, R | P0a à R1b | **V1 close** (C5, R1b `5d21418`) ; plan v1 §7, historique |
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
 | W — mise en service sur IIS (V3) | W0 à W2e | ouvert le 04/12/2026 (DEB-Q257) ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code) ; W1b (`592193f`) ; W1c (documents) : critères 1 et 2 tenus ; W1d (`cb5113a`, documents) : DEB-Q266 ; W2 (`53e1ac7`, configuration, DEB-Q267 à DEB-Q269) : tenu, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : tenu, retour arrière éprouvé ; W2c (`38f02ee`, documents) : tenu, critères 3 et 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : tenu ; W2e (`e652fe5`, documents) : **W clos sur l'IIS local** (05/12/2026) ; W3 en attente ; plan-v3 §3 |
-| X — grille des demandes (V3) | X0, X1, X1b | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (X1 corrigé) ; X2 front, X2b mesures prévus ; plan-v3 §7 |
+| X — grille des demandes (V3) | X0, X1, X1b, X2 | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (`485639f`) : critère 1 tenu ; X2 (front, livraison ensuite) ; X2b mesures prévu ; plan-v3 §7 |
 | Qualification d'incident (V3) | — | après la grille ; lettre fixée à l'ouverture |
 
-Dernière mesure (`Appliquer-Lot W1b`, `592193f`) : Domain 437, Application 199, Infrastructure 334, Web 342,
-Architecture 39, **total 1351**, 0 échec ; couverture 3245/3245 lignes, 1333/1333 branches ; Vitest **591** (18 fichiers, front inchangé
-depuis T4) ; cliquet 100 / 100. Mesure de W2d (`ebce618`) : Web **344**, **total 1353**, 0 échec ; couverture inchangée (3245/3245, 1333/1333).
+Dernière mesure (session de X2, HEAD `485639f` = X1b) : Domain 437, Application 201, Infrastructure 354, Web 344,
+Architecture 39, **total 1375**, 0 échec ; « COUVERTURE CONFORME » (100 / 100) ; Vitest **595** (18 fichiers). X2 :
+C# inchangé ; Vitest **668** (19 fichiers) mesuré chez l'assistant, à mesurer sur le poste.
 
 ## §2. Points ouverts
 
@@ -215,8 +222,8 @@ Acquis : V1 et V2 closes ; V3 ouverte par W0 ; critères 1 et 2 de W tenus (W1, 
 tranchée (W1d) ; harnais OT3 mesuré (1136 tests) ; W2 tenu (IIS local préparé, première livraison servie) ; W2b tenu
 (retour arrière éprouvé) ; W2c tenu (bascule réelle, parcours, DEB-Q271) ; W2d tenu (DEB-A17, M24 détectée) ; **W clos
 sur l'IIS local** (W2e, `e652fe5`) ; **chantier X ouvert** (X0 `9836f0c` : DEB-Q272 à DEB-Q275, critère au plan-v3
-§7.2) ; X1 mesuré (2 échecs), X1b livré. Plan ordonné : X1b appliqué avec couverture, publié, sauvegardé,
-mutations M25 à M29 ; X2 (front pur, livraison sur l'IIS local après copie de la base) ; X2b (mesures, X clos) ; W3 dès que le serveur de développement est accessible ; puis qualification
+§7.2) ; X1b tenu (critère 1 : 1375 tests, couverture conforme, M25 à M29) ; X2 livré (MF81 à MF90 chez l'assistant).
+Plan ordonné : X2 appliqué, publié, sauvegardé, livré sur l'IIS local après copie de la base (bloc ÉTAT) ; X2b (mesures, X clos) ; W3 dès que le serveur de développement est accessible ; puis qualification
 d'incident.
 Pièces : celles d'`Ouvrir-Session` (8), avec leur compte. Leçons : `dotnet` choisit son SDK d'après le `global.json` du
 dossier COURANT (un script hors dépôt se place à la racine du dépôt ou du clone) ; le `TargetPath` d'un projet de tests

@@ -7,6 +7,7 @@ import referenceTour from "./contrats/tour-reference.json?raw";
 import { creerClient, type Recuperer } from "../src/core/api.ts";
 import { ContratInvalide, lireCategories, lireConsultation, lireFiche, lireTour, type CategorieVue, type ClassementVue, type FicheVue } from "../src/core/contrats.ts";
 import { categoriesAcharger, ETAT_INITIAL, reduire, type EtatDialogue } from "../src/features/dialogue/etat.ts";
+import * as categorie from "../src/core/categorie.ts";
 import { badgeCategorie, choixCategorie, INVITE_CHOISIR, INVITE_CONFIRMER, SANS_CATEGORIE } from "../src/features/dialogue/vue.ts";
 
 // Catégorie de la demande, front (lot T4, DEB-Q216 à DEB-Q219). Références partagées avec xUnit (FicheVueTests,
@@ -174,6 +175,12 @@ describe("badgeCategorie (DEB-Q217)", () => {
 
   it("libellés fixes", () => {
     expect([SANS_CATEGORIE, INVITE_CHOISIR, INVITE_CONFIRMER]).toEqual(["Sans catégorie", "— Choisir —", "— Confirmer ou choisir —"]);
+  });
+
+  it("un seul endroit (lot X2) : badge et libellé de core/categorie.ts, communs avec la page Liste", () => {
+    expect(SANS_CATEGORIE).toBe(categorie.SANS_CATEGORIE);
+    expect(categorie.badgeClassement(null)).toEqual({ texte: "Sans catégorie", couleur: "secondary" });
+    expect(categorie.badgeClassement({ categorie: "materiel", libelle: "Matériel numérique", nette: false })).toEqual({ texte: "Matériel numérique · à confirmer", couleur: "warning" });
   });
 });
 

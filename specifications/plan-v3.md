@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.12 du 05/12/2026 (lot X1b : X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.13 du 05/12/2026 (lot X2 : mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -33,7 +33,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur ; §3 |
-| 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (X1 corrigé) ; X2, X2b prévus ; §7 |
+| 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (front : `grille.ts`, colonne Catégorie ; livraison ensuite) ; X2b prévu ; §7 |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
 ## 3. Chantier W — mise en service sur IIS
@@ -286,8 +286,9 @@ Placé après le §6 pour garder valides les renvois existants (§4 décisions, 
 | --- | --- | --- |
 | X0 | Documents : ouverture, DEB-Q272 à DEB-Q275, ce §7 ; prompt de reprise, historique | `Appliquer-Lot X0` vert, commité, publié, sauvegardé |
 | X1 | Serveur : schéma 3 et migration, colonnes écrites par le dépôt, `ResumeFiche` et `ResumeVue` avec `classement`, `liste-reference.json` ; front : `lireResumes` (même contrat, même lot) ; tests, mutations | critère 1 ; `Appliquer-Lot X1` vert, couverture 100 / 100, `npm test` vert, commité |
+| X1b | X1 corrigé (deux tests, §7.4), tous les fichiers de X1 | critère 1 ; `Appliquer-Lot X1b` vert, couverture 100 / 100, `npm test` vert, commité, publié, sauvegardé ; M25 à M29 détectées. **Tenu** (§7.4) |
 | X2 | Front : `grille.ts` pur, badge de la catégorie commun dans `core`, `PageListe.ts` ; tests Vitest, mutations ; livraison sur l'IIS local | critères 2 et 3 ; `Appliquer-Lot X2` vert, commité ; « LIVRAISON RÉUSSIE » |
-| X2b | Documents : mesures de X1 et X2, critère 4 | critères 4 et 5 : X clos |
+| X2b | Documents : mesures de X2 (§7.5), critère 4 | critères 4 et 5 : X clos |
 
 ### 7.4 Réalisé par X1 (code)
 
@@ -322,3 +323,32 @@ pas sur `json_extract` d'un contenu mal formé, contrairement à la réplique sq
 écrit le contenu, et `Decoder` lève à la lecture). Infrastructure attendue : 354 ; total 1375 (ESTIMÉ). Erreur de
 diagnostic de l'assistant entre-temps : six passages « verts » de la `.dll` **Debug**, restée à X0 (334 tests), pris pour
 une instabilité ; retirée. Leçon : `Appliquer-Lot` compile en Release ; toute relance de diagnostic vise la `.dll` Release.
+
+Mesures de X1b (05/12/2026, session `20261205-165946`, HEAD `485639f`) : 8 pièces conformes (266 entrées d'archive,
+aucune valeur masquée) ; « ÉTAT : conforme », 0 commit à publier, sauvegarde du jour sur HEAD ; `Compter-Tests` (Debug) :
+Domain 437, Application 201, Infrastructure **354**, Web 344, Architecture 39, **1375 MESURÉS**, 0 échec (l'estimation de
+X1b tenue) ; « COUVERTURE CONFORME », 100 / 100 ; `npm test` : 595 sur 595, 18 fichiers ; `Mutations-X1.ps1` (clone de
+HEAD) : « MUTATIONS : 5 detectee(s) sur 5 », clone supprimé : **M25 à M29 détectées**. **Critère 1 tenu.** La sortie de
+la `.dll` Release d'Infrastructure jointe à la même session (355 tests, 2 échecs) est celle de X1, déjà consignée
+ci-dessus ; elle ne porte pas sur X1b.
+
+### 7.5 Réalisé par X2 (front)
+
+| Fichier | Contenu |
+| --- | --- |
+| `core/categorie.ts` (nouveau) | `SANS_CATEGORIE`, `badgeClassement(classement)` : le badge de la catégorie, déplacé de `features/dialogue/vue.ts` (qui garde `badgeCategorie(fiche)` en appel et réexporte `SANS_CATEGORIE`) ; commun aux deux pages, comme le badge du statut |
+| `features/liste/grille.ts` (nouveau, PUR) | `EtatGrille` (tri, filtres), `GRILLE_INITIALE`, `reduireGrille` (tri : croissant, décroissant, ordre du serveur ; autre colonne : croissant ; statut hors des cinq du contrat → « Tous ») ; `indexer` (clés calculées UNE fois par chargement : textes normalisés, instants, libellés ; catégories présentes triées par libellé, puis « Sans catégorie ») ; `appliquer` (filtres par ET, puis tri ; absents en fin dans les deux sens ; égalités par rang du serveur ; `Intl.Collator` `fr` numérique, créé une fois) ; `ajuster` (catégorie choisie disparue au rechargement → « Toutes ») ; `ariaSort`, `indicateurTri`, `compteur` ; `COLONNES`, `FILTRES`, `OPTIONS_STATUT` |
+| `features/liste/vue.ts` | `LigneListe.categorie` (badge) |
+| `features/liste/PageListe.ts` (coquille) | en-têtes à boutons (`aria-sort`, repère masqué aux lecteurs d'écran), ligne de filtres (champs « contient », listes Statut et Catégorie), compteur `role="status"`, message « Aucune fiche ne correspond aux filtres. » dans le tableau (les filtres restent en place) ; lignes créées une fois par chargement puis seulement réordonnées ; état de la grille gardé au rechargement (`pageshow`, ménage), jamais stocké ; `textContent` seul |
+| Tests | `grille.test.ts` (nouveau, 71 cas : réducteur, six colonnes dans les deux sens, nombres, accents, filtres seuls et combinés, `normaliser`, index et options, référence partagée de la liste, `ajuster`, en-têtes, compteur) ; `listeVue.test.ts` (+1, catégorie dans la référence) ; `categorie.test.ts` (+1, un seul endroit) |
+
+Vérifié chez l'assistant (réplique, `npm ci`, Node 22 au lieu de 26.13.1, `engine-strict` levé pour la réplique seule) :
+Vitest **668** sur 668, 19 fichiers (595 avant) ; `tsc -b` sans erreur ; `vite build` : `PageListe` 11,35 Ko (4,21 Ko
+gzip ; 6,16 et 2,47 avant), `main` inchangé (11,98 Ko) ; `package.json` et `package-lock.json` identiques à l'octet
+(**critère 3**). Ordres et filtres attendus calculés par une réplique Python (accents retirés, nombres comparés comme
+nombres, absents en fin, égalités par rang), jamais recopiés de la sortie du code. Mutations sur copie jetable,
+**10 sur 10** : **MF81** (décroissant ne revient plus à l'ordre du serveur), **MF82** (absents en tête en décroissant),
+**MF83** (décroissant par renversement : égalités inversées), **MF84** (accents gardés), **MF85** (dates comparées sur le
+texte), **MF86** (« Sans catégorie » jamais retenue), **MF87** (filtre Statut combiné par OU), **MF88** (`ajuster` sans
+effet), **MF89** (collation sans nombres), **MF90** (statut quelconque accepté). NON vérifié : la coquille `PageListe.ts`
+au navigateur (critère 4, sur le poste) ; compilation C# et tests xUnit (code serveur inchangé).

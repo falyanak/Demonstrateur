@@ -1903,3 +1903,19 @@
   lève pas sur `json_extract` d'un contenu mal formé (la réplique 3.53 levait) → test retiré, commentaire de
   `RemplissageClassement` ramené à la mesure. Infrastructure attendue 354, total 1375 (ESTIMÉS). NON vérifié chez
   l'assistant : compilation C#, xUnit.
+
+## 05/12/2026 — Soir ; X1b mesuré (critère 1 de X tenu), lot X2 (grille du front)
+
+- Session `20261205-165946` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 266 entrées d'archive égales au
+  total de `MASQUAGE.txt`, aucune valeur masquée, commit `485639f` = X1b) ; « ÉTAT : conforme », 0 commit à publier,
+  sauvegarde du jour sur HEAD ; `Compter-Tests` : 1375 MESURÉS, 0 échec (Infrastructure 354).
+- Sorties envoyées ensuite : « COUVERTURE CONFORME » ; `npm test` 595 sur 595 ; `Mutations-X1.ps1` : « 5 detectee(s)
+  sur 5 », clone supprimé. **Critère 1 de X tenu.** Jointe aussi : la sortie Release d'Infrastructure de X1 (355, 2
+  échecs), déjà consignée à l'entrée précédente.
+- Lot X2 (plan-v3 v3.13, §7.5) : `core/categorie.ts` (badge de la catégorie, commun aux deux pages) ;
+  `features/liste/grille.ts` pur (réducteur, index calculé une fois par chargement, filtres par ET, tri stable,
+  absents en fin, `ajuster`) ; colonne Catégorie et grille dans `PageListe.ts` (coquille) ; `grille.test.ts` (71 cas).
+- Vérifié chez l'assistant : Vitest 668 sur 668 (19 fichiers), `tsc -b`, `vite build` (`PageListe` 11,35 Ko, 4,21 Ko
+  gzip), `package.json` et `package-lock.json` inchangés ; attendus par réplique Python ; MF81 à MF90 détectées, 10 sur
+  10, sur copie jetable. NON vérifié : la coquille au navigateur (critère 4) ; rien de C# touché. Octets : CRLF sans BOM
+  comme les originaux.

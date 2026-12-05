@@ -1,4 +1,5 @@
 import type { CategorieVue, Etape, FicheVue, RubriqueVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
+import { badgeClassement, SANS_CATEGORIE } from "../../core/categorie.ts";
 import { dateHeure } from "../../core/dates.ts";
 import { badgeStatut, type Badge } from "../../core/statuts.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
@@ -208,18 +209,12 @@ export function lignesCycle(cycle: readonly TransitionVue[], fuseau: string): Li
   }));
 }
 
-/** Fiche sans classement : mode dégradé, ou fiche antérieure à T3 (DEB-Q217). */
-export const SANS_CATEGORIE = "Sans catégorie";
+// SANS_CATEGORIE et le badge vivent dans core/categorie.ts (communs avec la page Liste, lot X2) ; réexportés ici.
+export { SANS_CATEGORIE };
 
-/**
- * Badge de la catégorie (T4, DEB-Q217), à côté du statut : libellé du serveur ; « à confirmer » pour l'issue
- * « incertain » (classement non net, DEB-Q202) ; « Sans catégorie » sans classement. Couleurs déjà mesurées par
- * contrastes.test.ts. Pure.
- */
+/** Badge de la catégorie de la fiche (T4, DEB-Q217), à côté du statut : celui de core/categorie.ts. Pure. */
 export function badgeCategorie(fiche: FicheVue): Badge {
-  const classement = fiche.classement;
-  if (classement === null) return { texte: SANS_CATEGORIE, couleur: "secondary" };
-  return classement.nette ? { texte: classement.libelle, couleur: "light" } : { texte: `${classement.libelle} · à confirmer`, couleur: "warning" };
+  return badgeClassement(fiche.classement);
 }
 
 /** Une option de la liste « Catégorie » ; `valeur` vide = invite, non choisissable. */

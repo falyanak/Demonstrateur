@@ -27,7 +27,7 @@ describe("lignes", () => {
     ...autres,
   });
 
-  it("référence partagée avec xUnit : numéro et intitulé absents remplacés, date à Paris, ordre gardé", () => {
+  it("référence partagée avec xUnit : numéro et intitulé absents remplacés, date à Paris, catégorie, ordre gardé", () => {
     expect(lignes(lireResumes(JSON.parse(referenceListe)), FUSEAU)).toEqual([
       {
         id: "6f1c2b3a-0000-4000-8000-0000000000c1",
@@ -36,6 +36,7 @@ describe("lignes", () => {
         demandeur: "Camille Martin",
         creeeLe: "20/11/2026",
         badge: { texte: "À compléter", couleur: "warning" },
+        categorie: { texte: "Comptes et accès · à confirmer", couleur: "warning" },
         ouvrir: "Home/Dialogue/6f1c2b3a-0000-4000-8000-0000000000c1",
         telecharger: false,
       },
@@ -46,6 +47,7 @@ describe("lignes", () => {
         demandeur: "Claude Petit-Lefèvre",
         creeeLe: "21/11/2026",
         badge: { texte: "Brouillon", couleur: "secondary" },
+        categorie: { texte: "Sans catégorie", couleur: "secondary" },
         ouvrir: "Home/Dialogue/6f1c2b3a-0000-4000-8000-0000000000c2",
         telecharger: false,
       },
@@ -62,6 +64,11 @@ describe("lignes", () => {
     const [ligne] = lignes([resume(statut)], FUSEAU);
     expect(ligne?.badge).toEqual({ texte, couleur });
     expect(ligne?.telecharger).toBe(telecharger);
+  });
+
+  it("catégorie (lot X2) : badge de core/categorie.ts, nette sans mention", () => {
+    const classement = { categorie: "materiel", libelle: "Matériel numérique", nette: true };
+    expect(lignes([resume("Soumise", { classement })], FUSEAU)[0]?.categorie).toEqual({ texte: "Matériel numérique", couleur: "light" });
   });
 
   it("« Ouvrir » pour tous les statuts : chemin de la page Dialogue, identifiant encodé (DEB-Q60)", () => {
