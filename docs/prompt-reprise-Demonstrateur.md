@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 05/12/2026 par le lot W2d (mesures de W2c : critères 3 et 4 tenus ; DEB-A17 corrigée). Règles génériques : harnais central,
+> Mis à jour le 05/12/2026 par le lot W2e (mesures de W2d ; DEB-A17 close ; W clos sur l'IIS local). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,32 +8,30 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026) ; pour W2, la spécification
 > du harnais central ci-dessus (DEB-Q264). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 05/12/2026 (V1 et V2 closes ; V3 ouverte, chantier W) — À LIRE D'ABORD
+## ▶ ÉTAT AU 05/12/2026 (V1 et V2 closes ; V3 : W clos sur l'IIS local, grille des demandes à ouvrir) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (W2d) : la session qui le reçoit trouve W2d à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (W2e) : la session qui le reçoit trouve W2e à HEAD.
 
 **Où on en est** : **V1 close** (C5 du 28/11/2026, `5d21418`) ; **V2 close** (contrôle de clôture du 04/12/2026, HEAD
 `0013f458b8ff` = G2b, 1324 tests sans échec ; plan-v2 v2.40 figé). **V3 ouverte** (`specifications/plan-v3.md` v3.0) :
 liste fermée de trois chantiers, fin à la clôture du dernier (DEB-Q256, DEB-Q257) : **W** mise en service sur IIS
 (ouvert), puis grille des demandes (DEB-Q200), puis qualification d'incident (DEB-Q110). W se prouve d'abord sur
 l'IIS LOCAL du poste (DEB-Q258), puis sur le serveur de développement (W3).
-**Prochaine action** : critères 1 et 2 de W tenus (W1, W1b) ; W2, W2b tenus ; **W2c tenu** (plan-v3 §3.8) : bascule
-réelle `0.1.0-53e1ac7` → `0.1.0-38f02ee` (critère 3) ; parcours au navigateur sous le VPN de l'entreprise (critère 4,
-DEB-Q271 ; DEB-Q262 mesurée : le proxy accepte l'identité du pool). DEB-A17 (icône demandée à la racine du serveur)
-corrigée par **W2d** (code). Ordre : publier (hors de l'entreprise : push de dépannage, §0 ; HAR-Q46) et sauvegarder
-W2d ; `Mutations-W2d.ps1` (hors dépôt) : M24 détectée ; `Livrer-Executable` (aperçu, puis `-Confirmer`) : « LIVRAISON
-RÉUSSIE », version de W2d servie ; onglet Réseau (journal conservé, cache désactivé, liste et page Dialogue rechargées) :
-aucune requête `favicon.ico`, aucun 404 ; mesures consignées par **W2e** (documents), qui clôt W sur l'IIS local.
-**Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`) ; `-AvecHarnais`
-tant que W n'est pas clos (un écart de `Livrer-Executable` est un lot du harnais, DEB-Q264) :
+**Prochaine action** : **W clos sur l'IIS local le 05/12/2026** (plan-v3 §3.9 : critères 1 à 5 tenus ; dernière
+version servie `0.1.0+ebce618…`) ; W3 (serveur de développement) attend l'accès, au reliquat s'il n'arrive pas avant la
+clôture du dernier chantier. D'abord : appliquer, commiter, publier (hors de l'entreprise : push de dépannage, §0 ;
+HAR-Q46) et sauvegarder W2e (documents). Puis, dans une NOUVELLE session : ouverture du chantier 2, **grille des
+demandes** (DEB-Q200, plan-v3 §2) : lettre et critère de fin fixés à l'ouverture, comparaison d'AG Grid et d'un tri et
+d'un filtre purs sur le tableau actuel (DEB-Q61) avant tout code.
+**Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`) ; sans
+`-AvecHarnais` : `Livrer-Executable` est prouvée (W2 à W2d) ; un écart de la commande reste un lot du harnais (DEB-Q264) :
 
-    Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main -AvecHarnais
-    # attendu : « SESSION PRÉPARÉE : 11 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces
-    # 11 pièces et donner ce compte ; joindre aussi les sorties de Mutations-W2d.ps1, de Livrer-Executable et les
-    # captures de l'onglet Réseau.
+    Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
+    # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces
+    # 8 pièces et donner ce compte.
 
-**Décisions récentes** : DEB-Q256 à DEB-Q271 (plan-v3 §4) ; harnais : HAR-Q46 (§2.4). **Anomalies ouvertes** : DEB-A17
-(corrigée par W2d, close à la mesure par W2e) ; reliquat, non bloquantes : DEB-A7, DEB-A13, DEB-A15. Hygiène : DEB-HY3 (§6).
+**Décisions récentes** : DEB-Q256 à DEB-Q271 (plan-v3 §4) ; harnais : HAR-Q46 (§2.4). **Anomalies ouvertes** (reliquat, non
+bloquantes) : DEB-A7, DEB-A13, DEB-A15 ; DEB-A17 close par W2e. Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q128 (appliquée, à confirmer) ; DEB-Q109, DEB-Q111 (reliquat).
 
 ## §0. Protocole (propre au projet)
@@ -50,7 +48,7 @@ tant que W n'est pas clos (un écart de `Livrer-Executable` est un lot du harnai
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`) ; hors de l'entreprise, en attendant OT12 (HAR-Q46) : `git -c "http.https://github.com.proxy=" push origin main` (proxy neutralisé pour cet appel seul) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q271, DEB-A1 à DEB-A17 (ouvertes : A7, A13, A15, A17), DEB-HY1 à DEB-HY3 ; mutations M1 à M24, MF1 à MF78 ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d ; W2e prévu) ; écartées : N, C, D, M, V, Q ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D8, DEB-Q1 à DEB-Q271, DEB-A1 à DEB-A17 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M24, MF1 à MF78 ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e ; W3 prévu) ; écartées : N, C, D, M, V, Q ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -84,13 +82,13 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | --- | --- | --- |
 | V1 : P, B, I, F, HY, L, A, S, R | P0a à R1b | **V1 close** (C5, R1b `5d21418`) ; plan v1 §7, historique |
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
-| W — mise en service sur IIS (V3) | W0 à W2c | ouvert le 04/12/2026 (DEB-Q257) ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code) ; W1b (`592193f`) ; W1c (documents) : critères 1 et 2 tenus ; W1d (`cb5113a`, documents) : DEB-Q266 ; W2 (`53e1ac7`, configuration, DEB-Q267 à DEB-Q269) : tenu, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : tenu, retour arrière éprouvé ; W2c (`38f02ee`, documents) : tenu, critères 3 et 4 (DEB-Q271) ; W2d (code, DEB-A17) ; plan-v3 §3 |
+| W — mise en service sur IIS (V3) | W0 à W2e | ouvert le 04/12/2026 (DEB-Q257) ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code) ; W1b (`592193f`) ; W1c (documents) : critères 1 et 2 tenus ; W1d (`cb5113a`, documents) : DEB-Q266 ; W2 (`53e1ac7`, configuration, DEB-Q267 à DEB-Q269) : tenu, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : tenu, retour arrière éprouvé ; W2c (`38f02ee`, documents) : tenu, critères 3 et 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : tenu ; W2e (documents) : **W clos sur l'IIS local** (05/12/2026) ; W3 en attente ; plan-v3 §3 |
 | Grille des demandes (V3) | — | après W ; lettre fixée à l'ouverture |
 | Qualification d'incident (V3) | — | après la grille ; lettre fixée à l'ouverture |
 
 Dernière mesure (`Appliquer-Lot W1b`, `592193f`) : Domain 437, Application 199, Infrastructure 334, Web 342,
 Architecture 39, **total 1351**, 0 échec ; couverture 3245/3245 lignes, 1333/1333 branches ; Vitest **591** (18 fichiers, front inchangé
-depuis T4) ; cliquet 100 / 100. W2d ajoute 2 tests Web (`IconeTests`) : **1353 ESTIMÉS**, à mesurer.
+depuis T4) ; cliquet 100 / 100. Mesure de W2d (`ebce618`) : Web **344**, **total 1353**, 0 échec ; couverture inchangée (3245/3245, 1333/1333).
 
 ## §2. Points ouverts
 
@@ -100,7 +98,7 @@ depuis T4) ; cliquet 100 / 100. W2d ajoute 2 tests Web (`IconeTests`) : **1353 E
    IIS sous Windows PowerShell 5.1 (certificat approuvé pour le compte du développeur, DEB-Q270). Éprouvés par W2b :
    relance par ANCM après changement de cible de la jonction, retour arrière, aucun `app_offline.htm` restant. Éprouvés
    par W2c : bascule réelle entre deux versions servies (environ 5 s d'interruption), parcours au navigateur sous VPN,
-   proxy accepté sous l'identité du pool (DEB-Q262). Reste : livraison de W2d sans requête `favicon.ico` (W2e). Serveur de développement (W3) : chemins, adresse du
+   proxy accepté sous l'identité du pool (DEB-Q262). Éprouvés par W2d : rétention (une version supprimée, jamais la servie ni la précédente), plus aucune requête `favicon.ico`. **W clos sur l'IIS local.** Serveur de développement (W3) : chemins, adresse du
    proxy, identité du pool, clé d'Albert à confirmer avec l'exploitation (DEB-Q244, DEB-Q245, DEB-Q248, DEB-Q267).
 2. Sondes, jeu d'essai et rapports HORS DÉPÔT : `C:\Dev\Sondes\Demonstrateur\` (W2 : `Preparer-IIS-Administrateur.ps1`,
    `Preparer-IIS-Developpeur.ps1`, `commande-administrateur.txt` ; T1 version K3, `LISEZMOI-T1.md`, ses
@@ -212,9 +210,11 @@ pour 30 s) ; quota d'Albert en production (DEB-Q230). Toute idée nouvelle s'ajo
 
 Acquis : V1 et V2 closes ; V3 ouverte par W0 ; critères 1 et 2 de W tenus (W1, W1b, mutations 5 sur 5) ; DEB-Q266
 tranchée (W1d) ; harnais OT3 mesuré (1136 tests) ; W2 tenu (IIS local préparé, première livraison servie) ; W2b tenu
-(retour arrière éprouvé) ; W2c tenu (bascule réelle, parcours, DEB-Q271). Plan ordonné : W2d publié et sauvegardé,
-M24 mesurée, W2d livré, onglet Réseau relevé ; W2e (documents) clôt W sur l'IIS local ; W3 quand le serveur de
-développement est accessible ; puis grille des demandes ; puis qualification d'incident.
-Pièces : celles d'`Ouvrir-Session -AvecHarnais`, avec leur compte, et les sorties de `Mutations-W2d.ps1`, de
-`Livrer-Executable` et les captures de l'onglet Réseau. Leçon : un script de plusieurs lignes se livre en
+(retour arrière éprouvé) ; W2c tenu (bascule réelle, parcours, DEB-Q271) ; W2d tenu (DEB-A17, M24 détectée) ; **W clos
+sur l'IIS local** (W2e). Plan ordonné : W2e publié et sauvegardé ; nouvelle session : ouverture de la grille des
+demandes (lettre, critère, comparaison AG Grid / tri et filtre purs) ; W3 dès que le serveur de développement est
+accessible ; puis qualification d'incident.
+Pièces : celles d'`Ouvrir-Session` (8), avec leur compte. Leçons : `dotnet` choisit son SDK d'après le `global.json` du
+dossier COURANT (un script hors dépôt se place à la racine du dépôt ou du clone) ; le `TargetPath` d'un projet de tests
+est une `.dll`, lancée par `dotnet <dll>`. Leçon : un script de plusieurs lignes se livre en
 fichier `.ps1` (dans la conversation, des `$` se sont perdus à l'affichage).

@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.8 du 05/12/2026 (lot W2d : mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.9 du 05/12/2026 (lot W2e : mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -31,7 +31,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (code, DEB-A17) ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur ; §3 |
 | 2 | (lettre à fixer) — grille des demandes | Liste des fiches triable et filtrable par colonne (DEB-Q200) ; l'ouverture compare AG Grid à un tri et un filtre purs sur le tableau actuel (DEB-Q61 : quelques dizaines de lignes) | à ouvrir après W |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
@@ -106,7 +106,7 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W2b | Documents : mesures de W2 (§3.6), DEB-Q270 ; puis livraison avec `-EssaiRetourArriere` (DEB-Q269) | commité, publié, sauvegardé ; « RETOUR ARRIÈRE FAIT » : `api/sante` rend de nouveau la version de W2, entrée `retour-arriere` dans `livraisons.json`. **Tenu** (§3.7) |
 | W2c | Documents : mesures de W2b (§3.7) ; puis livraison normale (bascule réelle entre deux versions) et parcours au navigateur, dans l'entreprise (tour avec Albert par le proxy) | critères 3 et 4 sur l'IIS local ; commité, publié, sauvegardé. **Tenu** (§3.8 ; critère 4 par DEB-Q271) |
 | W2d | Code : icône vide déclarée par le layout (DEB-A17), test `IconeTests` ; documents : mesures de W2c (§3.8), DEB-Q271, DEB-A17, DEB-HY3 ; puis livraison de W2d (bascule de `38f02ee` vers W2d) | `Appliquer-Lot W2d` vert, couverture 100 / 100, commité, publié, sauvegardé ; mutation M24 détectée (script hors dépôt `Mutations-W2d.ps1`, clone jetable) ; « LIVRAISON RÉUSSIE » ; onglet Réseau (journal conservé, cache désactivé, liste et page Dialogue rechargées) : aucune requête `favicon.ico`, aucun 404 |
-| W2e | Documents : mesures de W2d ; DEB-A17 close ; W clos sur l'IIS local si les critères 3 à 5 sont tenus (W3 attend l'accès au serveur) | commité, publié, sauvegardé |
+| W2e | Documents : mesures de W2d (§3.9) ; DEB-A17 close ; W clos sur l'IIS local, les critères 1 à 5 étant tenus (W3 attend l'accès au serveur) | commité, publié, sauvegardé |
 | W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
 
 ### 3.5 Réalisé par W1 (code)
@@ -188,6 +188,27 @@ et sauvegardé) ; 1351 tests et 1136 tests du harnais (Pester 4.10.1 et 3.4.0) s
 Avertissements Data Protection au démarrage (clés en mémoire seulement sous l'identité du pool) : sans effet aujourd'hui
 (ni jeton anti-falsification ni cookie d'authentification), au reliquat pour W3.
 
+### 3.9 Mesures de W2d (05/12/2026) et clôture de W sur l'IIS local
+
+| Étape | Mesure sur le poste |
+| --- | --- |
+| `Appliquer-Lot W2d` puis commit `ebce618` | 5 fichiers écrits et relus ; Domain 437, Application 199, Infrastructure 334, Web **344**, Architecture 39 : **1353 MESURÉS**, 0 échec ; couverture 3245/3245 lignes, 1333/1333 branches (la vue n'entre pas au rapport), « COUVERTURE CONFORME » |
+| Publication, sauvegarde | push de dépannage hors de l'entreprise (HAR-Q46) `38f02ee..ebce618` ; sauvegarde `ebce618526b0`, 29 465 Kio, `ok` |
+| Mutation M24 (`Mutations-W2d-c.ps1`, hors dépôt, clone jetable) | témoin : Web 344, 0 échec ; layout sans la ligne de l'icône : 2 échecs, les deux tests d'`IconeTests` ; **M24 détectée** ; clone supprimé |
+| `Livrer-Executable -Confirmer` (dans l'entreprise) | 1353 tests en Release, 0 échec ; publiée `releases\0.1.0-ebce618` ; bascule depuis `0.1.0-38f02ee` ; rétention : `0.1.0-53e1ac7` supprimée (gardées : `163572c`, `38f02ee` précédente, `ebce618` servie) ; « LIVRAISON RÉUSSIE » |
+| Onglet Réseau (Edge, journal conservé, cache désactivé, liste rechargée) | 8 requêtes, toutes en 200 ; aucune requête `favicon.ico`, aucun 404 ; console : aucune erreur. **DEB-A17 close** |
+
+Erreurs de l'assistant dans le script de mutation, corrigées par deux versions nouvelles (b, c) avant toute mesure : SDK
+choisi d'après le `global.json` du dossier COURANT (version a lancée depuis le dossier des sondes : SDK 11, refusé par la
+garde DEB0001, qui a joué son rôle) ; `TargetPath` d'un projet de tests est une `.dll`, lancée par `dotnet <dll>` comme
+le fait le harnais (`Get-CommandeTests`).
+
+**W clos sur l'IIS local le 05/12/2026** : critères 1 et 2 (W1, W1b), 3 (W2, W2b, W2c, W2d), 4 (W2c, DEB-Q271 ; DEB-A17
+close par W2d), 5 (W2d : `Appliquer-Lot` vert, couverture 100 / 100, `npm test` sans objet, front inchangé ; publié,
+sauvegardé). Reste W3 (serveur de développement), ouvert quand l'accès arrive ; sans accès à la clôture du dernier
+chantier de la V3, W3 rejoint le reliquat (§3.4). Prochain chantier : grille des demandes (§2), lettre et critère fixés à
+son ouverture, dans une nouvelle session.
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
@@ -219,7 +240,7 @@ DEB-A17 (05/12/2026, relevée dans la session de W2c) : le layout ne déclare au
 `/favicon.ico` à la racine du SERVEUR, hors de la sous-application (gabarit F8, F10) : 500 sur l'IIS local (site racine
 du poste), au mieux 404 sur le serveur de développement (critère 4 de W3). Correction : `<link rel="icon" href="data:," />`
 dans le layout (aucune requête, aucun fichier), test `IconeTests`, mutation M24 ; « maintenant » : corrigée par W2d,
-close par W2e à la mesure (onglet Réseau). DEB-HY3 (même session, « plus tard ») : prompt de reprise §6.
+close par W2e à la mesure (onglet Réseau, §3.9 : aucune requête `favicon.ico`). DEB-HY3 (même session, « plus tard ») : prompt de reprise §6.
 
 DEB-A16 : corrigée par W1, close par W1c (test d'intégration en `Development`, mutation M19 détectée). DEB-A7, DEB-A13,
 DEB-A15 au reliquat, non bloquantes.

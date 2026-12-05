@@ -1838,3 +1838,19 @@
   l'icône retirée du layout, 2 échecs attendus) par `Mutations-W2d.ps1`, hors dépôt, sur clone jetable. Vérifié chez
   l'assistant : octets, fins de ligne CRLF sans BOM comme les originaux, remplacements uniques. NON vérifié : compilation
   et tests (aucun SDK .NET chez l'assistant), rendu Razor de la balise.
+
+## 05/12/2026 — Fin d'après-midi ; mesures de W2d, W2e (documents) : W clos sur l'IIS local
+
+- `Appliquer-Lot W2d` puis commit `ebce618` : 1353 tests MESURÉS (Web 344), 0 échec ; couverture 3245/3245 lignes,
+  1333/1333 branches, conforme. Push de dépannage hors de l'entreprise (`38f02ee..ebce618`) ; sauvegarde `ok`.
+- Mutation M24 : deux versions du script hors dépôt en échec AVANT toute mesure, erreurs de l'assistant. Version a :
+  `dotnet` lancé depuis le dossier des sondes, SDK 11 choisi (le `global.json` est cherché depuis le dossier courant),
+  arrêté par la garde DEB0001 du dépôt. Version b : `TargetPath` (une `.dll`) appelé directement (« document au milieu
+  d'un pipeline »). Version c (`Mutations-W2d-c.ps1`, `dotnet <dll>` comme `Get-CommandeTests` du harnais) : témoin 0
+  échec, M24 2 échecs (les deux tests d'`IconeTests`) : **détectée** ; clone supprimé à chaque essai.
+- `Livrer-Executable -Confirmer` dans l'entreprise : 1353 tests en Release, `0.1.0-ebce618` publiée et servie depuis
+  `0.1.0-38f02ee` ; rétention : `0.1.0-53e1ac7` supprimée ; « LIVRAISON RÉUSSIE ». Onglet Réseau sur la liste
+  rechargée : 8 requêtes en 200, aucune `favicon.ico`, aucun 404, console sans erreur : **DEB-A17 close**.
+- **W clos sur l'IIS local** (critères 1 à 5 tenus, plan-v3 §3.9) ; W3 attend l'accès au serveur de développement.
+- Lot W2e : plan-v3 v3.9 (§3.9), prompt de reprise (bloc ÉTAT : ouverture de la grille des demandes dans une nouvelle
+  session, sans `-AvecHarnais`, 8 pièces), cette entrée. Documents seuls ; tests inchangés (1353).
