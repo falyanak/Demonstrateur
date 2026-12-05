@@ -1799,3 +1799,18 @@
 - Erreur de l'assistant : contrôle TLS donné en `powershell.exe -Command "…"` ; la console appelante a remplacé `$_`
   (« .Exception.Message » non reconnu). Relivré entre guillemets simples, conforme. Leçon (h) du prompt, §2.4.
 - Lot W2b : plan-v3 v3.6 (§3.6, DEB-Q270), prompt de reprise, cette entrée. Documents seuls ; tests inchangés (1351).
+
+## 05/12/2026 — Matin ; publication hors de l'entreprise, mesures de W2b, W2c (documents)
+
+- `Publier-Branche` en échec hors de l'entreprise (`PUSH EN ÉCHEC (code 128)`, 21 s) : diagnostic hors dépôt
+  (`C:\Dev\Sondes\Harnais\Diagnostic-Proxy-Git.ps1`, lecture seule) : réglage global `http.https://github.com.proxy`,
+  aucune variable de proxy, PAC de l'entreprise configuré, `GetSystemWebProxy(github.com)` = `DIRECT`, GitHub joignable en
+  direct. Erreur de l'assistant : premier dépannage proposé par `-c http.proxy=`, sans effet face à une clé propre à
+  l'URL (plus précise) ; corrigé en `-c "http.https://github.com.proxy="`. HAR-Q46 (proxy de git choisi par
+  `Publier-Branche` d'après le PAC, avec HAR-A8, lot OT12 du harnais) POSÉE, « recommandation ok ».
+- Push de dépannage : « Everything up-to-date » ; sauvegarde `163572c8e36f` `ok`.
+- `Livrer-Executable -EssaiRetourArriere -Confirmer` : 1351 tests, publication `0.1.0-163572c`, bascule, relance par
+  ANCM, contrôle faussé, retour arrière vers `0.1.0-53e1ac7` contrôlé : « RETOUR ARRIÈRE FAIT ». Relevé : journal à deux
+  entrées (`servie`, `retour-arriere`), aucun `app_offline.htm` restant, `api/sante` sur `53e1ac7`. **W2b tenu.**
+- Lot W2c : plan-v3 v3.7 (§3.7, ligne W2d), prompt de reprise (HAR-Q46 au §2.4, push de dépannage au §0), cette
+  entrée. Documents seuls ; tests inchangés (1351).

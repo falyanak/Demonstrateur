@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.6 du 04/12/2026 (lot W2b : mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.7 du 05/12/2026 (lot W2c : mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -30,7 +30,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (documents, DEB-Q270) ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (documents) ; §3 |
 | 2 | (lettre à fixer) — grille des demandes | Liste des fiches triable et filtrable par colonne (DEB-Q200) ; l'ouverture compare AG Grid à un tri et un filtre purs sur le tableau actuel (DEB-Q61 : quelques dizaines de lignes) | à ouvrir après W |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
@@ -102,8 +102,9 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W1c | Documents : mesures de W1 et W1b, DEB-A16 close | `Appliquer-Lot W1c` vert et commité |
 | W1d | Documents : DEB-Q266 tranchée (administrateur local distinct) | `Appliquer-Lot W1d` vert et commité |
 | W2 | Configuration (`HarnaisMinimal` 1.10.0, section `Livraison`) et documents ; hors dépôt : scripts de préparation de l'IIS (§3.2). Sur le poste ensuite : préparation (administrateur, puis développeur), contrôle TLS de `https://localhost/` sous Windows PowerShell 5.1, première livraison (jonction créée, HAR-Q44). Préalable levé : harnais OT3 (v1.10.0) | `Appliquer-Lot W2` vert, commité, publié, sauvegardé ; « PRÉPARATION CONFORME », « DROITS CONFORMES » ; `Livrer-Executable -Confirmer` : « LIVRAISON RÉUSSIE », `api/sante` rend la version publiée de W2. **Tenu** (§3.6) |
-| W2b | Documents : mesures de W2 (§3.6), DEB-Q270 ; puis livraison avec `-EssaiRetourArriere` (DEB-Q269) | commité, publié, sauvegardé ; « RETOUR ARRIÈRE FAIT » : `api/sante` rend de nouveau la version de W2, entrée `retour-arriere` dans `livraisons.json` |
-| W2c | Documents : mesures de W2b ; puis livraison normale (bascule réelle entre deux versions) et parcours au navigateur | critères 3 et 4 sur l'IIS local ; commité, publié, sauvegardé |
+| W2b | Documents : mesures de W2 (§3.6), DEB-Q270 ; puis livraison avec `-EssaiRetourArriere` (DEB-Q269) | commité, publié, sauvegardé ; « RETOUR ARRIÈRE FAIT » : `api/sante` rend de nouveau la version de W2, entrée `retour-arriere` dans `livraisons.json`. **Tenu** (§3.7) |
+| W2c | Documents : mesures de W2b (§3.7) ; puis livraison normale (bascule réelle entre deux versions) et parcours au navigateur, dans l'entreprise (tour avec Albert par le proxy) | critères 3 et 4 sur l'IIS local ; commité, publié, sauvegardé |
+| W2d | Documents : mesures de W2c ; W clos sur l'IIS local si les critères 3 à 5 sont tenus (W3 attend l'accès au serveur) | commité, publié, sauvegardé |
 | W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
 
 ### 3.5 Réalisé par W1 (code)
@@ -149,6 +150,20 @@ v1.10.0) ; 11 pièces conformes ; « ÉTAT : conforme », 0 commit à publier, s
 par ANCM après changement de cible de la jonction (W2b, W2c) ; critère 4 au navigateur (W2c). Sortie de
 `Livrer-Executable -Confirmer` non conservée : la preuve est le journal (entrée `servie`, écrite à la seule réussite,
 spécification §6.11 étape 8) et `api/sante`.
+
+### 3.7 Mesures de W2b (05/12/2026)
+
+| Étape | Mesure sur le poste |
+| --- | --- |
+| Publication de W2b | `Publier-Branche` en échec hors de l'entreprise : proxy de git imposé par un réglage global propre à `github.com`, injoignable (21 s, code 128). Push de dépannage `git -c "http.https://github.com.proxy=" push origin main` : « Everything up-to-date » (W2b déjà publié). Suite : HAR-Q46, lot OT12 du harnais |
+| Sauvegarde | HEAD `163572c8e36f`, 29 447 Kio, `ok` |
+| `Livrer-Executable -EssaiRetourArriere -Confirmer` | 1351 tests en Release, 0 échec ; publiée `releases\0.1.0-163572c` (`0.1.0+163572c8e36f…`) ; `app_offline.htm` posé, `current` → `0.1.0-163572c` ; `api/sante` rend `0.1.0+163572c…` (relance par ANCM après changement de cible) ; contrôle faussé en échec (HAR-Q42) ; `current` → `0.1.0-53e1ac7`, version rétablie contrôlée ; « LIVRAISON EN ÉCHEC … RETOUR ARRIÈRE FAIT » |
+| Relevé après l'essai | `livraisons.json` : `servie` (`53e1ac7`, `20261204-222158`) puis `retour-arriere` (`163572c`, `20261205-095616`) ; deux dossiers dans `releases` ; `current` → `0.1.0-53e1ac7` ; aucun `app_offline.htm` restant ; `api/sante` : `0.1.0+53e1ac7…`, démarrage `09:56:18` UTC (relance après le retour arrière) |
+
+Éprouvés : relance par ANCM après changement de cible de la jonction ; retour arrière complet, sous le compte du
+développeur, sans élévation. `163572c` ne se livre plus (HAR-Q40) : la livraison normale de W2c portera le HEAD de W2c.
+Lignes du plan collées dans la sortie copiée : attribuées au copier-coller de la console (règles §2), à vérifier sur
+un journal.
 
 ## 4. Arbitrages et décisions
 
