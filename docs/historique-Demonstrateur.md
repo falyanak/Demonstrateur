@@ -1814,3 +1814,27 @@
   entrées (`servie`, `retour-arriere`), aucun `app_offline.htm` restant, `api/sante` sur `53e1ac7`. **W2b tenu.**
 - Lot W2c : plan-v3 v3.7 (§3.7, ligne W2d), prompt de reprise (HAR-Q46 au §2.4, push de dépannage au §0), cette
   entrée. Documents seuls ; tests inchangés (1351).
+
+## 05/12/2026 — Après-midi ; livraison et parcours de W2c, W2d (code et documents)
+
+- Session ouverte par `Ouvrir-Session -AvecHarnais` (`20261205-143437`) : HEAD `38f02eea300e` (W2c), harnais
+  `db6895bf3584` (v1.10.0) ; 11 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 265 et 64 entrées d'archive,
+  égales aux totaux de `MASQUAGE.txt`, aucune valeur masquée) ; « ÉTAT : conforme », 0 commit à publier, sauvegarde du
+  jour sur HEAD ; 1351 tests et 1136 tests du harnais (Pester 4.10.1 et 3.4.0) sans échec.
+- `Livrer-Executable -Confirmer` : 1351 tests en Release, publication `0.1.0-38f02ee`, bascule depuis `0.1.0-53e1ac7`,
+  « LIVRAISON RÉUSSIE ». Lignes du plan collées dans la sortie copiée : chaque ligne a son propre `Write-Host` dans le
+  module (lu à `db6895b`) ; attribuées au copier-coller de la console. Retrait d'`app_offline.htm` de l'ancienne version
+  vérifié dans le code (`Basculer-Livraison`) puis sur le poste.
+- Parcours au navigateur sous le VPN de l'entreprise ; preuves par captures, .docx et deux sondes hors dépôt en lecture
+  seule, livrées en fichiers `.ps1` (`Relever-W2c.ps1`, `Relever-W2c-Details.ps1`, UTF-8 avec BOM, CRLF ; analyse
+  syntaxique non faite chez l'assistant, premier lancement conforme). Mesures : plan-v3 §3.8. **W2c tenu.**
+- Erreur de l'assistant : la première sonde interrogeait plusieurs sources d'événements en une requête, qui échoue en
+  entier dès qu'une source manque (« WAS ») ; la seconde interroge une source à la fois.
+- Constats : une panne du site (14:44:33, nom du proxy non résolu) → DEB-Q271 ; `favicon.ico` demandé à la racine du
+  serveur, 500 du site racine du poste → DEB-A17 ; erreurs des tests dans le journal Windows du poste → DEB-HY3. POSÉES,
+  « recommandations ok » : DEB-Q271 tranchée, DEB-A17 maintenant, DEB-HY3 plus tard.
+- Lot W2d : `_Layout.cshtml` (icône vide `data:,`), `IconeTests` (2 tests : page authentifiée, page d'erreur anonyme) ;
+  plan-v3 v3.8 (§3.8, DEB-Q271, DEB-A17, lignes W2d et W2e), prompt de reprise, cette entrée. Mutation M24 (ligne de
+  l'icône retirée du layout, 2 échecs attendus) par `Mutations-W2d.ps1`, hors dépôt, sur clone jetable. Vérifié chez
+  l'assistant : octets, fins de ligne CRLF sans BOM comme les originaux, remplacements uniques. NON vérifié : compilation
+  et tests (aucun SDK .NET chez l'assistant), rendu Razor de la balise.

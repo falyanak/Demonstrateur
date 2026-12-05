@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.7 du 05/12/2026 (lot W2c : mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.8 du 05/12/2026 (lot W2d : mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -14,7 +14,8 @@
 > (04/12/2026) ; DEB-Q265 : acceptée par l'application de W1b ; DEB-Q266 : POSÉE par W1b, tranchée par le développeur (04/12/2026, W1d) ;
 > DEB-Q267 à DEB-Q269 : POSÉES à l'ouverture de la session de W2, « recommandations ok » (04/12/2026) ; DEB-Q270 : citée
 > par les scripts de préparation de W2 (hors dépôt), tranchée par le développeur (04/12/2026, « compte du
-> développeur »), inscrite par W2b.
+> développeur »), inscrite par W2b ; DEB-Q271 : POSÉE dans la session de W2c, « recommandations ok » (05/12/2026), avec
+> DEB-A17 (« maintenant ») et DEB-HY3 (« plus tard »), relevées dans la même session.
 
 ## 1. Principe et fin de la V3
 
@@ -30,7 +31,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (documents) ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (code, DEB-A17) ; §3 |
 | 2 | (lettre à fixer) — grille des demandes | Liste des fiches triable et filtrable par colonne (DEB-Q200) ; l'ouverture compare AG Grid à un tri et un filtre purs sur le tableau actuel (DEB-Q61 : quelques dizaines de lignes) | à ouvrir après W |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
@@ -103,8 +104,9 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W1d | Documents : DEB-Q266 tranchée (administrateur local distinct) | `Appliquer-Lot W1d` vert et commité |
 | W2 | Configuration (`HarnaisMinimal` 1.10.0, section `Livraison`) et documents ; hors dépôt : scripts de préparation de l'IIS (§3.2). Sur le poste ensuite : préparation (administrateur, puis développeur), contrôle TLS de `https://localhost/` sous Windows PowerShell 5.1, première livraison (jonction créée, HAR-Q44). Préalable levé : harnais OT3 (v1.10.0) | `Appliquer-Lot W2` vert, commité, publié, sauvegardé ; « PRÉPARATION CONFORME », « DROITS CONFORMES » ; `Livrer-Executable -Confirmer` : « LIVRAISON RÉUSSIE », `api/sante` rend la version publiée de W2. **Tenu** (§3.6) |
 | W2b | Documents : mesures de W2 (§3.6), DEB-Q270 ; puis livraison avec `-EssaiRetourArriere` (DEB-Q269) | commité, publié, sauvegardé ; « RETOUR ARRIÈRE FAIT » : `api/sante` rend de nouveau la version de W2, entrée `retour-arriere` dans `livraisons.json`. **Tenu** (§3.7) |
-| W2c | Documents : mesures de W2b (§3.7) ; puis livraison normale (bascule réelle entre deux versions) et parcours au navigateur, dans l'entreprise (tour avec Albert par le proxy) | critères 3 et 4 sur l'IIS local ; commité, publié, sauvegardé |
-| W2d | Documents : mesures de W2c ; W clos sur l'IIS local si les critères 3 à 5 sont tenus (W3 attend l'accès au serveur) | commité, publié, sauvegardé |
+| W2c | Documents : mesures de W2b (§3.7) ; puis livraison normale (bascule réelle entre deux versions) et parcours au navigateur, dans l'entreprise (tour avec Albert par le proxy) | critères 3 et 4 sur l'IIS local ; commité, publié, sauvegardé. **Tenu** (§3.8 ; critère 4 par DEB-Q271) |
+| W2d | Code : icône vide déclarée par le layout (DEB-A17), test `IconeTests` ; documents : mesures de W2c (§3.8), DEB-Q271, DEB-A17, DEB-HY3 ; puis livraison de W2d (bascule de `38f02ee` vers W2d) | `Appliquer-Lot W2d` vert, couverture 100 / 100, commité, publié, sauvegardé ; mutation M24 détectée (script hors dépôt `Mutations-W2d.ps1`, clone jetable) ; « LIVRAISON RÉUSSIE » ; onglet Réseau (journal conservé, cache désactivé, liste et page Dialogue rechargées) : aucune requête `favicon.ico`, aucun 404 |
+| W2e | Documents : mesures de W2d ; DEB-A17 close ; W clos sur l'IIS local si les critères 3 à 5 sont tenus (W3 attend l'accès au serveur) | commité, publié, sauvegardé |
 | W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
 
 ### 3.5 Réalisé par W1 (code)
@@ -165,10 +167,32 @@ développeur, sans élévation. `163572c` ne se livre plus (HAR-Q40) : la livrai
 Lignes du plan collées dans la sortie copiée : attribuées au copier-coller de la console (règles §2), à vérifier sur
 un journal.
 
+### 3.8 Mesures de W2c (05/12/2026)
+
+Session `20261205-143437` (`Ouvrir-Session -AvecHarnais`) : HEAD `38f02eea300e` (W2c), harnais `db6895bf3584` (v1.10.0) ;
+11 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 265 et 64 entrées d'archive, égales aux totaux de
+`MASQUAGE.txt`, aucune valeur masquée) ; « ÉTAT : conforme », 0 commit à publier, sauvegarde du jour sur HEAD (W2c publié
+et sauvegardé) ; 1351 tests et 1136 tests du harnais (Pester 4.10.1 et 3.4.0) sans échec. Heures locales (UTC + 1).
+
+| Étape | Mesure sur le poste |
+| --- | --- |
+| `Livrer-Executable -Confirmer` | 1351 tests en Release, 0 échec ; publiée `releases\0.1.0-38f02ee` (`0.1.0+38f02eea300e…`) ; `app_offline.htm` posé dans `0.1.0-53e1ac7`, `current` → `0.1.0-38f02ee` ; « LIVRAISON RÉUSSIE » |
+| Journal Application, ANCM | 14:43:34 : `app_offline.htm` détecté, application arrêtée (1012, 1033) ; 14:43:39 : redémarrée (1032) ; environ 5 s d'interruption |
+| `api/sante` (Edge) | `0.1.0+38f02ee…`, démarrage 13:43:37 UTC ; anonyme (contrôle de `Livrer-Executable`, sans identifiants) |
+| Relevé (sonde hors dépôt `Relever-W2c.ps1`, lecture seule) | `current` → `0.1.0-38f02ee` ; trois dossiers dans `releases` ; aucun `app_offline.htm` ; `livraisons.json` : `servie`, `retour-arriere`, `servie` (`38f02ee`, `20261205-134339`) |
+| Parcours (Edge, VPN de l'entreprise) | nom Windows affiché sans invite ; liste ; fiche EB-2026-0001 créée à 13:44:16 UTC, sur `38f02ee` ; tours avec Albert par le proxy explicite sous `ApplicationPoolIdentity` : `messages` en 200 (3,2 à 8,8 s), aucun 407 (**DEB-Q262 mesurée**) ; dictées en 200 ; .docx téléchargé, valide |
+| Onglet Réseau (journal conservé, cache désactivé ; liste et page Dialogue rechargées, tri par statut) | aucun 404 ; `favicon.ico` en 500, demandé à la RACINE du serveur : DEB-A17 |
+| Journal Application depuis 14:40 (sonde `Relever-W2c-Details.ps1`) | site : une panne, 14:44:33, `POST api/dictee` en 503, nom du proxy non résolu ; aucune autre erreur du site jusqu'à 15:17:57 : DEB-Q271. Hors du site : 5 erreurs à 14:43:30, écrites par les tests Release de la livraison (DEB-HY3) ; 2 erreurs ANCM du site racine du poste (application d'un autre projet, exécutable absent), sans lien avec W |
+
+**Critère 3 tenu** (bascule réelle d'une version à l'autre, trois livraisons, DEB-Q269). **Critère 4 tenu** (DEB-Q271).
+Avertissements Data Protection au démarrage (clés en mémoire seulement sous l'identité du pool) : sans effet aujourd'hui
+(ni jeton anti-falsification ni cookie d'authentification), au reliquat pour W3.
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q271 | (05/12/2026, POSÉE dans la session de W2c ; recommandation : oui ; « recommandations ok ») Critère 4, « journal du site sans 503 » : la seule panne du site relevée (14:44:33, `POST api/dictee`, 503 `panne.technique`, nom du proxy non résolu, avant l'établissement du VPN selon toute vraisemblance, non confirmé) est due à l'environnement et montre la conduite attendue (`FiltrerPannes` : 503, cause journalisée, jamais cachée à l'agent) ; aucune erreur du site ensuite, sur tout le parcours (jusqu'à 15:17:57). Critère tenu, panne consignée (§3.8). Écarté : rejouer le parcours (le relevé couvre déjà la suite) |
 | DEB-Q270 | (04/12/2026, numéro pris par les scripts de préparation de W2, hors dépôt, sans inscription au lot W2 ; tranchée par le développeur : « compte du développeur » ; inscrite par W2b, formulation reconstituée d'après la sortie des scripts) Approbation du certificat HTTPS de l'IIS local : contrôlée pour le seul compte du développeur (`Cert:\CurrentUser\Root`, `Preparer-IIS-Developpeur.ps1 -Etape Droits`), sous lequel tournent les clients qui l'utilisent (navigateur, `Livrer-Executable`) ; le script de l'administrateur choisit et lie le certificat de `Cert:\LocalMachine\My` (DEB-Q268) et ne contrôle plus l'approbation. Révise DEB-Q268 sur ce seul point. Mesure : approuvé pour le compte du développeur ; HTTPS sous Windows PowerShell 5.1 conforme (§3.6) |
 | DEB-Q269 | (04/12/2026, POSÉE à l'ouverture de la session de W2 ; recommandation : oui ; « recommandations ok ») Ordre de preuve du critère 3 : un HEAD ne se livre qu'une fois (HAR-Q40) et un retour arrière à la première livraison ne fait que retirer la jonction : trois livraisons. W2 → première livraison (jonction créée) ; W2b → livraison avec `-EssaiRetourArriere`, la version de W2 doit être servie de nouveau ; W2c → livraison normale, bascule réelle d'une version à l'autre, critère 4 sur cette version |
 | DEB-Q268 | (04/12/2026, POSÉE à l'ouverture de la session de W2 ; recommandation : oui ; « recommandations ok ») Certificat HTTPS de l'IIS local : « IIS Express Development Certificate » (`CN=localhost`, clé privée, valide) de `Cert:\LocalMachine\My`, approuvé par l'installation de Visual Studio (`Cert:\LocalMachine\Root`) ; choisi par règle explicite (le plus tardif, puis la plus petite empreinte) ; absent ou non approuvé : la préparation s'arrête, décision distincte. Écarté : certificat de `dotnet dev-certs` (magasin de l'utilisateur, illisible du compte administrateur distinct, DEB-Q266 a) |
@@ -190,6 +214,12 @@ Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
 DEB-Q111 (reliquat ; DEB-Q110 devient le chantier 3).
 
 ## 5. Anomalies
+
+DEB-A17 (05/12/2026, relevée dans la session de W2c) : le layout ne déclare aucune icône ; le navigateur demande
+`/favicon.ico` à la racine du SERVEUR, hors de la sous-application (gabarit F8, F10) : 500 sur l'IIS local (site racine
+du poste), au mieux 404 sur le serveur de développement (critère 4 de W3). Correction : `<link rel="icon" href="data:," />`
+dans le layout (aucune requête, aucun fichier), test `IconeTests`, mutation M24 ; « maintenant » : corrigée par W2d,
+close par W2e à la mesure (onglet Réseau). DEB-HY3 (même session, « plus tard ») : prompt de reprise §6.
 
 DEB-A16 : corrigée par W1, close par W1c (test d'intégration en `Development`, mutation M19 détectée). DEB-A7, DEB-A13,
 DEB-A15 au reliquat, non bloquantes.

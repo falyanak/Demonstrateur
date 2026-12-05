@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] — Expression de besoin</title>
+    @* Icône vide (W2d, DEB-A17) : sans icône déclarée, le navigateur demande /favicon.ico à la RACINE du serveur, hors de
+       la sous-application (gabarit F8, F10). URL data: : aucune requête, aucun fichier. Vérifiée par IconeTests. *@
+    <link rel="icon" href="data:," />
     @* Thème posé AVANT le premier affichage (E6, DEB-Q157, DEB-Q169) : choix mémorisé, sinon préférence du système ;
        même règle que choisirTheme (ClientApp/src/core/theme.ts), vérifiée par ClientApp/tests/themeInitial.test.ts. *@
     <script id="theme-initial">
