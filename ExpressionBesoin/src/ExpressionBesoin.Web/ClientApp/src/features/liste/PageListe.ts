@@ -2,7 +2,7 @@ import type { ContextePage, Page } from "../../core/aiguillage.ts";
 import { erreurException } from "../../core/api.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
 import { casExportables, depotOffert, focusMenage, MENAGE_INITIAL, messageDepot, reduireMenage, vueCas, vueMenage, type AvisMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
-import { ajuster, appliquer, ariaSort, AUCUNE_CORRESPONDANCE, COLONNES, compteur, depuisHistorique, FILTRES, indexer, indicateurTri, OPTIONS_STATUT, optionsCategorie, reduireGrille, versHistorique, type ChampTexte, type Colonne, type EtatGrille, type EvenementGrille, type IndexGrille, type OptionGrille } from "./grille.ts";
+import { ajuster, appliquer, ariaSort, AUCUNE_CORRESPONDANCE, CLE_STOCKAGE, COLONNES, compteur, depuisStockage, FILTRES, indexer, indicateurTri, OPTIONS_STATUT, optionsCategorie, reduireGrille, valeurDuFiltre, versStockage, type ChampTexte, type Colonne, type EtatGrille, type EvenementGrille, type IndexGrille, type OptionGrille } from "./grille.ts";
 import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 
 // Page Liste, à l'accueil (F3, DEB-Q59) : COQUILLE sans décision. Les lignes viennent de vue.ts ; ici, seulement le DOM
@@ -14,9 +14,9 @@ import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 // (DEB-Q185) : si la zone porte data-depot="oui", bouton « Déposer les cas de sonde » à la place du lien : le serveur
 // écrit le fichier horodaté dans le dossier du poste ; un dépôt à la fois ; issue annoncée sous les boutons.
 // Grille (lot X2, DEB-Q275) : tri et filtres décidés par grille.ts sur la liste déjà chargée, aucune requête ; l'état
-// survit au rechargement (retour arrière, ménage) : écrit dans l'entrée d'historique de la page à chaque changement,
-// relu au montage (lot X2c, DEB-Q276), jamais ailleurs. Les lignes du tableau sont créées une fois par chargement, puis
-// seulement réordonnées : en-têtes et champs de filtre restent en place (le focus aussi).
+// est gardé pour l'onglet (stockage de session, écrit à chaque changement, relu au montage : lot X2d, DEB-Q277) ;
+// « Réinitialiser » le remet à zéro. Les lignes du tableau sont créées une fois par chargement, puis seulement
+// réordonnées : en-têtes et champs de filtre restent en place (le focus aussi), leurs valeurs resynchronisées.
 
 function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -79,25 +79,34 @@ function champ(nom: ChampTexte, titre: string, valeur: string, envoyer: (eveneme
   return saisie;
 }
 
-function filtre(colonne: Colonne, titre: string, etat: EtatGrille, index: IndexGrille, envoyer: (evenement: EvenementGrille) => void): Node[] {
+function filtre(colonne: Colonne, titre: string, etat: EtatGrille, index: IndexGrille, envoyer: (evenement: EvenementGrille) => void): HTMLInputElement | HTMLSelectElement | null {
   const filtreColonne = FILTRES[colonne];
-  if (filtreColonne === null) return [];
+  if (filtreColonne === null) return null;
   switch (filtreColonne.type) {
     case "texte":
-      return [champ(filtreColonne.champ, titre, etat.filtres[filtreColonne.champ], envoyer)];
+      return champ(filtreColonne.champ, titre, etat.filtres[filtreColonne.champ], envoyer);
     case "statut":
-      return [choix(OPTIONS_STATUT, etat.filtres.statut, "Filtrer la colonne Statut", (valeur) => envoyer({ type: "statut", valeur }))];
+      return choix(OPTIONS_STATUT, etat.filtres.statut, "Filtrer la colonne Statut", (valeur) => envoyer({ type: "statut", valeur }));
     case "categorie":
-      return [choix(optionsCategorie(index), etat.filtres.categorie, "Filtrer la colonne Catégorie", (valeur) => envoyer({ type: "categorie", valeur }))];
+      return choix(optionsCategorie(index), etat.filtres.categorie, "Filtrer la colonne Catégorie", (valeur) => envoyer({ type: "categorie", valeur }));
   }
 }
 
-/** Grille écrite dans l'entrée d'historique ; un refus du navigateur (fréquence bornée) laisse l'état en mémoire. */
+/** Grille relue du stockage de session de l'onglet ; stockage indisponible : état initial. */
+function relire(): EtatGrille {
+  try {
+    return depuisStockage(globalThis.sessionStorage.getItem(CLE_STOCKAGE));
+  } catch {
+    return depuisStockage(null);
+  }
+}
+
+/** Grille écrite dans le stockage de session ; un refus (stockage désactivé, plein) laisse l'état en mémoire. */
 function memoriser(etat: EtatGrille): void {
   try {
-    globalThis.history.replaceState(versHistorique(globalThis.history.state, etat), "");
+    globalThis.sessionStorage.setItem(CLE_STOCKAGE, versStockage(etat));
   } catch {
-    // Sans effet sur l'écran : seul le retour arrière perdrait le dernier changement.
+    // Sans effet sur l'écran : seul un retour à la liste perdrait l'état.
   }
 }
 
@@ -120,17 +129,22 @@ function grille(lignesListe: readonly LigneListe[], index: IndexGrille, etat: Et
   });
   const actions = el("th", "", "Actions");
   actions.scope = "col";
-  const filtres = el("tr", "", undefined, [...COLONNES.map(({ colonne, titre }) => el("td", "", undefined, filtre(colonne, titre, etat, index, envoyer))), el("td")]);
+  const controles = COLONNES.map(({ colonne, titre }) => ({ colonne, element: filtre(colonne, titre, etat, index, envoyer) }));
+  const filtres = el("tr", "", undefined, [...controles.map(({ element }) => el("td", "", undefined, element === null ? [] : [element])), el("td")]);
   const corps = el("tbody");
   const rangees = lignesListe.map((ligne) => ligneTableau(ligne, adresse, document));
   const vide = el("td", "text-body-secondary", AUCUNE_CORRESPONDANCE);
   vide.colSpan = COLONNES.length + 1;
   const aucune = el("tr", "", undefined, [vide]);
-  const compte = el("p", "small text-body-secondary mb-1");
+  const compte = el("p", "small text-body-secondary mb-0");
   compte.setAttribute("role", "status");
+  const reinitialiser = el("button", "btn btn-sm btn-outline-secondary", "Réinitialiser");
+  reinitialiser.type = "button";
+  reinitialiser.setAttribute("aria-label", "Réinitialiser le tri et les filtres");
+  reinitialiser.addEventListener("click", () => envoyer({ type: "reinitialiser" }));
   const tableau = el("table", "table table-sm table-hover align-middle", undefined, [el("thead", "", undefined, [el("tr", "", undefined, [...entetes.map((entete) => entete.th), actions]), filtres]), corps]);
   return {
-    racine: el("div", "", undefined, [compte, el("div", "table-responsive", undefined, [tableau])]),
+    racine: el("div", "", undefined, [el("div", "d-flex flex-wrap align-items-center gap-2 mb-1", undefined, [compte, reinitialiser]), el("div", "table-responsive", undefined, [tableau])]),
     rendre(courant: EtatGrille): void {
       const rangs = appliquer(index, courant);
       corps.replaceChildren(...(rangs.length === 0 ? [aucune] : rangs.flatMap((rang) => rangees[rang] ?? [])));
@@ -141,6 +155,13 @@ function grille(lignesListe: readonly LigneListe[], index: IndexGrille, etat: Et
         repere.textContent = indicateurTri(courant.tri, colonne);
       }
       compte.textContent = compteur(rangs.length, lignesListe.length);
+      // Valeur réécrite seulement si elle diffère : le champ en cours de saisie garde son curseur.
+      for (const { colonne, element } of controles) {
+        const filtreColonne = FILTRES[colonne];
+        if (element === null || filtreColonne === null) continue;
+        const valeur = valeurDuFiltre(filtreColonne, courant.filtres);
+        if (element.value !== valeur) element.value = valeur;
+      }
     },
   };
 }
@@ -167,8 +188,8 @@ export const page: Page = {
     let etatMenage: EtatMenage = MENAGE_INITIAL;
     let fiches: number | null = null;
     let cas: number | null = null;
-    // Grille : état relu de l'historique (DEB-Q276), gardé d'un chargement à l'autre ; vue du dernier chargement.
-    let etatGrille: EtatGrille = depuisHistorique(globalThis.history.state);
+    // Grille : état relu du stockage de session (DEB-Q277), gardé d'un chargement à l'autre ; vue du dernier chargement.
+    let etatGrille: EtatGrille = relire();
     let vueGrille: Grille | null = null;
     const envoyerGrille = (evenement: EvenementGrille): void => {
       etatGrille = reduireGrille(etatGrille, evenement);

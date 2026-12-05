@@ -30,8 +30,8 @@ export interface Filtres {
 }
 
 /**
- * État de la grille : vit avec la page, retour arrière compris (DEB-Q275) ; gardé dans l'entrée d'historique de la page
- * (`history.state`), jamais ailleurs (DEB-Q276) : le navigateur peut recharger la page au retour au lieu de la restituer.
+ * État de la grille : gardé pour l'onglet, dans son stockage de session (DEB-Q277, qui révise DEB-Q276) : retrouvé au
+ * retour arrière, à l'actualisation et au retour par le lien de l'en-tête ; remis à zéro par « Réinitialiser ».
  */
 export interface EtatGrille {
   /** `null` : ordre du serveur, plus récente d'abord (DEB-Q63). */
@@ -48,7 +48,8 @@ export type EvenementGrille =
   | { readonly type: "trier"; readonly colonne: Colonne }
   | { readonly type: "texte"; readonly champ: ChampTexte; readonly valeur: string }
   | { readonly type: "statut"; readonly valeur: string }
-  | { readonly type: "categorie"; readonly valeur: string };
+  | { readonly type: "categorie"; readonly valeur: string }
+  | { readonly type: "reinitialiser" };
 
 /** Colonnes de la grille, dans l'ordre de l'écran (la colonne Actions, ni triée ni filtrée, suit). */
 export const COLONNES: readonly { readonly colonne: Colonne; readonly titre: string }[] = [
@@ -107,6 +108,8 @@ export function reduireGrille(etat: EtatGrille, evenement: EvenementGrille): Eta
       return { ...etat, filtres: { ...etat.filtres, statut: estStatut(evenement.valeur) ? evenement.valeur : TOUS } };
     case "categorie":
       return { ...etat, filtres: { ...etat.filtres, categorie: evenement.valeur } };
+    case "reinitialiser":
+      return GRILLE_INITIALE;
   }
 }
 
@@ -237,8 +240,11 @@ export function ariaSort(tri: Tri | null, colonne: Colonne): "ascending" | "desc
   return tri.sens === "croissant" ? "ascending" : "descending";
 }
 
-/** Clé de la grille dans l'entrée d'historique de la page (DEB-Q276). */
-export const CLE_HISTORIQUE = "grilleListe";
+/**
+ * Clé de la grille dans le stockage de session de l'onglet (DEB-Q277) ; préfixée par l'application, l'origine
+ * `https://localhost` étant partagée par les sous-applications du serveur.
+ */
+export const CLE_STOCKAGE = "Demonstrateur.grilleListe";
 
 function estObjet(valeur: unknown): valeur is Readonly<Record<string, unknown>> {
   return typeof valeur === "object" && valeur !== null && !Array.isArray(valeur);
@@ -248,17 +254,22 @@ function texte(valeur: unknown): string {
   return typeof valeur === "string" ? valeur : "";
 }
 
-/** Entrée d'historique à écrire : celle du navigateur, ses autres clés gardées, avec la grille. Pure, sans mutation. */
-export function versHistorique(entree: unknown, etat: EtatGrille): Record<string, unknown> {
-  return { ...(estObjet(entree) ? entree : {}), [CLE_HISTORIQUE]: etat };
+/** Texte à stocker pour l'état de la grille. Pur. */
+export function versStockage(etat: EtatGrille): string {
+  return JSON.stringify(etat);
 }
 
 /**
- * Grille relue de l'entrée d'historique (`history.state`, `null` à la première visite) : toute partie absente ou
- * illisible reprend sa valeur initiale, jamais d'exception ; la catégorie est contrôlée ensuite par `ajuster`. Pure.
+ * Grille relue du stockage de session (`null` : rien de stocké) : texte illisible, ou toute partie absente ou
+ * illisible, reprend sa valeur initiale, jamais d'exception ; la catégorie est contrôlée ensuite par `ajuster`. Pure.
  */
-export function depuisHistorique(entree: unknown): EtatGrille {
-  const grille = estObjet(entree) ? entree[CLE_HISTORIQUE] : undefined;
+export function depuisStockage(stocke: string | null): EtatGrille {
+  let grille: unknown;
+  try {
+    grille = stocke === null ? null : JSON.parse(stocke);
+  } catch {
+    return GRILLE_INITIALE;
+  }
   if (!estObjet(grille)) return GRILLE_INITIALE;
   const tri = grille["tri"];
   const filtres = estObjet(grille["filtres"]) ? grille["filtres"] : {};
@@ -275,6 +286,18 @@ export function depuisHistorique(entree: unknown): EtatGrille {
       categorie: texte(filtres["categorie"]),
     },
   };
+}
+
+/** Valeur affichée par le champ ou la liste de filtre d'une colonne (resynchronisée après « Réinitialiser »). Pure. */
+export function valeurDuFiltre(filtre: NonNullable<FiltreColonne>, filtres: Filtres): string {
+  switch (filtre.type) {
+    case "texte":
+      return filtres[filtre.champ];
+    case "statut":
+      return filtres.statut;
+    case "categorie":
+      return filtres.categorie;
+  }
 }
 
 /** Repère visuel du sens (masqué aux lecteurs d'écran, qui lisent `aria-sort`). Pure. */

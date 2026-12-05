@@ -1934,3 +1934,17 @@
 - Lot X2c (plan-v3 v3.14, §7.6) : `versHistorique`, `depuisHistorique` (purs), `memoriser` dans la coquille,
   `.grille-filtre-liste`. Vérifié chez l'assistant : Vitest 686 sur 686, `tsc -b`, `vite build`, MF91 à MF95 détectées
   (5 sur 5). NON vérifié : la coquille au navigateur. Octets : CRLF sans BOM comme les originaux.
+
+## 05/12/2026 — Soir ; X2c mesuré et livré, DEB-Q277, DEB-Q278, lot X2d
+
+- `Appliquer-Lot X2c` puis commit `6cafb53` : 1375 tests, couverture conforme ; `npm test` 686 ; publié ;
+  `Livrer-Executable -Confirmer` : « LIVRAISON RÉUSSIE » (`6cafb53` servie, `38f02ee` supprimée). Edge : F5 garde la
+  grille, « Tous » entier ; retour d'une fiche par le lien « Expression de besoin » : grille à zéro (voulu par DEB-Q276,
+  non souhaité par le développeur) ; ce lien cliqué sur la liste même garde la grille (même adresse : actualisation) ;
+  petit écran : colonnes de droite par défilement horizontal.
+- Questions par formulaire, réponses du développeur : retour par le lien de l'en-tête ; **DEB-Q277** « garder tri et
+  filtres » (état de l'onglet, `sessionStorage`, bouton « Réinitialiser » ; révise DEB-Q276) ; **DEB-Q278** « accepter »
+  le défilement horizontal.
+- Lot X2d (plan-v3 v3.15, §7.7). Vérifié chez l'assistant : Vitest 687, `tsc -b`, `vite build`, MF96 à MF99 (4 sur 4) ;
+  banc Chromium (Playwright, pages et API imitées) 12 constats sur 12 ; témoin : le banc sur X2c reproduit l'échec du
+  lien de l'en-tête. NON vérifié : Edge sous IIS. Octets : CRLF sans BOM comme les originaux.

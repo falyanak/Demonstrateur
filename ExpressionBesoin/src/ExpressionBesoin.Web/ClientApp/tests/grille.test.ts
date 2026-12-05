@@ -7,10 +7,10 @@ import {
   ariaSort,
   AUCUNE_CORRESPONDANCE,
   CATEGORIE_ABSENTE,
-  CLE_HISTORIQUE,
+  CLE_STOCKAGE,
   COLONNES,
   compteur,
-  depuisHistorique,
+  depuisStockage,
   FILTRES,
   GRILLE_INITIALE,
   indexer,
@@ -20,7 +20,8 @@ import {
   optionsCategorie,
   reduireGrille,
   TOUS,
-  versHistorique,
+  valeurDuFiltre,
+  versStockage,
   type Colonne,
   type EtatGrille,
   type Filtres,
@@ -273,30 +274,26 @@ describe("en-têtes et compteur", () => {
   });
 });
 
-describe("historique de la page (lot X2c, DEB-Q276)", () => {
+describe("stockage de session de l'onglet (lot X2d, DEB-Q277)", () => {
   const etat = avec({ numero: "0010", intitule: " Écran", demandeur: "zoé", statut: "Refusee", categorie: CATEGORIE_ABSENTE }, { colonne: "creeeLe", sens: "decroissant" });
+  const stocke = (grille: unknown): string => JSON.stringify(grille);
 
-  it("aller-retour par le clonage structuré du navigateur (celui de history.state) : état identique", () => {
-    expect(depuisHistorique(structuredClone(versHistorique(null, etat)))).toEqual(etat);
+  it("aller-retour par le texte stocké : état identique ; clé préfixée par l'application", () => {
+    expect(depuisStockage(versStockage(etat))).toEqual(etat);
+    expect(depuisStockage(versStockage(GRILLE_INITIALE))).toEqual(GRILLE_INITIALE);
+    expect(CLE_STOCKAGE).toBe("Demonstrateur.grilleListe");
   });
 
-  it("versHistorique garde les autres clés de l'entrée, sans la modifier ; clé fixe", () => {
-    const entree = { autre: 1, [CLE_HISTORIQUE]: "ancienne" };
-    expect(versHistorique(entree, etat)).toEqual({ autre: 1, grilleListe: etat });
-    expect(entree).toEqual({ autre: 1, grilleListe: "ancienne" });
-    expect(CLE_HISTORIQUE).toBe("grilleListe");
-  });
-
-  it.each<[string, unknown]>([
-    ["null (première visite)", null],
-    ["undefined", undefined],
-    ["texte", "x"],
-    ["tableau", [1]],
-    ["objet sans la clé", { autre: 1 }],
-    ["clé qui n'est pas un objet", { grilleListe: 3 }],
-    ["clé tableau", { grilleListe: [] }],
-  ])("entrée %s → état initial", (_nom, entree) => {
-    expect(depuisHistorique(entree)).toEqual(GRILLE_INITIALE);
+  it.each<[string, string | null]>([
+    ["rien de stocké (première visite de l'onglet)", null],
+    ["texte vide", ""],
+    ["JSON illisible", "{tri:"],
+    ["texte JSON", '"x"'],
+    ["nombre", "3"],
+    ["null", "null"],
+    ["tableau", "[1]"],
+  ])("%s → état initial, sans exception", (_nom, texte) => {
+    expect(depuisStockage(texte)).toEqual(GRILLE_INITIALE);
   });
 
   it.each<[string, unknown, Tri | null]>([
@@ -307,22 +304,38 @@ describe("historique de la page (lot X2c, DEB-Q276)", () => {
     ["tri null", null, null],
     ["tri texte", "statut", null],
   ])("%s", (_nom, tri, attendu) => {
-    expect(depuisHistorique({ grilleListe: { tri, filtres: GRILLE_INITIALE.filtres } }).tri).toEqual(attendu);
+    expect(depuisStockage(stocke({ tri, filtres: GRILLE_INITIALE.filtres })).tri).toEqual(attendu);
   });
 
   it("filtres illisibles : chacun reprend sa valeur initiale, les lisibles sont gardés", () => {
-    const lu = depuisHistorique({ grilleListe: { tri: null, filtres: { numero: 7, intitule: "vpn", demandeur: null, statut: "Validée", categorie: false } } });
+    const lu = depuisStockage(stocke({ tri: null, filtres: { numero: 7, intitule: "vpn", demandeur: null, statut: "Validée", categorie: false } }));
     expect(lu.filtres).toEqual({ numero: "", intitule: "vpn", demandeur: "", statut: "", categorie: "" });
   });
 
   it("statut du contrat gardé ; filtres absents : valeurs initiales", () => {
-    expect(depuisHistorique({ grilleListe: { filtres: { statut: "ACompleter" } } }).filtres).toEqual({ ...GRILLE_INITIALE.filtres, statut: "ACompleter" });
-    expect(depuisHistorique({ grilleListe: { tri: { colonne: "numero", sens: "decroissant" } } })).toEqual({ tri: { colonne: "numero", sens: "decroissant" }, filtres: GRILLE_INITIALE.filtres });
+    expect(depuisStockage(stocke({ filtres: { statut: "ACompleter" } })).filtres).toEqual({ ...GRILLE_INITIALE.filtres, statut: "ACompleter" });
+    expect(depuisStockage(stocke({ tri: { colonne: "numero", sens: "decroissant" } }))).toEqual({ tri: { colonne: "numero", sens: "decroissant" }, filtres: GRILLE_INITIALE.filtres });
   });
 
   it("catégorie relue telle quelle, puis contrôlée par ajuster contre la liste rechargée", () => {
-    const lu = depuisHistorique({ grilleListe: { filtres: { categorie: "reseauTelephonie" } } });
+    const lu = depuisStockage(stocke({ filtres: { categorie: "reseauTelephonie" } }));
     expect(lu.filtres.categorie).toBe("reseauTelephonie");
     expect(ajuster(lu, INDEX).filtres.categorie).toBe("");
+  });
+});
+
+describe("Réinitialiser et valeurs des filtres (lot X2d)", () => {
+  it("reinitialiser : état initial, tri et filtres compris", () => {
+    const etat = avec({ numero: "1", intitule: "a", demandeur: "b", statut: "Soumise", categorie: "materiel" }, { colonne: "statut", sens: "decroissant" });
+    expect(reduireGrille(etat, { type: "reinitialiser" })).toEqual(GRILLE_INITIALE);
+  });
+
+  it("valeur affichée par le filtre de chaque colonne filtrée", () => {
+    const filtres = avec({ numero: "n", intitule: "i", demandeur: "d", statut: "Validee", categorie: "-" }).filtres;
+    const valeurs = COLONNES.flatMap(({ colonne }) => {
+      const filtre = FILTRES[colonne];
+      return filtre === null ? [] : [valeurDuFiltre(filtre, filtres)];
+    });
+    expect(valeurs).toEqual(["n", "i", "d", "Validee", "-"]);
   });
 });
