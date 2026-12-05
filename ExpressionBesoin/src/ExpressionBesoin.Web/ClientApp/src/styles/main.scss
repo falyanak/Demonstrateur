@@ -284,6 +284,11 @@ $zone-dialogue-fond: var(--bs-secondary-bg);
   }
 }
 
+// Listes de filtres de la grille (lot X2c, DEB-A19) : libellé entier (« Tous ») même quand la colonne est étroite.
+.grille-filtre-liste {
+  min-width: 7.5rem;
+}
+
 @include media-breakpoint-down(lg) {
   // Petit écran : colonnes empilées, dans l'ordre fil, zone de message, fiche (DEB-Q152) ; seuls la barre et l'en-tête
   // de la fiche restent à l'écran.

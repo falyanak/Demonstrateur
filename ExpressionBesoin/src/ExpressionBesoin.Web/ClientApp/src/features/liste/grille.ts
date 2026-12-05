@@ -29,7 +29,10 @@ export interface Filtres {
   readonly categorie: string;
 }
 
-/** État de la grille : vit avec la page (retour arrière compris), jamais stocké (DEB-Q275). */
+/**
+ * État de la grille : vit avec la page, retour arrière compris (DEB-Q275) ; gardé dans l'entrée d'historique de la page
+ * (`history.state`), jamais ailleurs (DEB-Q276) : le navigateur peut recharger la page au retour au lieu de la restituer.
+ */
 export interface EtatGrille {
   /** `null` : ordre du serveur, plus récente d'abord (DEB-Q63). */
   readonly tri: Tri | null;
@@ -87,6 +90,10 @@ function estStatut(valeur: string): valeur is Statut {
 function triSuivant(tri: Tri | null, colonne: Colonne): Tri | null {
   if (tri === null || tri.colonne !== colonne) return { colonne, sens: "croissant" };
   return tri.sens === "croissant" ? { colonne, sens: "decroissant" } : null;
+}
+
+function estColonne(valeur: unknown): valeur is Colonne {
+  return COLONNES.some((entree) => entree.colonne === valeur);
 }
 
 /** Réducteur de la grille. Pur. */
@@ -228,6 +235,46 @@ export function appliquer(index: IndexGrille, etat: EtatGrille): number[] {
 export function ariaSort(tri: Tri | null, colonne: Colonne): "ascending" | "descending" | null {
   if (tri === null || tri.colonne !== colonne) return null;
   return tri.sens === "croissant" ? "ascending" : "descending";
+}
+
+/** Clé de la grille dans l'entrée d'historique de la page (DEB-Q276). */
+export const CLE_HISTORIQUE = "grilleListe";
+
+function estObjet(valeur: unknown): valeur is Readonly<Record<string, unknown>> {
+  return typeof valeur === "object" && valeur !== null && !Array.isArray(valeur);
+}
+
+function texte(valeur: unknown): string {
+  return typeof valeur === "string" ? valeur : "";
+}
+
+/** Entrée d'historique à écrire : celle du navigateur, ses autres clés gardées, avec la grille. Pure, sans mutation. */
+export function versHistorique(entree: unknown, etat: EtatGrille): Record<string, unknown> {
+  return { ...(estObjet(entree) ? entree : {}), [CLE_HISTORIQUE]: etat };
+}
+
+/**
+ * Grille relue de l'entrée d'historique (`history.state`, `null` à la première visite) : toute partie absente ou
+ * illisible reprend sa valeur initiale, jamais d'exception ; la catégorie est contrôlée ensuite par `ajuster`. Pure.
+ */
+export function depuisHistorique(entree: unknown): EtatGrille {
+  const grille = estObjet(entree) ? entree[CLE_HISTORIQUE] : undefined;
+  if (!estObjet(grille)) return GRILLE_INITIALE;
+  const tri = grille["tri"];
+  const filtres = estObjet(grille["filtres"]) ? grille["filtres"] : {};
+  const statut = texte(filtres["statut"]);
+  return {
+    tri: estObjet(tri) && estColonne(tri["colonne"]) && (tri["sens"] === "croissant" || tri["sens"] === "decroissant")
+      ? { colonne: tri["colonne"], sens: tri["sens"] }
+      : null,
+    filtres: {
+      numero: texte(filtres["numero"]),
+      intitule: texte(filtres["intitule"]),
+      demandeur: texte(filtres["demandeur"]),
+      statut: estStatut(statut) ? statut : TOUS,
+      categorie: texte(filtres["categorie"]),
+    },
+  };
 }
 
 /** Repère visuel du sens (masqué aux lecteurs d'écran, qui lisent `aria-sort`). Pure. */

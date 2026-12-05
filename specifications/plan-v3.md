@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.13 du 05/12/2026 (lot X2 : mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.14 du 05/12/2026 (lot X2c : mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -16,7 +16,8 @@
 > par les scripts de préparation de W2 (hors dépôt), tranchée par le développeur (04/12/2026, « compte du
 > développeur »), inscrite par W2b ; DEB-Q271 : POSÉE dans la session de W2c, « recommandations ok » (05/12/2026), avec
 > DEB-A17 (« maintenant ») et DEB-HY3 (« plus tard »), relevées dans la même session ; DEB-Q272 à DEB-Q275 : POSÉES à l'ouverture de la session de X0,
-> « recommandations ok » (05/12/2026).
+> « recommandations ok » (05/12/2026) ; DEB-Q276, avec DEB-A18 et DEB-A19 : POSÉES après la livraison de X2, « maintenant »
+> (05/12/2026).
 
 ## 1. Principe et fin de la V3
 
@@ -33,7 +34,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur ; §3 |
-| 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (front : `grille.ts`, colonne Catégorie ; livraison ensuite) ; X2b prévu ; §7 |
+| 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (correction, DEB-Q276) ; X2b prévu ; §7 |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
 ## 3. Chantier W — mise en service sur IIS
@@ -214,6 +215,7 @@ son ouverture, dans une nouvelle session.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q276 | (05/12/2026, POSÉE après la livraison de X2 avec DEB-A18 ; recommandation : maintenant ; « maintenant ») État de la grille gardé dans l'ENTRÉE D'HISTORIQUE de la page (`history.replaceState` à chaque changement, clé `grilleListe`, autres clés gardées ; relu au montage par la fonction pure `depuisHistorique`, toute partie illisible → valeur initiale ; catégorie contrôlée ensuite par `ajuster`). Raison MESURÉE : au retour arrière, Edge recharge la page (nouveau document dans l'onglet Réseau) au lieu de la restituer ; un état en mémoire seule est perdu. Conséquences : gardé aussi à l'actualisation (F5) de la même entrée ; remis à zéro par une nouvelle navigation vers l'accueil ; jamais dans un stockage du navigateur ni partagé entre onglets ; un refus de `replaceState` (fréquence bornée par le navigateur) laisse l'état en mémoire. Révise DEB-Q275 sur ce seul point (« jamais stocké » → « jamais stocké hors de l'historique de la page »). Écarté : `sessionStorage` (partagé par l'onglet entre entrées, à nettoyer) |
 | DEB-Q275 | (05/12/2026, POSÉE à l'ouverture de la session de X0 ; recommandation : oui ; « recommandations ok ») Tri et filtres de la liste. **Tri** : une colonne à la fois, par un bouton dans l'en-tête (clic ou clavier), `aria-sort` posé ; chaque action fait tourner le sens : croissant, décroissant, puis ordre du serveur (plus récente d'abord, DEB-Q63) ; tri STABLE ; textes comparés à la française (`Intl.Collator` `fr`, numérique) ; dates comparées sur l'instant ISO, jamais sur le texte affiché ; valeurs absentes (« — », « (sans intitulé) », sans catégorie) toujours en fin, quel que soit le sens. **Filtres** : « contient » pour N°, Intitulé et Demandeur, casse et accents ignorés ; liste pour Statut (cinq statuts) et pour Catégorie (catégories présentes dans la liste chargée, plus « Sans catégorie » s'il y a lieu : aucune requête de plus) ; Créée le : tri seulement ; filtres combinés par ET. Compteur « n fiches sur m » (`role="status"`) ; message propre quand aucune ligne ne passe les filtres. Tri et filtres ne déclenchent aucune requête ; leur état vit avec la page (retour arrière compris, `pageshow` recharge la liste et les garde), jamais stocké. Découpage comme DEB-Q61 : `features/liste/grille.ts` PUR (état, réducteur, comparateurs, filtres, `appliquer`), badge de la catégorie commun déplacé dans `core` (comme le badge du statut), coquille `PageListe.ts` sans décision ni `innerHTML` (DEB-Q49) |
 | DEB-Q274 | (05/12/2026, POSÉE à l'ouverture de la session de X0 ; recommandation : oui ; « recommandations ok ») Colonne Catégorie (prévue par DEB-Q200) : le résumé de la liste (`ResumeFiche`, `ResumeVue`, `GET api/fiches`) reçoit en DERNIER un objet `classement` de la forme de `ClassementVue` (`categorie`, `libelle`, `nette`), `null` sans classement. Lu d'une colonne DÉNORMALISÉE, comme les autres colonnes de la liste (`Lister` ne désérialise rien) : schéma SQLite **3**, colonnes `Categorie` (code du catalogue, `TEXT`, NULL) et `CategorieNette` (`INTEGER`, NULL), écrites à chaque enregistrement par la projection `ResumeFiche.De` ; migration 2 → 3 dans la transaction de `SchemaFiches.Planifier`, remplie par `json_extract(Contenu, '$.classement.categorie')` et `'$.classement.nette'` ; une base migrée et une base neuve ont le même schéma (test, comme DEB-Q76). `liste-reference.json` mis à jour, figé à l'octet par xUnit, lu par Vitest (`lireResumes`) dans le même lot. Conséquence : une version antérieure refuse une base au schéma 3 (`Planifier` : version inconnue → arrêt) ; avant la livraison de X1 sur l'IIS local, copie de `fiches.db` (données fictives), seule voie d'un retour arrière servi. Écartés : `Lister` qui désérialise le contenu ; colonne sans catégorie |
 | DEB-Q273 | (05/12/2026, POSÉE à l'ouverture de la session de X0 ; recommandation : oui ; « recommandations ok ») Chemin de la grille : tri et filtre PURS sur le tableau HTML actuel, aucune dépendance ajoutée ; DEB-Q39 et DEB-Q61 maintenues ; révise DEB-Q200 sur ce seul point (AG Grid). Raisons MESURÉES (§7.1) : AG Grid chargerait à l'accueil +839 Ko minifiés (233 Ko gzip) contre 6,2 Ko pour `PageListe`, et ajouterait 27 Mo et 903 fichiers au `node_modules` versionné (DEB-D6) ; thème propre à remesurer pour les contrastes RGAA ; volume de quelques dizaines de lignes (DEB-Q61). AG Grid revient seulement si un besoin le justifie (pagination, milliers de lignes), en évolution (V4) |
@@ -240,6 +242,11 @@ Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
 DEB-Q111 (reliquat ; DEB-Q110 devient le chantier 3). DEB-Q200 révisée par DEB-Q273 (chemin pur).
 
 ## 5. Anomalies
+
+DEB-A18 (05/12/2026, relevée au parcours de X2) : au retour arrière depuis une fiche, la liste revient sans son tri ni ses
+filtres, contrairement à DEB-Q275 : Edge recharge la page, et l'état ne vivait qu'en mémoire. Correction : DEB-Q276, lot
+X2c, mutations MF91 à MF95 ; « maintenant ». DEB-A19 (même parcours) : en largeur étroite, la liste Statut affiche « Tou ».
+Correction : largeur minimale des listes de filtres (`.grille-filtre-liste`, 7,5 rem), lot X2c ; « maintenant ».
 
 DEB-A17 (05/12/2026, relevée dans la session de W2c) : le layout ne déclare aucune icône ; le navigateur demande
 `/favicon.ico` à la racine du SERVEUR, hors de la sous-application (gabarit F8, F10) : 500 sur l'IIS local (site racine
@@ -288,7 +295,8 @@ Placé après le §6 pour garder valides les renvois existants (§4 décisions, 
 | X1 | Serveur : schéma 3 et migration, colonnes écrites par le dépôt, `ResumeFiche` et `ResumeVue` avec `classement`, `liste-reference.json` ; front : `lireResumes` (même contrat, même lot) ; tests, mutations | critère 1 ; `Appliquer-Lot X1` vert, couverture 100 / 100, `npm test` vert, commité |
 | X1b | X1 corrigé (deux tests, §7.4), tous les fichiers de X1 | critère 1 ; `Appliquer-Lot X1b` vert, couverture 100 / 100, `npm test` vert, commité, publié, sauvegardé ; M25 à M29 détectées. **Tenu** (§7.4) |
 | X2 | Front : `grille.ts` pur, badge de la catégorie commun dans `core`, `PageListe.ts` ; tests Vitest, mutations ; livraison sur l'IIS local | critères 2 et 3 ; `Appliquer-Lot X2` vert, commité ; « LIVRAISON RÉUSSIE » |
-| X2b | Documents : mesures de X2 (§7.5), critère 4 | critères 4 et 5 : X clos |
+| X2c | Code : état de la grille dans l'entrée d'historique (DEB-Q276, DEB-A18), largeur des listes de filtres (DEB-A19) ; tests, mutations ; livraison | `Appliquer-Lot X2c` vert, couverture 100 / 100, `npm test` vert, commité, publié, sauvegardé ; « LIVRAISON RÉUSSIE » ; au navigateur : tri et filtres gardés au retour arrière, « Tous » entier |
+| X2b | Documents : mesures de X2c (§7.6), critère 4 | critères 4 et 5 : X clos |
 
 ### 7.4 Réalisé par X1 (code)
 
@@ -352,3 +360,29 @@ nombres, absents en fin, égalités par rang), jamais recopiés de la sortie du 
 texte), **MF86** (« Sans catégorie » jamais retenue), **MF87** (filtre Statut combiné par OU), **MF88** (`ajuster` sans
 effet), **MF89** (collation sans nombres), **MF90** (statut quelconque accepté). NON vérifié : la coquille `PageListe.ts`
 au navigateur (critère 4, sur le poste) ; compilation C# et tests xUnit (code serveur inchangé).
+
+Mesures de X2 (05/12/2026) : `Appliquer-Lot X2` puis commit `98285ba` : 11 fichiers écrits et relus ; 1375 tests, 0 échec ;
+couverture 3284/3284 lignes, 1367/1367 branches, « COUVERTURE CONFORME » ; `npm test` 668 sur 668, 19 fichiers ;
+publié (`485639f..98285ba`), sauvegardé (`98285bac687a`). Copie de la base de l'IIS local (`app_offline.htm`, 10 s) :
+`avant-X2\fiches.db`, relue chez l'assistant (lecture seule) : schéma 2, intégrité « ok », 4 fiches ; `api/sante`
+redémarré sur `ebce618`. `Livrer-Executable -Confirmer` : 1375 tests en Release ; `releases\0.1.0-98285ba` ; bascule
+depuis `ebce618` ; rétention : `163572c` supprimée ; « LIVRAISON RÉUSSIE », `api/sante` `0.1.0+98285ba…`. Edge : catégories
+remplies pour EB-2026-0001 à 0003 (classées avant la migration, égales au JSON), « Sans catégorie » pour le brouillon ;
+« 4 fiches sur 4 », filtre Catégorie « 2 fiches sur 4 » ; tri et filtres « ok » (développeur) ; un `GET api/fiches` par
+affichage, aucun 404, console de la page sans erreur. `favicon.ico` en 500 : demandé par `api/sante` ouvert seul (JSON,
+sans layout), à la racine du poste (site d'un autre projet, W2c) ; hors de la liste. Écarts : DEB-A18, DEB-A19 (§5).
+
+### 7.6 Réalisé par X2c (front)
+
+| Fichier | Contenu |
+| --- | --- |
+| `features/liste/grille.ts` | `CLE_HISTORIQUE`, `versHistorique(entrée, état)` (autres clés gardées, sans mutation), `depuisHistorique(entrée)` (pure, valeurs initiales pour toute partie illisible) |
+| `features/liste/PageListe.ts` | état relu de `history.state` au montage ; `memoriser` (`replaceState`, refus du navigateur sans effet sur l'écran) à chaque changement et après `ajuster` ; classe `grille-filtre-liste` sur les listes |
+| `styles/main.scss` | `.grille-filtre-liste { min-width: 7.5rem }` (DEB-A19) |
+| `tests/grille.test.ts` | +18 cas : aller-retour par `structuredClone` (le clonage de `history.state`), autres clés gardées, entrées illisibles, tri et filtres illisibles un à un, catégorie contrôlée par `ajuster` |
+
+Vérifié chez l'assistant (réplique, Node 22) : Vitest **686** sur 686, 19 fichiers ; `tsc -b` ; `vite build` : `PageListe`
+12,07 Ko (4,45 Ko gzip), règle `.grille-filtre-liste{min-width:7.5rem}` présente dans la feuille compilée ; `package.json`
+et `package-lock.json` inchangés. Mutations sur copie jetable, **5 sur 5** : **MF91** (historique ignoré), **MF92**
+(statut relu sans contrôle), **MF93** (autres clés de l'entrée perdues), **MF94** (sens relu sans contrôle), **MF95**
+(colonne relue sans contrôle). NON vérifié : la coquille au navigateur (retour arrière, largeur), sur le poste.

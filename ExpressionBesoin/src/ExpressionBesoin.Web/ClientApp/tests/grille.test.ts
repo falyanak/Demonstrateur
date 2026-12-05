@@ -7,8 +7,10 @@ import {
   ariaSort,
   AUCUNE_CORRESPONDANCE,
   CATEGORIE_ABSENTE,
+  CLE_HISTORIQUE,
   COLONNES,
   compteur,
+  depuisHistorique,
   FILTRES,
   GRILLE_INITIALE,
   indexer,
@@ -18,6 +20,7 @@ import {
   optionsCategorie,
   reduireGrille,
   TOUS,
+  versHistorique,
   type Colonne,
   type EtatGrille,
   type Filtres,
@@ -267,5 +270,59 @@ describe("en-têtes et compteur", () => {
 
   it("message quand aucune ligne ne passe les filtres", () => {
     expect(AUCUNE_CORRESPONDANCE).toBe("Aucune fiche ne correspond aux filtres.");
+  });
+});
+
+describe("historique de la page (lot X2c, DEB-Q276)", () => {
+  const etat = avec({ numero: "0010", intitule: " Écran", demandeur: "zoé", statut: "Refusee", categorie: CATEGORIE_ABSENTE }, { colonne: "creeeLe", sens: "decroissant" });
+
+  it("aller-retour par le clonage structuré du navigateur (celui de history.state) : état identique", () => {
+    expect(depuisHistorique(structuredClone(versHistorique(null, etat)))).toEqual(etat);
+  });
+
+  it("versHistorique garde les autres clés de l'entrée, sans la modifier ; clé fixe", () => {
+    const entree = { autre: 1, [CLE_HISTORIQUE]: "ancienne" };
+    expect(versHistorique(entree, etat)).toEqual({ autre: 1, grilleListe: etat });
+    expect(entree).toEqual({ autre: 1, grilleListe: "ancienne" });
+    expect(CLE_HISTORIQUE).toBe("grilleListe");
+  });
+
+  it.each<[string, unknown]>([
+    ["null (première visite)", null],
+    ["undefined", undefined],
+    ["texte", "x"],
+    ["tableau", [1]],
+    ["objet sans la clé", { autre: 1 }],
+    ["clé qui n'est pas un objet", { grilleListe: 3 }],
+    ["clé tableau", { grilleListe: [] }],
+  ])("entrée %s → état initial", (_nom, entree) => {
+    expect(depuisHistorique(entree)).toEqual(GRILLE_INITIALE);
+  });
+
+  it.each<[string, unknown, Tri | null]>([
+    ["tri valide", { colonne: "statut", sens: "croissant" }, { colonne: "statut", sens: "croissant" }],
+    ["colonne inconnue", { colonne: "actions", sens: "croissant" }, null],
+    ["sens inconnu", { colonne: "statut", sens: "ascending" }, null],
+    ["sens absent", { colonne: "statut" }, null],
+    ["tri null", null, null],
+    ["tri texte", "statut", null],
+  ])("%s", (_nom, tri, attendu) => {
+    expect(depuisHistorique({ grilleListe: { tri, filtres: GRILLE_INITIALE.filtres } }).tri).toEqual(attendu);
+  });
+
+  it("filtres illisibles : chacun reprend sa valeur initiale, les lisibles sont gardés", () => {
+    const lu = depuisHistorique({ grilleListe: { tri: null, filtres: { numero: 7, intitule: "vpn", demandeur: null, statut: "Validée", categorie: false } } });
+    expect(lu.filtres).toEqual({ numero: "", intitule: "vpn", demandeur: "", statut: "", categorie: "" });
+  });
+
+  it("statut du contrat gardé ; filtres absents : valeurs initiales", () => {
+    expect(depuisHistorique({ grilleListe: { filtres: { statut: "ACompleter" } } }).filtres).toEqual({ ...GRILLE_INITIALE.filtres, statut: "ACompleter" });
+    expect(depuisHistorique({ grilleListe: { tri: { colonne: "numero", sens: "decroissant" } } })).toEqual({ tri: { colonne: "numero", sens: "decroissant" }, filtres: GRILLE_INITIALE.filtres });
+  });
+
+  it("catégorie relue telle quelle, puis contrôlée par ajuster contre la liste rechargée", () => {
+    const lu = depuisHistorique({ grilleListe: { filtres: { categorie: "reseauTelephonie" } } });
+    expect(lu.filtres.categorie).toBe("reseauTelephonie");
+    expect(ajuster(lu, INDEX).filtres.categorie).toBe("");
   });
 });

@@ -2,7 +2,7 @@ import type { ContextePage, Page } from "../../core/aiguillage.ts";
 import { erreurException } from "../../core/api.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
 import { casExportables, depotOffert, focusMenage, MENAGE_INITIAL, messageDepot, reduireMenage, vueCas, vueMenage, type AvisMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
-import { ajuster, appliquer, ariaSort, AUCUNE_CORRESPONDANCE, COLONNES, compteur, FILTRES, GRILLE_INITIALE, indexer, indicateurTri, OPTIONS_STATUT, optionsCategorie, reduireGrille, type ChampTexte, type Colonne, type EtatGrille, type EvenementGrille, type IndexGrille, type OptionGrille } from "./grille.ts";
+import { ajuster, appliquer, ariaSort, AUCUNE_CORRESPONDANCE, COLONNES, compteur, depuisHistorique, FILTRES, indexer, indicateurTri, OPTIONS_STATUT, optionsCategorie, reduireGrille, versHistorique, type ChampTexte, type Colonne, type EtatGrille, type EvenementGrille, type IndexGrille, type OptionGrille } from "./grille.ts";
 import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 
 // Page Liste, à l'accueil (F3, DEB-Q59) : COQUILLE sans décision. Les lignes viennent de vue.ts ; ici, seulement le DOM
@@ -14,8 +14,9 @@ import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 // (DEB-Q185) : si la zone porte data-depot="oui", bouton « Déposer les cas de sonde » à la place du lien : le serveur
 // écrit le fichier horodaté dans le dossier du poste ; un dépôt à la fois ; issue annoncée sous les boutons.
 // Grille (lot X2, DEB-Q275) : tri et filtres décidés par grille.ts sur la liste déjà chargée, aucune requête ; l'état
-// survit au rechargement (retour arrière, ménage), jamais stocké. Les lignes du tableau sont créées une fois par
-// chargement, puis seulement réordonnées : en-têtes et champs de filtre restent en place (le focus aussi).
+// survit au rechargement (retour arrière, ménage) : écrit dans l'entrée d'historique de la page à chaque changement,
+// relu au montage (lot X2c, DEB-Q276), jamais ailleurs. Les lignes du tableau sont créées une fois par chargement, puis
+// seulement réordonnées : en-têtes et champs de filtre restent en place (le focus aussi).
 
 function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -62,7 +63,7 @@ function ligneTableau(ligne: LigneListe, adresse: (chemin: string) => string, do
 }
 
 function choix(options: readonly OptionGrille[], valeur: string, nom: string, envoyer: (valeur: string) => void): HTMLSelectElement {
-  const select = el("select", "form-select form-select-sm");
+  const select = el("select", "form-select form-select-sm grille-filtre-liste");
   select.setAttribute("aria-label", nom);
   select.append(...options.map((option) => new Option(option.libelle, option.valeur, false, option.valeur === valeur)));
   select.addEventListener("change", () => envoyer(select.value));
@@ -88,6 +89,15 @@ function filtre(colonne: Colonne, titre: string, etat: EtatGrille, index: IndexG
       return [choix(OPTIONS_STATUT, etat.filtres.statut, "Filtrer la colonne Statut", (valeur) => envoyer({ type: "statut", valeur }))];
     case "categorie":
       return [choix(optionsCategorie(index), etat.filtres.categorie, "Filtrer la colonne Catégorie", (valeur) => envoyer({ type: "categorie", valeur }))];
+  }
+}
+
+/** Grille écrite dans l'entrée d'historique ; un refus du navigateur (fréquence bornée) laisse l'état en mémoire. */
+function memoriser(etat: EtatGrille): void {
+  try {
+    globalThis.history.replaceState(versHistorique(globalThis.history.state, etat), "");
+  } catch {
+    // Sans effet sur l'écran : seul le retour arrière perdrait le dernier changement.
   }
 }
 
@@ -157,11 +167,12 @@ export const page: Page = {
     let etatMenage: EtatMenage = MENAGE_INITIAL;
     let fiches: number | null = null;
     let cas: number | null = null;
-    // Grille : état gardé d'un chargement à l'autre (DEB-Q275) ; vue du dernier chargement, null sans tableau.
-    let etatGrille: EtatGrille = GRILLE_INITIALE;
+    // Grille : état relu de l'historique (DEB-Q276), gardé d'un chargement à l'autre ; vue du dernier chargement.
+    let etatGrille: EtatGrille = depuisHistorique(globalThis.history.state);
     let vueGrille: Grille | null = null;
     const envoyerGrille = (evenement: EvenementGrille): void => {
       etatGrille = reduireGrille(etatGrille, evenement);
+      memoriser(etatGrille);
       vueGrille?.rendre(etatGrille);
     };
 
@@ -191,6 +202,7 @@ export const page: Page = {
         }
         const index = indexer(issue.valeur);
         etatGrille = ajuster(etatGrille, index);
+        memoriser(etatGrille);
         vueGrille = grille(liste, index, etatGrille, envoyerGrille, adresse, (id) => client.urlDocument(id));
         vueGrille.rendre(etatGrille);
         zone.replaceChildren(vueGrille.racine);

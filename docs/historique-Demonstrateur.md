@@ -1919,3 +1919,18 @@
   gzip), `package.json` et `package-lock.json` inchangés ; attendus par réplique Python ; MF81 à MF90 détectées, 10 sur
   10, sur copie jetable. NON vérifié : la coquille au navigateur (critère 4) ; rien de C# touché. Octets : CRLF sans BOM
   comme les originaux.
+
+## 05/12/2026 — Soir ; X2 mesuré et livré, DEB-A18, DEB-A19, DEB-Q276, lot X2c
+
+- `Appliquer-Lot X2` puis commit `98285ba` : 1375 tests, couverture 3284/3284 et 1367/1367, « COUVERTURE CONFORME » ;
+  `npm test` 668 sur 668 ; publié, sauvegardé. Base de l'IIS local copiée (`avant-X2`, schéma 2, intégrité « ok », relue
+  chez l'assistant en lecture seule) ; `Livrer-Executable -Confirmer` : « LIVRAISON RÉUSSIE », `98285ba` servie,
+  `163572c` supprimée par la rétention.
+- Edge : catégories des fiches classées avant la migration remplies ; tri et filtres « ok » ; un `GET api/fiches` par
+  affichage ; aucun 404. Écarts : **DEB-A18** (au retour arrière, Edge recharge la page : tri et filtres perdus,
+  contrairement à DEB-Q275) ; **DEB-A19** (« Tou » en largeur étroite). `favicon.ico` en 500 : `api/sante` ouvert seul,
+  racine du poste, hors du site.
+- **DEB-Q276** posée avec ces anomalies, « maintenant » : état de la grille dans l'entrée d'historique de la page.
+- Lot X2c (plan-v3 v3.14, §7.6) : `versHistorique`, `depuisHistorique` (purs), `memoriser` dans la coquille,
+  `.grille-filtre-liste`. Vérifié chez l'assistant : Vitest 686 sur 686, `tsc -b`, `vite build`, MF91 à MF95 détectées
+  (5 sur 5). NON vérifié : la coquille au navigateur. Octets : CRLF sans BOM comme les originaux.
