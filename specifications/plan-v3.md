@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.9 du 05/12/2026 (lot W2e : mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
+> Version 3.10 du 05/12/2026 (lot X0 : ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
 > publication sans ReadyToRun, DEB-Q265, DEB-Q266 ; 3.1 au lot W1 : code de
@@ -15,7 +15,8 @@
 > DEB-Q267 à DEB-Q269 : POSÉES à l'ouverture de la session de W2, « recommandations ok » (04/12/2026) ; DEB-Q270 : citée
 > par les scripts de préparation de W2 (hors dépôt), tranchée par le développeur (04/12/2026, « compte du
 > développeur »), inscrite par W2b ; DEB-Q271 : POSÉE dans la session de W2c, « recommandations ok » (05/12/2026), avec
-> DEB-A17 (« maintenant ») et DEB-HY3 (« plus tard »), relevées dans la même session.
+> DEB-A17 (« maintenant ») et DEB-HY3 (« plus tard »), relevées dans la même session ; DEB-Q272 à DEB-Q275 : POSÉES à l'ouverture de la session de X0,
+> « recommandations ok » (05/12/2026).
 
 ## 1. Principe et fin de la V3
 
@@ -32,7 +33,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur ; §3 |
-| 2 | (lettre à fixer) — grille des demandes | Liste des fiches triable et filtrable par colonne (DEB-Q200) ; l'ouverture compare AG Grid à un tri et un filtre purs sur le tableau actuel (DEB-Q61 : quelques dizaines de lignes) | à ouvrir après W |
+| 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (documents) ; X1, X2, X2b prévus ; §7 |
 | 3 | (lettre à fixer) — qualification d'incident | Priorité calculée par une fonction pure, checklist par catégorie (DEB-Q110, séparée de T par DEB-Q188) ; sonde et consignes mesurées avant tout code, dans le quota d'Albert | à ouvrir après la grille |
 
 ## 3. Chantier W — mise en service sur IIS
@@ -213,6 +214,10 @@ son ouverture, dans une nouvelle session.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q275 | (05/12/2026, POSÉE à l'ouverture de la session de X0 ; recommandation : oui ; « recommandations ok ») Tri et filtres de la liste. **Tri** : une colonne à la fois, par un bouton dans l'en-tête (clic ou clavier), `aria-sort` posé ; chaque action fait tourner le sens : croissant, décroissant, puis ordre du serveur (plus récente d'abord, DEB-Q63) ; tri STABLE ; textes comparés à la française (`Intl.Collator` `fr`, numérique) ; dates comparées sur l'instant ISO, jamais sur le texte affiché ; valeurs absentes (« — », « (sans intitulé) », sans catégorie) toujours en fin, quel que soit le sens. **Filtres** : « contient » pour N°, Intitulé et Demandeur, casse et accents ignorés ; liste pour Statut (cinq statuts) et pour Catégorie (catégories présentes dans la liste chargée, plus « Sans catégorie » s'il y a lieu : aucune requête de plus) ; Créée le : tri seulement ; filtres combinés par ET. Compteur « n fiches sur m » (`role="status"`) ; message propre quand aucune ligne ne passe les filtres. Tri et filtres ne déclenchent aucune requête ; leur état vit avec la page (retour arrière compris, `pageshow` recharge la liste et les garde), jamais stocké. Découpage comme DEB-Q61 : `features/liste/grille.ts` PUR (état, réducteur, comparateurs, filtres, `appliquer`), badge de la catégorie commun déplacé dans `core` (comme le badge du statut), coquille `PageListe.ts` sans décision ni `innerHTML` (DEB-Q49) |
+| DEB-Q274 | (05/12/2026, POSÉE à l'ouverture de la session de X0 ; recommandation : oui ; « recommandations ok ») Colonne Catégorie (prévue par DEB-Q200) : le résumé de la liste (`ResumeFiche`, `ResumeVue`, `GET api/fiches`) reçoit en DERNIER un objet `classement` de la forme de `ClassementVue` (`categorie`, `libelle`, `nette`), `null` sans classement. Lu d'une colonne DÉNORMALISÉE, comme les autres colonnes de la liste (`Lister` ne désérialise rien) : schéma SQLite **3**, colonnes `Categorie` (code du catalogue, `TEXT`, NULL) et `CategorieNette` (`INTEGER`, NULL), écrites à chaque enregistrement par la projection `ResumeFiche.De` ; migration 2 → 3 dans la transaction de `SchemaFiches.Planifier`, remplie par `json_extract(Contenu, '$.classement.categorie')` et `'$.classement.nette'` ; une base migrée et une base neuve ont le même schéma (test, comme DEB-Q76). `liste-reference.json` mis à jour, figé à l'octet par xUnit, lu par Vitest (`lireResumes`) dans le même lot. Conséquence : une version antérieure refuse une base au schéma 3 (`Planifier` : version inconnue → arrêt) ; avant la livraison de X1 sur l'IIS local, copie de `fiches.db` (données fictives), seule voie d'un retour arrière servi. Écartés : `Lister` qui désérialise le contenu ; colonne sans catégorie |
+| DEB-Q273 | (05/12/2026, POSÉE à l'ouverture de la session de X0 ; recommandation : oui ; « recommandations ok ») Chemin de la grille : tri et filtre PURS sur le tableau HTML actuel, aucune dépendance ajoutée ; DEB-Q39 et DEB-Q61 maintenues ; révise DEB-Q200 sur ce seul point (AG Grid). Raisons MESURÉES (§7.1) : AG Grid chargerait à l'accueil +839 Ko minifiés (233 Ko gzip) contre 6,2 Ko pour `PageListe`, et ajouterait 27 Mo et 903 fichiers au `node_modules` versionné (DEB-D6) ; thème propre à remesurer pour les contrastes RGAA ; volume de quelques dizaines de lignes (DEB-Q61). AG Grid revient seulement si un besoin le justifie (pagination, milliers de lignes), en évolution (V4) |
+| DEB-Q272 | (05/12/2026, POSÉE à l'ouverture de la session de X0 ; recommandation : oui ; « recommandations ok ») Lettre du chantier de la grille des demandes : **X** ; aucun lot X dans l'historique ni dans les plans ; lettres parlantes prises (G, L, T, F) ; écartées : J (proche de I à l'écran), O (proche de OT et de 0) |
 | DEB-Q271 | (05/12/2026, POSÉE dans la session de W2c ; recommandation : oui ; « recommandations ok ») Critère 4, « journal du site sans 503 » : la seule panne du site relevée (14:44:33, `POST api/dictee`, 503 `panne.technique`, nom du proxy non résolu, avant l'établissement du VPN selon toute vraisemblance, non confirmé) est due à l'environnement et montre la conduite attendue (`FiltrerPannes` : 503, cause journalisée, jamais cachée à l'agent) ; aucune erreur du site ensuite, sur tout le parcours (jusqu'à 15:17:57). Critère tenu, panne consignée (§3.8). Écarté : rejouer le parcours (le relevé couvre déjà la suite) |
 | DEB-Q270 | (04/12/2026, numéro pris par les scripts de préparation de W2, hors dépôt, sans inscription au lot W2 ; tranchée par le développeur : « compte du développeur » ; inscrite par W2b, formulation reconstituée d'après la sortie des scripts) Approbation du certificat HTTPS de l'IIS local : contrôlée pour le seul compte du développeur (`Cert:\CurrentUser\Root`, `Preparer-IIS-Developpeur.ps1 -Etape Droits`), sous lequel tournent les clients qui l'utilisent (navigateur, `Livrer-Executable`) ; le script de l'administrateur choisit et lie le certificat de `Cert:\LocalMachine\My` (DEB-Q268) et ne contrôle plus l'approbation. Révise DEB-Q268 sur ce seul point. Mesure : approuvé pour le compte du développeur ; HTTPS sous Windows PowerShell 5.1 conforme (§3.6) |
 | DEB-Q269 | (04/12/2026, POSÉE à l'ouverture de la session de W2 ; recommandation : oui ; « recommandations ok ») Ordre de preuve du critère 3 : un HEAD ne se livre qu'une fois (HAR-Q40) et un retour arrière à la première livraison ne fait que retirer la jonction : trois livraisons. W2 → première livraison (jonction créée) ; W2b → livraison avec `-EssaiRetourArriere`, la version de W2 doit être servie de nouveau ; W2c → livraison normale, bascule réelle d'une version à l'autre, critère 4 sur cette version |
@@ -232,7 +237,7 @@ son ouverture, dans une nouvelle session.
 | DEB-Q256 | (04/12/2026, « recommandations ok » ; décision du développeur d'ouvrir la V3 : « on poursuit avec v3 ») Point final de la V3, comme DEB-D4 et DEB-Q255 : liste fermée des chantiers de DEB-Q257, fin à la clôture du dernier, contrôle de clôture (§6), plan alors figé ; idées nouvelles au reliquat, pour une V4 |
 
 Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
-DEB-Q111 (reliquat ; DEB-Q110 devient le chantier 3).
+DEB-Q111 (reliquat ; DEB-Q110 devient le chantier 3). DEB-Q200 révisée par DEB-Q273 (chemin pur).
 
 ## 5. Anomalies
 
@@ -249,3 +254,37 @@ DEB-A15 au reliquat, non bloquantes.
 
 Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v2 §9 : chantiers clos, dernier lot appliqué, publié et
 sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V3 close, ce plan figé.
+
+## 7. Chantier X — grille des demandes
+
+Ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275), après la clôture de W sur l'IIS local (§3.9). Objet : la liste des fiches
+de l'accueil devient triable et filtrable par colonne (DEB-Q200), avec une colonne Catégorie, sans dépendance ajoutée.
+Placé après le §6 pour garder valides les renvois existants (§4 décisions, §6 clôture).
+
+### 7.1 Constat et mesures à l'ouverture (code de `e652fe5`)
+
+| Point | Aujourd'hui ou mesure |
+| --- | --- |
+| Page Liste | tableau HTML (DEB-Q61) : N°, Intitulé, Demandeur, Créée le, Statut, Actions ; ordre du serveur ; ni tri ni filtre ; `features/liste/vue.ts` pur, coquille `PageListe.ts` |
+| Résumé de la liste | `ResumeFiche` / `ResumeVue` sans catégorie ; la catégorie n'existe que dans le JSON de la fiche (`$.classement.categorie`, `$.classement.nette`) ; SQLite au schéma 2 (`user_version`) |
+| Front (réplique de l'assistant, Node 26.13.1, `npm ci`) | Vitest 591 tests sur 591, 18 fichiers ; `npm run build` : `PageListe` 6,16 Ko (2,47 Ko gzip), `main` 11,93 Ko (4,33 Ko gzip) |
+| AG Grid (essai jetable, hors dépôt) | `ag-grid-community` 36.3.0, MIT, publiée le 04/11/2026 ; cinq colonnes, tri, filtres texte et date, thème Quartz, modules minimaux, Vite 8.3.8 : fichier séparé de 839 258 octets minifiés, 232 830 gzip ; paquets ajoutés : `ag-grid-community`, `ag-charts-types`, `ag-stack`, 27 Mo et 903 fichiers (mesure sous Linux) |
+
+### 7.2 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | Serveur (DEB-Q274) : résumé avec `classement` en dernier ; schéma 3 et migration 2 → 3 | tables de vérité (`Planifier`, projection) ; base migrée = base neuve ; fiche classée avant la migration lue avec sa catégorie ; `liste-reference.json` figé par xUnit et lu par Vitest ; mutations détectées |
+| 2 | Front pur (DEB-Q275) : `grille.ts` | tables de vérité Vitest (sens, stabilité, absents en fin, dates par instant, filtres combinés, accents et casse) ; attendus par réplique indépendante ; mutations détectées (MF79 et suivantes) |
+| 3 | Aucune dépendance (DEB-Q273) | `package.json` et `package-lock.json` inchangés ; chunk `PageListe` relevé au build |
+| 4 | Au navigateur (Edge), sur l'IIS local après `Livrer-Executable` (copie de `fiches.db` avant, DEB-Q274) : tri de chaque colonne dans les deux sens, au clavier aussi ; filtres combinés ; compteur ; message quand aucune ligne ne passe ; colonne Catégorie remplie pour les fiches classées avant la migration | onglet Réseau : un seul `GET api/fiches` par affichage, aucune requête au tri ni au filtre, aucun 404 ; console sans erreur |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
+
+### 7.3 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| X0 | Documents : ouverture, DEB-Q272 à DEB-Q275, ce §7 ; prompt de reprise, historique | `Appliquer-Lot X0` vert, commité, publié, sauvegardé |
+| X1 | Serveur : schéma 3 et migration, colonnes écrites par le dépôt, `ResumeFiche` et `ResumeVue` avec `classement`, `liste-reference.json` ; front : `lireResumes` (même contrat, même lot) ; tests, mutations | critère 1 ; `Appliquer-Lot X1` vert, couverture 100 / 100, `npm test` vert, commité |
+| X2 | Front : `grille.ts` pur, badge de la catégorie commun dans `core`, `PageListe.ts` ; tests Vitest, mutations ; livraison sur l'IIS local | critères 2 et 3 ; `Appliquer-Lot X2` vert, commité ; « LIVRAISON RÉUSSIE » |
+| X2b | Documents : mesures de X1 et X2, critère 4 | critères 4 et 5 : X clos |

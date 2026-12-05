@@ -1854,3 +1854,21 @@
 - **W clos sur l'IIS local** (critères 1 à 5 tenus, plan-v3 §3.9) ; W3 attend l'accès au serveur de développement.
 - Lot W2e : plan-v3 v3.9 (§3.9), prompt de reprise (bloc ÉTAT : ouverture de la grille des demandes dans une nouvelle
   session, sans `-AvecHarnais`, 8 pièces), cette entrée. Documents seuls ; tests inchangés (1353).
+
+## 05/12/2026 — Soir ; W2e appliqué, ouverture du chantier X (grille des demandes), X0 (documents)
+
+- `Appliquer-Lot W2e` puis commit `e652fe5` (3 fichiers). Push de dépannage en échec dans l'entreprise (« Could not
+  resolve host: github.com » : proxy neutralisé, DNS externe refusé) ; `Ouvrir-Session` de 15:45 relève ensuite
+  « Commits à publier : 0 », à confirmer par `git ls-remote`. `Sauvegarder-Depots` : `e652fe5a7709`, 29 467 Kio, `ok`.
+- Session `20261205-154537` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 266 entrées d'archive égales au
+  total de `MASQUAGE.txt`, aucune valeur masquée, commit `e652fe5`) ; 1353 tests sans échec. Réplique du front chez
+  l'assistant (Node 26.13.1, `npm ci`) : Vitest 591 sur 591 ; build : `PageListe` 6,16 Ko (2,47 Ko gzip).
+- Comparaison de DEB-Q200, mesurée sur un essai jetable hors dépôt : AG Grid 36.3.0 minimal (tri, filtres texte et date,
+  thème Quartz) = 839 258 octets minifiés (232 830 gzip) chargés à l'accueil ; 27 Mo et 903 fichiers de plus dans
+  `node_modules` (mesure sous Linux). Constat : le résumé de la liste ne porte pas la catégorie (JSON seul, schéma 2).
+- POSÉES, « recommandations ok » : DEB-Q272 (lettre X), DEB-Q273 (tri et filtre purs, DEB-Q200 révisée), DEB-Q274
+  (colonne Catégorie, schéma 3 ; conséquence : copie de la base avant la livraison de X1, une version antérieure
+  refusant le schéma 3), DEB-Q275 (tri et filtres).
+- Lot X0 : plan-v3 v3.10 (§2, §4, §7 nouveau : constat, critère de fin, lots X0 à X2b), prompt de reprise, cette entrée.
+  Documents seuls. Vérifié chez l'assistant : octets, CRLF sans BOM comme les originaux, remplacements uniques, taille
+  du prompt. NON vérifié : rien à compiler.
