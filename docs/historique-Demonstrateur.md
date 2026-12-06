@@ -2096,3 +2096,9 @@
   377 : échec intermittent (course entre tests parallèles : variable d'environnement du processus et démarrage d'un
   site). Lot **W3b** (plan-v3 v3.27, §3.4, §3.11) : collection xUnit non parallélisée pour `FichierSecretsTests`, tous les
   fichiers de W3 ; l'étape du serveur devient **W3c**.
+- `Appliquer-Lot W3b` : commité, « COUVERTURE CONFORME » ; M48 à M50 3 sur 3. Stabilité : `Errors: 1` au 4e de 5
+  passages ; recherche sur 60 passages : erreur au 21e, sortie enregistrée (`W3\erreur-web.txt`, hors dépôt) ; premier
+  bloc relevé par l'assistant (pannes d'essai voulues, mot « Exception ») inutile, second (marqueurs de xUnit) :
+  nettoyage de `PointsCategorieTests`, `fiches.db` tenu par un autre processus. **DEB-A20**, « maintenant » : lot **W3d**
+  (plan-v3 v3.28, §3.4, §3.11, §5) : `MenageEssai` ; nom d'abord choisi (`DossierEssai`) homonyme d'une propriété
+  d'`UsineWeb`, changé avant livraison.

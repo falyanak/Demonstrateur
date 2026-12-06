@@ -20,7 +20,7 @@ public sealed class FichierSecretsTests : IDisposable
 {
     private readonly string dossier = Directory.CreateTempSubdirectory("deb-secrets-").FullName;
 
-    public void Dispose() => Directory.Delete(dossier, recursive: true);
+    public void Dispose() => MenageEssai.Supprimer(dossier);
 
     [Theory]
     [InlineData(null, null)]

@@ -121,10 +121,8 @@ public class UsineWeb : WebApplicationFactory<Program>
         if (disposing)
         {
             SqliteConnection.ClearAllPools();
-            if (Directory.Exists(_dossier))
-            {
-                Directory.Delete(_dossier, recursive: true);
-            }
+            // Ménage retenté, jamais une exception (lot W3d, DEB-A20 : fiches.db tenu un instant par un programme tiers).
+            MenageEssai.Supprimer(_dossier);
         }
     }
 }
