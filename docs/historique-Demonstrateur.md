@@ -2053,3 +2053,8 @@
   354, Architecture 39 (estimation tenue) ; arrêt avant la couverture, rien de commité. Échec :
   `ClassifieurDemandeIATests.Requete_de_la_sonde_et_texte_rendu_tel_quel`, test existant oublié par l'assistant (liste des
   propriétés du schéma sans `nature`). Lot **U3b** : test corrigé, tous les fichiers de U3 ; mesures attendues en U3c.
+- `Appliquer-Lot U3b`, `Lancer-Couverture` : 1595 tests, 0 échec, « COUVERTURE CONFORME » ; commité. `npm test` : 709 sur
+  709. `Mutations-U3.ps1` : « 7 detectee(s) sur 7 » (M41 à M47). `Publier-Branche -Confirmer` seule, hors de
+  l'entreprise : « Publication terminée » (réserve d'OT12 levée). `Sonde-U.psm1` : schéma de classement avec `nature`
+  conforme à `PromptTriage`. Consignes de U1 sur le poste en LF (empreintes `BCD5CF97…`, `21446B37…`) ; versionnées en
+  CRLF : U5 fera lire aux sondes les copies versionnées. Lot U3c (plan-v3 v3.22, §8.9) : documents seuls. **U3 tenu.**

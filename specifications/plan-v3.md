@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.21 du 06/12/2026 (lot U3 : qualification branchée, DEB-Q295 à DEB-Q297, §8.9) ; 3.20 au lot U2b (mesures de U2,
+> Version 3.22 du 06/12/2026 (lot U3c : mesures de U3b, §8.9) ; 3.21 aux lots U3 et U3b (qualification branchée, DEB-Q295
+> à DEB-Q297, §8.9) ; 3.20 au lot U2b (mesures de U2,
 > critère 1 de U tenu, §8.8 ; DEB-Q294, préalables de W3, §3.10) ;
 > 3.19 au lot U2 (domaine pur de U, DEB-Q289 à DEB-Q293, §8.7) ; 3.18 au lot U1b (mesures de U1, DEB-Q285 à DEB-Q288, §8.5, §8.6) ; 3.17 au lot U0 (ouverture du chantier U, qualification d'incident, DEB-Q279 à DEB-Q284, §8) ; 3.16 au lot X2b (mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
@@ -41,7 +42,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
-| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code : branchement, DEB-Q295 à DEB-Q297, §8.9) ; §8 |
+| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (documents) ; §8 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -569,7 +570,7 @@ Urgence haute : `securite` = `oui`, ou `bloque` = `oui` et `contournement` = `no
 | U2 | Domaine : nature, checklist, faits, priorité (purs) ; checklist en données ; tests, mutations | critère 1 ; `Appliquer-Lot U2` vert, couverture 100 / 100, commité. **Tenu** (§8.8) |
 | U2b | Documents : mesures de U2 (§8.8), DEB-Q294 (§3.10) ; prompt de reprise, historique | `Appliquer-Lot U2b` vert, commité ; publié par `Publier-Branche -Confirmer` seul (preuve d'OT12, sans DEB-D9) ; sauvegardé |
 | U3 | Application, Infrastructure, Web : schémas `triage_demande` et du dialogue, consignes retenues, JSON de la fiche, API ; contrats partagés ; tests, mutations | `Appliquer-Lot U3` vert, couverture 100 / 100, `npm test` vert, commité |
-| U3b | U3 corrigé (§8.9) : un test existant du classifieur oublié, tous les fichiers de U3 | `Appliquer-Lot U3b` vert, couverture 100 / 100, commité, publié, sauvegardé ; M41 à M47 détectées |
+| U3b | U3 corrigé (§8.9) : un test existant du classifieur oublié, tous les fichiers de U3 | `Appliquer-Lot U3b` vert, couverture 100 / 100, commité, publié, sauvegardé ; M41 à M47 détectées. **Tenu** (§8.9) |
 | U3c | Documents : mesures de U3b (§8.9) | `Appliquer-Lot U3c` vert, commité, publié, sauvegardé |
 | U4 | Front : badge « Priorité » sur la page Dialogue ; tests Vitest, mutations ; livraison | critère 4 ; « LIVRAISON RÉUSSIE » |
 | U5 | Sondes finales sur le HEAD livré ; documents : mesures, clôture de U | critères 2, 3 et 5 : U clos |
@@ -689,3 +690,15 @@ près ; arrêt avant la couverture, rien de commité. Échec : `ClassifieurDeman
 relevait encore les trois propriétés du schéma d'avant U (test existant oublié par l'assistant, `nature` ajoutée au
 schéma). Lot **U3b** : test corrigé (`nature` dans la liste, énumération « incident », « demande » relevée), tous les
 fichiers de U3 ; comptes inchangés (1595).
+
+Mesures de U3b (06/12/2026) : `Appliquer-Lot U3b` puis `Lancer-Couverture` : 1595 tests, 0 échec ; « COUVERTURE
+CONFORME » (100 / 100) ; commité ; `npm test` : **709** sur 709, 20 fichiers ; `Mutations-U3.ps1` (clone jetable) :
+« MUTATIONS : 7 detectee(s) sur 7 » (**M41 à M47**) ; publié par `Publier-Branche -Confirmer` seule, **hors de
+l'entreprise** : « Publication terminée » (réserve d'OT12 levée, à inscrire au harnais). Contrôles demandés par
+l'assistant : `Sonde-U.psm1` : `required` = `categorie`, `perimetre`, `nature`, `justification`, `nature` parmi
+« incident », « demande » : schéma de `PromptTriage` conforme à la sonde. Empreintes des consignes de U1 sur le poste :
+`BCD5CF97…` et `21446B37…`, soit les fichiers en LF : la sonde de classement envoyait le texte en LF, le site l'envoie en
+CRLF (fichier versionné) ; les consignes de relevé sont ramenées à « \n » par `PromptFiche` (texte mesuré, à l'octet).
+Conséquence pour U5 : les sondes lisent les copies versionnées (`specifications/triage/`, un seul exemplaire, comme
+pour T1) : le texte mesuré est celui du site. **U3 tenu** (branchement ; critère 1 de U inchangé). Prochain lot : U4
+(badge « Priorité », livraison, critère 4).
