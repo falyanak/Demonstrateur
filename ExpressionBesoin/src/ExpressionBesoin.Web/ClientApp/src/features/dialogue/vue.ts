@@ -1,4 +1,4 @@
-import type { CategorieVue, Etape, FicheVue, RubriqueVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
+import type { CategorieVue, Etape, FicheVue, Priorite, RubriqueVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
 import { badgeClassement, SANS_CATEGORIE } from "../../core/categorie.ts";
 import { dateHeure } from "../../core/dates.ts";
 import { badgeStatut, type Badge } from "../../core/statuts.ts";
@@ -215,6 +215,22 @@ export { SANS_CATEGORIE };
 /** Badge de la catégorie de la fiche (T4, DEB-Q217), à côté du statut : celui de core/categorie.ts. Pure. */
 export function badgeCategorie(fiche: FicheVue): Badge {
   return badgeClassement(fiche.classement);
+}
+
+// Priorité d'un incident (lot U4, DEB-Q283) : badge à côté de celui de la catégorie. La priorité vient du serveur
+// (`Priorites.Calculer` du Domaine, DEB-Q281, DEB-Q297) ; le front ne la recalcule jamais des faits (DEB-Q50). Couleurs
+// prises parmi les badges déjà mesurés par contrastes.test.ts (aucune couleur nouvelle).
+const PRIORITES: Readonly<Record<Priorite, Badge>> = {
+  P1: { texte: "Priorité P1", couleur: "danger" },
+  P2: { texte: "Priorité P2", couleur: "warning" },
+  P3: { texte: "Priorité P3", couleur: "info" },
+  P4: { texte: "Priorité P4", couleur: "secondary" },
+  aQualifier: { texte: "Priorité à qualifier", couleur: "light" },
+};
+
+/** Badge de la priorité (lot U4, DEB-Q283) : `null` pour une demande (aucun badge), sinon celui de la priorité reçue. Pure. */
+export function badgePriorite(fiche: FicheVue): Badge | null {
+  return fiche.qualification === null ? null : PRIORITES[fiche.qualification.priorite];
 }
 
 /** Une option de la liste « Catégorie » ; `valeur` vide = invite, non choisissable. */

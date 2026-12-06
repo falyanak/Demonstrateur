@@ -3,7 +3,7 @@ import type { FicheVue, TypeDecision } from "../../core/contrats.ts";
 import { FUSEAU } from "../../core/dates.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
 import type { EtatDialogue, Evenement } from "./etat.ts";
-import { actions, badgeCategorie, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
+import { actions, badgeCategorie, badgePriorite, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
 
 // Parties de la page Dialogue (E2, DEB-Q147) : COQUILLE sans décision, extraite de PageDialogue.ts sans changement du
 // DOM (conversation, en-tête et rubriques de la fiche, circuit, cycle de vie) ; les maquettes (PageMaquette*.ts) ne font
@@ -106,8 +106,15 @@ export function pastilleCategorie(fiche: FicheVue): HTMLSpanElement {
   return el("span", `badge text-bg-${badge.couleur} border`, undefined, {}, [el("span", "visually-hidden", "Catégorie : "), document.createTextNode(badge.texte)]);
 }
 
+/** Badge de la priorité d'un incident (lot U4, DEB-Q283), bordé comme celui de la catégorie ; aucun pour une demande. */
+export function pastillesPriorite(fiche: FicheVue): HTMLSpanElement[] {
+  const badge = badgePriorite(fiche);
+  return badge === null ? [] : [pastille(badge, "border")];
+}
+
 /**
- * Jauge de la fiche : numéro (ou « Nouvelle fiche »), badges du statut et de la catégorie (T4), progression des rubriques
+ * Jauge de la fiche : numéro (ou « Nouvelle fiche »), badges du statut, de la catégorie (T4) et de la priorité d'un
+ * incident (U4), progression des rubriques
  * obligatoires de la catégorie (T3) ;
  * `compacte` (maquette « par étapes », bouton d'écran à droite) : passe à la ligne en petit écran (main.scss).
  */
@@ -116,7 +123,7 @@ export function rendreJauge(fiche: FicheVue, extras: readonly Node[] = [], compa
   const barre = el("div", "progress flex-grow-1", undefined, { role: "progressbar", "aria-label": "Rubriques obligatoires renseignées", "aria-valuenow": String(avance.pourcent), "aria-valuemin": "0", "aria-valuemax": "100" }, [
     el("div", "progress-bar", undefined, { style: `width: ${avance.pourcent}%` }),
   ]);
-  return el("div", `d-flex align-items-center gap-2 mb-1${compacte ? " jauge-compacte" : ""}`, undefined, {}, [el("h2", "h5 mb-0", titreFiche(fiche)), pastille(badgeStatut(fiche.statut)), pastilleCategorie(fiche), barre, el("span", "small text-nowrap", avance.texte), ...extras]);
+  return el("div", `d-flex align-items-center gap-2 mb-1${compacte ? " jauge-compacte" : ""}`, undefined, {}, [el("h2", "h5 mb-0", titreFiche(fiche)), pastille(badgeStatut(fiche.statut)), pastilleCategorie(fiche), ...pastillesPriorite(fiche), barre, el("span", "small text-nowrap", avance.texte), ...extras]);
 }
 
 /**

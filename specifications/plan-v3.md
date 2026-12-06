@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.22 du 06/12/2026 (lot U3c : mesures de U3b, §8.9) ; 3.21 aux lots U3 et U3b (qualification branchée, DEB-Q295
+> Version 3.23 du 06/12/2026 (lot U4 : badge « Priorité » de la page Dialogue, §8.10) ; 3.22 au lot U3c (mesures de
+> U3b, §8.9) ; 3.21 aux lots U3 et U3b (qualification branchée, DEB-Q295
 > à DEB-Q297, §8.9) ; 3.20 au lot U2b (mesures de U2,
 > critère 1 de U tenu, §8.8 ; DEB-Q294, préalables de W3, §3.10) ;
 > 3.19 au lot U2 (domaine pur de U, DEB-Q289 à DEB-Q293, §8.7) ; 3.18 au lot U1b (mesures de U1, DEB-Q285 à DEB-Q288, §8.5, §8.6) ; 3.17 au lot U0 (ouverture du chantier U, qualification d'incident, DEB-Q279 à DEB-Q284, §8) ; 3.16 au lot X2b (mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
@@ -42,7 +43,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
-| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (documents) ; §8 |
+| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (front : badge « Priorité », §8.10) ; §8 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -702,3 +703,33 @@ CRLF (fichier versionné) ; les consignes de relevé sont ramenées à « \n » 
 Conséquence pour U5 : les sondes lisent les copies versionnées (`specifications/triage/`, un seul exemplaire, comme
 pour T1) : le texte mesuré est celui du site. **U3 tenu** (branchement ; critère 1 de U inchangé). Prochain lot : U4
 (badge « Priorité », livraison, critère 4).
+
+### 8.10 Réalisé par U4 (front : badge « Priorité », DEB-Q283)
+
+Session `20261206-144355` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 287 entrées d'archive, égales aux
+totaux de `MASQUAGE.txt`, aucune valeur masquée) ; HEAD `2ef48e0894fe` (U3c), « ÉTAT : conforme », 0 commit à publier,
+sauvegarde du jour sur HEAD ; `Compter-Tests` (Debug) : 1595, 0 échec.
+
+| Fichier | Contenu |
+| --- | --- |
+| `features/dialogue/vue.ts` | `badgePriorite(fiche)` (PURE) : `null` pour une demande (`qualification` nulle), sinon badge de la priorité REÇUE du serveur, jamais recalculée des faits (DEB-Q50) : « Priorité P1 » `danger`, « Priorité P2 » `warning`, « Priorité P3 » `info`, « Priorité P4 » `secondary`, « Priorité à qualifier » `light` ; couleurs prises parmi les badges déjà mesurés par `contrastes.test.ts` (aucune couleur nouvelle) |
+| `features/dialogue/PageParties.ts` (coquille) | `pastillesPriorite` : badge bordé, comme celui de la catégorie, aucun pour une demande ; posé par `rendreJauge` après le badge de la catégorie, donc dans les deux maquettes ; `textContent` seul, aucune requête de plus |
+| `tests/priorite.test.ts` (nouveau) | 9 cas : les cinq priorités (attendus écrits d'après la décision), fiche d'incident de référence (P2), demandes de référence (fiche, fiche classée, consultation, tour) sans badge, priorité affichée telle quelle quels que soient les faits, cinq badges distincts aux couleurs mesurées |
+
+Code serveur inchangé : comptes xUnit inchangés (1595) ; couverture du serveur inchangée.
+
+Vérifié chez l'assistant (réplique de ClientApp, `npm ci`, Node 22 au lieu de 26.13.1, `engine-strict` levé pour la
+réplique seule) : témoin avant le lot, Vitest 709 sur 709 (la mesure de U3b) ; après : **718** sur 718, 21 fichiers ;
+`tsc -b` sans erreur ; `vite build` : `PageParties` 12,76 Ko (4,73 Ko gzip), `PageDialogue` 7,52 Ko ; `package.json` et
+`package-lock.json` inchangés. Mutations sur copie jetable, **5 sur 5** : **MF103** (aucun badge) 8 échecs, **MF104**
+(demande affichée « à qualifier ») 1, **MF105** (P1 de la couleur de P2) 2, **MF106** (« à qualifier » affichée « P4 »)
+3, **MF107** (P3 d'une couleur non mesurée) 2. **Banc Chromium** (hors dépôt : `rendreJauge` et `main.scss` du lot
+compilés par Vite, fiches de référence, thèmes clair et sombre) : cinq badges attendus sur les fiches d'incident, aucun
+sur la demande, console sans erreur. NON vérifié : la page Dialogue au navigateur sous IIS (critère 4, sur le poste).
+
+Critère 4 sur le poste, après le commit, la publication et `Livrer-Executable -Confirmer` (« LIVRAISON RÉUSSIE ») :
+Edge, `https://localhost/Demonstrateur/`, dans l'entreprise (tour avec Albert) ; nouvelle fiche dont le premier message
+décrit un incident (par exemple : « Depuis ce matin, plus personne du service comptabilité ne peut ouvrir l'application
+de paie, on n'a aucun moyen de contourner ») : badge « Priorité » après le classement (« à qualifier » tant qu'un fait
+nécessaire manque, puis P1 à P4 au fil des réponses) ; une fiche antérieure à U3 ou une demande : aucun badge ; onglet
+Réseau (journal conservé, cache désactivé) : aucune requête de plus qu'avant U4, aucun 404 ; console sans erreur.

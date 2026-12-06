@@ -2058,3 +2058,12 @@
   l'entreprise : « Publication terminée » (réserve d'OT12 levée). `Sonde-U.psm1` : schéma de classement avec `nature`
   conforme à `PromptTriage`. Consignes de U1 sur le poste en LF (empreintes `BCD5CF97…`, `21446B37…`) ; versionnées en
   CRLF : U5 fera lire aux sondes les copies versionnées. Lot U3c (plan-v3 v3.22, §8.9) : documents seuls. **U3 tenu.**
+
+## 06/12/2026 — Session `20261206-144355`, lot U4 (badge « Priorité » de la page Dialogue)
+
+- Session `20261206-144355` (`Ouvrir-Session`, sans `-AvecHarnais`) : 8 pièces conformes (tailles et SHA-256 de
+  `PIECES.txt` ; 287 entrées d'archive, égales aux totaux de `MASQUAGE.txt`, aucune valeur masquée) ; HEAD
+  `2ef48e0894fe` (U3c), harnais `e7e938ab5b42` (v1.11.0) ; « ÉTAT : conforme » ; `Compter-Tests` (Debug) : 1595, 0 échec.
+- Lot U4 (plan-v3 v3.23, §2, §8.10) : `badgePriorite` (pure) et `pastillesPriorite` (coquille) de la page Dialogue,
+  `tests/priorite.test.ts` (9 cas) ; Vitest 718 sur 718 chez l'assistant ; mutations MF103 à MF107 (5 sur 5, assistant) ;
+  banc Chromium du rendu (deux thèmes). Code serveur inchangé. Octets : CRLF sans BOM comme les originaux.
