@@ -2121,3 +2121,12 @@
   `ConfigurationEnvironnementsTests.Chemin_du_fichier_des_secrets` (chemin attendu par fichier, 5 cas : 1621 inchangés) ;
   hors dépôt : `Mutations-W3c.ps1` (M51, M52). Chez l'assistant : aucune compilation C# ni exécution de PowerShell.
   Octets : CRLF sans BOM comme les originaux ; script `.ps1` avec BOM.
+- `Appliquer-Lot W3c`, `Lancer-Couverture` : « COUVERTURE CONFORME », commité ; `Mutations-W3c.ps1` : « MUTATIONS : 2
+  detectee(s) sur 2 » (M51, M52). Déploiement sur le serveur : dans la semaine (développeur).
+- Idée du développeur : Serilog pour tracer les connexions ; recommandation : reliquat (V3 fermée, pannes déjà au journal
+  Application) ; « on laisse tomber serilog » : **DEB-Q303**. Puis : login Windows du créateur dans la liste, « important
+  que les testeurs puissent identifier leurs essais » ; recommandation : V4 ; décision du développeur : dans la V3.
+  Constat : Demandeur = agent FICTIF (`X-Agent`), API anonyme (DEB-Q166). Précision du développeur : login consigné en
+  base et dans la liste, agents et chefs fictifs gardés pour le flux. **DEB-Q304 à DEB-Q309**, « recommandations ok ».
+  Relevé en lisant la route de création : les sondes de T et U créent leurs fiches par `POST api/fiches` ; adaptées en Y1.
+- Lot Y0 (plan-v3 v3.31, §1, §2, §4, §9) : documents seuls.

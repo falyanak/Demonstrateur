@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.30 du 06/12/2026 (lot W3c : chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
+> Version 3.31 du 06/12/2026 (lot Y0 : ouverture du chantier Y, login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
+> 3.30 au lot W3c ( chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
 > 3.29 au lot W3e (mesures de W3d, preuve sur l'IIS local, W3 tenu, DEB-A20 close, §3.11, §5) ;
 > 3.28 au lot W3d (DEB-A20, ménage des dossiers de test) ; 3.27 au lot W3b (W3
 > corrigé, collection non parallélisée, §3.11) ; 3.26 au lot W3 (fichier
@@ -33,7 +34,9 @@
 > « Recommandation OK » (05/12/2026) ; DEB-Q288 : POSÉE après les sondes de U1, « Recommandation : oui » (05/12/2026) ; DEB-Q289 à DEB-Q293 : POSÉES à l'ouverture de
 > la session de U2, « recommandations ok » (05/12/2026) ; DEB-Q294 : POSÉE dans la session de U2b, « recommandation ok »
 > (05/12/2026) ; DEB-Q295 à DEB-Q297 : POSÉES à l'ouverture de la session de U3, « recommandations ok » (06/12/2026) ; DEB-Q301,
-> DEB-Q302 : POSÉES dans la session de W3c, réponses du développeur (06/12/2026).
+> DEB-Q302 : POSÉES dans la session de W3c, réponses du développeur (06/12/2026) ;
+> DEB-Q303 : réponse du développeur (« on laisse tomber serilog », 06/12/2026) ; DEB-Q304 à DEB-Q309 : POSÉES dans la
+> même session, « recommandations ok » (06/12/2026).
 
 ## 1. Principe et fin de la V3
 
@@ -41,7 +44,7 @@ Règles de la V1 et de la V2 inchangées : un chantier à la fois (DEB-Q141), cr
 avant tout code, clean architecture, décisions pures testées par table de vérité, coquilles sans décision, aucune règle
 métier dans le front (DEB-Q50), couverture 100 / 100, tests Vitest des fonctions pures du front.
 
-**Fin de la V3** (DEB-Q256) : liste FERMÉE de trois chantiers (§2) ; la V3 se termine à la clôture du dernier, constatée
+**Fin de la V3** (DEB-Q256) : liste FERMÉE de trois chantiers (§2), étendue à quatre par DEB-Q304 (chantier Y) ; la V3 se termine à la clôture du dernier, constatée
 par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise
 §6), pour une V4 ouverte seulement par décision du développeur.
 
@@ -52,6 +55,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé, commité) ; W3d (DEB-A20) ; W3e (documents) : **W3 tenu** (§3.11) ; W3c (code et documents, DEB-Q301, DEB-Q302) : chemin du serveur posé ; restent le déploiement et le critère 4 sur le serveur ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; U4c (badge masqué, DEB-Q298, §8.11) ; §8 |
+| 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; §9 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -327,6 +331,13 @@ révoquer, règles §13). Mesures consignées par W3f.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q309 | (06/12/2026, POSÉE dans la session de W3c ; recommandation : oui ; « recommandations ok ») Ordre : Y avant le déploiement sur le serveur ; UN seul déploiement par les administrateurs porte W3c et Y (les testeurs ont leur login dès le premier essai ; une seule demande aux administrateurs) ; critère 4 de W3c et vérification de Y sur le serveur dans le même passage ; U5 ensuite. Révise DEB-Q300 sur l'ordre seul |
+| DEB-Q308 | (06/12/2026, POSÉE dans la session de W3c ; recommandation : oui ; « recommandations ok ») Données personnelles : sur le serveur, le login est l'identifiant professionnel réel d'un agent ; seule finalité : identifier les essais ; conservé autant que la base du démonstrateur, purgée à la fin des essais ; jamais écrit dans un journal ni un message d'erreur ; aucun autre attribut de l'identité (groupes, nom affiché) n'est lu |
+| DEB-Q307 | (06/12/2026, POSÉE dans la session de W3c ; recommandation : oui ; « recommandations ok ») Affichage : colonne « Login Windows » de la liste, après Demandeur, valeur complète `DOMAINE\nom` ; tri et filtre « contient » (casse et accents ignorés), comme N°, Intitulé et Demandeur (DEB-Q275) ; « — » pour une fiche antérieure, toujours en fin ; aucune requête de plus ; état de la grille gardé (DEB-Q277) avec la nouvelle colonne |
+| DEB-Q306 | (06/12/2026, POSÉE dans la session de W3c, précisée par le développeur : « juste consigner en base et dans l'affichage de la liste le login windows de l'utilisateur qui a fait le test, on conserve les utilisateurs et leurs chefs fictifs pour le workflow » ; recommandation : oui ; « recommandations ok ») Consigné : le login de la personne qui CRÉE la fiche, une fois, jamais changé ensuite (un autre testeur qui poursuit le dialogue ne le remplace pas) ; passé en paramètre au Domaine (en-tête de la fiche, propriété facultative, aucune E/S) ; champ facultatif `creePar` du JSON de la fiche (v1, comme `classement`, DEB-Q28 : une fiche antérieure se lit sans lui) ; colonne dénormalisée `CreePar` (`TEXT`, NULL) au schéma SQLite **4**, migration 3 → 4 (`json_extract`, NULL pour les fiches antérieures ; base migrée = base neuve, comme DEB-Q274) ; `creePar` en DERNIER du résumé de la liste (`ResumeFiche`, `ResumeVue`), `null` sans login ; API de la fiche, .docx FEB, Demandeur, Valideur, `X-Agent` et référentiel fictif INCHANGÉS. Conséquence : une version antérieure refuse une base au schéma 4 ; copie de `fiches.db` avant la livraison de Y |
+| DEB-Q305 | (06/12/2026, POSÉE dans la session de W3c ; recommandation : oui ; « recommandations ok ») Identité : `POST api/fiches` (création) exige l'authentification Windows (`RequireAuthorization`, schéma Negotiate de la composition ; IIS : authentification Windows d'IIS, DEB-Q167) et lit `User.Identity.Name` ; sans identité → 401, rien de créé. Toutes les autres routes de l'API et `api/sante` restent anonymes. Révise DEB-Q166 sur cette seule route. Écarté : nom envoyé par la page (falsifiable, comme `X-Agent`). Conséquence : les sondes hors dépôt (T, U) qui créent des fiches envoient l'identité du poste (`-UseDefaultCredentials`), adaptées au lot Y1 avant U5 |
+| DEB-Q304 | (06/12/2026, demande du développeur : « il est important que les testeurs puissent identifier leurs essais » ; recommandation : V4, écartée par le développeur ; lettre recommandée Y, « recommandations ok ») Chantier **Y** ouvert dans la V3 : la liste des chantiers passe de trois à quatre (révise DEB-Q256 sur ce seul point ; fin de la V3 à la clôture du dernier, §6, inchangée). Lettre : seules restaient H, Y, Z ; H écartée (DEB-Q279) |
+| DEB-Q303 | (06/12/2026, idée du développeur : « utiliser serilog pour tracer les connexions » ; recommandation : reliquat ; réponse : « on laisse tomber serilog ») Journal Serilog laissé au reliquat (évolutions, DEB-Q73) ; les pannes vers Albert restent lues dans le journal Application du serveur (`FiltrerPannes`) |
 | DEB-Q302 | (06/12/2026, POSÉE dans la session de W3c ; recommandation : dossier hors de toute arborescence servie ; réponse du développeur : « Non, hors site ») Le chemin de DEB-Q301 est sous `D:\SitesWeb\SiteRacine` : si ce dossier était le chemin physique d'un site ou d'une application IIS, le fichier pourrait être servi en contenu statique (IIS 10 sert les `.json`), clé d'Albert comprise. Réponse : aucun site ni application IIS n'a ce dossier ni un de ses sous-dossiers pour chemin physique. Preuve ajoutée au critère 4 de W3c : l'URL qui correspondrait au fichier répond 404 ou 403, jamais 200 (un 200 : clé révoquée et remplacée, règles §13) ; à revérifier à tout changement des sites du serveur |
 | DEB-Q301 | (06/12/2026, POSÉE dans la session de W3c ; recommandation : `secrets.json` ; réponse du développeur : « secrets est le nom du dossier », puis « secrets.json ») Fichier des secrets du serveur de développement : `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\secrets\secrets.json`, dans le dossier `secrets` donné par les administrateurs ; chemin dans `appsettings.Development.json` (DEB-Q299 : le chemin n'est pas un secret ; il montre l'arborescence du serveur dans le dépôt public, accepté). Le chemin du dossier seul aurait arrêté le site au démarrage (`secrets.cheminInvalide`) |
 | DEB-Q300 | (06/12/2026, « ok pour w3 ») W3 avant U5 (urgence du déploiement) ; W3 devient un lot de code (fichier des secrets, texte « MACHINE » corrigé), W3c reçoit le chemin et porte la preuve sur le serveur (W3b : correctif de W3). Au reliquat (évolutions) : pipeline Azure DevOps de déploiement (agent Windows x64, variables secrètes, approbations), secrets en base chiffrés |
@@ -856,3 +867,49 @@ Vitest **725** sur 725, 21 fichiers ; `tsc -b` sans erreur ; mutations sur copie
 (affichage ouvert) 6 échecs, **MF109** (constante ignorée) 5 ; banc Chromium (`rendreJauge` et `main.scss`, fiche
 d'incident de référence P2, thèmes clair et sombre) : badges du statut et de la catégorie seuls, console sans erreur.
 NON vérifié : Edge sous IIS (sur le poste : fiche d'incident sans badge, onglet Réseau inchangé).
+
+## 9. Chantier Y — login Windows du testeur
+
+Ouvert le 06/12/2026 (DEB-Q303 à DEB-Q309), pendant W3c. Objet : chaque fiche garde le login Windows de la personne qui
+l'a créée, pour que les testeurs retrouvent leurs essais dans la liste ; le flux métier (agent, service et chef de
+service FICTIFS, `X-Agent`) ne change pas. Placé après le §8 pour garder valides les renvois existants.
+
+### 9.1 Constat à l'ouverture (code de W3c)
+
+| Point | Aujourd'hui |
+| --- | --- |
+| Demandeur | agent choisi dans le référentiel fictif (`ReferentielOrganisationFictif`), reçu par l'en-tête `X-Agent` de `POST api/fiches` (`ServiceFiches.CreerBrouillon(identifiantAgent)`, `DecisionsFiches.CreerBrouillon`), stocké dans l'en-tête (`EnTete.Demandeur`) et la colonne `Demandeur` |
+| Identité Windows | Negotiate dans `Program` ; demandée par les pages MVC seules (`RequireAuthorization`), affichée par le layout ; l'API est anonyme (DEB-Q166) : aucune route ne connaît l'utilisateur Windows |
+| Tests | `UsineWeb` remplace Negotiate par `SchemaEssai` (utilisateur `ESSAI\agent.essai`, ou aucun) ; `UsineAnonyme`, `UsineNegotiate` (`AuthentificationTests`) |
+| Stockage | JSON de la fiche v1 ; SQLite `user_version = 3` (X1) ; résumé de la liste lu des colonnes, sans désérialiser |
+| Liste | `grille.ts` pur : six colonnes triables (`COLONNES` : N°, Intitulé, Demandeur, Créée le, Statut, Catégorie), puis Actions ; tri, filtres, état de l'onglet (DEB-Q277) |
+| Sondes (hors dépôt) | `Sonde-Http.ps1` (T1) crée les fiches par `POST api/fiches` ; envoi de l'identité à vérifier dans le script (non joint à la session) |
+
+### 9.2 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | Serveur (DEB-Q306) : login posé à la création, jamais changé ; JSON `creePar` facultatif ; schéma 4 et migration 3 → 4 ; résumé avec `creePar` en dernier | tables de vérité ; base migrée = base neuve ; fiche antérieure lue sans login ; `liste-reference.json` figé par xUnit et lu par Vitest ; mutations détectées |
+| 2 | API (DEB-Q305) : `POST api/fiches` sans identité → 401, rien de créé ; avec identité → `creePar` = login ; autres routes et `api/sante` anonymes ; sondes de T et U adaptées (`-UseDefaultCredentials`) | tests d'intégration (`SchemaEssai`, `UsineAnonyme`) ; mutations ; une création par la sonde adaptée contre `dotnet run` |
+| 3 | Front (DEB-Q307) : colonne « Login Windows », tri, filtre ; aucune dépendance | Vitest, attendus par réplique indépendante ; mutations ; banc Chromium ; `package.json` et `package-lock.json` inchangés |
+| 4 | Edge sous l'IIS local, après `Livrer-Executable` (copie de `fiches.db` avant) : nouvelle fiche avec le login, fiches antérieures « — » ; tri et filtre ; création sans invite | onglet Réseau : `POST fiches` en 201 (une négociation 401 préalable, si elle se produit, est relevée) ; aucun 404 ; console sans erreur |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
+
+Sur le serveur (DEB-Q309) : vérifié dans le même passage que le critère 4 de W3c (une fiche créée porte le login du
+testeur).
+
+### 9.3 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| Y0 | Documents : ouverture, DEB-Q303 à DEB-Q309, ce §9 ; prompt de reprise, historique | `Appliquer-Lot Y0` vert, commité, publié, sauvegardé |
+| Y1 | Serveur : en-tête de la fiche, `CreerBrouillon` avec le login, codec JSON, schéma 4 et migration, colonne écrite et relue, résumé, `POST api/fiches` authentifiée ; contrat de la liste (`liste-reference.json`, `lireResumes`) ; tests, mutations ; hors dépôt : sondes adaptées | critères 1 et 2 ; `Appliquer-Lot Y1` vert, couverture 100 / 100, `npm test` vert, commité |
+| Y2 | Front : colonne « Login Windows » dans `grille.ts` et `PageListe.ts` ; tests Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 3 et 4 ; « LIVRAISON RÉUSSIE » |
+| Y3 | Documents : mesures, clôture de Y | critère 5 : Y clos |
+
+### 9.4 Risque relevé à l'ouverture
+
+Sous IIS, l'identité vient de l'authentification Windows d'IIS (anonyme et Windows acceptés, DEB-Q167). Une requête
+anonyme reçoit un 401 de négociation, que le navigateur rejoue avec l'identité ; un `POST` du front n'a jamais été
+authentifié jusqu'ici (les pages, oui, sans invite, W2c). À mesurer au critère 4 ; un écart est l'objet d'un lot
+correctif de Y.
