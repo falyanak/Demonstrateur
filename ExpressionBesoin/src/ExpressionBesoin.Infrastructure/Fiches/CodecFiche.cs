@@ -14,7 +14,10 @@ namespace ExpressionBesoin.Infrastructure.Fiches;
 /// rubriques indexées par leur code du <see cref="Catalogue"/> (jamais par l'ordinal de <see cref="Rubrique"/>),
 /// énumérations par leur nom, instants en ISO 8601 ; seuls les champs différents de <see cref="Champ.Initial"/> et les
 /// propriétés non nulles sont écrits ; classement de la demande (lot T3, DEB-Q196, DEB-Q211) facultatif, en dernier,
-/// catégorie par son code du catalogue : sans migration, une fiche antérieure à T se lit sans classement. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
+/// catégorie par son code du catalogue : sans migration, une fiche antérieure à T se lit sans classement. Qualification
+/// d'un incident (lot U3, DEB-Q296) facultative, après le classement : faits connus par leur code et leur valeur des
+/// consignes de relevé, faits demandés par leur code ; absente pour une demande, et pour toute fiche antérieure à U3, lue
+/// sans migration. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
 /// <see cref="JsonDocument"/>) : ni réflexion, ni code généré à couvrir.
 /// </summary>
 public static class CodecFiche
@@ -28,6 +31,10 @@ public static class CodecFiche
     /// <summary>Catégories par leur code exact (ordinal) : la lecture du stockage ne tolère aucune variante (lot T3).</summary>
     private static readonly FrozenDictionary<string, Categorie> CategoriesParCode =
         Categories.Toutes.ToFrozenDictionary(definition => definition.Code, definition => definition.Categorie, StringComparer.Ordinal);
+
+    /// <summary>Faits par leur code exact (ordinal), comme les catégories (lot U3).</summary>
+    private static readonly FrozenDictionary<string, Fait> FaitsParCode =
+        FaitsIncident.Tous.ToFrozenDictionary(definition => definition.Code, definition => definition.Fait, StringComparer.Ordinal);
 
     public static string Encoder(FicheBesoin fiche)
     {
@@ -121,6 +128,41 @@ public static class CodecFiche
             ecrivain.WriteEndObject();
         }
 
+        if (fiche.Qualification is { } qualification)
+        {
+            EcrireQualification(ecrivain, qualification);
+        }
+
+        ecrivain.WriteEndObject();
+    }
+
+    /// <summary>
+    /// Qualification (lot U3, DEB-Q296) : <c>{ "faits": { code: valeur, … }, "demandes": [ code, … ] }</c>, faits connus
+    /// seulement et dans l'ordre du catalogue, comme les champs (un fait inconnu n'est pas écrit).
+    /// </summary>
+    private static void EcrireQualification(Utf8JsonWriter ecrivain, Qualification qualification)
+    {
+        ecrivain.WriteStartObject("qualification");
+        ecrivain.WriteStartObject("faits");
+        foreach (var definition in FaitsIncident.Tous)
+        {
+            if (FaitsIncident.Valeur(qualification.Faits, definition.Fait) is { } valeur)
+            {
+                ecrivain.WriteString(definition.Code, valeur);
+            }
+        }
+
+        ecrivain.WriteEndObject();
+        ecrivain.WriteStartArray("demandes");
+        foreach (var definition in FaitsIncident.Tous)
+        {
+            if (qualification.EstDemande(definition.Fait))
+            {
+                ecrivain.WriteStringValue(definition.Code);
+            }
+        }
+
+        ecrivain.WriteEndArray();
         ecrivain.WriteEndObject();
     }
 
@@ -197,6 +239,7 @@ public static class CodecFiche
             ListeImmuable<Decision>.De(decisions))
         {
             Classement = racine.TryGetProperty("classement", out var classement) ? LireClassement(classement) : null,
+            Qualification = racine.TryGetProperty("qualification", out var qualification) ? LireQualification(qualification) : null,
         };
     }
 
@@ -211,6 +254,57 @@ public static class CodecFiche
             ? new Classement(categorie, element.GetProperty("nette").GetBoolean())
             : throw new FormatException($"catégorie « {code} » inconnue.");
     }
+
+    /// <summary>
+    /// Qualification (lot U3, DEB-Q296) : faits par leur CODE exact et leur valeur exacte des consignes de relevé, faits
+    /// demandés par leur code exact, sans doublon ; tout écart lève (panne du stockage), comme le classement.
+    /// </summary>
+    internal static Qualification LireQualification(JsonElement element)
+    {
+        Impact? impact = null;
+        bool? bloque = null;
+        bool? contournement = null;
+        bool? securite = null;
+        foreach (var propriete in element.GetProperty("faits").EnumerateObject())
+        {
+            var fait = TrouverFait(propriete.Name);
+            var valeur = Texte(propriete.Value);
+            var rang = FaitsIncident.Definition(fait).Valeurs.IndexOf(valeur);
+            if (rang < 0)
+            {
+                throw new FormatException($"valeur « {valeur} » inconnue pour le fait « {propriete.Name} ».");
+            }
+
+            switch (fait)
+            {
+                case Fait.Impact:
+                    impact = (Impact)rang;
+                    break;
+                case Fait.Bloque:
+                    bloque = rang == 0;
+                    break;
+                case Fait.Contournement:
+                    contournement = rang == 0;
+                    break;
+                default:
+                    securite = rang == 0;
+                    break;
+            }
+        }
+
+        var lue = new Qualification(new Faits(impact, bloque, contournement, securite), FaitsDemandes.Aucun);
+        foreach (var demande in element.GetProperty("demandes").EnumerateArray())
+        {
+            var code = Texte(demande);
+            var fait = TrouverFait(code);
+            lue = lue.EstDemande(fait) ? throw new FormatException($"fait demandé « {code} » en double.") : lue.AvecDemande(fait);
+        }
+
+        return lue;
+    }
+
+    private static Fait TrouverFait(string code) =>
+        FaitsParCode.TryGetValue(code, out var fait) ? fait : throw new FormatException($"fait « {code} » inconnu.");
 
     /// <summary>
     /// Colonnes dénormalisées du classement (lot X1, DEB-Q274) : même code du catalogue que le JSON, netteté 1 ou 0 ;
@@ -258,6 +352,10 @@ public static class CodecFiche
             element.TryGetProperty("proposition", out var proposition)
                 ? new Proposition(Texte(proposition, "valeur"), Texte(proposition, "justification"))
                 : null);
+
+    /// <summary>Texte d'un élément (lot U3) : nul → <see cref="FormatException"/> ; non textuel → exception de <see cref="JsonElement.GetString"/>.</summary>
+    private static string Texte(JsonElement element) =>
+        element.GetString() ?? throw new FormatException("texte nul.");
 
     private static string Texte(JsonElement element, string nom) =>
         element.GetProperty(nom).GetString() ?? throw new FormatException($"« {nom} » est nul.");

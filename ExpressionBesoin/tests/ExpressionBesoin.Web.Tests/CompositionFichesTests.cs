@@ -110,4 +110,33 @@ public sealed class CompositionFichesTests
         using var usine = new UsineWeb();
         Assert.Same(usine.Services.GetRequiredService<GrilleObligatoires>(), usine.Services.GetRequiredService<GrilleObligatoires>());
     }
+
+    // --- Checklist des faits d'un incident (lot U3, DEB-Q282) ---
+
+    [Fact]
+    public void Checklist_embarquee_lue_et_controlee()
+    {
+        var checklist = CompositionFiches.Checklist(RessourcesTriage.Texte(RessourcesTriage.NomChecklist));
+
+        Assert.Equal("Personnes touchées", checklist.Libelle(Fait.Impact));
+        Assert.Equal("Soupçonnez-vous une attaque, un piratage, une fraude ou un virus ?", checklist.QuestionType(Fait.Securite));
+    }
+
+    [Fact]
+    public void Checklist_fautive_arret_explicite()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => CompositionFiches.Checklist("pas du JSON"));
+        Assert.StartsWith(
+            "Checklist embarquée ExpressionBesoin.Infrastructure.Fiches.checklist-U.json (specifications/triage/checklist-U.json) : La checklist des faits n'est pas un JSON valide : ",
+            exception.Message);
+        Assert.EndsWith("(checklist.jsonInvalide)", exception.Message);
+    }
+
+    /// <summary>La composition contrôle la checklist au démarrage et en donne une seule (singleton).</summary>
+    [Fact]
+    public void Demarrage_checklist_composee_une_fois()
+    {
+        using var usine = new UsineWeb();
+        Assert.Same(usine.Services.GetRequiredService<ChecklistIncident>(), usine.Services.GetRequiredService<ChecklistIncident>());
+    }
 }

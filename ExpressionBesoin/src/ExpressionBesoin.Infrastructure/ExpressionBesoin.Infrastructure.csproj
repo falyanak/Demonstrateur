@@ -14,9 +14,13 @@
   <ItemGroup>
     <!-- Modèle FEB nettoyé de ses métadonnées (DEB-Q9, DEB-Q33), lu par GenerateurDocumentFeb.DepuisRessource. -->
     <EmbeddedResource Include="Documents\FEB.docx" LogicalName="ExpressionBesoin.Infrastructure.Documents.FEB.docx" />
-    <!-- Triage (lot T3, DEB-Q210) : consignes et grille MESURÉES par les sondes de T1, incluses par lien depuis
-         specifications/triage/ (un seul exemplaire, lu aussi par les sondes) ; empreintes figées par RessourcesTriageTests. -->
-    <EmbeddedResource Include="..\..\..\specifications\triage\consignes-T1.txt" LogicalName="ExpressionBesoin.Infrastructure.Fiches.consignes-T1.txt" Link="Fiches\consignes-T1.txt" />
+    <!-- Triage (lot T3, DEB-Q210) : grille MESURÉE par les sondes de T1, incluse par lien depuis specifications/triage/
+         (un seul exemplaire, lu aussi par les sondes) ; empreintes figées par RessourcesTriageTests. Lot U3 (DEB-Q288) :
+         consignes de classement de U (celles de T1 mot pour mot, plus la nature ; consignes-T1.txt reste aux sondes de T),
+         consignes de relevé des faits et checklist des faits d'un incident, MESURÉES par les sondes de U1. -->
+    <EmbeddedResource Include="..\..\..\specifications\triage\consignes-U-classement.txt" LogicalName="ExpressionBesoin.Infrastructure.Fiches.consignes-U-classement.txt" Link="Fiches\consignes-U-classement.txt" />
+    <EmbeddedResource Include="..\..\..\specifications\triage\consignes-U-releve.txt" LogicalName="ExpressionBesoin.Infrastructure.Fiches.consignes-U-releve.txt" Link="Fiches\consignes-U-releve.txt" />
+    <EmbeddedResource Include="..\..\..\specifications\triage\checklist-U.json" LogicalName="ExpressionBesoin.Infrastructure.Fiches.checklist-U.json" Link="Fiches\checklist-U.json" />
     <EmbeddedResource Include="..\..\..\specifications\triage\grille-T1.json" LogicalName="ExpressionBesoin.Infrastructure.Fiches.grille-T1.json" Link="Fiches\grille-T1.json" />
   </ItemGroup>
   <ItemGroup>

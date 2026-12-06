@@ -5,9 +5,10 @@ namespace ExpressionBesoin.Application.Fiches;
 
 /// <summary>
 /// Tour préparé : fiche modifiable, contexte transmis à l'IA, grille des rubriques obligatoires qui l'a calculé
-/// (chantier T ; <see cref="GrilleObligatoires.Aucune"/> : mode dégradé).
+/// (chantier T ; <see cref="GrilleObligatoires.Aucune"/> : mode dégradé), checklist des faits d'un incident (lot U3 ;
+/// <c>null</c> : chantier U inactif, ni nature posée ni fait demandé).
 /// </summary>
-internal sealed record TourPrepare(FicheBesoin Fiche, ContexteTour Contexte, GrilleObligatoires Grille);
+internal sealed record TourPrepare(FicheBesoin Fiche, ContexteTour Contexte, GrilleObligatoires Grille, ChecklistIncident? Checklist = null);
 
 /// <summary>
 /// Tour arrêté par le triage, sans appel de l'IA principale (DEB-Q203, DEB-Q204) : fiche à écrire, message de
@@ -80,7 +81,21 @@ internal static class DecisionsFiches
         ListeImmuable<Echange> historique,
         Guid id,
         string? message,
-        GrilleObligatoires grille)
+        GrilleObligatoires grille) =>
+        PreparerTour(fiche, historique, id, message, grille, null);
+
+    /// <summary>
+    /// Comme <see cref="PreparerTour(FicheBesoin?, ListeImmuable{Echange}, Guid, string?, GrilleObligatoires)"/>, avec la
+    /// checklist des faits d'un incident (lot U3) : pour une fiche qualifiée, le contexte porte le fait questionné et le
+    /// fait à demander (<see cref="ContexteTour.Incident"/>).
+    /// </summary>
+    public static Resultat<TourPrepare> PreparerTour(
+        FicheBesoin? fiche,
+        ListeImmuable<Echange> historique,
+        Guid id,
+        string? message,
+        GrilleObligatoires grille,
+        ChecklistIncident? checklist)
     {
         var nettoye = message?.Trim();
         if (string.IsNullOrEmpty(nettoye))
@@ -91,7 +106,7 @@ internal static class DecisionsFiches
         string texte = nettoye;
         return Existante(fiche, id)
             .Bind(trouvee => Fiche.AppliquerPropositions(trouvee, ListeImmuable<PropositionRubrique>.Vide))
-            .Map(modifiable => Preparer(modifiable, texte, historique, grille));
+            .Map(modifiable => Preparer(modifiable, texte, historique, grille, checklist));
     }
 
     /// <summary>
@@ -149,14 +164,14 @@ internal static class DecisionsFiches
 
         if (!PremierMessage(tour.Contexte.Historique))
         {
-            return Poursuivre(tour, Triage.ClassementRattrape(lu));
+            return Poursuivre(tour, Triage.ClassementRattrape(lu), lu);
         }
 
         return lu.Perimetre switch
         {
             Perimetre.Non => new SuiteTriage(tour, HorsPerimetre(tour.Fiche)),
-            Perimetre.Incertain => new SuiteTriage(tour, new ArretTriage(Classer(tour.Fiche, lu), Triage.QuestionPerimetre, false)),
-            _ => Poursuivre(tour, Triage.ClassementDe(lu)),
+            Perimetre.Incertain => new SuiteTriage(tour, new ArretTriage(Classer(tour, lu), Triage.QuestionPerimetre, false)),
+            _ => Poursuivre(tour, Triage.ClassementDe(lu), lu),
         };
     }
 
@@ -209,12 +224,38 @@ internal static class DecisionsFiches
                     Dialogue.IntituleDeLaDemande(completee, PremierMessage(tour.Contexte.Historique), tour.Contexte.Message, reponse.HorsPerimetre)))
                 .Map(fiche =>
                 {
-                    var message = Dialogue.Composer(reponse.Message, reponse.HorsPerimetre, fiche, reponse.Questions, tour.Grille);
+                    var (message, finale) = Composer(tour, reponse, fiche);
                     return new IssueTour(
-                        fiche,
+                        finale,
                         Echanges(tour.Contexte.Message, message, debut, fin),
-                        new TourDialogue(message, reponse.HorsPerimetre, reponse.Ecartees, fiche));
+                        new TourDialogue(message, reponse.HorsPerimetre, reponse.Ecartees, finale));
                 }));
+
+    /// <summary>
+    /// Message composé et fiche finale d'un tour (lot U3). Sans checklist : <see cref="Dialogue.Composer(string, bool, FicheBesoin, ListeImmuable{QuestionCandidate}, GrilleObligatoires)"/>,
+    /// fiche inchangée (comportement d'avant U). Avec : faits relevés par l'IA fusionnés (DEB-Q285, DEB-Q291 ; ignorés hors
+    /// périmètre, comme les propositions, DEB-Q23), puis <see cref="Incidents.Composer"/> avec le fait annoncé au tour
+    /// (celui du contexte, calculé sur la fiche d'avant l'appel) et la question rédigée par l'IA (DEB-Q295). Une demande
+    /// passe par le même chemin et rend le même message que sans checklist.
+    /// </summary>
+    internal static (string Message, FicheBesoin Fiche) Composer(TourPrepare tour, ReponseIA reponse, FicheBesoin fiche)
+    {
+        if (tour.Checklist is not { } checklist)
+        {
+            return (Dialogue.Composer(reponse.Message, reponse.HorsPerimetre, fiche, reponse.Questions, tour.Grille), fiche);
+        }
+
+        var relevee = reponse.HorsPerimetre ? fiche : Incidents.AvecReleves(fiche, reponse.Faits);
+        return Incidents.Composer(
+            reponse.Message,
+            reponse.HorsPerimetre,
+            relevee,
+            reponse.Questions,
+            tour.Grille,
+            checklist,
+            Incidents.ProchainFait(tour.Fiche.Qualification),
+            reponse.QuestionFait);
+    }
 
     /// <summary>
     /// Soumission (DEB-Q17, DEB-Q24) : une fiche déjà numérotée garde son numéro (le dernier numéro n'est pas lu) ; sinon
@@ -316,7 +357,12 @@ internal static class DecisionsFiches
     internal static ListeImmuable<string> AQuestionner(FicheBesoin fiche, GrilleObligatoires grille) =>
         ListeImmuable<string>.De(Dialogue.AQuestionner(fiche, grille).Select(rubrique => Catalogue.Definition(rubrique).Code));
 
-    private static TourPrepare Preparer(FicheBesoin fiche, string message, ListeImmuable<Echange> historique, GrilleObligatoires grille) =>
+    private static TourPrepare Preparer(
+        FicheBesoin fiche,
+        string message,
+        ListeImmuable<Echange> historique,
+        GrilleObligatoires grille,
+        ChecklistIncident? checklist) =>
         new(
             fiche,
             new ContexteTour(
@@ -325,22 +371,64 @@ internal static class DecisionsFiches
                 EtatRubriques(fiche, grille),
                 Manquantes(fiche, grille),
                 ProchaineRubrique(fiche, grille),
-                AQuestionner(fiche, grille)),
-            grille);
-
-    /// <summary>Fiche classée d'après la réponse du classifieur (<see cref="Triage.ClassementDe"/>, DEB-Q202).</summary>
-    private static FicheBesoin Classer(FicheBesoin fiche, ClassementDemande classement) =>
-        fiche with { Classement = Triage.ClassementDe(classement) };
+                AQuestionner(fiche, grille))
+            {
+                Incident = ContexteIncidentDe(fiche, historique, checklist),
+            },
+            grille,
+            checklist);
 
     /// <summary>
-    /// Tour poursuivi après un essai lu : <paramref name="classement"/> posé et contexte recalculé selon la grille ; sans
-    /// classement possible, tour inchangé et classement manquant signalé (DEB-Q232).
+    /// Partie incident du contexte (lot U3) : <c>null</c> sans checklist ou pour une demande ; sinon le fait questionné,
+    /// lu dans le dernier message de l'application (<see cref="Incidents.FaitQuestionne"/>), et le fait à demander
+    /// (<see cref="Incidents.ProchainFait"/>), par leur code, libellé et question type de la checklist.
     /// </summary>
-    private static SuiteTriage Poursuivre(TourPrepare tour, Classement? classement) =>
+    internal static ContexteIncident? ContexteIncidentDe(FicheBesoin fiche, ListeImmuable<Echange> historique, ChecklistIncident? checklist)
+    {
+        if (checklist is null || fiche.Qualification is null)
+        {
+            return null;
+        }
+
+        var dernier = historique.LastOrDefault(echange => echange.Auteur == AuteurEchange.IA);
+        Fait? questionne = dernier is null ? null : Incidents.FaitQuestionne(dernier.Texte, checklist);
+        var prochain = Incidents.ProchainFait(fiche.Qualification);
+        return new ContexteIncident(
+            questionne is { } fait ? FaitsIncident.Definition(fait).Code : null,
+            prochain is { } suivant
+                ? new FaitAQuestionner(FaitsIncident.Definition(suivant).Code, checklist.Libelle(suivant), checklist.QuestionType(suivant))
+                : null);
+    }
+
+    /// <summary>
+    /// Fiche classée d'après la réponse du classifieur (<see cref="Triage.ClassementDe"/>, DEB-Q202), qualifiée s'il y a
+    /// lieu (<see cref="Qualifier"/>).
+    /// </summary>
+    private static FicheBesoin Classer(TourPrepare tour, ClassementDemande classement) =>
+        tour.Fiche with { Classement = Triage.ClassementDe(classement), Qualification = Qualifier(tour, classement) };
+
+    /// <summary>
+    /// Qualification posée avec le classement (lot U3, DEB-Q280) : <see cref="Incidents.QualificationInitiale"/> quand la
+    /// checklist est présente ; sans elle, celle de la fiche, inchangée (chantier U inactif).
+    /// </summary>
+    private static Qualification? Qualifier(TourPrepare tour, ClassementDemande classement) =>
+        tour.Checklist is null ? tour.Fiche.Qualification : Incidents.QualificationInitiale(classement);
+
+    /// <summary>
+    /// Tour poursuivi après un essai lu : <paramref name="classement"/> posé, qualification posée s'il y a lieu
+    /// (<see cref="Qualifier"/>, d'après <paramref name="lu"/>) et contexte recalculé selon la grille ; sans classement
+    /// possible, tour inchangé, aucune qualification, et classement manquant signalé (DEB-Q232).
+    /// </summary>
+    private static SuiteTriage Poursuivre(TourPrepare tour, Classement? classement, ClassementDemande lu) =>
         classement is null
             ? Manquant(tour)
             : new SuiteTriage(
-                Preparer(tour.Fiche with { Classement = classement }, tour.Contexte.Message, tour.Contexte.Historique, tour.Grille),
+                Preparer(
+                    tour.Fiche with { Classement = classement, Qualification = Qualifier(tour, lu) },
+                    tour.Contexte.Message,
+                    tour.Contexte.Historique,
+                    tour.Grille,
+                    tour.Checklist),
                 null);
 
     /// <summary>Tour poursuivi tel quel, classement manquant signalé (DEB-Q232).</summary>

@@ -4,6 +4,7 @@ using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
 using ExpressionBesoin.Infrastructure.IA;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 
 namespace ExpressionBesoin.Infrastructure.Tests.IA;
@@ -290,6 +291,54 @@ public sealed class AssistantIAAlbertTests
         Assert.Equal(((float?)null, (int?)4096), (claude.Temperature, claude.MaxOutputTokens));
         Assert.Equal(true, options.AdditionalProperties![AssistantIAAlbert.CleStrict]);
         Assert.Equal(new[] { TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(60) }, new[] { OptionsIA.DelaiParDefaut, Options.Delai });
+    }
+
+    /// <summary>
+    /// Lot U3 : un tour d'incident part avec les consignes et le schéma d'un incident (<see cref="PromptFiche.ConsignesIncident"/>,
+    /// <c>reponse_fiche_incident</c>), mêmes messages ensuite ; un tour de demande garde ceux d'avant U (test ci-dessus).
+    /// </summary>
+    [Fact]
+    public async Task Tour_d_incident_consignes_et_schema_d_un_incident()
+    {
+        var faux = new FauxFournisseurIA(() => FauxFournisseurIA.Completion(Reponse));
+        using var assistant = Assistant(faux);
+        var contexte = Contexte() with { Incident = new ContexteIncident(null, new FaitAQuestionner("impact", "Personnes touchées", "Qui ?")) };
+
+        Assert.Equal(Reponse, await assistant.Repondre(contexte, Essais.Annulation));
+
+        var requete = Assert.Single(faux.Requetes);
+        using var corps = JsonDocument.Parse(requete.Corps!);
+        var racine = corps.RootElement;
+        Assert.Equal(
+            new[]
+            {
+                ("system", PromptFiche.ConsignesIncident),
+                ("user", "Contrôle des plates-formes e-commerce"),
+                ("assistant", "Quelle application est concernée ?"),
+                ("user", PromptFiche.Tour(contexte)),
+            },
+            racine.GetProperty("messages").EnumerateArray()
+                .Select(message => (message.GetProperty("role").GetString()!, Texte(message.GetProperty("content"))))
+                .ToArray());
+        Assert.Contains("Fait à demander : impact (Personnes touchées ; question type : « Qui ? »)\n", PromptFiche.Tour(contexte));
+        var schema = racine.GetProperty("response_format").GetProperty("json_schema");
+        Assert.Equal(("reponse_fiche_incident", true), (schema.GetProperty("name").GetString(), schema.GetProperty("strict").GetBoolean()));
+        Assert.Equal(
+            new[] { "message", "propositions", "questions", "horsPerimetre", "faits", "questionFait" },
+            schema.GetProperty("schema").GetProperty("properties").EnumerateObject().Select(propriete => propriete.Name).ToArray());
+    }
+
+    [Fact]
+    public void Options_d_un_tour_d_incident_schema_d_un_incident_le_reste_inchange()
+    {
+        var incident = AssistantIAAlbert.OptionsTour(Options, true);
+        var demande = AssistantIAAlbert.OptionsTour(Options, false);
+
+        Assert.Equal("reponse_fiche_incident", Assert.IsType<ChatResponseFormatJson>(incident.ResponseFormat).SchemaName);
+        Assert.Equal("reponse_fiche", Assert.IsType<ChatResponseFormatJson>(demande.ResponseFormat).SchemaName);
+        Assert.Equal("reponse_fiche", Assert.IsType<ChatResponseFormatJson>(AssistantIAAlbert.OptionsTour(Options).ResponseFormat).SchemaName);
+        Assert.Equal(((float?)0.1f, (int?)null), (incident.Temperature, incident.MaxOutputTokens));
+        Assert.Equal(true, incident.AdditionalProperties![AssistantIAAlbert.CleStrict]);
     }
 
     [Fact]

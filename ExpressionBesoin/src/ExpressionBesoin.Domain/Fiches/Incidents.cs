@@ -87,6 +87,64 @@ public static class Incidents
         return (Dialogue.Relance(fiche, questions, grille), fiche);
     }
 
+    /// <summary>
+    /// Fait sur lequel portait le dernier message de l'application (lot U3) : celui dont le libellé de la checklist, suivi
+    /// de <see cref="Dialogue.SeparateurLibelle"/>, ouvre la dernière ligne terminée par « ? » (forme de
+    /// <see cref="Question"/>, comme <see cref="Dialogue.RubriqueQuestionnee"/> pour une rubrique) ; <c>null</c> sinon. Les
+    /// libellés des faits sont distincts de ceux des rubriques (<see cref="ChecklistIncident.Lire"/>) : un message ne
+    /// désigne jamais à la fois un fait et une rubrique.
+    /// </summary>
+    public static Fait? FaitQuestionne(string messageIA, ChecklistIncident checklist)
+    {
+        var ligne = messageIA.AsSpan(messageIA.LastIndexOf('\n') + 1);
+        if (!ligne.EndsWith("?", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        foreach (var fait in OrdreFaits)
+        {
+            var libelle = checklist.Libelle(fait);
+            if (ligne.StartsWith(libelle, StringComparison.Ordinal)
+                && ligne[libelle.Length..].StartsWith(Dialogue.SeparateurLibelle, StringComparison.Ordinal))
+            {
+                return fait;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Message d'un tour composé sur la fiche fusionnée (lot U3), comme <see cref="Dialogue.Composer(string, bool, FicheBesoin, ListeImmuable{QuestionCandidate}, GrilleObligatoires)"/>
+    /// mais avec la relance de <see cref="Relancer"/> : message de l'IA sans ses questions, puis, pour un incident, la
+    /// question du prochain fait (fiche rendue : ce fait noté demandé, DEB-Q289), sinon celle des rubriques. Hors
+    /// périmètre : le message de <see cref="Dialogue.Composer(string, bool, FicheBesoin, ListeImmuable{QuestionCandidate}, GrilleObligatoires)"/>,
+    /// fiche inchangée. La question rédigée par l'IA (<paramref name="candidateFait"/>, DEB-Q295) ne sert que si le
+    /// prochain fait est encore celui que le tour lui a annoncé (<paramref name="annonce"/>) : un fait relevé dans le
+    /// message même fait passer au suivant, pour lequel l'IA n'a rien rédigé (question type).
+    /// </summary>
+    public static (string Message, FicheBesoin Fiche) Composer(
+        string messageIA,
+        bool horsPerimetre,
+        FicheBesoin fiche,
+        ListeImmuable<QuestionCandidate> questions,
+        GrilleObligatoires grille,
+        ChecklistIncident checklist,
+        Fait? annonce,
+        string? candidateFait)
+    {
+        if (horsPerimetre)
+        {
+            return (Dialogue.Composer(messageIA, true, fiche, questions, grille), fiche);
+        }
+
+        var candidate = annonce is { } fait && ProchainFait(fiche.Qualification) == fait ? candidateFait : null;
+        var (relance, suite) = Relancer(fiche, questions, grille, checklist, candidate);
+        var texte = Dialogue.SansQuestion(messageIA);
+        return (texte.Length == 0 ? relance : texte + Dialogue.Separateur + relance, suite);
+    }
+
     /// <summary>Fiche où les faits relevés sont fusionnés (DEB-Q291) ; une demande est rendue telle quelle.</summary>
     public static FicheBesoin AvecReleves(FicheBesoin fiche, Faits releves) =>
         fiche.Qualification is { } qualification ? fiche with { Qualification = qualification.AvecReleves(releves) } : fiche;

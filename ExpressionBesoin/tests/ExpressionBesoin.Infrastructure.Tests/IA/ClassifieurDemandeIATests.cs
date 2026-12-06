@@ -86,7 +86,7 @@ public sealed class ClassifieurDemandeIATests
         Assert.Equal(("triage_demande", true), (schema.GetProperty("name").GetString(), schema.GetProperty("strict").GetBoolean()));
         var proprietes = schema.GetProperty("schema").GetProperty("properties");
         Assert.Equal(
-            new[] { "categorie", "perimetre", "justification" },
+            new[] { "categorie", "perimetre", "nature", "justification" },
             proprietes.EnumerateObject().Select(propriete => propriete.Name).ToArray());
         Assert.Equal(
             new[] { "assistancePoste", "comptesAcces", "materiel", "applications", "reseauTelephonie", "exploitation", "developpement", "aucune" },
@@ -94,6 +94,9 @@ public sealed class ClassifieurDemandeIATests
         Assert.Equal(
             new[] { "oui", "non", "incertain" },
             proprietes.GetProperty("perimetre").GetProperty("enum").EnumerateArray().Select(code => code.GetString()!).ToArray());
+        Assert.Equal(
+            new[] { "incident", "demande" },
+            proprietes.GetProperty("nature").GetProperty("enum").EnumerateArray().Select(code => code.GetString()!).ToArray());
         Assert.False(schema.GetProperty("schema").GetProperty("additionalProperties").GetBoolean());
         Assert.Empty(_attentes);
         Assert.Empty(_journal.Ecritures);
@@ -222,17 +225,19 @@ public sealed class ClassifieurDemandeIATests
     }
 
     /// <summary>
-    /// Schéma de la réponse : texte compact recopié de la sonde (<c>ConvertTo-Json -Compress</c> de <c>New-CorpsClassement</c>),
-    /// jamais tiré du code testé.
+    /// Schéma de la réponse : texte compact de la sonde de T1 (<c>ConvertTo-Json -Compress</c> de <c>New-CorpsClassement</c>),
+    /// plus <c>nature</c> après le périmètre (lot U3, forme de <c>New-CorpsClassementU</c>, DEB-Q280 ; à comparer au module
+    /// de la sonde sur le poste), écrit à la main, jamais tiré du code testé.
     /// </summary>
     [Fact]
     public void Schema_identique_a_celui_de_la_sonde()
     {
         const string Sonde =
-            "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"categorie\",\"perimetre\",\"justification\"],"
+            "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"categorie\",\"perimetre\",\"nature\",\"justification\"],"
             + "\"properties\":{\"categorie\":{\"type\":\"string\",\"enum\":[\"assistancePoste\",\"comptesAcces\",\"materiel\","
             + "\"applications\",\"reseauTelephonie\",\"exploitation\",\"developpement\",\"aucune\"]},"
             + "\"perimetre\":{\"type\":\"string\",\"enum\":[\"oui\",\"non\",\"incertain\"]},"
+            + "\"nature\":{\"type\":\"string\",\"enum\":[\"incident\",\"demande\"]},"
             + "\"justification\":{\"type\":\"string\"}}}";
 
         Assert.Equal(Sonde, PromptTriage.SchemaJson);

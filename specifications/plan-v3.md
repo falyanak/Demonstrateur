@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.20 du 05/12/2026 (lot U2b : mesures de U2, critère 1 de U tenu, §8.8 ; DEB-Q294, préalables de W3, §3.10) ;
+> Version 3.21 du 06/12/2026 (lot U3 : qualification branchée, DEB-Q295 à DEB-Q297, §8.9) ; 3.20 au lot U2b (mesures de U2,
+> critère 1 de U tenu, §8.8 ; DEB-Q294, préalables de W3, §3.10) ;
 > 3.19 au lot U2 (domaine pur de U, DEB-Q289 à DEB-Q293, §8.7) ; 3.18 au lot U1b (mesures de U1, DEB-Q285 à DEB-Q288, §8.5, §8.6) ; 3.17 au lot U0 (ouverture du chantier U, qualification d'incident, DEB-Q279 à DEB-Q284, §8) ; 3.16 au lot X2b (mesures de X2d, X clos, §7.7, §7.8) ; 3.15 au lot X2d (mesures de X2c, DEB-Q277, DEB-Q278, §7.6, §7.7) ; 3.14 au lot X2c (mesures de X2, DEB-Q276, DEB-A18, DEB-A19, §7.5, §7.6) ; 3.13 au lot X2 (mesures de X1b, critère 1 tenu, §7.4 ; grille du front, §7.5) ; 3.12 au lot X1b (X1 corrigé après mesure, §7.4) ; 3.11 au lot X1 (schéma 3, résumé avec `classement`, contrat de la liste) ; 3.10 au lot X0 (ouverture du chantier X, grille des demandes, DEB-Q272 à DEB-Q275) ; 3.9 au lot W2e (mesures de W2d, DEB-A17 close, W clos sur l'IIS local) ; 3.8 au lot W2d (mesures de W2c, DEB-Q271, DEB-A17) ; 3.7 au lot W2c (mesures de W2b) ; 3.6 au lot W2b (mesures de W2, DEB-Q270) ; 3.5 au lot W2 (DEB-Q267 à DEB-Q269, section
 > `Livraison`, préparation de l'IIS local) ; 3.4 au
 > lot W1d (DEB-Q266 tranchée, administrateur local distinct) ; 3.3 au lot W1c ( mesures de W1 et W1b, critères 1 et 2 tenus, DEB-A16 close ; 3.2 au lot W1b :
@@ -22,7 +23,7 @@
 > POSÉES à l'ouverture de la session de U0, « recommandations ok » (05/12/2026) ; DEB-Q285 à DEB-Q287 : POSÉES pendant U1,
 > « Recommandation OK » (05/12/2026) ; DEB-Q288 : POSÉE après les sondes de U1, « Recommandation : oui » (05/12/2026) ; DEB-Q289 à DEB-Q293 : POSÉES à l'ouverture de
 > la session de U2, « recommandations ok » (05/12/2026) ; DEB-Q294 : POSÉE dans la session de U2b, « recommandation ok »
-> (05/12/2026).
+> (05/12/2026) ; DEB-Q295 à DEB-Q297 : POSÉES à l'ouverture de la session de U3, « recommandations ok » (06/12/2026).
 
 ## 1. Principe et fin de la V3
 
@@ -40,7 +41,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
-| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (documents) ; §8 |
+| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code : branchement, DEB-Q295 à DEB-Q297, §8.9) ; §8 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -241,6 +242,9 @@ une adresse publiée resterait dans l'historique) ; DEB-Q245 maintenue sur ce po
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q297 | (06/12/2026, POSÉE à l'ouverture de la session de U3 ; recommandation : oui ; « recommandations ok ») API de la fiche (DEB-Q283) : `FicheVue` reçoit en DERNIER `qualification`, `null` pour une demande, sinon `{ priorite, faits }` : `priorite` parmi « P1 » à « P4 » et « aQualifier », calculée par le Domaine (`Priorites.Calculer`), jamais par le front (DEB-Q50) ; `faits` : `impact`, `bloque`, `contournement`, `securite`, valeur des consignes de relevé ou `null`. Champ exigé par le contrat du front (`lireFiche`), comme `classement` ; références partagées xUnit / Vitest mises à jour, `fiche-incident-reference.json` ajoutée |
+| DEB-Q296 | (06/12/2026, POSÉE à l'ouverture de la session de U3 ; recommandation : oui ; « recommandations ok ») Stockage (DEB-Q28) : JSON de la fiche v1, champ facultatif `qualification` après `classement`, `{ "faits": { code: valeur }, "demandes": [ codes ] }` (faits connus seulement, ordre du catalogue), absent pour une demande ; lecture stricte (code ou valeur inconnus, doublon → panne du stockage) ; une fiche antérieure se lit sans qualification, sans migration ; schéma SQLite 3 inchangé (colonne de la grille au reliquat, DEB-Q283) |
+| DEB-Q295 | (06/12/2026, POSÉE à l'ouverture de la session de U3 ; recommandation : oui ; « recommandations ok ») Question d'un fait rédigée par l'IA : le tour d'un incident annonce à l'IA le « Fait à demander » (code, libellé, question type) et, si la dernière question portait sur un fait, le « Fait questionné » (rubrique questionnée « aucune ») ; l'IA rend `questionFait` (texte, vide sans fait) et `faits` dans un schéma propre aux incidents (`reponse_fiche_incident`) ; consignes du dialogue inchangées, suivies des règles 18 à 20 et des consignes de relevé de U1 mot pour mot (DEB-Q288) ; une demande garde le prompt et le schéma d'avant U, à l'octet. La candidate n'est posée que si le fait annoncé est encore le prochain après la fusion des faits relevés (sinon question type du fait suivant) et si elle passe `Dialogue.QuestionValide` |
 | DEB-Q294 | (05/12/2026, POSÉE dans la session de U2b ; recommandation : oui ; « recommandation ok ») Valeur du proxy des serveurs (W3) : forme, origine, questions à l'exploitation et preuve fixées au §3.10 ; adresse posée en variable du POOL, comme sur l'IIS local (DEB-Q261), MACHINE seulement si l'exploitation l'impose ; texte « MACHINE » du message d'arrêt et des deux tests qui le figent corrigé au lot W3, aucun code avant. Révise DEB-Q245 sur ce seul point (place de la variable). Écarté par le développeur dans la même session : adresse dans les `appsettings.{environnement}.json` (dépôt public, DEB-Q245 maintenue) |
 | DEB-Q293 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Périmètre de U2 : le Domaine porte aussi le choix pur de la prochaine question (fait ou rubrique) et sa rédaction (libellé, puis candidate de l'IA si elle passe `Dialogue.QuestionValide`, sinon question type de la checklist) : `Incidents.Relancer`. Schémas, consignes, codec, API et branchement dans le cas d'usage : U3 |
 | DEB-Q292 | (05/12/2026, POSÉE à l'ouverture de la session de U2 ; recommandation : oui ; « recommandations ok ») Catégorie changée par l'agent (`Brouillon`, T) : nature et faits GARDÉS. Raison : les quatre faits sont communs à toutes les catégories (DEB-Q286) et seul le classifieur rend la nature ; tranche le point laissé au lot du domaine par le §8.2 |
@@ -565,6 +569,8 @@ Urgence haute : `securite` = `oui`, ou `bloque` = `oui` et `contournement` = `no
 | U2 | Domaine : nature, checklist, faits, priorité (purs) ; checklist en données ; tests, mutations | critère 1 ; `Appliquer-Lot U2` vert, couverture 100 / 100, commité. **Tenu** (§8.8) |
 | U2b | Documents : mesures de U2 (§8.8), DEB-Q294 (§3.10) ; prompt de reprise, historique | `Appliquer-Lot U2b` vert, commité ; publié par `Publier-Branche -Confirmer` seul (preuve d'OT12, sans DEB-D9) ; sauvegardé |
 | U3 | Application, Infrastructure, Web : schémas `triage_demande` et du dialogue, consignes retenues, JSON de la fiche, API ; contrats partagés ; tests, mutations | `Appliquer-Lot U3` vert, couverture 100 / 100, `npm test` vert, commité |
+| U3b | U3 corrigé (§8.9) : un test existant du classifieur oublié, tous les fichiers de U3 | `Appliquer-Lot U3b` vert, couverture 100 / 100, commité, publié, sauvegardé ; M41 à M47 détectées |
+| U3c | Documents : mesures de U3b (§8.9) | `Appliquer-Lot U3c` vert, commité, publié, sauvegardé |
 | U4 | Front : badge « Priorité » sur la page Dialogue ; tests Vitest, mutations ; livraison | critère 4 ; « LIVRAISON RÉUSSIE » |
 | U5 | Sondes finales sur le HEAD livré ; documents : mesures, clôture de U | critères 2, 3 et 5 : U clos |
 
@@ -647,3 +653,39 @@ harnais `6ad2d6d86f6e` (OT12, v1.11.0) ; « ÉTAT : conforme », 0 commit à pub
 
 **Critère 1 tenu.** Prochain lot : U3 (Application, Infrastructure, Web : schémas, consignes retenues, codec, API,
 branchement ; §8.5).
+
+### 8.9 Réalisé par U3 (branchement, DEB-Q295 à DEB-Q297)
+
+| Couche | Fichiers |
+| --- | --- |
+| Données | `specifications/triage/consignes-U-classement.txt`, `consignes-U-releve.txt` (texte des sondes de U1, fins de ligne CRLF) ; embarqués avec `checklist-U.json` (`ExpressionBesoin.Infrastructure.csproj`) ; `consignes-T1.txt` reste pour les sondes de T, plus embarqué |
+| Domain | `Incidents.FaitQuestionne`, `Incidents.Composer` (candidate seulement pour le fait annoncé encore prochain, DEB-Q295) ; `ReponseIA.QuestionFait` ; `FaitsIncident.Valeur` (code d'une valeur connue) ; doc de `Triage.Lire` |
+| Application | `ContexteTour.Incident` (`ContexteIncident`, `FaitAQuestionner`, propriété `init`) ; `TourPrepare.Checklist` ; `DecisionsFiches` : `PreparerTour` avec checklist, qualification posée avec le classement (premier message, « incertain », rattrapage ; jamais pour « non »), contexte de l'incident, `Composer` (faits fusionnés, ignorés hors périmètre) ; `ServiceFiches` : checklist (`null` : chantier U inactif, constructeurs existants gardés) |
+| Infrastructure | `RessourcesTriage` (`NomConsignes` → consignes de U, `NomReleve`, `NomChecklist`) ; `PromptTriage` : `nature` au schéma strict ; `PromptFiche` : `ConsignesIncident`, `SchemaIncident` (`reponse_fiche_incident`), lignes « Fait à demander » et « Fait questionné » du tour ; `AssistantIAAlbert` : agent et schéma d'un incident ; `CodecFiche` : `qualification` (DEB-Q296) |
+| Web | `Api/Vues` : `QualificationVue`, `FaitsVue`, `FicheVue.Qualification` en dernier (DEB-Q297) ; `CompositionFiches` : checklist lue et contrôlée au démarrage, donnée au service |
+| Front | `core/contrats.ts` : `QualificationVue`, `lireQualification` (champ exigé) ; références `fiche`, `fiche-classee`, `consultation`, `tour` avec `"qualification":null`, `fiche-incident-reference.json` (P2, réplique Python de la matrice) ; `tests/qualification.test.ts` (22 cas) ; `categorie.test.ts` (dernier champ) |
+| Tests xUnit | Domain `IncidentsTourTests` (34) ; Application `IncidentTourTests` (18), `ServiceFichesIncidentTests` (4) ; Infrastructure `CodecQualificationTests` (18), `PromptFicheIncidentTests` (6), `RessourcesTriageTests` (+4, empreintes), `AssistantIAAlbertTests` (+2), `ClassifieurDemandeIATests` (schéma avec `nature`) ; Web `FicheVueTests` (+7), `CompositionFichesTests` (+3) |
+
+Vérifié chez l'assistant (réplique de ClientApp, `npm ci`, Node 22 au lieu de 26.13.1) : Vitest **709** sur 709, 20 fichiers
+(687 avant) ; `tsc -b` sans erreur ; mutations du front sur copie jetable, **3 sur 3** : **MF100** (`lireQualification` rend
+toujours `null`) 20 échecs, **MF101** (priorité lue sans contrôle) 1, **MF102** (fait absent lu comme inconnu) 1. Schéma d'un
+incident attendu écrit par une réplique Python indépendante ; textes du prompt comparés littéral à littéral (évaluateur de
+chaînes C#) ; empreintes SHA-256 des fichiers embarqués calculées sur leurs octets CRLF. NON vérifié : compilation C# et tests
+xUnit (aucun SDK .NET chez l'assistant) ; script `Mutations-U3.ps1` non analysé (aucun PowerShell) ; forme du schéma
+`triage_demande` avec `nature` supposée (`nature` après `perimetre`, énumération « incident », « demande ») : à comparer à
+`New-CorpsClassementU` de `Sonde-U.psm1` ; fins de ligne des consignes de U1 sur le poste (les pièces jointes étaient en LF ;
+la sonde envoyait le texte du fichier tel quel) : à comparer.
+
+Mutations du serveur (script hors dépôt `C:\Dev\Sondes\Demonstrateur\U\Mutations-U3.ps1`, clone jetable, après le commit de
+U3) : **M41** qualification jamais posée au classement (Application), **M42** candidate posée pour un autre fait (Domain),
+**M43** faits relevés ignorés (Application), **M44** fait questionné absent du tour (Infrastructure), **M45** faits demandés
+perdus à la lecture (Infrastructure), **M46** priorité « à qualifier » sous son nom d'énumération (Web), **M47** consignes
+d'une demande pour un incident (Infrastructure). Attendu : 7 sur 7. Comptes ESTIMÉS (cas de théorie comptés un à un) :
+Domain 595, Application 223, Infrastructure 384, Web 354, Architecture 39, **total 1595** ; à mesurer par `Appliquer-Lot U3`.
+
+Mesures de U3 (06/12/2026, `Appliquer-Lot U3`, compilation Release) : 39 fichiers écrits et relus ; Domain **595**,
+Application **223**, Infrastructure **384 dont 1 échec**, Web **354**, Architecture 39 : 1595, estimation tenue au test
+près ; arrêt avant la couverture, rien de commité. Échec : `ClassifieurDemandeIATests.Requete_de_la_sonde_et_texte_rendu_tel_quel`
+relevait encore les trois propriétés du schéma d'avant U (test existant oublié par l'assistant, `nature` ajoutée au
+schéma). Lot **U3b** : test corrigé (`nature` dans la liste, énumération « incident », « demande » relevée), tous les
+fichiers de U3 ; comptes inchangés (1595).

@@ -44,6 +44,44 @@ internal static class EssaisTriage
         new(AuteurEchange.IA, Triage.QuestionPerimetre, Essais.CreeeLe),
     ];
 
+    // --- Chantier U (lot U3) ---
+
+    /// <summary>Copie de <c>specifications/triage/checklist-U.json</c> (libellés et questions types des quatre faits).</summary>
+    public const string ChecklistUJson = """
+        {
+          "description": "copie d'essai",
+          "faits": [
+            { "code": "impact", "libelle": "Personnes touchées", "question": "Qui est touché par l'incident : vous seul, votre service, ou plusieurs services ?", "valeurs": ["personne", "service", "tous"] },
+            { "code": "bloque", "libelle": "Travail bloqué", "question": "L'incident vous empêche-t-il, vous ou vos collègues, de faire votre travail ?", "valeurs": ["oui", "non"] },
+            { "code": "contournement", "libelle": "Solution de remplacement", "question": "Avez-vous un autre moyen de faire ce travail en attendant la réparation ?", "valeurs": ["oui", "non"] },
+            { "code": "securite", "libelle": "Sécurité", "question": "Soupçonnez-vous une attaque, un piratage, une fraude ou un virus ?", "valeurs": ["oui", "non"] }
+          ]
+        }
+        """;
+
+    public static ChecklistIncident ChecklistU { get; } = Essais.Valeur(ChecklistIncident.Lire(ChecklistUJson));
+
+    public const string QuestionTypeImpact = "Qui est touché par l'incident : vous seul, votre service, ou plusieurs services ?";
+
+    public const string QuestionImpact = "Personnes touchées : " + QuestionTypeImpact;
+
+    public const string QuestionBloque = "Travail bloqué : L'incident vous empêche-t-il, vous ou vos collègues, de faire votre travail ?";
+
+    public const string DemandeImprimante = "L'imprimante du bureau ne marche plus";
+
+    public const string ClasseIncident =
+        """{ "categorie": "assistancePoste", "perimetre": "oui", "nature": "incident", "justification": "« ne marche plus »" }""";
+
+    public const string ClasseIncidentIncertain =
+        """{ "categorie": "reseauTelephonie", "perimetre": "incertain", "nature": "incident", "justification": "« coupé »" }""";
+
+    public const string ClasseIncidentHorsPerimetre =
+        """{ "categorie": "aucune", "perimetre": "non", "nature": "incident", "justification": "« réfrigérateur »" }""";
+
+    /// <summary>Brouillon classé « assistance au poste », qualifié comme incident aux faits donnés.</summary>
+    public static FicheBesoin IncidentClasse(Faits faits, FaitsDemandes demandes = FaitsDemandes.Aucun) =>
+        Classee(Categorie.AssistancePoste) with { Qualification = new Qualification(faits, demandes) };
+
     /// <summary>Brouillon classé (net par défaut).</summary>
     public static FicheBesoin Classee(Categorie categorie, bool nette = true) =>
         Essais.Brouillon() with { Classement = new Classement(categorie, nette) };

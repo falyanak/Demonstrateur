@@ -64,6 +64,8 @@ public static class CompositionFiches
             fournisseur.GetRequiredService<HttpMessageHandler>()));
         // Triage (lot T3, DEB-Q210) : grille embarquée, lue et contrôlée une fois ; classifieur du profil courant (DEB-Q209).
         services.AddSingleton(_ => Grille(RessourcesTriage.Texte(RessourcesTriage.NomGrille)));
+        // Qualification d'incident (lot U3, DEB-Q282) : checklist embarquée, lue et contrôlée une fois.
+        services.AddSingleton(_ => Checklist(RessourcesTriage.Texte(RessourcesTriage.NomChecklist)));
         services.AddSingleton<IClassifieurDemande>(fournisseur => CompositionIA.CreerClassifieur(
             fournisseur.GetRequiredService<IConfiguration>(),
             fournisseur.GetRequiredService<ILogger<ClassifieurDemandeIA>>(),
@@ -78,7 +80,8 @@ public static class CompositionFiches
             // Version 7 : identifiants croissants dans le temps, insertions groupées en fin d'index.
             Guid.CreateVersion7,
             fournisseur.GetRequiredService<IClassifieurDemande>(),
-            fournisseur.GetRequiredService<GrilleObligatoires>()));
+            fournisseur.GetRequiredService<GrilleObligatoires>(),
+            fournisseur.GetRequiredService<ChecklistIncident>()));
         services.AddSingleton(fournisseur => new ServiceMenage(
             fournisseur.GetRequiredService<IDepotFiches>(),
             MenagePermis(fournisseur.GetRequiredService<IConfiguration>()[CleMenage])));
@@ -123,10 +126,21 @@ public static class CompositionFiches
                 $"Grille embarquée {RessourcesTriage.NomGrille} (specifications/triage/grille-T1.json) : {refus.Message} ({refus.Code})"));
 
     /// <summary>
+    /// Checklist des faits d'un incident (lot U3, DEB-Q282), lue et contrôlée par le Domaine ; un refus arrête le
+    /// démarrage, message explicite, comme la grille.
+    /// </summary>
+    internal static ChecklistIncident Checklist(string json) =>
+        ChecklistIncident.Lire(json).Match(
+            checklist => checklist,
+            refus => throw new InvalidOperationException(
+                $"Checklist embarquée {RessourcesTriage.NomChecklist} (specifications/triage/checklist-U.json) : {refus.Message} ({refus.Code})"));
+
+    /// <summary>
     /// Au démarrage : dossier de la base créé, schéma initialisé, gabarit FEB chargé et vérifié, proxy sortant lu et
     /// transport composé (lot G1, même avec l'IA scénarisée : une configuration fautive n'attend pas le changement de
     /// profil), adaptateur IA choisi (configuration de l'IA vérifiée, sans appel réseau), dictée composée (lot S1), dossier
-    /// des cas de sonde lu (lot E8), grille du triage contrôlée et classifieur choisi (lot T3).
+    /// des cas de sonde lu (lot E8), grille du triage contrôlée et classifieur choisi (lot T3), checklist des faits
+    /// contrôlée (lot U3).
     /// </summary>
     public static void Initialiser(IServiceProvider services)
     {
@@ -140,6 +154,7 @@ public static class CompositionFiches
         services.GetRequiredService<DepotCas>();
         services.GetRequiredService<GrilleObligatoires>();
         services.GetRequiredService<IClassifieurDemande>();
+        services.GetRequiredService<ChecklistIncident>();
     }
 
     /// <summary>Chemin configuré, variables d'environnement développées ; absent ou relatif → arrêt explicite.</summary>

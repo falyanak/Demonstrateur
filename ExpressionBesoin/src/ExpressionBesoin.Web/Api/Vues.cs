@@ -37,6 +37,37 @@ public sealed record ClassementVue(string Categorie, string Libelle, bool Nette)
             : new ClassementVue(Categories.Definition(classement.Categorie).Code, Categories.Definition(classement.Categorie).Libelle, classement.Nette);
 }
 
+/// <summary>
+/// Faits relevés d'un incident (lot U3, DEB-Q297) : valeur de chaque fait par son code des consignes de relevé
+/// (« personne », « service », « tous » ; « oui », « non »), <c>null</c> s'il est inconnu.
+/// </summary>
+public sealed record FaitsVue(string? Impact, string? Bloque, string? Contournement, string? Securite)
+{
+    public static FaitsVue De(Faits faits) =>
+        new(
+            FaitsIncident.Valeur(faits, Fait.Impact),
+            FaitsIncident.Valeur(faits, Fait.Bloque),
+            FaitsIncident.Valeur(faits, Fait.Contournement),
+            FaitsIncident.Valeur(faits, Fait.Securite));
+}
+
+/// <summary>
+/// Qualification d'un incident (lot U3, DEB-Q297) : priorité calculée par le Domaine (<see cref="Priorites"/>, DEB-Q281),
+/// jamais par le front (DEB-Q50) : « P1 » à « P4 », ou « aQualifier » tant qu'un fait nécessaire manque ; faits relevés.
+/// <c>null</c> pour une demande.
+/// </summary>
+public sealed record QualificationVue(string Priorite, FaitsVue Faits)
+{
+    /// <summary>Valeur du contrat pour une priorité non fixée (DEB-Q297).</summary>
+    public const string AQualifier = "aQualifier";
+
+    public static QualificationVue? De(Qualification? qualification) =>
+        qualification is null ? null : new QualificationVue(Nom(Priorites.Calculer(qualification.Faits)), FaitsVue.De(qualification.Faits));
+
+    /// <summary>Nom d'une priorité au contrat : son nom (« P1 » à « P4 »), sauf <see cref="AQualifier"/>.</summary>
+    public static string Nom(Priorite priorite) => priorite == Domain.Fiches.Priorite.AQualifier ? AQualifier : priorite.ToString();
+}
+
 /// <summary>Catégorie de la liste fermée (<c>GET api/categories</c>, lot T3, DEB-Q213), dans l'ordre du catalogue.</summary>
 public sealed record CategorieVue(string Code, string Libelle)
 {
@@ -47,7 +78,8 @@ public sealed record CategorieVue(string Code, string Libelle)
 /// Fiche affichée : rubriques dans l'ordre du modèle ; <c>Obligatoires</c>, <c>Remplies</c> (obligatoires avec une
 /// valeur retenue), <c>Complete</c>, <c>Modifiable</c> et <c>ProchaineRubrique</c> calculés par le Domaine, jamais par
 /// le front, selon la grille des rubriques obligatoires et le classement de la fiche (lot T3, DEB-Q212 ; sans classement
-/// net, les dix rubriques du catalogue) ; <c>Classement</c> en dernier (le début du contrat est inchangé).
+/// net, les dix rubriques du catalogue) ; <c>Classement</c>, puis <c>Qualification</c> (lot U3, DEB-Q297), en dernier
+/// (le début du contrat est inchangé).
 /// </summary>
 public sealed record FicheVue(
     Guid Id,
@@ -62,7 +94,8 @@ public sealed record FicheVue(
     string? ProchaineRubrique,
     DateTimeOffset? ConfirmeeLe,
     ImmutableArray<DecisionVue> Decisions,
-    ClassementVue? Classement)
+    ClassementVue? Classement,
+    QualificationVue? Qualification)
 {
     /// <summary>
     /// Projection selon <paramref name="grille"/> : une seule signature, sans grille par défaut, pour qu'un appel qui
@@ -87,7 +120,8 @@ public sealed record FicheVue(
             fiche.ConfirmeeLe,
             [.. fiche.Decisions.Select(decision =>
                 new DecisionVue(decision.Type.ToString(), decision.Auteur, decision.Le, decision.Commentaire))],
-            ClassementVue.De(fiche.Classement));
+            ClassementVue.De(fiche.Classement),
+            QualificationVue.De(fiche.Qualification));
     }
 
     private static RubriqueVue VueRubrique(DefinitionRubrique definition, Champ champ, bool obligatoire) =>

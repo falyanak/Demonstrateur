@@ -104,8 +104,8 @@ public static class Triage
 
     /// <summary>
     /// Lecture du texte rendu par le classifieur : <c>{ "categorie": code, "perimetre": "oui" | "non" | "incertain",
-    /// "nature": "incident" | "demande", "justification": texte }</c> (consignes <c>specifications/triage/consignes-T1.txt</c>,
-    /// <c>nature</c> depuis le chantier U, DEB-Q280). Une clôture <c>```json</c> est tolérée, comme pour
+    /// "nature": "incident" | "demande", "justification": texte }</c> (consignes <c>specifications/triage/consignes-U-classement.txt</c>
+    /// depuis le lot U3, DEB-Q288 ; <c>nature</c> depuis le chantier U, DEB-Q280). Une clôture <c>```json</c> est tolérée, comme pour
     /// <see cref="ReponseIA.Lire"/> ; casse ignorée. JSON invalide, racine non objet, périmètre absent ou inconnu → refus (la
     /// coquille passe alors en mode dégradé, DEB-Q199). Catégorie « aucune », absente ou inconnue → <c>null</c>, sans refus ;
     /// nature absente ou autre que « incident » → <see cref="Nature.Demande"/>, sans refus (une fiche n'est jamais qualifiée

@@ -198,6 +198,43 @@ public sealed class FicheVueTests
                 FicheVue.De(Reference() with { Classement = new Classement(Categorie.Materiel, true) }, Grille),
                 ContratJson.Options));
 
+    // --- Qualification d'un incident (lot U3, DEB-Q297) ---
+
+    /// <summary>
+    /// Fiche de référence qualifiée comme incident : impact « service », travail bloqué sans contournement, sécurité
+    /// inconnue → urgence haute → P2 (matrice recalculée par la réplique Python qui a écrit le fichier) ; qualification en
+    /// dernier, faits inconnus nuls ; le reste de la fiche identique à la référence (le classement n'y est pas posé).
+    /// </summary>
+    [Fact]
+    public void Fiche_d_incident_serialisee_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
+        Assert.Equal(
+            File.ReadAllBytes(CheminReference("fiche-incident-reference.json")),
+            JsonSerializer.SerializeToUtf8Bytes(
+                FicheVue.De(Reference() with { Qualification = new Qualification(new Faits(Impact.Service, true, false, null), FaitsDemandes.Impact) }, Grille),
+                ContratJson.Options));
+
+    [Theory]
+    [InlineData(Priorite.AQualifier, "aQualifier")]
+    [InlineData(Priorite.P1, "P1")]
+    [InlineData(Priorite.P2, "P2")]
+    [InlineData(Priorite.P3, "P3")]
+    [InlineData(Priorite.P4, "P4")]
+    public void Nom_de_la_priorite_au_contrat(Priorite priorite, string nom) =>
+        Assert.Equal(nom, QualificationVue.Nom(priorite));
+
+    [Fact]
+    public void Demande_sans_qualification_incident_sans_fait_a_qualifier()
+    {
+        Assert.Null(FicheVue.De(Reference(), Grille).Qualification);
+        Assert.Null(QualificationVue.De(null));
+        Assert.Equal(
+            new QualificationVue("aQualifier", new FaitsVue(null, null, null, null)),
+            QualificationVue.De(Qualification.Vide));
+        Assert.Equal(
+            new QualificationVue("P1", new FaitsVue("tous", "non", "oui", "oui")),
+            QualificationVue.De(new Qualification(new Faits(Impact.Tous, false, true, true), FaitsDemandes.Aucun)));
+    }
+
     [Fact]
     public void Categories_serialisees_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
         Assert.Equal(

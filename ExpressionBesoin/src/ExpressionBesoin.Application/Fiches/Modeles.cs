@@ -59,7 +59,26 @@ public sealed record ContexteTour(
     ListeImmuable<EtatRubrique> Rubriques,
     ListeImmuable<string> Manquantes,
     string? ProchaineRubrique,
-    ListeImmuable<string> AQuestionner);
+    ListeImmuable<string> AQuestionner)
+{
+    /// <summary>
+    /// Partie du tour propre à une fiche d'incident (lot U3, DEB-Q282, DEB-Q295) ; <c>null</c> pour une demande, ou sans
+    /// checklist (chantier U inactif) : le prompt reste celui d'avant U. Propriété <c>init</c> hors du constructeur : les
+    /// constructions existantes restent inchangées.
+    /// </summary>
+    public ContexteIncident? Incident { get; init; }
+}
+
+/// <summary>Fait à demander au tour (lot U3) : code des consignes de relevé, libellé et question type de la checklist.</summary>
+public sealed record FaitAQuestionner(string Code, string Libelle, string QuestionType);
+
+/// <summary>
+/// Contexte d'un tour pour un incident (lot U3) : <paramref name="FaitQuestionne"/>, code du fait sur lequel portait la
+/// dernière question de l'application (<see cref="Incidents.FaitQuestionne"/>), <c>null</c> sinon ;
+/// <paramref name="FaitADemander"/>, fait annoncé à l'IA pour qu'elle en rédige la question (DEB-Q295),
+/// <c>null</c> quand aucun ne reste (<see cref="Incidents.ProchainFait"/>).
+/// </summary>
+public sealed record ContexteIncident(string? FaitQuestionne, FaitAQuestionner? FaitADemander);
 
 /// <summary>
 /// Fiche, historique de son dialogue (DEB-Q21) et transitions de son cycle de vie (DEB-Q77), pour l'affichage et la

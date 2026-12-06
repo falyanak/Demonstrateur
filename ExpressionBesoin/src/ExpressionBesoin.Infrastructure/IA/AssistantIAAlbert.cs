@@ -12,7 +12,9 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// compatible d'Anthropic : lot A6, DEB-Q105, DEB-Q106). Coquille sans décision : le prompt est <see cref="PromptFiche"/>, le
 /// nouvel essai <see cref="GestionnaireLimiteDebit"/>, le corps nettoyé par <see cref="GestionnaireCorpsRequete"/> (A5b) ;
 /// le texte rendu est relu par <c>ReponseIA.Lire</c>. Une panne (réseau, délai, statut d'échec, deux réponses vides de
-/// suite : DEB-A5, DEB-Q112) lève une exception : 503 (DEB-Q22).
+/// suite : DEB-A5, DEB-Q112) lève une exception : 503 (DEB-Q22). Lot U3 : un second agent porte les consignes d'un
+/// incident (<see cref="PromptFiche.ConsignesIncident"/>) ; le contexte du tour choisit l'agent et le schéma, sans décision
+/// ici (<see cref="ContexteTour.Incident"/> posé par l'Application).
 /// </summary>
 public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
 {
@@ -31,12 +33,15 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
 
     private readonly ChatClientAgent _agent;
 
+    private readonly ChatClientAgent _agentIncident;
+
     private readonly OptionsIA _options;
 
-    private AssistantIAAlbert(HttpClient http, ChatClientAgent agent, OptionsIA options)
+    private AssistantIAAlbert(HttpClient http, ChatClientAgent agent, ChatClientAgent agentIncident, OptionsIA options)
     {
         _http = http;
         _agent = agent;
+        _agentIncident = agentIncident;
         _options = options;
     }
 
@@ -55,7 +60,8 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
     {
         var (http, chat) = ClientCompatibleOpenAI.Creer(options, transport, attendre, journal);
         var agent = new ChatClientAgent(chat, PromptFiche.Consignes, NomAgent);
-        return new AssistantIAAlbert(http, agent, options);
+        var agentIncident = new ChatClientAgent(chat, PromptFiche.ConsignesIncident, NomAgent);
+        return new AssistantIAAlbert(http, agent, agentIncident, options);
     }
 
     /// <summary>
@@ -64,11 +70,13 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
     /// </summary>
     public async ValueTask<string> Repondre(ContexteTour contexte, CancellationToken annulation)
     {
+        var incident = contexte.Incident is not null;
+        var agent = incident ? _agentIncident : _agent;
         for (var appel = 1; appel <= AppelsParTour; appel++)
         {
             // Messages et options neufs à chaque appel : le nouvel essai envoie la même requête.
             List<ChatMessage> messages = [.. PromptFiche.Messages(contexte).Select(Convertir)];
-            var reponse = await _agent.RunAsync(messages, null, new ChatClientAgentRunOptions(OptionsTour(_options)), annulation)
+            var reponse = await agent.RunAsync(messages, null, new ChatClientAgentRunOptions(OptionsTour(_options, incident)), annulation)
                 .ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(reponse.Text))
             {
@@ -83,12 +91,17 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
     /// Options d'un tour, neuves à chaque appel : température et plafond de jetons du profil (absents de la requête quand ils
     /// sont <c>null</c>, DEB-Q105, DEB-Q128), réponse contrainte par le schéma, strict.
     /// </summary>
-    internal static ChatOptions OptionsTour(OptionsIA options) =>
+    internal static ChatOptions OptionsTour(OptionsIA options) => OptionsTour(options, false);
+
+    /// <summary>Comme <see cref="OptionsTour(OptionsIA)"/>, le schéma d'un incident pour <paramref name="incident"/> (lot U3).</summary>
+    internal static ChatOptions OptionsTour(OptionsIA options, bool incident) =>
         new()
         {
             Temperature = options.Temperature,
             MaxOutputTokens = options.JetonsMax,
-            ResponseFormat = ChatResponseFormat.ForJsonSchema(PromptFiche.Schema, PromptFiche.NomSchema),
+            ResponseFormat = incident
+                ? ChatResponseFormat.ForJsonSchema(PromptFiche.SchemaIncident, PromptFiche.NomSchemaIncident)
+                : ChatResponseFormat.ForJsonSchema(PromptFiche.Schema, PromptFiche.NomSchema),
             AdditionalProperties = new() { [CleStrict] = true },
         };
 

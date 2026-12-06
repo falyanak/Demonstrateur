@@ -48,6 +48,14 @@ public sealed record ReponseIA(
     public Faits Faits { get; init; }
 
     /// <summary>
+    /// Question rédigée par l'IA pour le fait que le tour lui a annoncé (lot U3, DEB-Q295), lue de <c>questionFait</c> :
+    /// texte non vide, espaces retirés ; absente, vide ou non textuelle → <c>null</c>, jamais un motif de refus. Posée
+    /// seulement si ce fait est encore le prochain après la fusion et si elle passe les garde-fous
+    /// (<see cref="Incidents.Composer"/>), sinon la question type de la checklist.
+    /// </summary>
+    public string? QuestionFait { get; init; }
+
+    /// <summary>
     /// Lecture du texte rendu par l'IA. Une seule clôture <c>```json</c> (ou <c>```</c>) autour du JSON est tolérée.
     /// JSON invalide ou forme inattendue (racine non objet, <c>message</c> absent ou vide, <c>horsPerimetre</c> non
     /// booléen, <c>propositions</c> non tableau) → refus, la fiche reste inchangée. Une proposition fautive (rubrique
@@ -159,6 +167,7 @@ public sealed record ReponseIA(
         return Resultat.Succes(new ReponseIA(message, retenues, ecartees, horsPerimetre, LireQuestions(racine))
         {
             Faits = ReleveFaits.Dans(racine, "faits"),
+            QuestionFait = Texte(racine, "questionFait"),
         });
     }
 

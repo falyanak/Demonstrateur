@@ -86,6 +86,22 @@ public static class FaitsIncident
 
     /// <summary>Fait d'un code, casse ignorée (comme les rubriques, DEB-Q19).</summary>
     public static bool EssayerTrouver(string code, out Fait fait) => ParCode.TryGetValue(code, out fait);
+
+    /// <summary>
+    /// Valeur connue d'un fait, par son code des consignes de relevé (« personne », « service », « tous » ; « oui »,
+    /// « non ») ; <c>null</c> s'il est inconnu (lot U3 : stockage, DEB-Q296 ; API, DEB-Q297).
+    /// </summary>
+    public static string? Valeur(Faits faits, Fait fait) => fait switch
+    {
+        Fait.Impact => faits.Impact is { } impact ? Definition(Fait.Impact).Valeurs[(int)impact] : null,
+        Fait.Bloque => OuiNon(faits.Bloque, Fait.Bloque),
+        Fait.Contournement => OuiNon(faits.Contournement, Fait.Contournement),
+        Fait.Securite => OuiNon(faits.Securite, Fait.Securite),
+        _ => throw new ArgumentOutOfRangeException(nameof(fait), fait, "Fait inconnu."),
+    };
+
+    /// <summary>« oui » ou « non » (premières valeurs du fait, dans l'ordre des consignes) ; <c>null</c> si inconnu.</summary>
+    private static string? OuiNon(bool? valeur, Fait fait) => valeur is { } oui ? Definition(fait).Valeurs[oui ? 0 : 1] : null;
 }
 
 /// <summary>

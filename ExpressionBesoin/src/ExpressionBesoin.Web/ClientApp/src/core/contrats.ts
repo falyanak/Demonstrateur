@@ -27,6 +27,20 @@ export interface DecisionVue { readonly type: TypeDecision; readonly auteur: str
  */
 export interface ClassementVue { readonly categorie: string; readonly libelle: string; readonly nette: boolean }
 
+/** Priorité d'un incident, calculée par le serveur (lot U3, DEB-Q281, DEB-Q297), jamais par le front (DEB-Q50). */
+export type Priorite = "P1" | "P2" | "P3" | "P4" | "aQualifier";
+
+/** Faits relevés d'un incident (lot U3, DEB-Q297) : valeur des consignes de relevé, `null` si inconnu. */
+export interface FaitsVue {
+  readonly impact: "personne" | "service" | "tous" | null;
+  readonly bloque: "oui" | "non" | null;
+  readonly contournement: "oui" | "non" | null;
+  readonly securite: "oui" | "non" | null;
+}
+
+/** Qualification d'un incident (lot U3, DEB-Q297) : priorité et faits ; `null` pour une demande. */
+export interface QualificationVue { readonly priorite: Priorite; readonly faits: FaitsVue }
+
 /** Une catégorie de la liste fermée (`GET api/categories`, lot T3, DEB-Q213), dans l'ordre du catalogue. */
 export interface CategorieVue { readonly code: string; readonly libelle: string }
 
@@ -45,6 +59,8 @@ export interface FicheVue {
   readonly decisions: readonly DecisionVue[];
   /** `null` sans classement (mode dégradé, fiche antérieure à T3) ; champ exigé (DEB-Q216). */
   readonly classement: ClassementVue | null;
+  /** `null` pour une demande (lot U3, DEB-Q297) ; champ exigé, en dernier. */
+  readonly qualification: QualificationVue | null;
 }
 
 export type AuteurEchange = "Agent" | "IA";
@@ -98,6 +114,9 @@ const ORIGINES: readonly string[] = ["Vide", "AccepteeIA", "Manuelle"];
 const DECISIONS: readonly string[] = ["Valider", "DemanderComplements", "Refuser"];
 const AUTEURS: readonly string[] = ["Agent", "IA"];
 const ETAPES: readonly string[] = ["Creation", "Soumission", "Validation", "DemandeComplements", "Refus", "Reprise"];
+const PRIORITES: readonly string[] = ["P1", "P2", "P3", "P4", "aQualifier"];
+const IMPACTS: readonly string[] = ["personne", "service", "tous"];
+const OUI_NON: readonly string[] = ["oui", "non"];
 
 export class ContratInvalide extends Error {
   constructor(chemin: string, attendu: string) {
@@ -181,6 +200,28 @@ function lireClassement(v: unknown, c: string): ClassementVue | null {
   return { categorie: texte(o, "categorie", c), libelle: texte(o, "libelle", c), nette: booleen(o, "nette", c) };
 }
 
+/** Valeur d'un fait : `null`, ou l'une de `valeurs` ; champ absent → `ContratInvalide` (lot U3). */
+function faitOuNul<T extends string>(o: Objet, cle: string, chemin: string, valeurs: readonly string[]): T | null {
+  return o[cle] === null ? null : parmi<T>(o, cle, chemin, valeurs);
+}
+
+/** Qualification d'une fiche : `null`, ou objet complet ; champ absent → `ContratInvalide` (lot U3, comme le classement). */
+function lireQualification(v: unknown, c: string): QualificationVue | null {
+  if (v === null) return null;
+  const o = objet(v, c);
+  const cf = `${c}.faits`;
+  const f = objet(o["faits"], cf);
+  return {
+    priorite: parmi<Priorite>(o, "priorite", c, PRIORITES),
+    faits: {
+      impact: faitOuNul<"personne" | "service" | "tous">(f, "impact", cf, IMPACTS),
+      bloque: faitOuNul<"oui" | "non">(f, "bloque", cf, OUI_NON),
+      contournement: faitOuNul<"oui" | "non">(f, "contournement", cf, OUI_NON),
+      securite: faitOuNul<"oui" | "non">(f, "securite", cf, OUI_NON),
+    },
+  };
+}
+
 /** Fiche reçue de l'API, vérifiée champ par champ. Pure. */
 export function lireFiche(valeur: unknown, chemin = "fiche"): FicheVue {
   const o = objet(valeur, chemin);
@@ -205,6 +246,7 @@ export function lireFiche(valeur: unknown, chemin = "fiche"): FicheVue {
     confirmeeLe: texteOuNul(o, "confirmeeLe", chemin),
     decisions: tableau(o, "decisions", chemin, lireDecision),
     classement: lireClassement(o["classement"], `${chemin}.classement`),
+    qualification: lireQualification(o["qualification"], `${chemin}.qualification`),
   };
 }
 

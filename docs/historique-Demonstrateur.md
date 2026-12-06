@@ -2030,3 +2030,26 @@
   l'historique) : « Garder la variable », DEB-Q245 maintenue sur ce point.
 - Lot U2b (plan-v3 v3.20, §3.10, §4, §8.5, §8.8) : documents seuls. Prompt de reprise : bloc ÉTAT, §2.4 condensé (OT12
   livré au harnais, HAR-Q47), session suivante avec le harnais (OT12b). Octets : CRLF sans BOM comme les originaux.
+
+## 06/12/2026 — Session `20261205-225653`, lot U3 (branchement de la qualification)
+
+- Session `20261205-225653` (`Ouvrir-Session -AvecHarnais`) : 11 pièces conformes (tailles et SHA-256 de `PIECES.txt` ;
+  278 et 64 entrées d'archive, égales aux totaux de `MASQUAGE.txt`, aucune valeur masquée) ; HEAD `ca63653178af` (U2b),
+  publié et sauvegardé ; harnais `e7e938ab5b42` (OT12b, v1.11.0) ; « ÉTAT : conforme » ; `Compter-Tests` (Debug) : 1499,
+  0 échec ; harnais : 1162 tests sous Pester 4.10.1 et 3.4.0.
+- Question du développeur : durée de `Lancer-TestsOutils-Pester3` à l'ouverture. Réponse : vérification ajoutée par
+  `-AvecHarnais` (HAR-Q27), redondante avec celle d'`Appliquer-Lot` des lots du harnais ; **HAR-Q48** proposée, « plus
+  tard » (lot du harnais) : notée au §2.4 du prompt. Sessions de U sans `-AvecHarnais`.
+- **DEB-Q295 à DEB-Q297** posées, « recommandations ok » : question d'un fait rédigée par l'IA ; qualification dans le
+  JSON de la fiche ; qualification dans l'API. Pièces hors dépôt jointes à la demande de l'assistant :
+  `consignes-U-classement.txt`, `consignes-U-releve.txt` (en LF), `Sonder-ClassementU.ps1`, `Sonder-Releve.ps1`
+  (`Sonde-U.psm1` non joint : forme du schéma de classement avec `nature` supposée, à comparer).
+- Lot U3 (plan-v3 v3.21, §4, §8.5, §8.9) : code des quatre couches et du contrat du front ; consignes de U versées dans
+  `specifications/triage/` en CRLF, embarquées avec la checklist ; tests xUnit (+96, ESTIMÉS) et Vitest (+22, 709 mesurés
+  chez l'assistant) ; mutations du front MF100 à MF102 (3 sur 3, assistant) ; hors dépôt : `Mutations-U3.ps1` (M41 à M47).
+  Chez l'assistant : aucune compilation C# ni exécution de PowerShell ; la compilation et les comptes du poste font foi.
+  Octets : CRLF sans BOM comme les originaux ; fichiers de référence JSON compacts, sans fin de ligne.
+- `Appliquer-Lot U3` : 39 fichiers écrits et relus ; Domain 595, Application 223, Infrastructure 384 dont 1 échec, Web
+  354, Architecture 39 (estimation tenue) ; arrêt avant la couverture, rien de commité. Échec :
+  `ClassifieurDemandeIATests.Requete_de_la_sonde_et_texte_rendu_tel_quel`, test existant oublié par l'assistant (liste des
+  propriétés du schéma sans `nature`). Lot **U3b** : test corrigé, tous les fichiers de U3 ; mesures attendues en U3c.

@@ -5,6 +5,7 @@ using System.Text.Json;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
+using ExpressionBesoin.Infrastructure.Fiches;
 
 namespace ExpressionBesoin.Infrastructure.IA;
 
@@ -31,6 +32,9 @@ public sealed record MessageIA(RoleMessage Role, string Texte);
 /// l'agent).
 /// Réponse contrainte par <see cref="Schema"/> (DEB-Q85), relue par <see cref="ReponseIA.Lire"/> comme celle de l'IA
 /// scénarisée. Textes en « \n », jamais <c>Environment.NewLine</c> : mêmes octets sur tout poste.
+/// Fiche d'incident (lot U3, DEB-Q282, DEB-Q295) : consignes <see cref="ConsignesIncident"/> (les mêmes, plus les règles
+/// 18 à 20 et les consignes de relevé mesurées par U1, DEB-Q288) et schéma <see cref="SchemaIncident"/> (les mêmes champs,
+/// plus <c>faits</c> et <c>questionFait</c>) ; une demande garde le prompt et le schéma d'avant U, à l'octet.
 /// </summary>
 public static class PromptFiche
 {
@@ -41,16 +45,37 @@ public static class PromptFiche
 
     public const string Aucune = "aucune";
 
+    public const string Aucun = "aucun";
+
+    /// <summary>Nom du schéma de réponse d'un tour d'incident (lot U3).</summary>
+    public const string NomSchemaIncident = "reponse_fiche_incident";
+
+    /// <summary>Valeur d'un fait que les messages ne permettent pas de trancher (consignes de relevé de U1).</summary>
+    public const string Inconnu = "inconnu";
+
     private static readonly string CodeResume = Catalogue.Definition(Rubrique.Resume).Code;
 
     /// <summary>Consignes système : partie fixe du prompt, construite une fois (après <see cref="CodeResume"/>).</summary>
     public static readonly string Consignes = ConstruireConsignes();
 
     /// <summary>Schéma JSON de la réponse (contrat du plan §2), codes de rubrique énumérés : texte compact.</summary>
-    public static readonly string SchemaJson = ConstruireSchema();
+    public static readonly string SchemaJson = ConstruireSchema(false);
 
     /// <summary><see cref="SchemaJson"/> analysé une fois, pour <c>ChatResponseFormat.ForJsonSchema</c>.</summary>
     public static readonly JsonElement Schema = Analyser(SchemaJson);
+
+    /// <summary>
+    /// Consignes d'un tour d'incident (lot U3) : <see cref="Consignes"/>, puis les règles 18 à 20, les consignes de relevé
+    /// embarquées (<c>specifications/triage/consignes-U-releve.txt</c>, DEB-Q288) et le contrat de réponse d'un incident.
+    /// Construites une fois ; identiques d'un tour à l'autre (cache du fournisseur).
+    /// </summary>
+    public static readonly string ConsignesIncident = ConstruireConsignesIncident(RessourcesTriage.Texte(RessourcesTriage.NomReleve));
+
+    /// <summary>Schéma d'un tour d'incident (lot U3) : celui de <see cref="SchemaJson"/>, plus <c>faits</c> et <c>questionFait</c>.</summary>
+    public static readonly string SchemaIncidentJson = ConstruireSchema(true);
+
+    /// <summary><see cref="SchemaIncidentJson"/> analysé une fois.</summary>
+    public static readonly JsonElement SchemaIncident = Analyser(SchemaIncidentJson);
 
     /// <summary>
     /// Messages d'un tour : l'historique dans l'ordre (agent → <see cref="RoleMessage.Agent"/>, IA →
@@ -63,8 +88,9 @@ public static class PromptFiche
 
     /// <summary>
     /// Dernier message : état de la fiche, rubriques obligatoires manquantes, rubriques à questionner dans l'ordre (A7,
-    /// règle 12 des consignes), puis, au premier message, sa mention, et ensuite la rubrique questionnée
-    /// (<see cref="Questionnee"/>), enfin le message de l'agent.
+    /// règle 12 des consignes), pour un incident le fait à demander (lot U3, règle 19), puis, au premier message, sa
+    /// mention, et ensuite la rubrique questionnée (<see cref="Questionnee"/>) ou, si la dernière question portait sur un
+    /// fait, « aucune » et le fait questionné (règle 20), enfin le message de l'agent. Pour une demande, le texte d'avant U.
     /// </summary>
     internal static string Tour(ContexteTour contexte)
     {
@@ -81,9 +107,29 @@ public static class PromptFiche
         texte.Append("Rubriques à questionner : ")
             .Append(contexte.AQuestionner.Count == 0 ? Aucune : string.Join(", ", contexte.AQuestionner))
             .Append('\n');
+        if (contexte.Incident is { } incident)
+        {
+            texte.Append("Fait à demander : ");
+            if (incident.FaitADemander is { } fait)
+            {
+                texte.Append(fait.Code).Append(" (").Append(fait.Libelle).Append(" ; question type : « ").Append(fait.QuestionType).Append(" »)");
+            }
+            else
+            {
+                texte.Append(Aucun);
+            }
+
+            texte.Append('\n');
+        }
+
         if (contexte.Historique.Count == 0)
         {
             texte.Append("Premier message de l'agent : sa demande initiale.\n");
+        }
+        else if (contexte.Incident?.FaitQuestionne is { } faitQuestionne)
+        {
+            texte.Append("Rubrique questionnée : ").Append(Aucune).Append('\n');
+            texte.Append("Fait questionné : ").Append(faitQuestionne).Append('\n');
         }
         else
         {
@@ -276,15 +322,50 @@ public static class PromptFiche
         return texte.ToString();
     }
 
-    private static string ConstruireSchema()
+    /// <summary>
+    /// Consignes d'un incident d'après le texte des consignes de relevé (<paramref name="releve"/>, fins de ligne ramenées
+    /// à « \n », blancs de fin retirés) : pure, construite une fois par <see cref="ConsignesIncident"/>.
+    /// </summary>
+    internal static string ConstruireConsignesIncident(string releve) =>
+        Consignes
+        + "\n\n"
+        + "Incident : la demande de cette fiche est un incident. En plus de ce qui précède, à chaque tour :\n"
+        + "18. Relève les quatre faits de l'incident dans tous les messages de l'agent, selon les consignes de relevé "
+        + "ci-dessous, et rends-les dans l'objet « faits » de ta réponse ; sa forme est celle de la règle 4 de ces "
+        + "consignes.\n"
+        + "19. Le message du tour donne le « Fait à demander » : rédige dans « questionFait » une question pour ce fait, "
+        + "selon les règles 13 à 16 ; « questionFait » est vide quand le fait à demander est « aucun ». Jamais de question "
+        + "sur un fait dans « questions » ni dans ton message.\n"
+        + "20. Quand le message du tour donne un « Fait questionné », le dernier message de l'agent répond à la question de "
+        + "ce fait : relève sa réponse dans « faits ».\n"
+        + "\n"
+        + "Consignes de relevé des faits :\n"
+        + releve.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd()
+        + "\n\n"
+        + "Réponse pour un incident : un objet JSON seulement, { \"message\": texte pour l'agent, \"propositions\": [ { "
+        + "\"rubrique\": code, \"valeur\": texte, \"justification\": texte } ], \"questions\": [ { \"rubrique\": "
+        + "code, \"question\": texte } ], \"horsPerimetre\": booléen, \"faits\": { \"impact\": \"personne\" | "
+        + "\"service\" | \"tous\" | \"inconnu\", \"bloque\": \"oui\" | \"non\" | \"inconnu\", \"contournement\": "
+        + "\"oui\" | \"non\" | \"inconnu\", \"securite\": \"oui\" | \"non\" | \"inconnu\", \"justification\": "
+        + "texte }, \"questionFait\": texte }.";
+
+    private static string ConstruireSchema(bool incident)
     {
-        var tampon = new ArrayBufferWriter<byte>(1024);
+        var tampon = new ArrayBufferWriter<byte>(2048);
         using (var ecrivain = new Utf8JsonWriter(tampon, new JsonWriterOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
         {
             ecrivain.WriteStartObject();
             ecrivain.WriteString("type", "object");
             ecrivain.WriteBoolean("additionalProperties", false);
-            Requis(ecrivain, "message", "propositions", "questions", "horsPerimetre");
+            if (incident)
+            {
+                Requis(ecrivain, "message", "propositions", "questions", "horsPerimetre", "faits", "questionFait");
+            }
+            else
+            {
+                Requis(ecrivain, "message", "propositions", "questions", "horsPerimetre");
+            }
+
             ecrivain.WriteStartObject("properties");
             Typer(ecrivain, "message", "string");
             ecrivain.WriteStartObject("propositions");
@@ -313,6 +394,12 @@ public static class PromptFiche
             ecrivain.WriteEndObject();
             ecrivain.WriteEndObject();
             Typer(ecrivain, "horsPerimetre", "boolean");
+            if (incident)
+            {
+                EcrireFaits(ecrivain);
+                Typer(ecrivain, "questionFait", "string");
+            }
+
             ecrivain.WriteEndObject();
             ecrivain.WriteEndObject();
         }
@@ -332,6 +419,37 @@ public static class PromptFiche
         }
 
         ecrivain.WriteEndArray();
+        ecrivain.WriteEndObject();
+    }
+
+    /// <summary>
+    /// Propriété <c>faits</c> (lot U3) : objet strict, les quatre faits dans l'ordre du catalogue, chacun parmi ses valeurs
+    /// (<see cref="FaitsIncident"/>) et <see cref="Inconnu"/>, puis la justification, comme les consignes de relevé.
+    /// </summary>
+    private static void EcrireFaits(Utf8JsonWriter ecrivain)
+    {
+        ecrivain.WriteStartObject("faits");
+        ecrivain.WriteString("type", "object");
+        ecrivain.WriteBoolean("additionalProperties", false);
+        Requis(ecrivain, [.. FaitsIncident.Tous.Select(definition => definition.Code), "justification"]);
+        ecrivain.WriteStartObject("properties");
+        foreach (var definition in FaitsIncident.Tous)
+        {
+            ecrivain.WriteStartObject(definition.Code);
+            ecrivain.WriteString("type", "string");
+            ecrivain.WriteStartArray("enum");
+            foreach (var valeur in definition.Valeurs)
+            {
+                ecrivain.WriteStringValue(valeur);
+            }
+
+            ecrivain.WriteStringValue(Inconnu);
+            ecrivain.WriteEndArray();
+            ecrivain.WriteEndObject();
+        }
+
+        Typer(ecrivain, "justification", "string");
+        ecrivain.WriteEndObject();
         ecrivain.WriteEndObject();
     }
 

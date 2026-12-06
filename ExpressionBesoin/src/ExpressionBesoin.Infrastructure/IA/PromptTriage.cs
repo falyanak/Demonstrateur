@@ -7,11 +7,12 @@ using ExpressionBesoin.Domain.Fiches;
 namespace ExpressionBesoin.Infrastructure.IA;
 
 /// <summary>
-/// Requête du classement de la demande (lot T3, DEB-Q207), fonctions pures : la forme MESURÉE par la sonde de classement
-/// de T1 (<c>New-CorpsClassement</c> de <c>Sonde-T.psm1</c>, hors dépôt), reprise telle quelle. Consignes en message
-/// système (texte embarqué <c>specifications/triage/consignes-T1.txt</c>, mot pour mot, DEB-Q195), demande en message de
-/// l'agent ; réponse contrainte par un schéma strict : catégorie parmi les sept codes et « aucune », périmètre parmi
-/// « oui », « non », « incertain », justification. Réponse relue par <see cref="Triage.Lire"/>.
+/// Requête du classement de la demande (lot T3, DEB-Q207 ; nature, lot U3, DEB-Q280, DEB-Q288), fonctions pures : la
+/// forme MESURÉE par la sonde de classement de U1 (<c>New-CorpsClassementU</c> de <c>Sonde-U.psm1</c>, hors dépôt).
+/// Consignes en message système (texte embarqué <c>specifications/triage/consignes-U-classement.txt</c>, mot pour mot),
+/// demande en message de l'agent ; réponse contrainte par un schéma strict : catégorie parmi les sept codes et « aucune »,
+/// périmètre parmi « oui », « non », « incertain », nature parmi « incident », « demande », justification. Réponse relue
+/// par <see cref="Triage.Lire"/>.
 /// </summary>
 public static class PromptTriage
 {
@@ -23,6 +24,9 @@ public static class PromptTriage
 
     /// <summary>Issues du périmètre, dans l'ordre de la sonde.</summary>
     public static readonly string[] Perimetres = ["oui", "non", "incertain"];
+
+    /// <summary>Natures de la demande (DEB-Q280), dans l'ordre des consignes de U1.</summary>
+    public static readonly string[] Natures = ["incident", "demande"];
 
     /// <summary>Schéma de la réponse, texte compact, propriétés dans l'ordre de la sonde.</summary>
     public static readonly string SchemaJson = ConstruireSchema();
@@ -41,6 +45,7 @@ public static class PromptTriage
             ecrivain.WriteStartArray("required");
             ecrivain.WriteStringValue("categorie");
             ecrivain.WriteStringValue("perimetre");
+            ecrivain.WriteStringValue("nature");
             ecrivain.WriteStringValue("justification");
             ecrivain.WriteEndArray();
             ecrivain.WriteStartObject("properties");
@@ -61,6 +66,16 @@ public static class PromptTriage
             foreach (var perimetre in Perimetres)
             {
                 ecrivain.WriteStringValue(perimetre);
+            }
+
+            ecrivain.WriteEndArray();
+            ecrivain.WriteEndObject();
+            ecrivain.WriteStartObject("nature");
+            ecrivain.WriteString("type", "string");
+            ecrivain.WriteStartArray("enum");
+            foreach (var nature in Natures)
+            {
+                ecrivain.WriteStringValue(nature);
             }
 
             ecrivain.WriteEndArray();

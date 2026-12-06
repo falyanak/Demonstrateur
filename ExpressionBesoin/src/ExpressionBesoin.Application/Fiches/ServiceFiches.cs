@@ -16,6 +16,8 @@ namespace ExpressionBesoin.Application.Fiches;
 /// <c>null</c> : jamais, mode dégradé) ;
 /// <paramref name="grille"/> des rubriques obligatoires par catégorie (<see cref="GrilleObligatoires.Aucune"/> : les dix
 /// rubriques du catalogue).
+/// Qualification d'incident (lot U3) : <paramref name="checklist"/> des faits ; <c>null</c> : chantier U inactif (ni nature
+/// posée, ni fait demandé, prompt d'avant U).
 /// </summary>
 public sealed class ServiceFiches(
     IDepotFiches depot,
@@ -26,8 +28,24 @@ public sealed class ServiceFiches(
     TimeZoneInfo fuseau,
     Func<Guid> nouvelIdentifiant,
     IClassifieurDemande? classifieur,
-    GrilleObligatoires grille)
+    GrilleObligatoires grille,
+    ChecklistIncident? checklist)
 {
+    /// <summary>Sans checklist : comportement d'avant U (lot U3), constructions existantes inchangées.</summary>
+    public ServiceFiches(
+        IDepotFiches depot,
+        IAssistantIA assistant,
+        IGenerateurDocument generateur,
+        IReferentielOrganisation referentiel,
+        TimeProvider horloge,
+        TimeZoneInfo fuseau,
+        Func<Guid> nouvelIdentifiant,
+        IClassifieurDemande? classifieur,
+        GrilleObligatoires grille)
+        : this(depot, assistant, generateur, referentiel, horloge, fuseau, nouvelIdentifiant, classifieur, grille, null)
+    {
+    }
+
     /// <summary>Sans classifieur ni grille : comportement d'avant T, composition du Web inchangée jusqu'au lot T3 (DEB-Q201).</summary>
     public ServiceFiches(
         IDepotFiches depot,
@@ -75,7 +93,7 @@ public sealed class ServiceFiches(
         var fiche = await depot.Lire(id, annulation);
         var historique = await depot.LireHistorique(id, annulation);
         var debut = horloge.GetUtcNow();
-        var (prepare, refus) = DecisionsFiches.PreparerTour(fiche, historique, id, message, grille).Ouvrir();
+        var (prepare, refus) = DecisionsFiches.PreparerTour(fiche, historique, id, message, grille, checklist).Ouvrir();
         if (prepare is null)
         {
             return refus!;
