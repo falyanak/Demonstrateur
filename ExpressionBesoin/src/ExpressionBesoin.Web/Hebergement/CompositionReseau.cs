@@ -7,7 +7,8 @@ namespace ExpressionBesoin.Web.Hebergement;
 /// Proxy sortant par environnement (lot G1, DEB-Q241, DEB-Q245, DEB-Q248) : section <see cref="CleSection"/> d'un
 /// <c>appsettings.{environnement}.json</c>, jamais d'<c>appsettings.json</c> (comme <c>Fiches:Base</c>, DEB-Q55).
 /// <see cref="Mode"/> = <see cref="Systeme"/> (poste), <see cref="Aucun"/> ou <see cref="Explicite"/> (serveurs) ; en mode
-/// explicite, <see cref="Adresse"/> (variable d'environnement MACHINE <see cref="VariableAdresse"/>, jamais versionnée),
+/// explicite, <see cref="Adresse"/> (fichier des secrets du serveur, <see cref="FichierSecrets"/>, DEB-Q299, ou variable
+/// d'environnement <see cref="VariableAdresse"/> du pool ; jamais versionnée),
 /// <see cref="Contournements"/> facultatifs (motifs d'hôte, <see cref="Contournement"/>) et <see cref="Identifiants"/>
 /// (<see cref="Pool"/> ou <see cref="Aucun"/>). Lecture PURE (<see cref="Lire"/>) ; absente ou fautive → arrêt au
 /// démarrage (<see cref="Reglage"/>), message qui ne cite jamais l'adresse (elle pourrait porter un compte).
@@ -106,7 +107,7 @@ public static class CompositionReseau
 
         if (string.IsNullOrEmpty(adresse))
         {
-            return Refuser("reseau.adresseAbsente", Adresse, $"adresse http(s) absolue du proxy attendue, posée sur le serveur par la variable d'environnement MACHINE {VariableAdresse} (jamais dans un fichier versionné, DEB-Q245).");
+            return Refuser("reseau.adresseAbsente", Adresse, $"adresse http(s) absolue du proxy attendue, posée sur le serveur dans le fichier des secrets ({FichierSecrets.Cle}) ou par la variable d'environnement {VariableAdresse} du pool (jamais dans un fichier versionné, DEB-Q245, DEB-Q299).");
         }
 
         if (!Uri.TryCreate(adresse, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)

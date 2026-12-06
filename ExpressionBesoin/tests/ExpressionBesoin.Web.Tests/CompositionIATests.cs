@@ -162,8 +162,8 @@ public sealed class CompositionIATests
     [InlineData("  ")]
     public void Cle_absente_arret_explicite(string? cle) =>
         Assert.Equal(
-            "Variable d'environnement ALBERT_API_KEY absente ou vide : clé du profil « Albert » attendue (variable utilisateur "
-            + "Windows, puis relancer Visual Studio), ou IA:Profil = Scenarise.",
+            "Clé ALBERT_API_KEY absente ou vide : clé du profil « Albert » attendue (poste : variable utilisateur Windows ALBERT_API_KEY, "
+            + "puis relancer Visual Studio ; serveur : fichier des secrets, Hebergement:FichierSecrets), ou IA:Profil = Scenarise.",
             Refus(Avec("ALBERT_API_KEY", cle)));
 
     /// <summary>La clé est lue dans la variable NOMMÉE par le profil, jamais dans une autre (profil Claude, DEB-Q107).</summary>
@@ -175,8 +175,8 @@ public sealed class CompositionIATests
 
         Assert.Equal("autre-essai", Lire(configuration)?.Cle);
         Assert.Equal(
-            "Variable d'environnement ANTHROPIC_API_KEY absente ou vide : clé du profil « Albert » attendue (variable utilisateur "
-            + "Windows, puis relancer Visual Studio), ou IA:Profil = Scenarise.",
+            "Clé ANTHROPIC_API_KEY absente ou vide : clé du profil « Albert » attendue (poste : variable utilisateur Windows ANTHROPIC_API_KEY, "
+            + "puis relancer Visual Studio ; serveur : fichier des secrets, Hebergement:FichierSecrets), ou IA:Profil = Scenarise.",
             Refus(Avec("IA:Profils:Albert:VariableCle", "ANTHROPIC_API_KEY")));
     }
 
@@ -306,7 +306,7 @@ public sealed class CompositionIATests
         using var usine = new UsineAlbertSansCle();
         var exception = Record.Exception(() => usine.CreateClient());
         Assert.NotNull(exception);
-        Assert.Contains($"Variable d'environnement {UsineWeb.VariableCleEssai} absente ou vide", exception.ToString());
+        Assert.Contains($"Clé {UsineWeb.VariableCleEssai} absente ou vide", exception.ToString());
     }
 
     /// <summary>Proxy sortant absent (lot G1, DEB-Q241) : arrêt au démarrage, même avec l'IA scénarisée.</summary>

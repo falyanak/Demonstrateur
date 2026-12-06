@@ -7,6 +7,9 @@ using Microsoft.AspNetCore.Authentication.Negotiate;
 
 // Composition seule : aucune décision métier (adaptateurs minces, règles de travail §1).
 var builder = WebApplication.CreateBuilder(args);
+// Fichier des secrets d'un serveur (lot W3, DEB-Q299) : hors dépôt, chemin donné par la configuration ; les variables
+// d'environnement gardent la priorité.
+FichierSecrets.Ajouter(builder.Configuration, builder.Configuration);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton(TimeProvider.System);

@@ -1,6 +1,8 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.25 du 06/12/2026 (lot U4c : badge « Priorité » masqué, DEB-Q298, §8.11) ; 3.24 au lot U4b (mesures de
+> Version 3.27 du 06/12/2026 (lot W3b : W3 corrigé, collection non parallélisée, §3.11) ; 3.26 au lot W3 (fichier
+> des secrets du serveur, DEB-Q299, DEB-Q300, §3.11) ; 3.25 au lot U4c
+> (badge « Priorité » masqué, DEB-Q298, §8.11) ; 3.24 au lot U4b (mesures de
 > U4, critère 4 de U tenu, §8.10) ; 3.23 au lot U4 (badge
 > « Priorité » de la page Dialogue, §8.10) ; 3.22 au lot U3c (mesures de
 > U3b, §8.9) ; 3.21 aux lots U3 et U3b (qualification branchée, DEB-Q295
@@ -43,7 +45,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé), §3.11 ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; U4c (badge masqué, DEB-Q298, §8.11) ; §8 |
 
@@ -119,7 +121,9 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W2c | Documents : mesures de W2b (§3.7) ; puis livraison normale (bascule réelle entre deux versions) et parcours au navigateur, dans l'entreprise (tour avec Albert par le proxy) | critères 3 et 4 sur l'IIS local ; commité, publié, sauvegardé. **Tenu** (§3.8 ; critère 4 par DEB-Q271) |
 | W2d | Code : icône vide déclarée par le layout (DEB-A17), test `IconeTests` ; documents : mesures de W2c (§3.8), DEB-Q271, DEB-A17, DEB-HY3 ; puis livraison de W2d (bascule de `38f02ee` vers W2d) | `Appliquer-Lot W2d` vert, couverture 100 / 100, commité, publié, sauvegardé ; mutation M24 détectée (script hors dépôt `Mutations-W2d.ps1`, clone jetable) ; « LIVRAISON RÉUSSIE » ; onglet Réseau (journal conservé, cache désactivé, liste et page Dialogue rechargées) : aucune requête `favicon.ico`, aucun 404 |
 | W2e | Documents : mesures de W2d (§3.9) ; DEB-A17 close ; W clos sur l'IIS local, les critères 1 à 5 étant tenus (W3 attend l'accès au serveur) | commité, publié, sauvegardé |
-| W3 | Serveur de développement, quand l'accès arrive : mêmes réglages (variables par l'exploitation), livraison, critère 4 rejoué ; valeur du proxy : préalables et contrôles du §3.10 (DEB-Q294), adresse en variable du POOL, texte « MACHINE » du message d'arrêt et de ses deux tests corrigé | critère 4 sur le serveur ; sans accès à la clôture du dernier chantier de la V3 : W3 au reliquat (V4), W clos sur l'IIS local |
+| W3 | Code (DEB-Q299, DEB-Q300) : fichier des secrets du serveur (`FichierSecrets`, `Program`), texte « MACHINE » des deux messages d'arrêt et de leurs tests corrigé ; tests, mutations M48 à M50 ; documents | §3.11 : `Appliquer-Lot W3` vert, couverture 100 / 100, commité, publié ; M48 à M50 3 sur 3 ; preuve sur l'IIS local |
+| W3b | W3 corrigé (§3.11) : tests de `FichierSecrets` dans une collection xUnit non parallélisée ; tous les fichiers de W3 | même critère que W3 |
+| W3c | Chemin du fichier des secrets du serveur (donné par les administrateurs) dans `appsettings.Development.json` ; déploiement par les administrateurs ; critère 4 rejoué sur le serveur (préalables du §3.10, forme de l'adresse) | critère 4 sur le serveur : `api/sante` rend la version, un tour avec Albert répond |
 
 ### 3.5 Réalisé par W1 (code)
 
@@ -242,10 +246,49 @@ Code changé au lot W3 seulement : message `reseau.adresseAbsente` et commentair
 développeur dans la même session : l'adresse reste hors des `appsettings.{environnement}.json` versionnés (dépôt public ;
 une adresse publiée resterait dans l'historique) ; DEB-Q245 maintenue sur ce point.
 
+### 3.11 Réalisé par W3 (fichier des secrets du serveur, DEB-Q299, DEB-Q300)
+
+Constat : l'adresse (`Reseau:Proxy:Adresse`) et la clé (`IA:Profils:Albert:VariableCle` nomme la clé `ALBERT_API_KEY`,
+lue par `CompositionIA.Lire` comme une clé de la configuration) sont déjà lues DANS LA CONFIGURATION, que les variables
+d'environnement ne font qu'alimenter : un fichier JSON ajouté à la configuration suffit, sans toucher à leur lecture.
+
+| Fichier | Contenu |
+| --- | --- |
+| `Web/Hebergement/FichierSecrets.cs` (nouveau) | `Cle` = `Hebergement:FichierSecrets` ; `Chemin` (PURE) : absent ou blanc → aucun fichier, sinon chemin absolu (lecteur ou partage) d'un `.json`, sinon refus `secrets.cheminInvalide` ; `Ajouter` (coquille) : fichier ajouté (facultatif, sans rechargement), puis variables d'environnement de nouveau, pour qu'elles l'emportent |
+| `Web/Program.cs` | `FichierSecrets.Ajouter(builder.Configuration, builder.Configuration)` après `CreateBuilder` |
+| `Web/Hebergement/CompositionReseau.cs`, `CompositionIA.cs` | messages d'arrêt sans « MACHINE » (DEB-Q294) : adresse ou clé « dans le fichier des secrets (`Hebergement:FichierSecrets`) ou par la variable » ; jamais une valeur citée |
+| Tests Web | `FichierSecretsTests` (18 : 6 chemins acceptés, 5 refusés, fichier lu, aucune source sans chemin, fichier absent, chemin fautif, variable prioritaire, démarrage réel de `Program` par la variable `Hebergement__FichierSecrets`, proxy explicite de `Development` par le fichier) ; `ConfigurationEnvironnementsTests` (+5 : aucun `appsettings` versionné ne porte encore le chemin ; messages) ; `CompositionReseauTests`, `CompositionIATests` (messages) |
+
+Comptes ESTIMÉS : Web 354 + 23 = **377**, total **1618**. Mutations (script hors dépôt
+`C:\Dev\Sondes\Demonstrateur\W3\Mutations-W3.ps1`, clone jetable, après le commit) : **M48** fichier jamais lu
+(`Program`), **M49** variables non prioritaires, **M50** chemin relatif accepté ; attendu 3 sur 3. NON vérifié chez
+l'assistant : compilation C#, tests xUnit (aucun SDK .NET), script de mutations (aucun PowerShell) ; front inchangé.
+
+**Critère de fin de W3** : (1) `Appliquer-Lot W3` vert, couverture 100 / 100, commité, publié ; M48 à M50 détectées ;
+(2) preuve sur l'IIS local, après `Livrer-Executable -Confirmer` : l'administrateur local retire du pool
+`Reseau__Proxy__Adresse` et `ALBERT_API_KEY`, pose `Hebergement__FichierSecrets` (chemin d'un fichier hors du site, par
+exemple `C:\Dev\Demonstrateur-secrets-iis\secrets.json`, lecture pour `IIS AppPool\Demonstrateur`) et recycle le pool ;
+`api/sante` répond ; un tour avec Albert répond. Le fichier : `{ "Reseau": { "Proxy": { "Adresse": "…" } },
+"ALBERT_API_KEY": "…" }`, valeurs jamais écrites dans un document ni la conversation.
+
+Mesures de W3 (06/12/2026, `Appliquer-Lot W3`, compilation Release) : 12 fichiers écrits ; Domain 595, Application 223,
+Infrastructure 384, Web **377 dont 1 échec**, Architecture 39 : 1618, estimation tenue au test près ; arrêt avant la
+couverture, rien de commité. Échec : `FichierSecretsTests.Program_lit_le_fichier_des_secrets`. Relancé seul (`.dll`
+Release, `-method`) : vert ; suite Web relancée entière : 377 sur 377. Échec INTERMITTENT : le test change une variable
+d'environnement du processus et démarre un site (`WebApplicationFactory`) pendant que les autres collections en
+démarrent ; ressources partagées par le processus (variables, rattachement de l'hôte démarré à sa fabrique), cause
+exacte non isolée. Lot **W3b** : `FichierSecretsTests` dans la collection `EnvironnementDuProcessus`
+(`DisableParallelization`), exécutée seule après les autres ; tous les fichiers de W3 ; comptes inchangés (1618).
+Contrôle de stabilité demandé : suite Web relancée cinq fois, 377 sur 377 à chaque passage. Leçon : un test qui modifie
+l'environnement du processus ou démarre un hôte en dépendant de lui va dans une collection non parallélisée ; la
+première application d'un lot n'est pas une preuve de stabilité.
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q300 | (06/12/2026, « ok pour w3 ») W3 avant U5 (urgence du déploiement) ; W3 devient un lot de code (fichier des secrets, texte « MACHINE » corrigé), W3c reçoit le chemin et porte la preuve sur le serveur (W3b : correctif de W3). Au reliquat (évolutions) : pipeline Azure DevOps de déploiement (agent Windows x64, variables secrètes, approbations), secrets en base chiffrés |
+| DEB-Q299 | (06/12/2026, choix du développeur : « faisons au plus simple », accès au serveur réservé aux administrateurs, déploiement urgent ; dossier à part tenu par les administrateurs) Adresse du proxy et clé d'Albert d'un serveur dans un FICHIER DES SECRETS : JSON aux clés mêmes de la configuration (`Reseau:Proxy:Adresse`, `ALBERT_API_KEY`), hors du dépôt et hors des versions livrées, dans un dossier à part créé par les administrateurs (lecture pour l'identité du pool) ; son chemin, qui n'est pas un secret, donné par `Hebergement:FichierSecrets` dans un `appsettings.{environnement}.json` (lot qui le reçoit) ; fichier absent → arrêt sur l'adresse ou la clé manquante ; variables d'environnement prioritaires (IIS local inchangé, DEB-Q261). Écartés par l'assistant : clé ou adresse dans un `appsettings` versionné (dépôt public : clé exposée, à révoquer, règles §13). Limite dite : rien ne protège de qui administre le serveur ; clé d'Albert propre au serveur conseillée. Révise DEB-Q245, DEB-Q267 et DEB-Q294 sur la place des deux valeurs ; plus tard (évolution) : secrets en base chiffrés par AES, place de la clé AES à régler |
 | DEB-Q298 | (06/12/2026, demande du développeur : « à ce stade du poc, le badge de priorité n'est pas fondamental, on va cacher ce badge qui va appeler plus de commentaires sur le degré de priorité ») Badge « Priorité » MASQUÉ sur la page Dialogue : constante `PRIORITE_AFFICHEE = false` du front (`features/dialogue/vue.ts`), figée par un test ; la priorité reste calculée par le Domaine, stockée dans le JSON de la fiche et rendue par l'API (`qualification`, DEB-Q296, DEB-Q297, contrat inchangé) ; sondes de U5 inchangées. Réaffichage : la constante à `true`, par une nouvelle décision. Révise DEB-Q283 sur l'affichage seul ; critère 4 de U tenu par U4 (§8.10), masquage constaté au navigateur par U4c |
 | DEB-Q297 | (06/12/2026, POSÉE à l'ouverture de la session de U3 ; recommandation : oui ; « recommandations ok ») API de la fiche (DEB-Q283) : `FicheVue` reçoit en DERNIER `qualification`, `null` pour une demande, sinon `{ priorite, faits }` : `priorite` parmi « P1 » à « P4 » et « aQualifier », calculée par le Domaine (`Priorites.Calculer`), jamais par le front (DEB-Q50) ; `faits` : `impact`, `bloque`, `contournement`, `securite`, valeur des consignes de relevé ou `null`. Champ exigé par le contrat du front (`lireFiche`), comme `classement` ; références partagées xUnit / Vitest mises à jour, `fiche-incident-reference.json` ajoutée |
 | DEB-Q296 | (06/12/2026, POSÉE à l'ouverture de la session de U3 ; recommandation : oui ; « recommandations ok ») Stockage (DEB-Q28) : JSON de la fiche v1, champ facultatif `qualification` après `classement`, `{ "faits": { code: valeur }, "demandes": [ codes ] }` (faits connus seulement, ordre du catalogue), absent pour une demande ; lecture stricte (code ou valeur inconnus, doublon → panne du stockage) ; une fiche antérieure se lit sans qualification, sans migration ; schéma SQLite 3 inchangé (colonne de la grille au reliquat, DEB-Q283) |

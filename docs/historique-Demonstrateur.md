@@ -2080,3 +2080,19 @@
   `PRIORITE_AFFICHEE`), priorité gardée au Domaine, au stockage et à l'API. Lot U4c (plan-v3 v3.25, §2, §4, §8.5,
   §8.11) : code du front (+7 cas Vitest, 725 chez l'assistant ; MF108, MF109 2 sur 2 ; banc Chromium) et documents ;
   bâti sur U4b, à appliquer après lui.
+- `Appliquer-Lot U4b`, puis `Appliquer-Lot U4c` et `Lancer-Couverture` : « COUVERTURE CONFORME » (sorties de
+  `npm test`, de la publication et de la livraison de U4c non transmises : à consigner en U5).
+- Questions du développeur sur le proxy du serveur : chemin de l'adresse dans le code expliqué (configuration →
+  `CompositionReseau.Lire` → `TransportHttp.Creer` → `ProxyExplicite`) ; codé depuis G1, éprouvé sur l'IIS local (W2c).
+  Administrateurs réticents aux variables d'environnement, déploiement urgent : option « fichier » retenue ; un CI/CD
+  Azure DevOps est envisagé ; le développeur demande l'adresse et la clé dans `appsettings` : refusé par l'assistant pour
+  un fichier versionné (dépôt public), retenu sous la forme d'un fichier présent sur le serveur seul, dans un dossier à
+  part tenu par les administrateurs. **DEB-Q299**, **DEB-Q300** (« ok pour w3 »).
+- Lot W3 (plan-v3 v3.26, §2, §3.4, §3.11, §4) : `FichierSecrets` (pur et coquille), `Program`, messages d'arrêt sans
+  « MACHINE » ; tests Web +23 (ESTIMÉS) ; hors dépôt : `Mutations-W3.ps1` (M48 à M50). Chez l'assistant : aucune
+  compilation C# ni exécution de PowerShell. Octets : CRLF sans BOM comme les originaux ; script `.ps1` avec BOM.
+- `Appliquer-Lot W3` : 1618 tests (estimation tenue), 1 échec : `Program_lit_le_fichier_des_secrets` ; rien de commité.
+  `--filter-method` refusé (lanceur natif de xUnit, option `-method`) ; relancé seul : vert ; suite Web entière : 377 sur
+  377 : échec intermittent (course entre tests parallèles : variable d'environnement du processus et démarrage d'un
+  site). Lot **W3b** (plan-v3 v3.27, §3.4, §3.11) : collection xUnit non parallélisée pour `FichierSecretsTests`, tous les
+  fichiers de W3 ; l'étape du serveur devient **W3c**.

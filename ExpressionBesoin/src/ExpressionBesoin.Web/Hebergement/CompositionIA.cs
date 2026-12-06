@@ -11,7 +11,8 @@ namespace ExpressionBesoin.Web.Hebergement;
 /// <see cref="CleProfil"/> (un par environnement, remplaçable par la variable <c>IA__Profil</c>) désigne un profil du
 /// catalogue <see cref="CleProfils"/> (<c>appsettings.json</c>). Un profil est l'IA scénarisée
 /// (<see cref="Fournisseur"/> = <see cref="Scenarise"/>, DEB-Q41) ou une API compatible OpenAI : <see cref="Point"/>,
-/// <see cref="Modele"/>, <see cref="VariableCle"/> (NOM de la variable d'environnement qui porte la clé),
+/// <see cref="Modele"/>, <see cref="VariableCle"/> (NOM de la clé de configuration qui porte la clé de l'IA : variable
+/// d'environnement, ou fichier des secrets d'un serveur, <see cref="FichierSecrets"/>, lot W3, DEB-Q299),
 /// <see cref="Temperature"/> et <see cref="JetonsMax"/> facultatifs, non envoyés si absents ; <see cref="ModeleTranscription"/>
 /// facultatif (dictée, lot S1, DEB-Q132 : absent → dictée indisponible). Seul le profil courant est
 /// vérifié ; aucune bascule implicite : valeur absente, inconnue ou incomplète → arrêt au démarrage, message explicite qui
@@ -125,8 +126,9 @@ public static class CompositionIA
         if (string.IsNullOrWhiteSpace(cle))
         {
             throw new InvalidOperationException(
-                $"Variable d'environnement {nomVariable} absente ou vide : clé du profil « {profil} » attendue (variable "
-                + $"utilisateur Windows, puis relancer Visual Studio), ou {CleProfil} = {Scenarise}.");
+                $"Clé {nomVariable} absente ou vide : clé du profil « {profil} » attendue (poste : variable utilisateur "
+                + $"Windows {nomVariable}, puis relancer Visual Studio ; serveur : fichier des secrets, {FichierSecrets.Cle}), "
+                + $"ou {CleProfil} = {Scenarise}.");
         }
 
         return new OptionsIA(adresse, modele.Trim(), cle.Trim())

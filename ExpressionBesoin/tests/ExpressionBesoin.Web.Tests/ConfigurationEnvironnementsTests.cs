@@ -118,7 +118,8 @@ public sealed class ConfigurationEnvironnementsTests
 
     /// <summary>
     /// Serveurs (lot G1, DEB-Q241, DEB-Q245, DEB-Q248) : proxy explicite, identifiants de l'identité du pool ; le fichier ne
-    /// porte pas l'adresse, posée par la variable MACHINE <c>Reseau__Proxy__Adresse</c> : absente, le site ne démarre pas.
+    /// porte pas l'adresse, posée par le fichier des secrets (lot W3, DEB-Q299) ou par la variable
+    /// <c>Reseau__Proxy__Adresse</c> du pool : absente, le site ne démarre pas.
     /// </summary>
     [Theory]
     [InlineData("Development")]
@@ -132,7 +133,7 @@ public sealed class ConfigurationEnvironnementsTests
         var sansVariable = Assert.Throws<InvalidOperationException>(() => CompositionReseau.Reglage(Lire(fichiers)));
         var reglage = CompositionReseau.Reglage(new ConfigurationBuilder().AddConfiguration(Lire(fichiers)).AddInMemoryCollection(variable).Build());
 
-        Assert.Contains("variable d'environnement MACHINE Reseau__Proxy__Adresse", sansVariable.Message);
+        Assert.Contains("fichier des secrets (Hebergement:FichierSecrets) ou par la variable d'environnement Reseau__Proxy__Adresse", sansVariable.Message);
         Assert.Equal(
             (ModeProxy.Explicite, (Uri?)new Uri(UsineWeb.ProxyEssai), 0, IdentifiantsProxy.Pool),
             (reglage.Mode, reglage.Adresse, reglage.Contournements.Count, reglage.Identifiants));
@@ -154,6 +155,24 @@ public sealed class ConfigurationEnvironnementsTests
 
         Assert.Equal(((string?)null, false), (proxy[CompositionReseau.Adresse], proxy.GetSection(CompositionReseau.Contournements).Exists()));
         Assert.Equal(fichier == "appsettings.json", !proxy.Exists());
+    }
+
+    /// <summary>
+    /// Fichier des secrets (lot W3, DEB-Q299) : aucun fichier versionné ne porte encore son chemin (posé par le lot qui le
+    /// reçoit des administrateurs) ; un chemin présent doit rester valide.
+    /// </summary>
+    [Theory]
+    [InlineData("appsettings.json")]
+    [InlineData("appsettings.Localhost.json")]
+    [InlineData("appsettings.Development.json")]
+    [InlineData("appsettings.Staging.json")]
+    [InlineData("appsettings.Production.json")]
+    public void Chemin_du_fichier_des_secrets(string fichier)
+    {
+        var chemin = Lire(fichier)[FichierSecrets.Cle];
+
+        Assert.Null(chemin);
+        Assert.True(FichierSecrets.Chemin(chemin).EstSucces);
     }
 
     [Fact]
@@ -192,7 +211,8 @@ public sealed class ConfigurationEnvironnementsTests
         return constructeur.Build();
     }
 
-    private static string DossierWeb()
+    /// <summary>Dossier du projet Web dans les sources (aussi lu par <c>FichierSecretsTests</c>).</summary>
+    internal static string DossierWeb()
     {
         var dossier = new DirectoryInfo(AppContext.BaseDirectory);
         while (dossier is not null && !File.Exists(Path.Combine(dossier.FullName, "ExpressionBesoin.slnx")))

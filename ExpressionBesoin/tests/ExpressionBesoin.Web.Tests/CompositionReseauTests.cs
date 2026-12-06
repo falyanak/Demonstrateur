@@ -155,8 +155,9 @@ public sealed class CompositionReseauTests
         Assert.Equal(
             new Refus(
                 "reseau.adresseAbsente",
-                "Configuration Reseau:Proxy:Adresse : adresse http(s) absolue du proxy attendue, posée sur le serveur par la variable "
-                + "d'environnement MACHINE Reseau__Proxy__Adresse (jamais dans un fichier versionné, DEB-Q245)."),
+                "Configuration Reseau:Proxy:Adresse : adresse http(s) absolue du proxy attendue, posée sur le serveur dans le fichier "
+                + "des secrets (Hebergement:FichierSecrets) ou par la variable d'environnement Reseau__Proxy__Adresse du pool (jamais "
+                + "dans un fichier versionné, DEB-Q245, DEB-Q299)."),
             Refuse(("Mode", "Explicite"), ("Adresse", adresse), ("Identifiants", "Pool")));
 
     [Theory]
