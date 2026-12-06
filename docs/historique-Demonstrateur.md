@@ -2107,3 +2107,17 @@
   par l'Éditeur de configuration au nœud du serveur, ou `appcmd`) : « tout est ok ». **W3 tenu**, **DEB-A20 close**.
 - Demande du développeur : un document Markdown de référence sur la configuration IIS et la sécurité du fichier. Lot W3e
   (plan-v3 v3.29, §2, §3.4, §3.11, §5) : `docs/exploitation-fichier-secrets.md` (aucune valeur réelle), mesures.
+
+## 06/12/2026 — Session `20261206-172036`, lot W3c (chemin du fichier des secrets du serveur)
+
+- Session `20261206-172036` (`Ouvrir-Session`, sans `-AvecHarnais`) : 8 pièces conformes (tailles et SHA-256 de
+  `PIECES.txt` ; 294 entrées d'archive, égales aux totaux de `MASQUAGE.txt`, aucune valeur masquée) ; HEAD
+  `2c64305a6c64` (W3e), harnais `e7e938ab5b42` (v1.11.0) ; « ÉTAT : conforme » ; `Compter-Tests` (Debug) : 1621, 0 échec.
+- Chemin donné par les administrateurs : `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\secrets`, un dossier ;
+  `FichierSecrets.Chemin` exige un fichier `.json`. **DEB-Q301** (nom du fichier : `secrets.json`) ; dossier sous
+  `SiteRacine` : **DEB-Q302** (servi par IIS ?) ; réponses du développeur : « secrets est le nom du dossier »,
+  `secrets.json`, « Non, hors site ».
+- Lot W3c (plan-v3 v3.30, §2, §3.4, §3.11, §4) : `appsettings.Development.json` (`Hebergement:FichierSecrets`),
+  `ConfigurationEnvironnementsTests.Chemin_du_fichier_des_secrets` (chemin attendu par fichier, 5 cas : 1621 inchangés) ;
+  hors dépôt : `Mutations-W3c.ps1` (M51, M52). Chez l'assistant : aucune compilation C# ni exécution de PowerShell.
+  Octets : CRLF sans BOM comme les originaux ; script `.ps1` avec BOM.

@@ -158,21 +158,25 @@ public sealed class ConfigurationEnvironnementsTests
     }
 
     /// <summary>
-    /// Fichier des secrets (lot W3, DEB-Q299) : aucun fichier versionné ne porte encore son chemin (posé par le lot qui le
-    /// reçoit des administrateurs) ; un chemin présent doit rester valide.
+    /// Fichier des secrets (lot W3, DEB-Q299 ; chemin du serveur de développement donné par les administrateurs, lot W3c,
+    /// DEB-Q301, DEB-Q302) : seul <c>Development</c> porte un chemin, celui du serveur, accepté tel quel par
+    /// <see cref="FichierSecrets.Chemin"/> (absolu, fichier <c>.json</c>) ; le poste et les autres serveurs n'en portent
+    /// aucun. Sur l'IIS local du poste, la variable du pool <c>Hebergement__FichierSecrets</c> l'emporte sur ce chemin.
     /// </summary>
     [Theory]
-    [InlineData("appsettings.json")]
-    [InlineData("appsettings.Localhost.json")]
-    [InlineData("appsettings.Development.json")]
-    [InlineData("appsettings.Staging.json")]
-    [InlineData("appsettings.Production.json")]
-    public void Chemin_du_fichier_des_secrets(string fichier)
+    [InlineData("appsettings.json", null)]
+    [InlineData("appsettings.Localhost.json", null)]
+    [InlineData("appsettings.Development.json", @"D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\secrets\secrets.json")]
+    [InlineData("appsettings.Staging.json", null)]
+    [InlineData("appsettings.Production.json", null)]
+    public void Chemin_du_fichier_des_secrets(string fichier, string? attendu)
     {
         var chemin = Lire(fichier)[FichierSecrets.Cle];
+        var lu = FichierSecrets.Chemin(chemin);
 
-        Assert.Null(chemin);
-        Assert.True(FichierSecrets.Chemin(chemin).EstSucces);
+        Assert.Equal(attendu, chemin);
+        Assert.True(lu.EstSucces);
+        Assert.Equal(attendu, lu.Match<string?>(c => c, refus => refus.Code));
     }
 
     [Fact]
