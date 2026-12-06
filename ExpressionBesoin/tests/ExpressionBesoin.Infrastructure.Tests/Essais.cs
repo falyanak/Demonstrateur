@@ -125,8 +125,10 @@ internal sealed class BaseTemporaire : IDisposable
     /// <summary>
     /// <paramref name="schema"/> : <see cref="SchemaFiches.Version"/> → base neuve par <see cref="DepotFichesSqlite.Initialiser"/> ;
     /// 1 → base du lot I1 (tables d'origine) ; 2 → base du lot L1 (table <c>Transitions</c> en plus, sans les colonnes du
-    /// classement de X1). Une base ancienne est écrite en mode WAL SANS <see cref="DepotFichesSqlite.Initialiser"/> :
-    /// point de départ d'une migration (DEB-Q76, DEB-Q274) ; ses fiches s'écrivent par <see cref="EcrireCommeAvantX1"/>.
+    /// classement de X1) ; 3 → base du lot X1 (colonnes du classement, sans celle du login de Y1). Une base ancienne est
+    /// écrite en mode WAL SANS <see cref="DepotFichesSqlite.Initialiser"/> : point de départ d'une migration (DEB-Q76,
+    /// DEB-Q274, DEB-Q306) ; ses fiches s'écrivent par <see cref="EcrireCommeAvantX1"/> (schémas 1 et 2) ou
+    /// <see cref="EcrireCommeAvantY1"/> (schéma 3).
     /// </summary>
     public BaseTemporaire(long schema)
     {
@@ -142,7 +144,8 @@ internal sealed class BaseTemporaire : IDisposable
         {
             1 => SchemaFiches.TablesSchema1 + "PRAGMA user_version = 1;",
             2 => SchemaFiches.TablesSchema1 + SchemaFiches.TableTransitions + "PRAGMA user_version = 2;",
-            _ => throw new ArgumentOutOfRangeException(nameof(schema), schema, "Base ancienne : schéma 1 ou 2."),
+            3 => SchemaFiches.TablesSchema1 + SchemaFiches.TableTransitions + SchemaFiches.ColonnesClassement + "PRAGMA user_version = 3;",
+            _ => throw new ArgumentOutOfRangeException(nameof(schema), schema, "Base ancienne : schéma 1, 2 ou 3."),
         });
     }
 
@@ -183,6 +186,35 @@ internal sealed class BaseTemporaire : IDisposable
             le.Value = echange.Le.UtcTicks;
             ajout.ExecuteNonQuery();
         }
+    }
+
+    /// <summary>
+    /// Écriture d'une fiche telle que la faisaient les versions de X1 à Y0 (schéma 3) : requête d'alors, recopiée ici
+    /// (celle de <see cref="SchemaFiches.Ecriture"/> nomme désormais la colonne du login) ; contenu du codec courant, qui
+    /// porte <c>enTete.creePar</c> si l'en-tête a un login.
+    /// </summary>
+    public void EcrireCommeAvantY1(FicheBesoin fiche)
+    {
+        var resume = ResumeFiche.De(fiche);
+        var (categorie, nette) = CodecFiche.ColonnesClassement(resume.Classement);
+        using var connexion = Brute();
+        using var commande = connexion.CreateCommand();
+        commande.CommandText = """
+            INSERT INTO Fiches (Id, Numero, Intitule, Demandeur, Statut, CreeeLe, ConfirmeeLe, Contenu, Categorie, CategorieNette)
+            VALUES ($id, $numero, $intitule, $demandeur, $statut, $creeeLe, $confirmeeLe, $contenu, $categorie, $categorieNette);
+            """;
+        commande.Parameters.Add("$id", SqliteType.Blob).Value = resume.Id;
+        commande.Parameters.Add("$numero", SqliteType.Text).Value = (object?)resume.Numero ?? DBNull.Value;
+        commande.Parameters.Add("$intitule", SqliteType.Text).Value = (object?)resume.Intitule ?? DBNull.Value;
+        commande.Parameters.Add("$demandeur", SqliteType.Text).Value = resume.Demandeur;
+        commande.Parameters.Add("$statut", SqliteType.Integer).Value = (int)resume.Statut;
+        commande.Parameters.Add("$creeeLe", SqliteType.Integer).Value = resume.CreeeLe.UtcTicks;
+        commande.Parameters.Add("$confirmeeLe", SqliteType.Integer).Value =
+            resume.ConfirmeeLe is { } confirmeeLe ? confirmeeLe.UtcTicks : DBNull.Value;
+        commande.Parameters.Add("$contenu", SqliteType.Text).Value = CodecFiche.Encoder(fiche);
+        commande.Parameters.Add("$categorie", SqliteType.Text).Value = (object?)categorie ?? DBNull.Value;
+        commande.Parameters.Add("$categorieNette", SqliteType.Integer).Value = (object?)nette ?? DBNull.Value;
+        commande.ExecuteNonQuery();
     }
 
     public string Chemin { get; } = Path.Combine(Path.GetTempPath(), $"deb-i1-{Guid.NewGuid():N}.db");

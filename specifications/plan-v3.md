@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.31 du 06/12/2026 (lot Y0 : ouverture du chantier Y, login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
+> Version 3.33 du 06/12/2026 (lot Y1b : Y1 corrigé, §2, §9.5) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
+> login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
 > 3.30 au lot W3c ( chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
 > 3.29 au lot W3e (mesures de W3d, preuve sur l'IIS local, W3 tenu, DEB-A20 close, §3.11, §5) ;
 > 3.28 au lot W3d (DEB-A20, ménage des dossiers de test) ; 3.27 au lot W3b (W3
@@ -55,7 +56,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé, commité) ; W3d (DEB-A20) ; W3e (documents) : **W3 tenu** (§3.11) ; W3c (code et documents, DEB-Q301, DEB-Q302) : chemin du serveur posé ; restent le déploiement et le critère 4 sur le serveur ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; U4c (badge masqué, DEB-Q298, §8.11) ; §8 |
-| 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; §9 |
+| 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; Y1 (code : serveur, contrat de la liste ; appliqué, tests verts, couverture des branches en recul, non commité) ; Y1b (Y1 corrigé ; comptes ESTIMÉS 1654) ; §9 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -913,3 +914,51 @@ Sous IIS, l'identité vient de l'authentification Windows d'IIS (anonyme et Wind
 anonyme reçoit un 401 de négociation, que le navigateur rejoue avec l'identité ; un `POST` du front n'a jamais été
 authentifié jusqu'ici (les pages, oui, sans invite, W2c). À mesurer au critère 4 ; un écart est l'objet d'un lot
 correctif de Y.
+
+### 9.5 Réalisé par Y1 (serveur, DEB-Q305, DEB-Q306)
+
+| Couche | Fichiers |
+| --- | --- |
+| Domain | `Fiches/FicheBesoin.cs` : `EnTete.CreePar` (propriété `init`, `null` pour une fiche antérieure à Y ; constructions existantes inchangées) ; `Fiches/Fiche.cs` : `LoginCreateur` (PURE : absent ou blanc → `null`, espaces de bord retirés, valeur `DOMAINE\nom` gardée telle quelle) |
+| Application | `DecisionsFiches.CreerBrouillon(id, agent, identifiantAgent, login, maintenant)` : login posé dans l'en-tête, sans lien avec l'agent fictif ; `ServiceFiches.CreerBrouillon(identifiantAgent, login, annulation)` ; `ResumeFiche.CreePar` en DERNIER, sans valeur par défaut |
+| Infrastructure | `CodecFiche` : `enTete.creePar` facultatif, en dernier de l'en-tête, lu strictement (nul, nombre, objet → panne du stockage) ; `SchemaFiches` : `Version` 4, `ColonneCreePar`, `RemplissageCreePar` (`json_extract(Contenu, '$.enTete.creePar')`), `Migration3Vers4`, `Migration2Vers4`, `Migration1Vers4` (remplacent `Migration2Vers3`, `Migration1Vers3`), `Planifier` : 1, 2, 3 migrés, autre version → arrêt (« schémas 1 à 4 ») ; `Ecriture` (ON CONFLICT compris) et `Liste` avec `CreePar` ; `DepotFichesSqlite` : colonne écrite à chaque enregistrement, relue par `Lister` sans désérialiser |
+| Web | `Api/Vues.cs` : `ResumeVue.CreePar` en dernier ; `Api/PointsFiches.cs` : `POST api/fiches` `.RequireAuthorization()`, login lu de `ClaimsPrincipal.Identity.Name`, jamais journalisé ; autres routes inchangées, anonymes ; `FicheVue` (API de la fiche) INCHANGÉE ; `Program.cs` : commentaire |
+| Front (contrat) | `core/contrats.ts` : `ResumeVue.creePar` (texte ou `null`, champ EXIGÉ, lu par `lireResumes`) ; `liste-reference.json` : `"creePar":"ESSAI\\camille.martin"` puis `null` ; aucune colonne affichée avant Y2 |
+| Tests xUnit | Domain `CreateurTests` (11) ; Application `DecisionsFichesTests` (+3, deux appels existants complétés), `ModelesTests` (+1), `ServiceFichesTests` (appels complétés, login relu) ; Infrastructure `CodecCreateurTests` (8), `SchemaFichesTests` (+2 : plan 3 → 4, migration 3 → 4 ; version, colonnes et messages portés à 4), `DepotFichesSqliteTests` (+1), `Essais` (`BaseTemporaire(3)`, `EcrireCommeAvantY1`) ; Web `PointsCreateurTests` (4 : login consigné et rendu par la liste seule, gardé après un tour, création anonyme 401 sans fiche, autres routes anonymes), `FicheVueTests` (liste de référence) |
+| Tests Vitest | `contrats.test.ts` (référence avec `creePar`, +3 refus), `listeVue.test.ts`, `grille.test.ts` (constructeurs d'essai) |
+
+Comptes ESTIMÉS (cas de théorie comptés un à un) : Domain 595 + 11 = **606**, Application 223 + 4 = **227**,
+Infrastructure 384 + 11 = **395**, Web 380 + 4 = **384**, Architecture 39 : **total 1651** ; à mesurer par
+`Appliquer-Lot Y1`.
+
+Vérifié chez l'assistant : SQL rejoué en sqlite3 (base neuve au schéma 4 ; migrations 1, 2 et 3 → 4 : structure égale à
+celle d'une base neuve, login recopié du contenu, NULL sans login ; écriture puis réécriture sans login par l'`ON
+CONFLICT` ; plan de la liste par `IX_Fiches_CreeeLe` sans tri), contrôle mis en échec une fois (remplissage retiré) ;
+front (réplique, `npm ci`, Node 22 au lieu de 26.13.1) : témoin 725 sur 725, après le lot **728** sur 728, 21 fichiers ;
+`tsc -b` sans erreur ; `package.json` et `package-lock.json` inchangés ; mutations du front sur copie jetable, **2 sur 2** :
+**MF110** (login jamais lu) 4 échecs, **MF111** (login lu sans contrôle) 3. NON vérifié : compilation C# et tests xUnit
+(aucun SDK .NET chez l'assistant) ; script `Mutations-Y1.ps1` ni exécuté ni analysé (aucun PowerShell chez l'assistant).
+
+Mutations du serveur (script hors dépôt `C:\Dev\Sondes\Demonstrateur\Y\Mutations-Y1.ps1`, clone jetable, après le commit) :
+**M53** login non normalisé (Application), **M54** espaces de bord gardés (Domain), **M55** `creePar` jamais écrit au JSON
+(Infrastructure), **M56** migration 3 → 4 sans remplissage (Infrastructure), **M57** `CreePar` non mis à jour par
+`ON CONFLICT` (Infrastructure), **M58** colonne jamais relue par `Lister` (Infrastructure), **M59** `ResumeFiche.De` sans
+login (Application), **M60** `ResumeVue.De` sans login (Web), **M61** création sans `RequireAuthorization` (Web). Attendu :
+9 sur 9.
+
+Sondes hors dépôt (critère 2, DEB-Q305) : `Sonde-Http.ps1` (T1), non joint à la session, n'est pas livré ; retouche à
+faire sur le poste : l'appel qui crée une fiche (`POST …/api/fiches`, `Invoke-RestMethod` ou `Invoke-WebRequest`)
+reçoit `-UseDefaultCredentials` ; preuve : une création par la sonde contre `dotnet run` rend 201 et la liste porte le
+login du poste. Base de l'IIS local : copie de `fiches.db` avant la livraison de Y2 (schéma 4 refusé par une version
+antérieure).
+
+Mesures de Y1 (06/12/2026, `Appliquer-Lot Y1`, puis `Lancer-Couverture`) : tests verts ; « COUVERTURE NON CONFORME :
+recul des branches : 99.88 % < base 100.00 % » ; rien de commité. Relevé fusionné des quatre rapports bruts (script hors
+dépôt `Relever-Branches-b.ps1`, lecture seule ; la version a, qui ne fusionnait pas, donnait 338 faux positifs) : **1585
+branches sur 1586**, une seule ligne partielle, `PointsFiches.cs:66` (3/4) : `utilisateur.Identity?.Name`, cas « sans
+identité » jamais parcouru (impossible derrière `RequireAuthorization`). Écart entre 99,94 % (1585/1586) et le 99,88 %
+du harnais non expliqué, sans effet sur la ligne visée. Lot **Y1b** : lecture extraite en fonction PURE
+`PointsFiches.LoginDe(ClaimsPrincipal)` (nom de l'identité, `null` sans identité ou sans nom), testée par
+`PointsCreateurTests` (+3 : sans identité, identité sans nom, nom rendu tel quel) ; tous les fichiers de Y1. Comptes
+ESTIMÉS : Web 384 + 3 = **387**, **total 1654** ; Vitest 728 inchangé. Mutations : `Mutations-Y1.ps1` inchangé (M53 à M61,
+textes d'origine présents une fois dans Y1b).

@@ -19,7 +19,8 @@ public sealed record Echange(AuteurEchange Auteur, string Texte, DateTimeOffset 
 /// <summary>
 /// Ligne de la page Liste (plan §6) ; colonnes dénormalisées du dépôt (plan §4, performance). <c>Classement</c> en
 /// dernier (lot X1, DEB-Q274) : <c>null</c> pour une fiche sans classement ; sans valeur par défaut, pour qu'un appel qui
-/// l'oublie ne compile pas.
+/// l'oublie ne compile pas. <c>CreePar</c> en dernier (lot Y1, DEB-Q306) : login Windows du créateur, <c>null</c> pour
+/// une fiche antérieure à Y ; sans valeur par défaut, de même.
 /// </summary>
 public sealed record ResumeFiche(
     Guid Id,
@@ -29,7 +30,8 @@ public sealed record ResumeFiche(
     Statut Statut,
     DateTimeOffset CreeeLe,
     DateTimeOffset? ConfirmeeLe,
-    Classement? Classement)
+    Classement? Classement,
+    string? CreePar)
 {
     /// <summary>Projection d'une fiche : seule source des colonnes de liste, au dépôt comme aux tests.</summary>
     public static ResumeFiche De(FicheBesoin fiche) =>
@@ -41,7 +43,8 @@ public sealed record ResumeFiche(
             fiche.Statut,
             fiche.EnTete.CreeeLe,
             fiche.ConfirmeeLe,
-            fiche.Classement);
+            fiche.Classement,
+            fiche.EnTete.CreePar);
 }
 
 /// <summary>État d'une rubrique transmis à l'IA : code du contrat, libellé, valeur retenue, proposition en attente.</summary>

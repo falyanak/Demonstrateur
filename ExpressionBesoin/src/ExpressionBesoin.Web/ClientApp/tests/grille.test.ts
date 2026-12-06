@@ -45,6 +45,7 @@ const resume = (rang: number, numero: string | null, intitule: string | null, de
   creeeLe,
   confirmeeLe: null,
   classement,
+  creePar: null,
 });
 
 const R: readonly ResumeVue[] = [

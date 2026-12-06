@@ -24,6 +24,7 @@ describe("lignes", () => {
     creeeLe: "2026-11-20T09:00:00+00:00",
     confirmeeLe: null,
     classement: null,
+    creePar: null,
     ...autres,
   });
 

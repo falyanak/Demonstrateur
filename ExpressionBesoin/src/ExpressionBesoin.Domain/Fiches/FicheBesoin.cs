@@ -39,7 +39,16 @@ public sealed record Champ(string? Valeur, Origine Origine, Proposition? Proposi
 }
 
 /// <summary>En-tête renseigné par le système (référentiel fictif agent → service → chef de service).</summary>
-public sealed record EnTete(string Demandeur, string Bureau, string Valideur, DateTimeOffset CreeeLe);
+public sealed record EnTete(string Demandeur, string Bureau, string Valideur, DateTimeOffset CreeeLe)
+{
+    /// <summary>
+    /// Login Windows de la personne qui a CRÉÉ la fiche (chantier Y, DEB-Q306), <c>DOMAINE\nom</c> : posé une fois à la
+    /// création (<see cref="Fiche.LoginCreateur"/>), jamais changé ensuite ; <c>null</c> pour une fiche antérieure à Y.
+    /// Étranger au flux fictif (demandeur, valideur). Propriété <c>init</c> hors du constructeur, comme
+    /// <see cref="FicheBesoin.Classement"/> : les constructions existantes restent inchangées.
+    /// </summary>
+    public string? CreePar { get; init; }
+}
 
 /// <summary>Décision du circuit ; la liste des décisions ne fait que s'allonger (DEB-Q18).</summary>
 public sealed record Decision(TypeDecision Type, string Auteur, DateTimeOffset Le, string? Commentaire);

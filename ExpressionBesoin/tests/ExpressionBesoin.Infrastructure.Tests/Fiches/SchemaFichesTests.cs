@@ -10,12 +10,15 @@ public sealed class SchemaFichesTests
     /// <summary>Tables, index et leur SQL, par nom : ce qu'une base neuve et une base migrée doivent avoir en commun.</summary>
     private const string Structure = "SELECT type || '|' || name || '|' || IFNULL(sql, '') FROM sqlite_schema ORDER BY name;";
 
-    /// <summary>Colonnes de <c>Fiches</c> dans l'ordre, avec leur type : relevé du schéma 3 (lot X1).</summary>
+    /// <summary>Colonnes de <c>Fiches</c> dans l'ordre, avec leur type : relevé du schéma courant (lots X1, Y1).</summary>
     private const string ColonnesDeFiches = "SELECT group_concat(name || ' ' || type, ', ') FROM (SELECT name, type FROM pragma_table_info('Fiches') ORDER BY cid);";
 
-    /// <summary>Attendu écrit à la main d'après DEB-Q274 : les huit colonnes d'I1, puis les deux du classement.</summary>
+    /// <summary>
+    /// Attendu écrit à la main d'après DEB-Q274 et DEB-Q306 : les huit colonnes d'I1, les deux du classement, puis celle
+    /// du login du créateur.
+    /// </summary>
     private const string ColonnesFiches =
-        "Id BLOB, Numero TEXT, Intitule TEXT, Demandeur TEXT, Statut INTEGER, CreeeLe INTEGER, ConfirmeeLe INTEGER, Contenu TEXT, Categorie TEXT, CategorieNette INTEGER";
+        "Id BLOB, Numero TEXT, Intitule TEXT, Demandeur TEXT, Statut INTEGER, CreeeLe INTEGER, ConfirmeeLe INTEGER, Contenu TEXT, Categorie TEXT, CategorieNette INTEGER, CreePar TEXT";
 
     // --- Plan de mise à niveau (pur) ---
 
@@ -30,40 +33,50 @@ public sealed class SchemaFichesTests
     }
 
     [Fact]
-    public void Planifier_une_base_au_schema_1_migration_vers_3_sans_toucher_au_mode()
+    public void Planifier_une_base_au_schema_1_migration_vers_4_sans_toucher_au_mode()
     {
         var plan = SchemaFiches.Planifier(1);
 
         Assert.NotNull(plan);
         Assert.False(plan.PoserWal);
-        Assert.Equal(SchemaFiches.Migration1Vers3, plan.Script);
+        Assert.Equal(SchemaFiches.Migration1Vers4, plan.Script);
     }
 
     [Fact]
-    public void Planifier_une_base_au_schema_2_migration_vers_3_sans_toucher_au_mode()
+    public void Planifier_une_base_au_schema_2_migration_vers_4_sans_toucher_au_mode()
     {
         var plan = SchemaFiches.Planifier(2);
 
         Assert.NotNull(plan);
         Assert.False(plan.PoserWal);
-        Assert.Equal(SchemaFiches.Migration2Vers3, plan.Script);
+        Assert.Equal(SchemaFiches.Migration2Vers4, plan.Script);
+    }
+
+    [Fact]
+    public void Planifier_une_base_au_schema_3_migration_vers_4_sans_toucher_au_mode()
+    {
+        var plan = SchemaFiches.Planifier(3);
+
+        Assert.NotNull(plan);
+        Assert.False(plan.PoserWal);
+        Assert.Equal(SchemaFiches.Migration3Vers4, plan.Script);
     }
 
     [Fact]
     public void Planifier_une_base_au_schema_courant_rien_a_faire()
     {
-        Assert.Equal(3L, SchemaFiches.Version);
-        Assert.Null(SchemaFiches.Planifier(3));
+        Assert.Equal(4L, SchemaFiches.Version);
+        Assert.Null(SchemaFiches.Planifier(4));
     }
 
     [Theory]
-    [InlineData(4L)]
+    [InlineData(5L)]
     [InlineData(-1L)]
     public void Planifier_leve_pour_une_version_inconnue(long version)
     {
         var erreur = Assert.Throws<InvalidOperationException>(() => SchemaFiches.Planifier(version));
 
-        Assert.Equal($"Base de fiches au schéma {version} : seuls les schémas 1 à 3 sont connus de cette version.", erreur.Message);
+        Assert.Equal($"Base de fiches au schéma {version} : seuls les schémas 1 à 4 sont connus de cette version.", erreur.Message);
     }
 
     // --- Initialiser : création, migration, base inconnue ---
@@ -73,7 +86,7 @@ public sealed class SchemaFichesTests
     {
         using var essai = new BaseTemporaire();
 
-        Assert.Equal(3L, essai.Scalaire("PRAGMA user_version;"));
+        Assert.Equal(4L, essai.Scalaire("PRAGMA user_version;"));
         Assert.Equal("wal", essai.Scalaire("PRAGMA journal_mode;"));
         Assert.Equal(3L, essai.Scalaire("SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table';"));
         Assert.Equal(1L, essai.Scalaire("SELECT COUNT(*) FROM sqlite_schema WHERE name = 'IX_Fiches_Numero';"));
@@ -94,7 +107,7 @@ public sealed class SchemaFichesTests
 
         Assert.Equal(fiche, await autre.Lire(fiche.Id, Essais.Annulation));
         Assert.Equal(new[] { creation }, (await autre.LireTransitions(fiche.Id, Essais.Annulation)).ToArray());
-        Assert.Equal(3L, essai.Scalaire("PRAGMA user_version;"));
+        Assert.Equal(4L, essai.Scalaire("PRAGMA user_version;"));
     }
 
     [Fact]
@@ -111,7 +124,7 @@ public sealed class SchemaFichesTests
         var migree = new DepotFichesSqlite(ancienne.Options);
         migree.Initialiser();
 
-        Assert.Equal(3L, ancienne.Scalaire("PRAGMA user_version;"));
+        Assert.Equal(4L, ancienne.Scalaire("PRAGMA user_version;"));
         Assert.Equal("wal", ancienne.Scalaire("PRAGMA journal_mode;"));
         Assert.Equal(fiche, await migree.Lire(fiche.Id, Essais.Annulation));
         Assert.Equal(echanges, await migree.LireHistorique(fiche.Id, Essais.Annulation));
@@ -126,9 +139,9 @@ public sealed class SchemaFichesTests
     }
 
     /// <summary>
-    /// Schéma 2 → 3 (lot X1, DEB-Q274) : fiches classées AVANT la migration (nette ou non) lues avec leur catégorie, fiche
-    /// sans classement lue sans ; colonnes remplies d'après le contenu (valeurs écrites à la main) ; contenu, échanges et
-    /// transitions gardés ; structure égale à celle d'une base neuve ; écriture suivante sur le schéma 3.
+    /// Schéma 2 → 4 (lots X1, Y1, DEB-Q274) : fiches classées AVANT la migration (nette ou non) lues avec leur catégorie,
+    /// fiche sans classement lue sans ; colonnes remplies d'après le contenu (valeurs écrites à la main) ; contenu, échanges
+    /// et transitions gardés ; structure égale à celle d'une base neuve ; écriture suivante sur le schéma 4.
     /// </summary>
     [Fact]
     public async Task Initialiser_migre_une_base_au_schema_2_colonnes_du_classement_remplies_d_apres_le_contenu()
@@ -157,7 +170,7 @@ public sealed class SchemaFichesTests
         var migree = new DepotFichesSqlite(ancienne.Options);
         migree.Initialiser();
 
-        Assert.Equal(3L, ancienne.Scalaire("PRAGMA user_version;"));
+        Assert.Equal(4L, ancienne.Scalaire("PRAGMA user_version;"));
         Assert.Equal(
             new[] { "000000000003||", "000000000002|comptesAcces|0", "000000000001|reseauTelephonie|1" },
             Lignes(ancienne, "SELECT substr(hex(Id), 21) || '|' || IFNULL(Categorie, '') || '|' || IFNULL(CategorieNette, '') FROM Fiches ORDER BY CreeeLe DESC;").ToArray());
@@ -176,14 +189,54 @@ public sealed class SchemaFichesTests
         Assert.Equal(ResumeFiche.De(reclassee), (await migree.Lister(Essais.Annulation))[1]);
     }
 
+    /// <summary>
+    /// Schéma 3 → 4 (lot Y1, DEB-Q306) : fiches écrites avant Y lues sans login (colonne NULL) ; contenu qui porterait déjà
+    /// un login (seul le codec l'écrit) recopié dans la colonne ; classement, contenu, échanges et transitions gardés ;
+    /// structure égale à celle d'une base neuve ; écriture suivante sur le schéma 4.
+    /// </summary>
+    [Fact]
+    public async Task Initialiser_migre_une_base_au_schema_3_colonne_du_login_remplie_d_apres_le_contenu()
+    {
+        using var ancienne = new BaseTemporaire(3);
+        var classee = Essais.Validee(1, Essais.T0, "EB-2026-0001") with { Classement = new Classement(Categorie.Materiel, true) };
+        var sansLogin = Essais.Brouillon(2, Essais.T0.AddHours(1));
+        var brouillon = Essais.Brouillon(3, Essais.T0.AddHours(2));
+        var avecLogin = brouillon with { EnTete = brouillon.EnTete with { CreePar = @"ESSAI\agent.essai" } };
+        ancienne.EcrireCommeAvantY1(classee);
+        ancienne.EcrireCommeAvantY1(sansLogin);
+        ancienne.EcrireCommeAvantY1(avecLogin);
+        Assert.Equal(3L, ancienne.Scalaire("PRAGMA user_version;"));
+        Assert.Equal(0L, ancienne.Scalaire("SELECT COUNT(*) FROM pragma_table_info('Fiches') WHERE name = 'CreePar';"));
+
+        var migree = new DepotFichesSqlite(ancienne.Options);
+        migree.Initialiser();
+
+        Assert.Equal(4L, ancienne.Scalaire("PRAGMA user_version;"));
+        Assert.Equal(
+            new[] { "000000000003|ESSAI\\agent.essai", "000000000002|(NULL)", "000000000001|(NULL)" },
+            Lignes(ancienne, "SELECT substr(hex(Id), 21) || '|' || IFNULL(CreePar, '(NULL)') FROM Fiches ORDER BY CreeeLe DESC;").ToArray());
+        Assert.Equal(
+            new[] { ResumeFiche.De(avecLogin), ResumeFiche.De(sansLogin), ResumeFiche.De(classee) },
+            (await migree.Lister(Essais.Annulation)).ToArray());
+        Assert.Equal(new Classement(Categorie.Materiel, true), (await migree.Lister(Essais.Annulation))[2].Classement);
+        Assert.Equal(classee, await migree.Lire(classee.Id, Essais.Annulation));
+        Assert.Equal(avecLogin, await migree.Lire(avecLogin.Id, Essais.Annulation));
+        using var neuve = new BaseTemporaire();
+        Assert.Equal(Lignes(neuve, Structure), Lignes(ancienne, Structure));
+
+        var creee = sansLogin with { EnTete = sansLogin.EnTete with { CreePar = @"ESSAI\autre" } };
+        await migree.Enregistrer(creee, Essais.Echanges(), null, Essais.Annulation);
+        Assert.Equal(@"ESSAI\autre", (await migree.Lister(Essais.Annulation))[1].CreePar);
+    }
+
     [Fact]
     public void Initialiser_leve_pour_une_base_d_une_autre_version()
     {
         using var essai = new BaseTemporaire();
-        essai.Scalaire("PRAGMA user_version = 4;");
+        essai.Scalaire("PRAGMA user_version = 5;");
 
         Assert.Throws<InvalidOperationException>(() => new DepotFichesSqlite(essai.Options).Initialiser());
-        Assert.Equal(4L, essai.Scalaire("PRAGMA user_version;"));
+        Assert.Equal(5L, essai.Scalaire("PRAGMA user_version;"));
     }
 
     // --- Contrainte du cycle de vie ---

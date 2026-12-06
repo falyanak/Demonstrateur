@@ -243,6 +243,34 @@ public sealed class DepotFichesSqliteTests
         }
     }
 
+    /// <summary>
+    /// Colonne du login du créateur (lot Y1, DEB-Q306), dénormalisée comme le classement : écrite à chaque enregistrement
+    /// d'après l'en-tête (mise à jour comprise : la colonne suit toujours le contenu), NULL sans login ; <c>Lister</c> la
+    /// relit sans désérialiser.
+    /// </summary>
+    [Fact]
+    public async Task La_colonne_du_login_suit_chaque_enregistrement_et_Lister_la_relit()
+    {
+        using var essai = new BaseTemporaire();
+        var brouillon = Brouillon(1, T0);
+        var etapes = new (FicheBesoin Fiche, string? Colonne)[]
+        {
+            (brouillon, null),
+            (brouillon with { EnTete = brouillon.EnTete with { CreePar = @"ESSAI\agent.essai" } }, @"ESSAI\agent.essai"),
+            (brouillon with { EnTete = brouillon.EnTete with { CreePar = @"ÉQUIPE\zoé.lambert" } }, @"ÉQUIPE\zoé.lambert"),
+            (brouillon, null),
+        };
+
+        foreach (var (fiche, colonne) in etapes)
+        {
+            await essai.Depot.Enregistrer(fiche, Echanges(), null, Annulation);
+
+            Assert.Equal(colonne ?? "(NULL)", essai.Scalaire("SELECT IFNULL(CreePar, '(NULL)') FROM Fiches;"));
+            Assert.Equal(new[] { ResumeFiche.De(fiche) }, (await essai.Depot.Lister(Annulation)).ToArray());
+            Assert.Equal(colonne, (await essai.Depot.Lister(Annulation))[0].CreePar);
+        }
+    }
+
     [Theory]
     [InlineData("UPDATE Fiches SET Categorie = 'inconnue';")]
     [InlineData("UPDATE Fiches SET CategorieNette = NULL;")]

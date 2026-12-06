@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 06/12/2026 par le lot Y0 (ouverture du chantier Y : login Windows du testeur, DEB-Q303 à DEB-Q309). Règles génériques : harnais central,
+> Mis à jour le 06/12/2026 par le lot Y1b (Y1 corrigé ; chantier Y : serveur, login du créateur, schéma 4, `POST api/fiches` authentifiée). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,7 +10,7 @@
 
 ## ▶ ÉTAT AU 06/12/2026 (V3 : W clos sur l'IIS local, X clos, U4 tenu, W3 tenu, Y ouvert) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (Y0) : la session qui le reçoit trouve Y0 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (Y1b) : la session qui le reçoit trouve Y1b à HEAD.
 
 **Où on en est** : V1 et V2 closes ; **V3** (`specifications/plan-v3.md`) : liste fermée W, X, U, Y (DEB-Q256, DEB-Q257 ; Y par DEB-Q304).
 **X clos**. **W** : clos sur l'IIS local ; **W3 tenu** (W3b, W3d, W3e ; plan-v3 §3.11) : adresse du proxy et clé
@@ -19,9 +19,9 @@ fichier, tour avec Albert) ; exploitation : `docs/exploitation-fichier-secrets.m
 dans `appsettings.Development.json` (DEB-Q301, DEB-Q302). **U** (plan-v3 §8) : U1 à U4 tenus
 (critère 1 par U2, critère 4 par U4) ; badge masqué par U4c (DEB-Q298) ; reste U5 (critères 2, 3 et 5). **Y**
 (plan-v3 §9) : login Windows du créateur en base et dans la liste ; flux fictif inchangé.
-**Prochaine action** : Y1 (serveur), Y2 (front, IIS local) ; puis UN déploiement de W3c et Y par les administrateurs
+**Prochaine action** : mesures de Y1 et sondes adaptées (plan-v3 §9.5), Y2 (front, IIS local) ; puis UN déploiement de W3c et Y par les administrateurs
 (DEB-Q309 ; critère 4 de W3c, login sur le serveur), consigné par W3f ; puis U5 (clôture de U et de la V3) ; comptes à relever à l'ouverture
-(1621 attendus ; Y0 : documents seuls).
+(Y1b : 1654 ESTIMÉS, Vitest 728).
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
 
@@ -47,7 +47,7 @@ dans `appsettings.Development.json` (DEB-Q301, DEB-Q302). **U** (plan-v3 §8) : 
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q309, DEB-A1 à DEB-A20 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M52, MF1 à MF109, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c ; W3f prévu), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0 ; ouvert) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q309, DEB-A1 à DEB-A20 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M61, MF1 à MF111, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c ; W3f prévu), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b ; ouvert) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -84,7 +84,7 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | W — mise en service sur IIS (V3) | W0 à W3e, W3c | W0 à W2e : **W clos sur l'IIS local** (05/12/2026) ; W3, W3b, W3d, W3e : fichier des secrets, **W3 tenu** ; W3c (chemin du serveur, DEB-Q301, DEB-Q302) : déploiement à venir ; plan-v3 §3 |
 | X — grille des demandes (V3) | X0 à X2d, X2b | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (`485639f`) : critère 1 tenu ; X2 (`98285ba`) livré : DEB-A18, DEB-A19 ; X2c (`6cafb53`) ; X2d (`937e079`, DEB-Q277) ; X2b : **X clos** (05/12/2026) ; plan-v3 §7 |
 | U — qualification d'incident (V3) | U0 à U4c | ouvert le 05/12/2026 (DEB-Q279 à DEB-Q298) : U1 tenu (§8.6) ; U2 : critère 1 (§8.8) ; U3b tenu (§8.9) ; U4 : critère 4 (§8.10) ; U4c : badge masqué (§8.11) ; reste U5 ; critère plan-v3 §8.3 |
-| Y — login Windows du testeur (V3) | Y0 | ouvert le 06/12/2026 (DEB-Q303 à DEB-Q309) : login du créateur lu par `POST api/fiches` authentifiée, schéma 4, colonne « Login Windows » ; plan-v3 §9 |
+| Y — login Windows du testeur (V3) | Y0 à Y1b | ouvert le 06/12/2026 (DEB-Q303 à DEB-Q309) : login du créateur lu par `POST api/fiches` authentifiée, schéma 4, colonne « Login Windows » ; plan-v3 §9 |
 
 Dernière mesure (U3b, 06/12/2026) : Domain 595, Application 223, Infrastructure 384, Web 354, Architecture 39, **total
 1595**, 0 échec ; couverture 100 / 100 ; Vitest **725** (U4c) ; détail : plan-v3 §8.9 à §8.11.
@@ -181,9 +181,9 @@ ExpressionBesoin/
 | `GET api/sante` | `{ "etat": "ok", "version", "demarrage" (ISO 8601), "dureeSecondes" (entier ≥ 0) }`, exactement, dans cet ordre ; preuve de chaque livraison (W) | `SanteContratTests`, `DiagnosticSanteTests` |
 | Réponse de l'IA | plan v1 §2 (`questions` depuis A7) ; tolérances DEB-Q19 ; refus `reponseIA.{jsonInvalide,formeInvalide}` | `ReponseIATests` |
 | Refus du Domaine | `fiche.nonModifiable`, `proposition.absente`, `cycle.transitionInterdite`, `soumission.*`, `decision.commentaireObligatoire`, `numerotation.*` | tests de B1 |
-| Stockage | JSON v1 (DEB-Q28, `classement` puis `qualification` facultatifs, DEB-Q296) ; SQLite `user_version = 3` (X1), tables `Fiches` (colonnes `Categorie`, `CategorieNette` depuis X1), `Echanges`, `Transitions` ; migrations 1 → 3 et 2 → 3 | `CodecFicheTests`, `CodecQualificationTests`, `DepotFichesSqliteTests`, `SchemaFichesTests` |
+| Stockage | JSON v1 (DEB-Q28, `classement` puis `qualification` facultatifs, DEB-Q296) ; SQLite `user_version = 4` (Y1), tables `Fiches` (colonnes `Categorie`, `CategorieNette` depuis X1, `CreePar` depuis Y1 ; `enTete.creePar` facultatif au JSON), `Echanges`, `Transitions` ; migrations 1, 2, 3 → 4 | `CodecFicheTests`, `CodecQualificationTests`, `DepotFichesSqliteTests`, `SchemaFichesTests` |
 | API des fiches | plan v1 §5 ; 404 / 409 / 422, panne 503 `panne.technique` ; `X-Agent` ; ménage, cas, dépôt de cas réservés au poste (`menage.indisponible`, `cas.depotIndisponible`) ; `PUT …/categorie`, `GET api/categories` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests` |
-| JSON de l'API | `Web/Api/Vues.cs`, camelCase ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement, qualification` (U3) ; `cycle` en dernier de la consultation ; résumé de la liste : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement` (X1) | `FicheVueTests`, `contrats.test.ts`, `categorie.test.ts`, `qualification.test.ts`, `liste-reference.json` |
+| JSON de l'API | `Web/Api/Vues.cs`, camelCase ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement, qualification` (U3) ; `cycle` en dernier de la consultation ; résumé de la liste : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement, creePar` (Y1) | `FicheVueTests`, `contrats.test.ts`, `categorie.test.ts`, `qualification.test.ts`, `liste-reference.json` |
 | Pages | `GET /` (liste), `GET /Home/Dialogue/{id}` ; identité Windows exigée, `Home/Error` et API anonymes ; thème posé dans le `<head>` | `PointsFichesTests`, `AuthentificationTests`, `ThemeTests`, `themeInitial.test.ts` |
 | Message d'un tour | message de l'IA sans ses « ? », puis « Libellé : » et la question (candidate sous garde-fous ou question type) ou relance fixe ; phrase `Triage.ClassementManquant` en tête si le classement a manqué | `DialogueTests`, `DecisionsFichesTests` |
 | IA réelle | `POST {Point}/chat/completions`, `json_schema` strict (`reponse_fiche`, `reponse_fiche_incident` depuis U3, `triage_demande` avec `nature`) ; transport unique, proxy par environnement (G1) | `PromptFicheTests`, `AssistantIAAlbertTests`, `CompositionIATests`, `CompositionReseauTests`, `ConfigurationEnvironnementsTests` |

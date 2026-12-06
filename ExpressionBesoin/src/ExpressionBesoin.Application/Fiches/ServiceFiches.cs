@@ -63,13 +63,17 @@ public sealed class ServiceFiches(
 
     public ValueTask<ImmutableArray<ResumeFiche>> Lister(CancellationToken annulation) => depot.Lister(annulation);
 
-    public async ValueTask<Resultat<FicheBesoin>> CreerBrouillon(string identifiantAgent, CancellationToken annulation)
+    /// <summary>
+    /// Création d'un brouillon pour l'agent fictif <paramref name="identifiantAgent"/> ; <paramref name="login"/> : login
+    /// Windows de la personne authentifiée (chantier Y, DEB-Q305, DEB-Q306), consigné tel quel, jamais journalisé.
+    /// </summary>
+    public async ValueTask<Resultat<FicheBesoin>> CreerBrouillon(string identifiantAgent, string? login, CancellationToken annulation)
     {
         var agent = await referentiel.TrouverAgent(identifiantAgent, annulation);
         var maintenant = horloge.GetUtcNow();
         return await Ecrire(
             null,
-            DecisionsFiches.CreerBrouillon(nouvelIdentifiant(), agent, identifiantAgent, maintenant),
+            DecisionsFiches.CreerBrouillon(nouvelIdentifiant(), agent, identifiantAgent, login, maintenant),
             maintenant,
             annulation);
     }

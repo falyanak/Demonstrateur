@@ -15,9 +15,9 @@ internal static class SchemaFiches
 {
     /// <summary>
     /// Version du schéma, <c>PRAGMA user_version</c> : 1 au lot I1, 2 au lot L1 (table <c>Transitions</c>), 3 au lot X1
-    /// (colonnes du classement, DEB-Q274).
+    /// (colonnes du classement, DEB-Q274), 4 au lot Y1 (colonne du login du créateur, DEB-Q306).
     /// </summary>
-    public const long Version = 3;
+    public const long Version = 4;
 
     /// <summary>
     /// Tables du schéma 1, INCHANGÉES depuis I1 (une base migrée et une base neuve ont le même schéma, vérifié par test).
@@ -98,19 +98,38 @@ internal static class SchemaFiches
             CategorieNette = json_extract(Contenu, '$.classement.nette');
         """;
 
-    /// <summary>Base neuve : schéma courant complet, par le même chemin que la migration (aucune ligne à remplir).</summary>
-    public const string Creation = TablesSchema1 + TableTransitions + ColonnesClassement + "PRAGMA user_version = 3;";
+    /// <summary>
+    /// Colonne de liste du login du créateur (lot Y1, DEB-Q306), dénormalisée comme celles du classement : <c>CreePar</c>,
+    /// texte de <c>EnTete.CreePar</c>, NULL sans login (fiche antérieure à Y). Ajoutée par <c>ALTER TABLE</c> à la
+    /// création comme à la migration, après les colonnes du classement : même schéma par construction.
+    /// </summary>
+    public const string ColonneCreePar = "ALTER TABLE Fiches ADD COLUMN CreePar TEXT;";
 
     /// <summary>
-    /// Base au schéma 2 (DEB-Q274) : colonnes du classement ajoutées puis remplies d'après le contenu, données gardées.
+    /// Colonne du login remplie depuis le contenu JSON (format de <c>CodecFiche</c> : <c>enTete.creePar</c> facultatif) ;
+    /// une fiche sans login garde NULL, ce qui est le cas de toute fiche écrite avant Y (DEB-Q306).
     /// </summary>
-    public const string Migration2Vers3 = ColonnesClassement + RemplissageClassement + "PRAGMA user_version = 3;";
+    public const string RemplissageCreePar = "UPDATE Fiches SET CreePar = json_extract(Contenu, '$.enTete.creePar');";
+
+    /// <summary>Base neuve : schéma courant complet, par le même chemin que la migration (aucune ligne à remplir).</summary>
+    public const string Creation = TablesSchema1 + TableTransitions + ColonnesClassement + ColonneCreePar + "PRAGMA user_version = 4;";
+
+    /// <summary>
+    /// Base au schéma 3 (lot Y1, DEB-Q306) : colonne du login ajoutée puis remplie d'après le contenu, données gardées.
+    /// </summary>
+    public const string Migration3Vers4 = ColonneCreePar + RemplissageCreePar + "PRAGMA user_version = 4;";
+
+    /// <summary>
+    /// Base au schéma 2 (DEB-Q274) : colonnes du classement ajoutées puis remplies d'après le contenu, puis la migration
+    /// 3 → 4, dans la même transaction, données gardées.
+    /// </summary>
+    public const string Migration2Vers4 = ColonnesClassement + RemplissageClassement + Migration3Vers4;
 
     /// <summary>
     /// Base au schéma 1 (DEB-Q76) : la table du cycle de vie s'ajoute, sans reconstitution des transitions passées (le
-    /// cycle de vie d'une fiche existante commence à la migration), puis la migration 2 → 3, dans la même transaction.
+    /// cycle de vie d'une fiche existante commence à la migration), puis la migration 2 → 4, dans la même transaction.
     /// </summary>
-    public const string Migration1Vers3 = TableTransitions + Migration2Vers3;
+    public const string Migration1Vers4 = TableTransitions + Migration2Vers4;
 
     public const string LectureVersion = "PRAGMA user_version;";
 
@@ -120,8 +139,8 @@ internal static class SchemaFiches
     public const string Lecture = "SELECT Contenu FROM Fiches WHERE Id = $id;";
 
     public const string Ecriture = """
-        INSERT INTO Fiches (Id, Numero, Intitule, Demandeur, Statut, CreeeLe, ConfirmeeLe, Contenu, Categorie, CategorieNette)
-        VALUES ($id, $numero, $intitule, $demandeur, $statut, $creeeLe, $confirmeeLe, $contenu, $categorie, $categorieNette)
+        INSERT INTO Fiches (Id, Numero, Intitule, Demandeur, Statut, CreeeLe, ConfirmeeLe, Contenu, Categorie, CategorieNette, CreePar)
+        VALUES ($id, $numero, $intitule, $demandeur, $statut, $creeeLe, $confirmeeLe, $contenu, $categorie, $categorieNette, $creePar)
         ON CONFLICT (Id) DO UPDATE SET
             Numero = excluded.Numero,
             Intitule = excluded.Intitule,
@@ -131,7 +150,8 @@ internal static class SchemaFiches
             ConfirmeeLe = excluded.ConfirmeeLe,
             Contenu = excluded.Contenu,
             Categorie = excluded.Categorie,
-            CategorieNette = excluded.CategorieNette;
+            CategorieNette = excluded.CategorieNette,
+            CreePar = excluded.CreePar;
         """;
 
     /// <summary>Rang suivant calculé dans la même instruction (un agrégat sans GROUP BY rend toujours une ligne).</summary>
@@ -152,7 +172,7 @@ internal static class SchemaFiches
 
     /// <summary>Plus récente d'abord ; à date égale, la dernière insérée. Parcours inverse de l'index, sans tri.</summary>
     public const string Liste = """
-        SELECT Id, Numero, Intitule, Demandeur, Statut, CreeeLe, ConfirmeeLe, Categorie, CategorieNette
+        SELECT Id, Numero, Intitule, Demandeur, Statut, CreeeLe, ConfirmeeLe, Categorie, CategorieNette, CreePar
         FROM Fiches ORDER BY CreeeLe DESC, rowid DESC;
         """;
 
@@ -169,9 +189,9 @@ internal static class SchemaFiches
     public const string SuppressionFiches = "DELETE FROM Fiches;";
 
     /// <summary>
-    /// Version lue → mise à niveau (DEB-Q76, DEB-Q274) : 0 (base neuve) → création, mode WAL ; 1 ou 2 → migration ;
-    /// <see cref="Version"/> → rien (<c>null</c>) ; toute autre valeur (base d'une version inconnue, plus récente par
-    /// exemple) lève, plutôt que d'écrire dans un schéma inconnu. Suite de tests plutôt qu'un <c>switch</c> (lot A7b) :
+    /// Version lue → mise à niveau (DEB-Q76, DEB-Q274, DEB-Q306) : 0 (base neuve) → création, mode WAL ; 1, 2 ou 3 →
+    /// migration ; <see cref="Version"/> → rien (<c>null</c>) ; toute autre valeur (base d'une version inconnue, plus
+    /// récente par exemple) lève, plutôt que d'écrire dans un schéma inconnu. Suite de tests plutôt qu'un <c>switch</c> (lot A7b) :
     /// sur un <c>long</c>, le compilateur traduit le <c>switch</c> en un contrôle d'intervalle puis une table de saut dont
     /// la sortie par défaut est inatteignable, comptée comme une branche jamais parcourue (5 sur 6 au rapport).
     /// </summary>
@@ -184,12 +204,17 @@ internal static class SchemaFiches
 
         if (versionLue == 1)
         {
-            return new PlanSchema(false, Migration1Vers3);
+            return new PlanSchema(false, Migration1Vers4);
         }
 
         if (versionLue == 2)
         {
-            return new PlanSchema(false, Migration2Vers3);
+            return new PlanSchema(false, Migration2Vers4);
+        }
+
+        if (versionLue == 3)
+        {
+            return new PlanSchema(false, Migration3Vers4);
         }
 
         if (versionLue == Version)

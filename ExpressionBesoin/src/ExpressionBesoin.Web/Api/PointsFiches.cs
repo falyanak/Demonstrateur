@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
@@ -26,7 +27,9 @@ public sealed record CategorieRequete(string? Categorie);
 /// Routes des fiches (plan §5) : adaptateur mince, un appel de <see cref="ServiceFiches"/> par route, puis projection
 /// (projections de <c>Vues.cs</c>, selon la grille des rubriques obligatoires, lot T3) ; refus → <see cref="StatutHttp.De"/> et corps <c>{ code, message }</c> ; panne d'un port
 /// (exception) → 503 <c>panne.technique</c> (DEB-Q22). L'agent courant arrive par l'en-tête <c>X-Agent</c>, jamais pris
-/// pour une autorisation.
+/// pour une autorisation. Seule la création (<c>POST api/fiches</c>, lot Y1, DEB-Q305) exige l'identité Windows : sans
+/// elle, 401 et rien de créé ; son login est consigné (DEB-Q306), jamais journalisé (DEB-Q308). Toutes les autres routes
+/// restent anonymes (DEB-Q166).
 /// </summary>
 public static class PointsFiches
 {
@@ -59,8 +62,9 @@ public static class PointsFiches
         var fiches = api.MapGroup("/fiches");
         fiches.MapGet("", async (ServiceFiches service, CancellationToken annulation) =>
             Results.Json((await service.Lister(annulation)).Select(ResumeVue.De), ContratJson.Options));
-        fiches.MapPost("", async ([FromHeader(Name = EnTeteAgent)] string? agent, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.CreerBrouillon(agent ?? "", annulation), fiche => FicheVue.De(fiche, grille), StatusCodes.Status201Created));
+        fiches.MapPost("", async ([FromHeader(Name = EnTeteAgent)] string? agent, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.CreerBrouillon(agent ?? "", LoginDe(utilisateur), annulation), fiche => FicheVue.De(fiche, grille), StatusCodes.Status201Created))
+            .RequireAuthorization();
         // Ménage des démonstrations (lot E3, DEB-Q148) : toutes les fiches, sur le poste seulement (Demonstration:Menage).
         fiches.MapDelete("", async (ServiceMenage service, CancellationToken annulation) =>
             Repondre(await service.ToutSupprimer(annulation), MenageVue.De));
@@ -111,6 +115,12 @@ public static class PointsFiches
                 Erreur));
         return routes;
     }
+
+    /// <summary>
+    /// Login de l'utilisateur authentifié (lot Y1b, DEB-Q305) : nom de son identité ; <c>null</c> sans identité ou sans
+    /// nom (jamais derrière <c>RequireAuthorization</c>, mais la lecture reste totale). Pure.
+    /// </summary>
+    internal static string? LoginDe(ClaimsPrincipal utilisateur) => utilisateur.Identity?.Name;
 
     /// <summary>Succès → projection en JSON ; refus → statut de <see cref="StatutHttp.De"/>.</summary>
     internal static IResult Repondre<T, TVue>(Resultat<T> resultat, Func<T, TVue> projeter, int statut = StatusCodes.Status200OK) =>

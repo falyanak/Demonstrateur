@@ -50,11 +50,17 @@ internal static class DecisionsFiches
             ? Resultat.Succes(rubrique)
             : new Refus("rubrique.inconnue", $"Rubrique inconnue : « {code} ».");
 
-    /// <summary>Brouillon vierge, en-tête tiré du référentiel ; date de création = <paramref name="maintenant"/>.</summary>
-    public static Resultat<FicheBesoin> CreerBrouillon(Guid id, Agent? agent, string identifiantAgent, DateTimeOffset maintenant) =>
+    /// <summary>
+    /// Brouillon vierge, en-tête tiré du référentiel ; date de création = <paramref name="maintenant"/> ; login du créateur
+    /// (chantier Y, DEB-Q306) = <paramref name="login"/> lu par <see cref="Fiche.LoginCreateur"/>, sans lien avec l'agent
+    /// fictif choisi.
+    /// </summary>
+    public static Resultat<FicheBesoin> CreerBrouillon(Guid id, Agent? agent, string identifiantAgent, string? login, DateTimeOffset maintenant) =>
         agent is null
             ? new Refus("agent.inconnu", $"Agent inconnu du référentiel : « {identifiantAgent} ».")
-            : Resultat.Succes(Fiche.Creer(id, new EnTete(agent.Nom, agent.Bureau, agent.Valideur, maintenant)));
+            : Resultat.Succes(Fiche.Creer(
+                id,
+                new EnTete(agent.Nom, agent.Bureau, agent.Valideur, maintenant) { CreePar = Fiche.LoginCreateur(login) }));
 
     public static Resultat<FicheConsultee> Consulter(
         FicheBesoin? fiche,

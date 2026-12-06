@@ -17,7 +17,8 @@ namespace ExpressionBesoin.Infrastructure.Fiches;
 /// catégorie par son code du catalogue : sans migration, une fiche antérieure à T se lit sans classement. Qualification
 /// d'un incident (lot U3, DEB-Q296) facultative, après le classement : faits connus par leur code et leur valeur des
 /// consignes de relevé, faits demandés par leur code ; absente pour une demande, et pour toute fiche antérieure à U3, lue
-/// sans migration. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
+/// sans migration. Login du créateur (lot Y1, DEB-Q306) facultatif, en dernier de l'en-tête (<c>enTete.creePar</c>) :
+/// absent pour toute fiche antérieure à Y, lue sans lui, sans migration du contenu. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
 /// <see cref="JsonDocument"/>) : ni réflexion, ni code généré à couvrir.
 /// </summary>
 public static class CodecFiche
@@ -89,6 +90,7 @@ public static class CodecFiche
         ecrivain.WriteString("bureau", fiche.EnTete.Bureau);
         ecrivain.WriteString("valideur", fiche.EnTete.Valideur);
         ecrivain.WriteString("creeeLe", fiche.EnTete.CreeeLe);
+        EcrireSiPresent(ecrivain, "creePar", fiche.EnTete.CreePar);
         ecrivain.WriteEndObject();
 
         ecrivain.WriteStartObject("champs");
@@ -233,7 +235,10 @@ public static class CodecFiche
                 Texte(enTete, "demandeur"),
                 Texte(enTete, "bureau"),
                 Texte(enTete, "valideur"),
-                enTete.GetProperty("creeeLe").GetDateTimeOffset()),
+                enTete.GetProperty("creeeLe").GetDateTimeOffset())
+            {
+                CreePar = enTete.TryGetProperty("creePar", out var creePar) ? Texte(creePar) : null,
+            },
             ListeImmuable<Champ>.De(champs),
             racine.TryGetProperty("confirmeeLe", out var confirmeeLe) ? confirmeeLe.GetDateTimeOffset() : null,
             ListeImmuable<Decision>.De(decisions))

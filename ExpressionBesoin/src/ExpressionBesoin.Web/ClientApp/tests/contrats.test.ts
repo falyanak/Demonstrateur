@@ -194,7 +194,7 @@ describe("lireConsultation et lireTour sur les références partagées avec xUni
 describe("lireResumes sur la référence de la liste partagée avec xUnit (F3)", () => {
   const brutListe = (): Record<string, unknown>[] => JSON.parse(referenceListe) as Record<string, unknown>[];
 
-  it("deux lignes dans l'ordre du serveur, nuls, classement et caractères spéciaux intacts", () => {
+  it("deux lignes dans l'ordre du serveur, nuls, classement, login et caractères spéciaux intacts", () => {
     expect(lireResumes(JSON.parse(referenceListe))).toEqual([
       {
         id: "6f1c2b3a-0000-4000-8000-0000000000c1",
@@ -205,6 +205,7 @@ describe("lireResumes sur la référence de la liste partagée avec xUnit (F3)",
         creeeLe: "2026-11-20T09:00:00+00:00",
         confirmeeLe: "2026-11-20T10:00:00+00:00",
         classement: { categorie: "comptesAcces", libelle: "Comptes et accès", nette: false },
+        creePar: "ESSAI\\camille.martin",
       },
       {
         id: "6f1c2b3a-0000-4000-8000-0000000000c2",
@@ -215,6 +216,7 @@ describe("lireResumes sur la référence de la liste partagée avec xUnit (F3)",
         creeeLe: "2026-11-20T23:30:00+00:00",
         confirmeeLe: null,
         classement: null,
+        creePar: null,
       },
     ]);
   });
@@ -243,6 +245,9 @@ describe("lireResumes sur la référence de la liste partagée avec xUnit (F3)",
     ["classement non objet", () => [brutListe()[0], { ...brutListe()[1], classement: "materiel" }], "resumes[1].classement devait être un objet"],
     ["classement sans libellé", () => [{ ...brutListe()[0], classement: { categorie: "materiel", nette: true } }], "resumes[0].classement.libelle devait être un texte"],
     ["netteté non booléenne", () => [{ ...brutListe()[0], classement: { categorie: "materiel", libelle: "Matériel numérique", nette: 1 } }], "resumes[0].classement.nette devait être un booléen"],
+    ["login absent (lot Y1)", () => [{ ...brutListe()[0], creePar: undefined }], "resumes[0].creePar devait être un texte"],
+    ["login non texte", () => [brutListe()[0], { ...brutListe()[1], creePar: 42 }], "resumes[1].creePar devait être un texte"],
+    ["login objet", () => [{ ...brutListe()[0], creePar: { nom: "x" } }], "resumes[0].creePar devait être un texte"],
   ];
 
   it.each(cas)("refus : %s", (_nom, corps, message) => {

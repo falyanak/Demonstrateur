@@ -2130,3 +2130,21 @@
   base et dans la liste, agents et chefs fictifs gardés pour le flux. **DEB-Q304 à DEB-Q309**, « recommandations ok ».
   Relevé en lisant la route de création : les sondes de T et U créent leurs fiches par `POST api/fiches` ; adaptées en Y1.
 - Lot Y0 (plan-v3 v3.31, §1, §2, §4, §9) : documents seuls.
+
+## 06/12/2026 — Session `20261206-182541`, lot Y1 (serveur du chantier Y)
+
+- Ouverture : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 294 entrées d'archive, égales aux totaux de
+  `MASQUAGE.txt`, une valeur masquée dans `appsettings.Development.json`) ; HEAD `29bd5e2359fc` (Y0), « ÉTAT : conforme » ;
+  `Compter-Tests` (Debug) : 1621, 0 échec.
+- Lot Y1 (plan-v3 v3.32, §2, §9.5) : `EnTete.CreePar`, `Fiche.LoginCreateur`, `CreerBrouillon` avec le login, codec
+  (`enTete.creePar`), schéma 4 et migrations 1, 2, 3 → 4, colonne `CreePar` écrite et relue, `ResumeFiche` et `ResumeVue`
+  avec `creePar` en dernier, `POST api/fiches` authentifiée ; contrat de la liste (`liste-reference.json`, `lireResumes`) ;
+  tests ; comptes ESTIMÉS 1651, Vitest 728 ; hors dépôt : `Mutations-Y1.ps1` (M53 à M61). Mutations du front MF110, MF111
+  (2 sur 2). Chez l'assistant : aucune compilation C# ni exécution de PowerShell. Octets : CRLF sans BOM comme les
+  originaux ; script `.ps1` avec BOM. Retouche des sondes (`Sonde-Http.ps1`, `-UseDefaultCredentials`) décrite, non
+  livrée (fichier non joint).
+- `Appliquer-Lot Y1` : tests verts ; `Lancer-Couverture` : « COUVERTURE NON CONFORME », branches 99.88 % ; rien de
+  commité. Premier relevé (`Relever-Branches.ps1`) faux : un rapport par projet, sans fusion (338 lignes) ; erreur de
+  l'assistant, script remplacé par `Relever-Branches-b.ps1` : 1585 sur 1586, seule `PointsFiches.cs:66`
+  (`Identity?.Name`, cas sans identité). Lot Y1b (plan-v3 v3.33, §9.5) : `PointsFiches.LoginDe` pure, +3 tests ; tous les
+  fichiers de Y1 ; comptes ESTIMÉS 1654.

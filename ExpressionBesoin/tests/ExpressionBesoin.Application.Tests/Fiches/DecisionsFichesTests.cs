@@ -52,7 +52,7 @@ public sealed class DecisionsFichesTests
     [Fact]
     public void CreerBrouillon_refuse_un_agent_inconnu()
     {
-        var resultat = DecisionsFiches.CreerBrouillon(Id, null, "personne", Maintenant);
+        var resultat = DecisionsFiches.CreerBrouillon(Id, null, "personne", @"ESSAI\testeur", Maintenant);
 
         Assert.Equal("agent.inconnu", CodeRefus(resultat));
         Assert.Equal("Agent inconnu du référentiel : « personne ».", MessageRefus(resultat));
@@ -61,7 +61,7 @@ public sealed class DecisionsFichesTests
     [Fact]
     public void CreerBrouillon_tire_l_en_tete_du_referentiel_et_date_la_creation()
     {
-        var fiche = Valeur(DecisionsFiches.CreerBrouillon(Id, AgentFictif, "agent.fictif", Maintenant));
+        var fiche = Valeur(DecisionsFiches.CreerBrouillon(Id, AgentFictif, "agent.fictif", null, Maintenant));
 
         Assert.Equal(Id, fiche.Id);
         Assert.Equal(Statut.Brouillon, fiche.Statut);
@@ -71,6 +71,23 @@ public sealed class DecisionsFichesTests
         Assert.Equal("Chef Fictif", fiche.EnTete.Valideur);
         Assert.Equal(Maintenant, fiche.EnTete.CreeeLe);
         Assert.Equal(Fiche.Creer(Id, EnTeteFictif with { CreeeLe = Maintenant }), fiche);
+        Assert.Null(fiche.EnTete.CreePar);
+    }
+
+    /// <summary>
+    /// Login du créateur (lot Y1, DEB-Q306) : celui de l'identité, lu par <see cref="Fiche.LoginCreateur"/> ; sans lien
+    /// avec l'agent fictif, dont l'en-tête reste celui du référentiel. Attendus écrits d'après la décision.
+    /// </summary>
+    [Theory]
+    [InlineData(@"ESSAI\testeur", @"ESSAI\testeur")]
+    [InlineData(@" ESSAI\testeur ", @"ESSAI\testeur")]
+    [InlineData("   ", null)]
+    public void CreerBrouillon_consigne_le_login_du_createur(string login, string? attendu)
+    {
+        var fiche = Valeur(DecisionsFiches.CreerBrouillon(Id, AgentFictif, "agent.fictif", login, Maintenant));
+
+        Assert.Equal(attendu, fiche.EnTete.CreePar);
+        Assert.Equal(EnTeteFictif with { CreeeLe = Maintenant, CreePar = attendu }, fiche.EnTete);
     }
 
     [Fact]

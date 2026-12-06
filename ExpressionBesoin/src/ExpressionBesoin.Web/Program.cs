@@ -19,8 +19,9 @@ builder.Services.AddSingleton(new VersionApplication(
 builder.Services.ConfigureHttpJsonOptions(options => ContratJson.Configurer(options.SerializerOptions));
 builder.Services.AddSingleton<LecteurManifeste>();
 builder.Services.AjouterFiches();
-// Utilisateur Windows connecté, AFFICHAGE SEUL (E5, DEB-Q159, DEB-Q166) : Negotiate (Kerberos, NTLM sur localhost) sous
-// Kestrel ; seules les pages MVC le demandent, l'API et api/sante restent anonymes ; aucune autorisation métier (DEB-Q6).
+// Utilisateur Windows connecté, affiché (E5, DEB-Q159, DEB-Q166) : Negotiate (Kerberos, NTLM sur localhost) sous
+// Kestrel ; les pages MVC le demandent, et la création d'une fiche, qui consigne le login (lot Y1, DEB-Q305) ; le reste de
+// l'API et api/sante restent anonymes ; aucune autorisation métier (DEB-Q6).
 builder.Services.AddAuthentication(NegotiateDefaults.AuthenticationScheme).AddNegotiate();
 builder.Services.AddAuthorization();
 

@@ -71,11 +71,16 @@ public sealed class FicheVueTests
     /// <summary>
     /// Liste de référence (F3) : le résumé de la fiche de référence, classée « comptes et accès » sans netteté (lot X1,
     /// DEB-Q274 : libellé accentué, booléen faux), puis un brouillon sans numéro, intitulé ni classement, créé à 23 h 30 UTC
-    /// (le lendemain à Paris : la date affichée est vérifiée par Vitest).
+    /// (le lendemain à Paris : la date affichée est vérifiée par Vitest). Login du créateur (lot Y1, DEB-Q306) : celui de
+    /// la première, barre oblique inverse échappée en JSON ; aucun pour la seconde (fiche antérieure à Y).
     /// </summary>
     internal static ResumeVue[] ListeReference() =>
     [
-        ResumeVue.De(ResumeFiche.De(Reference() with { Classement = new Classement(Categorie.ComptesAcces, false) })),
+        ResumeVue.De(ResumeFiche.De(Reference() with
+        {
+            Classement = new Classement(Categorie.ComptesAcces, false),
+            EnTete = Reference().EnTete with { CreePar = @"ESSAI\camille.martin" },
+        })),
         ResumeVue.De(new ResumeFiche(
             new Guid("6f1c2b3a-0000-4000-8000-0000000000c2"),
             null,
@@ -83,6 +88,7 @@ public sealed class FicheVueTests
             "Claude Petit-Lefèvre",
             Statut.Brouillon,
             new DateTimeOffset(2026, 11, 20, 23, 30, 0, TimeSpan.Zero),
+            null,
             null,
             null)),
     ];
@@ -175,7 +181,7 @@ public sealed class FicheVueTests
         Assert.Equal(new[] { new EcartVue(1, "inconnue", "RubriqueInconnue") }, tour.Ecartees.ToArray());
 
         Assert.Equal(
-            new ResumeVue(fiche.Id, "EB-2026-0007", "Contrôle des plates-formes e-commerce", "Camille Martin", "ACompleter", Creation, fiche.ConfirmeeLe, null),
+            new ResumeVue(fiche.Id, "EB-2026-0007", "Contrôle des plates-formes e-commerce", "Camille Martin", "ACompleter", Creation, fiche.ConfirmeeLe, null, null),
             ResumeVue.De(ResumeFiche.De(fiche)));
         Assert.Equal(
             new ClassementVue("materiel", "Matériel numérique", true),

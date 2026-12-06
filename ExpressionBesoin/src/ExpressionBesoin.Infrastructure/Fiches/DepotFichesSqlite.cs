@@ -203,7 +203,8 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
                         lecteur.IsDBNull(6) ? null : Instant(lecteur.GetInt64(6)),
                         CodecFiche.ClassementDesColonnes(
                             TexteOuNull(lecteur, 7),
-                            lecteur.IsDBNull(8) ? null : lecteur.GetInt64(8))));
+                            lecteur.IsDBNull(8) ? null : lecteur.GetInt64(8)),
+                        TexteOuNull(lecteur, 9)));
                 }
             }
             finally
@@ -284,6 +285,7 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         var (categorie, nette) = CodecFiche.ColonnesClassement(resume.Classement);
         commande.Parameters.Add("$categorie", SqliteType.Text).Value = (object?)categorie ?? DBNull.Value;
         commande.Parameters.Add("$categorieNette", SqliteType.Integer).Value = (object?)nette ?? DBNull.Value;
+        commande.Parameters.Add("$creePar", SqliteType.Text).Value = (object?)resume.CreePar ?? DBNull.Value;
         commande.ExecuteNonQuery();
     }
 

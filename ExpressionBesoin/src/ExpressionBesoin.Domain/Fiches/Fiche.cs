@@ -11,6 +11,13 @@ public static class Fiche
         new(id, null, Statut.Brouillon, enTete, ChampsInitiaux, null, ListeImmuable<Decision>.Vide);
 
     /// <summary>
+    /// Login du créateur (DEB-Q306), tel que l'identité authentifiée le donne, espaces de bord retirés ; absent ou blanc →
+    /// <c>null</c> (aucun login inventé). Aucune autre transformation : la valeur complète <c>DOMAINE\nom</c> est gardée
+    /// (DEB-Q307). Pure.
+    /// </summary>
+    public static string? LoginCreateur(string? nom) => string.IsNullOrWhiteSpace(nom) ? null : nom.Trim();
+
+    /// <summary>
     /// Fusion des propositions de l'IA : chacune est mise en attente, en remplaçant la précédente ; la valeur retenue
     /// n'est jamais modifiée (une saisie manuelle n'est donc jamais écrasée). Une proposition égale à la valeur retenue
     /// est ignorée. Paramètre en <see cref="ListeImmuable{T}"/> : énumérateur structure, sans allocation ni branche cachée.

@@ -73,10 +73,12 @@ public sealed class ServiceFichesTests
     {
         var banc = Monter();
 
-        var fiche = Valeur(await banc.Service.CreerBrouillon("agent.fictif", Annulation));
+        var fiche = Valeur(await banc.Service.CreerBrouillon("agent.fictif", @"ESSAI\testeur", Annulation));
 
         Assert.Equal(Id, fiche.Id);
         Assert.Equal(Maintenant, fiche.EnTete.CreeeLe);
+        Assert.Equal(@"ESSAI\testeur", fiche.EnTete.CreePar);
+        Assert.Equal(@"ESSAI\testeur", Assert.Single(await banc.Service.Lister(Annulation)).CreePar);
         Assert.Equal(1, banc.Depot.Enregistrements);
         Assert.Equal(fiche, banc.Depot.FicheDe(Id));
         Assert.Empty(banc.Depot.HistoriqueDe(Id));
@@ -88,7 +90,7 @@ public sealed class ServiceFichesTests
     {
         var banc = Monter();
 
-        var resultat = await banc.Service.CreerBrouillon("personne", Annulation);
+        var resultat = await banc.Service.CreerBrouillon("personne", @"ESSAI\testeur", Annulation);
 
         Assert.Equal("agent.inconnu", CodeRefus(resultat));
         Assert.Equal(0, banc.Depot.Enregistrements);
@@ -384,7 +386,7 @@ public sealed class ServiceFichesTests
         var service = banc.Service;
 
         Assert.Equal("agent.fictif", Assert.Single(await service.ListerAgents(Annulation)).Identifiant);
-        Assert.Equal(Id, Valeur(await service.CreerBrouillon("agent.fictif", Annulation)).Id);
+        Assert.Equal(Id, Valeur(await service.CreerBrouillon("agent.fictif", null, Annulation)).Id);
 
         var tour = Valeur(await service.EnvoyerMessage(
             Id, "contrôle des plates-formes e-commerce et prélèvements à distance", Annulation));

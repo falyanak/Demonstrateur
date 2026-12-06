@@ -20,6 +20,19 @@ public sealed class ModelesTests
         Assert.Equal(CreeeLe, resume.CreeeLe);
         Assert.Null(resume.ConfirmeeLe);
         Assert.Null(resume.Classement);
+        Assert.Null(resume.CreePar);
+    }
+
+    /// <summary>Login du créateur (lot Y1, DEB-Q306) : celui de l'en-tête, jamais celui du demandeur fictif.</summary>
+    [Fact]
+    public void ResumeFiche_reprend_le_login_du_createur()
+    {
+        var fiche = Brouillon() with { EnTete = EnTeteFictif with { CreePar = @"ESSAI\testeur" } };
+
+        var resume = ResumeFiche.De(fiche);
+
+        Assert.Equal(@"ESSAI\testeur", resume.CreePar);
+        Assert.Equal("Agent Fictif", resume.Demandeur);
     }
 
     [Fact]
