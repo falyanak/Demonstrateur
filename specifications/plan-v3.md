@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.28 du 06/12/2026 (lot W3d : DEB-A20, ménage des dossiers de test, §3.11, §5) ; 3.27 au lot W3b (W3
+> Version 3.29 du 06/12/2026 (lot W3e : mesures de W3d, preuve sur l'IIS local, W3 tenu, DEB-A20 close, §3.11, §5) ;
+> 3.28 au lot W3d (DEB-A20, ménage des dossiers de test) ; 3.27 au lot W3b (W3
 > corrigé, collection non parallélisée, §3.11) ; 3.26 au lot W3 (fichier
 > des secrets du serveur, DEB-Q299, DEB-Q300, §3.11) ; 3.25 au lot U4c
 > (badge « Priorité » masqué, DEB-Q298, §8.11) ; 3.24 au lot U4b (mesures de
@@ -46,7 +47,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé, commité) ; W3d (DEB-A20), §3.11 ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé, commité) ; W3d (DEB-A20) ; W3e (documents) : **W3 tenu** (§3.11) ; W3c attend le chemin du serveur ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; U4c (badge masqué, DEB-Q298, §8.11) ; §8 |
 
@@ -125,6 +126,7 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W3 | Code (DEB-Q299, DEB-Q300) : fichier des secrets du serveur (`FichierSecrets`, `Program`), texte « MACHINE » des deux messages d'arrêt et de leurs tests corrigé ; tests, mutations M48 à M50 ; documents | §3.11 : `Appliquer-Lot W3` vert, couverture 100 / 100, commité, publié ; M48 à M50 3 sur 3 ; preuve sur l'IIS local |
 | W3b | W3 corrigé (§3.11) : tests de `FichierSecrets` dans une collection xUnit non parallélisée ; tous les fichiers de W3 | même critère que W3 |
 | W3d | DEB-A20 (§5) : ménage des dossiers temporaires des tests retenté, jamais une exception ; tests | `Appliquer-Lot W3d` vert, couverture 100 / 100, commité ; suite Web Release 60 passages sans erreur ni échec |
+| W3e | Documents : mesures de W3d, preuve sur l'IIS local, `docs/exploitation-fichier-secrets.md` (référence d'exploitation) | `Appliquer-Lot W3e` vert, commité, publié, sauvegardé. **W3 tenu** |
 | W3c | Chemin du fichier des secrets du serveur (donné par les administrateurs) dans `appsettings.Development.json` ; déploiement par les administrateurs ; critère 4 rejoué sur le serveur (préalables du §3.10, forme de l'adresse) | critère 4 sur le serveur : `api/sante` rend la version, un tour avec Albert répond |
 
 ### 3.5 Réalisé par W1 (code)
@@ -293,6 +295,17 @@ de démarrage en 36 passages). Lot **W3d** : `MenageEssai` (+3 tests : absent, s
 employé par `UsineWeb` et `FichierSecretsTests` ; Web 380, total **1621** (ESTIMÉS). Critère ajouté : suite Web Release
 lancée 60 fois, aucune erreur ni échec.
 
+Mesures de W3d (06/12/2026) : `Appliquer-Lot W3d`, `Lancer-Couverture` : « COUVERTURE CONFORME », commité ; suite Web
+Release lancée 60 fois : aucune erreur ni échec (**DEB-A20 close**) ; publié ; `Livrer-Executable -Confirmer` : livraison
+faite (développeur : « ok »). Preuve sur l'IIS local (critère 2) : fichier `C:\Dev\Demonstrateur-secrets-iis\secrets.json`
+écrit, contrôlé sans afficher les valeurs (présence de l'adresse et de la clé), droits limités par `icacls` (lecture pour
+`IIS AppPool\Demonstrateur`, contrôle total pour le développeur, héritage retiré) ; administrateur local : variable du pool
+`Hebergement__FichierSecrets` ajoutée, `Reseau__Proxy__Adresse` et `ALBERT_API_KEY` retirées (l'Éditeur de configuration
+n'offre la section des pools qu'au nœud du SERVEUR), pool recyclé ; `api/sante` et un tour avec Albert : « tout est ok »
+(développeur). **W3 tenu** (critères 1 et 2). Référence d'exploitation versée par W3e :
+`docs/exploitation-fichier-secrets.md` (emplacement, contenu, droits, IIS, preuves, sécurité, retour arrière ; aucune
+valeur). Reste W3c : chemin du fichier sur le serveur (administrateurs), puis critère 4 rejoué sur le serveur.
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
@@ -349,7 +362,7 @@ DEB-Q111 (reliquat ; DEB-Q110 devient le chantier U, DEB-Q279). DEB-Q200 révis�
 
 ## 5. Anomalies
 
-DEB-A20 (06/12/2026, relevée au contrôle de stabilité de W3b, « maintenant ») : erreur de nettoyage INTERMITTENTE de la suite Web, 1 passage sur 21 : `Test Class Cleanup Failure (PointsCategorieTests)`, fabrique `UsineMenage`, `UsineWeb.Dispose` → `Directory.Delete` : « fiches.db … used by another process » (réserve SQLite déjà vidée : programme tiers, antivirus ou indexation, selon toute vraisemblance). Antérieure à W3 (code d'E3). Correction : lot W3d, ménage `MenageEssai.Supprimer` (10 essais espacés de 100 ms, puis abandon sans exception : dossier laissé dans `%TEMP%`), employé par `UsineWeb` et `FichierSecretsTests` ; autres suppressions des tests (`DepotCasTests`, `EnvironnementWebEssai`) inchangées, aucune erreur relevée.
+DEB-A20 (06/12/2026, relevée au contrôle de stabilité de W3b, « maintenant ») : erreur de nettoyage INTERMITTENTE de la suite Web, 1 passage sur 21 : `Test Class Cleanup Failure (PointsCategorieTests)`, fabrique `UsineMenage`, `UsineWeb.Dispose` → `Directory.Delete` : « fiches.db … used by another process » (réserve SQLite déjà vidée : programme tiers, antivirus ou indexation, selon toute vraisemblance). Antérieure à W3 (code d'E3). Correction : lot W3d, ménage `MenageEssai.Supprimer` (10 essais espacés de 100 ms, puis abandon sans exception : dossier laissé dans `%TEMP%`), employé par `UsineWeb` et `FichierSecretsTests` ; autres suppressions des tests (`DepotCasTests`, `EnvironnementWebEssai`) inchangées, aucune erreur relevée. **Close par W3e** (60 passages sans erreur, §3.11).
 
 DEB-A18 (05/12/2026, relevée au parcours de X2) : au retour arrière depuis une fiche, la liste revient sans son tri ni ses
 filtres, contrairement à DEB-Q275 : Edge recharge la page, et l'état ne vivait qu'en mémoire. Correction : DEB-Q276, lot

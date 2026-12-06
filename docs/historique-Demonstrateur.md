@@ -2102,3 +2102,8 @@
   nettoyage de `PointsCategorieTests`, `fiches.db` tenu par un autre processus. **DEB-A20**, « maintenant » : lot **W3d**
   (plan-v3 v3.28, §3.4, §3.11, §5) : `MenageEssai` ; nom d'abord choisi (`DossierEssai`) homonyme d'une propriété
   d'`UsineWeb`, changé avant livraison.
+- `Appliquer-Lot W3d` : commité, « COUVERTURE CONFORME » ; 60 passages de la suite Web sans erreur ; publication et
+  livraison « ok ». Preuve sur l'IIS local guidée pas à pas (fichier, contrôle sans valeurs, `icacls`, variables du pool
+  par l'Éditeur de configuration au nœud du serveur, ou `appcmd`) : « tout est ok ». **W3 tenu**, **DEB-A20 close**.
+- Demande du développeur : un document Markdown de référence sur la configuration IIS et la sécurité du fichier. Lot W3e
+  (plan-v3 v3.29, §2, §3.4, §3.11, §5) : `docs/exploitation-fichier-secrets.md` (aucune valeur réelle), mesures.
