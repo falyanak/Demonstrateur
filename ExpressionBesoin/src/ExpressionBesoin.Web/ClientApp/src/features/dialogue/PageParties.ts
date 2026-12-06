@@ -3,7 +3,7 @@ import type { FicheVue, TypeDecision } from "../../core/contrats.ts";
 import { FUSEAU } from "../../core/dates.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
 import type { EtatDialogue, Evenement } from "./etat.ts";
-import { actions, badgeCategorie, badgePriorite, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
+import { actions, badgeCategorie, badgePrioriteAffiche, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
 
 // Parties de la page Dialogue (E2, DEB-Q147) : COQUILLE sans décision, extraite de PageDialogue.ts sans changement du
 // DOM (conversation, en-tête et rubriques de la fiche, circuit, cycle de vie) ; les maquettes (PageMaquette*.ts) ne font
@@ -106,9 +106,12 @@ export function pastilleCategorie(fiche: FicheVue): HTMLSpanElement {
   return el("span", `badge text-bg-${badge.couleur} border`, undefined, {}, [el("span", "visually-hidden", "Catégorie : "), document.createTextNode(badge.texte)]);
 }
 
-/** Badge de la priorité d'un incident (lot U4, DEB-Q283), bordé comme celui de la catégorie ; aucun pour une demande. */
+/**
+ * Badge de la priorité d'un incident (lot U4, DEB-Q283), bordé comme celui de la catégorie ; aucun pour une demande, ni
+ * tant que l'affichage est masqué (lot U4c, DEB-Q298).
+ */
 export function pastillesPriorite(fiche: FicheVue): HTMLSpanElement[] {
-  const badge = badgePriorite(fiche);
+  const badge = badgePrioriteAffiche(fiche);
   return badge === null ? [] : [pastille(badge, "border")];
 }
 

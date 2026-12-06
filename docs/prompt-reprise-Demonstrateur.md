@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 06/12/2026 par le lot U4b (mesures de U4 : badge « Priorité », critère 4 de U tenu). Règles génériques : harnais central,
+> Mis à jour le 06/12/2026 par le lot U4c (badge « Priorité » masqué, DEB-Q298 ; mesures de U4 par U4b). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,7 +10,7 @@
 
 ## ▶ ÉTAT AU 06/12/2026 (V3 : W clos sur l'IIS local, X clos, U ouvert : U4 tenu) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (U4b) : la session qui le reçoit trouve U4b à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (U4c) : la session qui le reçoit trouve U4c à HEAD.
 
 **Où on en est** : V1 et V2 closes ; **V3** (`specifications/plan-v3.md`) : liste fermée W, X, U (DEB-Q256, DEB-Q257).
 **W clos sur l'IIS local** (W3 attend le serveur de développement ; préalables plan-v3 §3.10, DEB-Q294). **X clos**.
@@ -21,6 +21,7 @@ stockée et rendue par l'API (DEB-Q295 à DEB-Q297) ; **1595 MESURÉS**, couvert
 publié hors de l'entreprise par `Publier-Branche -Confirmer` seule (réserve d'OT12 levée, à inscrire au harnais).
 **U4 tenu** (`cffa6ae`, servie sur l'IIS local ; plan-v3 §8.10) : badge « Priorité » de la page Dialogue ; Vitest 718 ;
 **critère 4 de U tenu** (badge sur un incident, aucun sur une demande, aucune requête de plus, aucun 404).
+**U4c** : badge MASQUÉ (DEB-Q298, constante `PRIORITE_AFFICHEE` du front) ; priorité gardée au Domaine et à l'API ; Vitest 725.
 **Prochaine action** : U5 (sondes finales sur le HEAD livré : critères 2, 3 et 5 ; clôture de U, puis de la V3) ; W3 dès l'accès au serveur, sinon au reliquat (V4).
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
@@ -29,7 +30,7 @@ publié hors de l'entreprise par `Publier-Branche -Confirmer` seule (réserve d'
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces
     # 8 pièces et donner ce compte.
 
-**Décisions récentes** : DEB-Q295 à DEB-Q297 (U3) ; DEB-Q294 (§3, W3) ; DEB-Q279 à DEB-Q293 (U) ; harnais : HAR-Q47.
+**Décisions récentes** : DEB-Q298 (badge masqué) ; DEB-Q295 à DEB-Q297 (U3) ; DEB-Q294 (§3, W3) ; DEB-Q279 à DEB-Q293 (U) ; harnais : HAR-Q47.
 **Anomalies ouvertes** : reliquat : DEB-A7, DEB-A13, DEB-A15. Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q128 (appliquée, à confirmer) ; DEB-Q109, DEB-Q111 (reliquat).
 
@@ -47,7 +48,7 @@ publié hors de l'entreprise par `Publier-Branche -Confirmer` seule (réserve d'
 | Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q297, DEB-A1 à DEB-A19 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M47, MF1 à MF107, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e ; W3 prévu), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b ; ouvert) ; écartées : N, C, D, M, V, Q, J, O ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q298, DEB-A1 à DEB-A19 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M47, MF1 à MF109, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e ; W3 prévu), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert) ; écartées : N, C, D, M, V, Q, J, O ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -83,10 +84,10 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
 | W — mise en service sur IIS (V3) | W0 à W2e | ouvert le 04/12/2026 (DEB-Q257) ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code) ; W1b (`592193f`) ; W1c (documents) : critères 1 et 2 tenus ; W1d (`cb5113a`, documents) : DEB-Q266 ; W2 (`53e1ac7`, configuration, DEB-Q267 à DEB-Q269) : tenu, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : tenu, retour arrière éprouvé ; W2c (`38f02ee`, documents) : tenu, critères 3 et 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : tenu ; W2e (`e652fe5`, documents) : **W clos sur l'IIS local** (05/12/2026) ; W3 en attente (préalables : plan-v3 §3.10, DEB-Q294) ; plan-v3 §3 |
 | X — grille des demandes (V3) | X0 à X2d, X2b | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (`485639f`) : critère 1 tenu ; X2 (`98285ba`) livré : DEB-A18, DEB-A19 ; X2c (`6cafb53`) ; X2d (`937e079`, DEB-Q277) ; X2b : **X clos** (05/12/2026) ; plan-v3 §7 |
-| U — qualification d'incident (V3) | U0 à U2b | ouvert le 05/12/2026 (DEB-Q279 à DEB-Q288) : nature, priorité pure, faits communs, badge ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt) **tenu** : référence et consignes retenues, plan-v3 §8.6 ; U1b (`2d13937`, documents) ; U2 (`9115dd6`, code du Domaine, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (plan-v3 §8.8) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité), U3b (U3 corrigé) : **tenu**, U3c (documents) ; plan-v3 §8.9 ; U4 (`cffa6ae`, badge) : **tenu**, critère 4 ; U4b (documents) ; plan-v3 §8.10 ; critère plan-v3 §8.3 |
+| U — qualification d'incident (V3) | U0 à U2b | ouvert le 05/12/2026 (DEB-Q279 à DEB-Q288) : nature, priorité pure, faits communs, badge ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt) **tenu** : référence et consignes retenues, plan-v3 §8.6 ; U1b (`2d13937`, documents) ; U2 (`9115dd6`, code du Domaine, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (plan-v3 §8.8) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité), U3b (U3 corrigé) : **tenu**, U3c (documents) ; plan-v3 §8.9 ; U4 (`cffa6ae`, badge) : **tenu**, critère 4 ; U4b (documents) ; plan-v3 §8.10 ; U4c (badge masqué, DEB-Q298) ; plan-v3 §8.11 ; critère plan-v3 §8.3 |
 
 Dernière mesure (U3b, 06/12/2026) : Domain 595, Application 223, Infrastructure 384, Web 354, Architecture 39, **total
-1595**, 0 échec ; couverture 100 / 100 ; Vitest **718** (U4) ; détail : plan-v3 §8.9, §8.10.
+1595**, 0 échec ; couverture 100 / 100 ; Vitest **725** (U4c) ; détail : plan-v3 §8.9 à §8.11.
 
 ## §2. Points ouverts
 
@@ -120,6 +121,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q298 | (06/12/2026, demande du développeur ; plan-v3 §4, §8.11) Badge « Priorité » masqué sur la page Dialogue (`PRIORITE_AFFICHEE = false`, figée par un test) ; priorité toujours calculée, stockée et rendue par l'API ; réaffichage par une nouvelle décision. Révise DEB-Q283 sur l'affichage seul. |
 | DEB-Q295 à DEB-Q297 | (06/12/2026, « recommandations ok » ; plan-v3 §4, §8.9) Tour d'un incident : « Fait à demander » et « Fait questionné » annoncés à l'IA, `questionFait` et `faits` dans le schéma `reponse_fiche_incident`, consignes de relevé de U1 ajoutées, prompt d'une demande inchangé ; candidate posée seulement pour le fait annoncé encore prochain ; `qualification` facultative dans le JSON de la fiche (sans migration) ; `qualification` en dernier de `FicheVue` (`priorite` P1 à P4 ou `aQualifier`, `faits`), `null` pour une demande. |
 | DEB-Q294 | (05/12/2026, « recommandation ok » ; révise DEB-Q245 sur la place seulement) Valeur du proxy des serveurs (W3) : adresse du proxy lui-même (`http://`, nom DNS complet, port ; ni PAC, ni IP), donnée par l'exploitation pour la zone du serveur, jamais recopiée du poste ; variable du POOL, MACHINE seulement si l'exploitation l'impose ; jamais dans un `appsettings.{environnement}.json` (dépôt public) ; preuve par un tour avec Albert, `api/sante` ne passant pas par le proxy ; texte « MACHINE » du code corrigé en W3 (plan-v3 §3.10). |
 | DEB-D9 | (05/12/2026) Push de dépannage après `Publier-Branche -Confirmer` tant qu'OT12 n'était pas livré ; caduque depuis OT12 (U2b publié par `Publier-Branche -Confirmer` seule) ; ligne exacte : historique. |
@@ -209,7 +211,7 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 Acquis : V1 et V2 closes ; V3 : **W clos sur l'IIS local** (W2e, `e652fe5` ; W3 en attente), **X clos** (X2b, plan-v3
 §7.8, `937e079` servie) ; **U** : U1 tenu (plan-v3 §8.6), U2 tenu, critère 1 (plan-v3 §8.8), U2b publié par
-`Publier-Branche -Confirmer` seule, **U3 tenu** (U3b, plan-v3 §8.9), **U4 tenu** (critère 4, plan-v3 §8.10). Plan ordonné : U5 (sondes : lire les copies
+`Publier-Branche -Confirmer` seule, **U3 tenu** (U3b, plan-v3 §8.9), **U4 tenu** (critère 4, plan-v3 §8.10), badge masqué par U4c (DEB-Q298). Plan ordonné : U5 (sondes : lire les copies
 versionnées de `specifications/triage/`) ; W3 dès que le serveur est accessible. Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
 Leçons : `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT (un script hors dépôt se place à la racine
 du dépôt ou du clone) ; le `TargetPath` d'un projet de tests est une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot`

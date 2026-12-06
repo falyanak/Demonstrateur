@@ -5,7 +5,7 @@ import referenceClassee from "./contrats/fiche-classee-reference.json?raw";
 import referenceConsultation from "./contrats/consultation-reference.json?raw";
 import referenceTour from "./contrats/tour-reference.json?raw";
 import { lireConsultation, lireFiche, lireTour, type FaitsVue, type FicheVue, type Priorite } from "../src/core/contrats.ts";
-import { badgePriorite } from "../src/features/dialogue/vue.ts";
+import { badgePriorite, badgePrioriteAffiche, PRIORITE_AFFICHEE } from "../src/features/dialogue/vue.ts";
 
 // Badge « Priorité » de la page Dialogue (lot U4, DEB-Q283) : priorité reçue du serveur, jamais recalculée par le front
 // (DEB-Q50) ; aucun badge pour une demande. Attendus écrits d'après la décision (P1 à P4, « à qualifier »), pas d'après
@@ -49,5 +49,21 @@ describe("badgePriorite (DEB-Q283)", () => {
     expect(new Set(badges.map((b) => b?.couleur)).size).toBe(5);
     expect(new Set(badges.map((b) => b?.texte)).size).toBe(5);
     for (const badge of badges) expect(COULEURS_MESUREES).toContain(badge?.couleur);
+  });
+});
+
+describe("affichage du badge masqué (lot U4c, DEB-Q298)", () => {
+  it("affichage fermé à ce stade du démonstrateur", () => {
+    expect(PRIORITE_AFFICHEE).toBe(false);
+  });
+
+  it.each(["P1", "P2", "P3", "P4", "aQualifier"] as const)("incident %s : aucun badge montré par défaut", (priorite) => {
+    expect(badgePrioriteAffiche(incident(priorite))).toBeNull();
+  });
+
+  it("affichage ouvert : le badge de badgePriorite ; demande : aucun, ouvert ou non", () => {
+    expect(badgePrioriteAffiche(incident("P3"), true)).toEqual({ texte: "Priorité P3", couleur: "info" });
+    expect(badgePrioriteAffiche(lireFiche(JSON.parse(reference)), true)).toBeNull();
+    expect(badgePrioriteAffiche(lireFiche(JSON.parse(reference)), false)).toBeNull();
   });
 });

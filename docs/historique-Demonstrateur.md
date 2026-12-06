@@ -2075,3 +2075,8 @@
   P1 la plus haute ; P3 croise l'impact et l'urgence (urgence haute pour une seule personne bloquée), priorité moyenne
   basse du service, pas une urgence de service (matrice DEB-Q281). Lot U4b (plan-v3 v3.24, §2, §8.5, §8.10) : documents
   seuls. **U4 tenu, critère 4 de U tenu.**
+- Demande du développeur : badge « Priorité » non fondamental à ce stade du démonstrateur, il appellerait des
+  commentaires sur le degré de priorité ; à cacher. **DEB-Q298** : badge masqué dans le front seul (constante
+  `PRIORITE_AFFICHEE`), priorité gardée au Domaine, au stockage et à l'API. Lot U4c (plan-v3 v3.25, §2, §4, §8.5,
+  §8.11) : code du front (+7 cas Vitest, 725 chez l'assistant ; MF108, MF109 2 sur 2 ; banc Chromium) et documents ;
+  bâti sur U4b, à appliquer après lui.

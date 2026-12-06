@@ -233,6 +233,17 @@ export function badgePriorite(fiche: FicheVue): Badge | null {
   return fiche.qualification === null ? null : PRIORITES[fiche.qualification.priorite];
 }
 
+/**
+ * Badge « Priorité » masqué à ce stade du démonstrateur (lot U4c, DEB-Q298, révise DEB-Q283 sur l'affichage seul) : la
+ * priorité reste calculée, stockée et rendue par l'API ; le remettre à `true` suffit à réafficher le badge.
+ */
+export const PRIORITE_AFFICHEE = false;
+
+/** Badge montré par la page : celui de `badgePriorite` si l'affichage est ouvert (DEB-Q298), sinon aucun. Pure. */
+export function badgePrioriteAffiche(fiche: FicheVue, affichee: boolean = PRIORITE_AFFICHEE): Badge | null {
+  return affichee ? badgePriorite(fiche) : null;
+}
+
 /** Une option de la liste « Catégorie » ; `valeur` vide = invite, non choisissable. */
 export interface OptionCategorie {
   readonly valeur: string;
