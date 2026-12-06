@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.23 du 06/12/2026 (lot U4 : badge « Priorité » de la page Dialogue, §8.10) ; 3.22 au lot U3c (mesures de
+> Version 3.24 du 06/12/2026 (lot U4b : mesures de U4, critère 4 de U tenu, §8.10) ; 3.23 au lot U4 (badge
+> « Priorité » de la page Dialogue, §8.10) ; 3.22 au lot U3c (mesures de
 > U3b, §8.9) ; 3.21 aux lots U3 et U3b (qualification branchée, DEB-Q295
 > à DEB-Q297, §8.9) ; 3.20 au lot U2b (mesures de U2,
 > critère 1 de U tenu, §8.8 ; DEB-Q294, préalables de W3, §3.10) ;
@@ -43,7 +44,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | --- | --- | --- | --- |
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
-| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (front : badge « Priorité », §8.10) ; §8 |
+| 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; §8 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -573,7 +574,8 @@ Urgence haute : `securite` = `oui`, ou `bloque` = `oui` et `contournement` = `no
 | U3 | Application, Infrastructure, Web : schémas `triage_demande` et du dialogue, consignes retenues, JSON de la fiche, API ; contrats partagés ; tests, mutations | `Appliquer-Lot U3` vert, couverture 100 / 100, `npm test` vert, commité |
 | U3b | U3 corrigé (§8.9) : un test existant du classifieur oublié, tous les fichiers de U3 | `Appliquer-Lot U3b` vert, couverture 100 / 100, commité, publié, sauvegardé ; M41 à M47 détectées. **Tenu** (§8.9) |
 | U3c | Documents : mesures de U3b (§8.9) | `Appliquer-Lot U3c` vert, commité, publié, sauvegardé |
-| U4 | Front : badge « Priorité » sur la page Dialogue ; tests Vitest, mutations ; livraison | critère 4 ; « LIVRAISON RÉUSSIE » |
+| U4 | Front : badge « Priorité » sur la page Dialogue ; tests Vitest, mutations ; livraison | critère 4 ; « LIVRAISON RÉUSSIE ». **Tenu** (§8.10) |
+| U4b | Documents : mesures de U4 (§8.10) | `Appliquer-Lot U4b` vert, commité, publié, sauvegardé |
 | U5 | Sondes finales sur le HEAD livré ; documents : mesures, clôture de U | critères 2, 3 et 5 : U clos |
 
 Découpage révisable à la mesure de U1 (un lot correctif ne corrige que l'écart au critère, règles §2).
@@ -733,3 +735,20 @@ décrit un incident (par exemple : « Depuis ce matin, plus personne du service 
 de paie, on n'a aucun moyen de contourner ») : badge « Priorité » après le classement (« à qualifier » tant qu'un fait
 nécessaire manque, puis P1 à P4 au fil des réponses) ; une fiche antérieure à U3 ou une demande : aucun badge ; onglet
 Réseau (journal conservé, cache désactivé) : aucune requête de plus qu'avant U4, aucun 404 ; console sans erreur.
+
+Mesures de U4 (06/12/2026) : `Appliquer-Lot U4` puis `Lancer-Couverture` : « COUVERTURE CONFORME », commité (`cffa6ae`) ;
+`npm test` : **718** sur 718, 21 fichiers (la mesure de l'assistant) ; publié hors de l'entreprise par `Publier-Branche
+-Confirmer` seule (« Publication terminée ») ; `Livrer-Executable -Confirmer` : « LIVRAISON RÉUSSIE », version
+`0.1.0+cffa6ae7fb71…` servie (`releases\0.1.0-cffa6ae`). Sauvegarde du HEAD : non relevée dans la sortie transmise, à
+constater à l'ouverture de la session suivante (`Etat-Depot`).
+
+| Constat (Edge, `https://localhost/Demonstrateur/`, maquette « Écran partagé », thèmes clair et sombre) | Résultat |
+| --- | --- |
+| Incident « PC ne s'allume plus », catégorie « Assistance au poste » : « moi seul » (impact une personne), travail bloqué | badge **« Priorité P3 »** à côté de la catégorie, 7/7 rubriques ; P3 = impact bas × urgence haute (matrice DEB-Q281) |
+| Second incident, catégorie « Comptes et accès », 0/7 | badge « Priorité P3 » dès les premiers tours |
+| Demande créée avant U4 | aucun badge (développeur) |
+| Onglet Réseau (journal conservé, cache désactivé, création de fiche et 7 tours) | 19 requêtes, toutes en 200 ou 201 (`fiches` 201) : document, CSS, `main`, icône `data:` en mémoire, `agents`, `PageDialogue`, `PageParties`, `statuts`, `PageMaquettePartagee`, fiche, `categories`, puis un `messages` par tour (5,0 à 11,1 s) ; **aucune requête de plus**, aucun 404 ; console : « Aucun problème » |
+
+**U4 tenu : critère 4 de U tenu** (badge sur une fiche d'incident, absent sur une demande, aucune requête de plus, aucun
+404, console sans erreur ; contrat partagé xUnit / Vitest depuis U3). Prochain lot : U5 (sondes finales sur le HEAD
+livré : critères 2, 3 et 5 ; clôture de U).

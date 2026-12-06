@@ -2067,3 +2067,11 @@
 - Lot U4 (plan-v3 v3.23, §2, §8.10) : `badgePriorite` (pure) et `pastillesPriorite` (coquille) de la page Dialogue,
   `tests/priorite.test.ts` (9 cas) ; Vitest 718 sur 718 chez l'assistant ; mutations MF103 à MF107 (5 sur 5, assistant) ;
   banc Chromium du rendu (deux thèmes). Code serveur inchangé. Octets : CRLF sans BOM comme les originaux.
+- `Appliquer-Lot U4`, `Lancer-Couverture` : « COUVERTURE CONFORME », commité (`cffa6ae`) ; `npm test` : 718 sur 718 ;
+  `Publier-Branche -Confirmer` seule, hors de l'entreprise : « Publication terminée » ; `Livrer-Executable -Confirmer` :
+  « LIVRAISON RÉUSSIE », `0.1.0+cffa6ae…` servie. Edge : « Priorité P3 » sur deux incidents (« moi seul », travail
+  bloqué : impact bas × urgence haute), aucun badge sur une demande antérieure ; onglet Réseau : 19 requêtes en 200 / 201,
+  aucune de plus, aucun 404 ; console sans problème. Question du développeur : échelle P1 à P4, P3 urgent ? Réponse :
+  P1 la plus haute ; P3 croise l'impact et l'urgence (urgence haute pour une seule personne bloquée), priorité moyenne
+  basse du service, pas une urgence de service (matrice DEB-Q281). Lot U4b (plan-v3 v3.24, §2, §8.5, §8.10) : documents
+  seuls. **U4 tenu, critère 4 de U tenu.**
