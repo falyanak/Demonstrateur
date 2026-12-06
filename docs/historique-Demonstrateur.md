@@ -2148,3 +2148,9 @@
   l'assistant, script remplacé par `Relever-Branches-b.ps1` : 1585 sur 1586, seule `PointsFiches.cs:66`
   (`Identity?.Name`, cas sans identité). Lot Y1b (plan-v3 v3.33, §9.5) : `PointsFiches.LoginDe` pure, +3 tests ; tous les
   fichiers de Y1 ; comptes ESTIMÉS 1654.
+- Y1b appliqué : « COUVERTURE CONFORME », commité ; `npm test` 728 sur 728 ; `Mutations-Y1.ps1` : 9 sur 9 (M53 à M61).
+  Sondes : `Sonde-Http.ps1` (T1, hors dépôt) reçu, livré corrigé par l'assistant (`UseDefaultCredentials` sur le client
+  du site seul, UTF-8 avec BOM) ; la retouche donnée d'abord (`-UseDefaultCredentials` d'`Invoke-RestMethod`) ne
+  s'appliquait pas, les sondes passant par un `HttpClient`. Demande du développeur : réclamer le fichier et rendre UNE
+  ligne de commande, plutôt que décrire une retouche. Preuve contre `dotnet run` : « SONDE ADAPTEE », `creePar` = login du
+  poste. Lot Y1c (plan-v3 v3.34) : documents seuls ; critères 1 et 2 de Y tenus.

@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.33 du 06/12/2026 (lot Y1b : Y1 corrigé, §2, §9.5) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
+> Version 3.34 du 06/12/2026 (lot Y1c : mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
 > login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
 > 3.30 au lot W3c ( chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
 > 3.29 au lot W3e (mesures de W3d, preuve sur l'IIS local, W3 tenu, DEB-A20 close, §3.11, §5) ;
@@ -56,7 +56,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé, commité) ; W3d (DEB-A20) ; W3e (documents) : **W3 tenu** (§3.11) ; W3c (code et documents, DEB-Q301, DEB-Q302) : chemin du serveur posé ; restent le déploiement et le critère 4 sur le serveur ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; U4c (badge masqué, DEB-Q298, §8.11) ; §8 |
-| 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; Y1 (code : serveur, contrat de la liste ; appliqué, tests verts, couverture des branches en recul, non commité) ; Y1b (Y1 corrigé ; comptes ESTIMÉS 1654) ; §9 |
+| 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; Y1 (code : serveur, contrat de la liste ; appliqué, tests verts, couverture des branches en recul, non commité) ; Y1b (Y1 corrigé, commité) : **critères 1 et 2 tenus** ; Y1c (documents) ; §9 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -962,3 +962,18 @@ du harnais non expliqué, sans effet sur la ligne visée. Lot **Y1b** : lecture 
 `PointsCreateurTests` (+3 : sans identité, identité sans nom, nom rendu tel quel) ; tous les fichiers de Y1. Comptes
 ESTIMÉS : Web 384 + 3 = **387**, **total 1654** ; Vitest 728 inchangé. Mutations : `Mutations-Y1.ps1` inchangé (M53 à M61,
 textes d'origine présents une fois dans Y1b).
+
+Mesures de Y1b (06/12/2026) : `Appliquer-Lot Y1b` puis `Lancer-Couverture` : « COUVERTURE CONFORME », commité (empreinte à
+relever à l'ouverture suivante) ; `npm test` : **728** sur 728, 21 fichiers (la mesure de l'assistant) ;
+`Mutations-Y1.ps1` (clone jetable) : « MUTATIONS : 9 detectee(s) sur 9 » (**M53 à M61**). Comptes xUnit détaillés non
+transmis : 1654 ESTIMÉS, à constater par `Compter-Tests` à l'ouverture suivante.
+
+Sondes (critère 2) : `C:\Dev\Sondes\Demonstrateur\T1\Sonde-Http.ps1` (hors dépôt, chargé par les sondes de T et de U) :
+`New-ClientSonde` pose `UseDefaultCredentials` sur le gestionnaire du client SANS proxy (site local) seulement ; le client
+qui passe par le proxy vers Albert ne remet jamais l'identité Windows. Les sondes passent par un `HttpClient` .NET, où
+`-UseDefaultCredentials` d'`Invoke-RestMethod` ne s'applique pas (retouche décrite d'abord à tort sous cette forme).
+Preuve contre `dotnet run` (profil `Localhost`), par les fonctions de la sonde (`New-ClientSonde -ParProxy $false`,
+`Invoke-JsonSonde`), sans appel à Albert : `POST api/fiches` crée la fiche, `GET api/fiches` rend son `creePar` égal au
+login du poste ; « SONDE ADAPTEE ». Premier essai en échec de connexion (site non lancé), sans lien avec le lot.
+**Critères 1 et 2 de Y tenus.** Prochain lot : Y2 (colonne « Login Windows », banc Chromium, livraison sur l'IIS local
+avec copie de `fiches.db` avant, critères 3 et 4).
