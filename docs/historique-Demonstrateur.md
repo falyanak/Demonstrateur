@@ -2195,3 +2195,21 @@
   `PUT` en 200. DEB-A21 close.
 - Lot W3h (plan-v3 v3.37, §2, §3.4, §3.12, §5) : documents seuls ; leçons (k) à (m) au prompt de reprise §2 ; décision
   DEB-Q295 à DEB-Q297 condensée au §3 du prompt (taille).
+
+## 07/12/2026 — Session `20261207-193520`, lots W3i à W3k constatés, lot W3l
+
+- Pièces : 8 sur 8, tailles et SHA-256 conformes à `PIECES.txt` ; archive 301 entrées (`MASQUAGE.txt`), commit
+  `cd06c51a3f97` ; 1672 tests mesurés (606, 227, 395, 387, 57), 0 échec.
+- Constaté à HEAD, absent du prompt de reprise et de cet historique (documents restés à W3h) : W3i (pipelines
+  `ExpressionBesoin/pipelines/build.yml`, `release.yml`, squelettes) ; W3j (DEB-Q310 actée ; DEB-Q311, base du serveur
+  dans `appsettings.Development.json`, attendu de `ConfigurationEnvironnementsTests`) ; W3k
+  (`docs/deploiement-serveur-Demonstrateur.md`, placé à la main et commité hors lot selon son en-tête). Commits,
+  sorties d'`Appliquer-Lot`, couverture et mutations de ces lots : non transmis à cette session. Compte inchangé (1672),
+  cohérent avec W3j (une valeur attendue changée, aucun test ajouté).
+- Réponse du développeur : « ok pour w3i », lue comme l'accord au lot proposé W3l, avec la demande d'un exemple de build
+  et de release aux variables fictives.
+- Lot W3l (plan-v3 v3.38, §3.4) : documents seuls. `docs/exemple-pipelines-Demonstrateur.md` (objets et variables à
+  créer dans Azure DevOps, run de build et release fictifs, échecs attendus, quatre points à observer au premier
+  passage) ; prompt de reprise (ÉTAT, §0, §1, §3 : DEB-Q310, DEB-Q311 ; DEB-Q285 à DEB-Q293 condensées en une ligne pour
+  la taille). Chez l'assistant : aucune exécution de PowerShell ni d'Azure DevOps ; lignes de journal de l'exemple
+  déduites des scripts des deux YAML ; octets CRLF sans BOM comme les autres documents.

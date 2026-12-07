@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.37 du 07/12/2026 (lot W3h : mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
+> Version 3.38 du 07/12/2026 (lot W3l : W3i à W3k inscrits, exemple des pipelines, §3.4) ; 3.37 au lot W3h (mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
 > login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
 > 3.30 au lot W3c ( chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
 > 3.29 au lot W3e (mesures de W3d, preuve sur l'IIS local, W3 tenu, DEB-A20 close, §3.11, §5) ;
@@ -137,6 +137,10 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W3c | Chemin du fichier des secrets du serveur, donné par les administrateurs (DEB-Q301 : `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\secrets\secrets.json` ; dossier hors de toute arborescence servie, DEB-Q302), dans `appsettings.Development.json` ; `ConfigurationEnvironnementsTests` ; mutations M51, M52 ; puis déploiement par les administrateurs ; critère 4 rejoué sur le serveur (préalables du §3.10, forme de l'adresse) | `Appliquer-Lot W3c` vert, couverture 100 / 100, commité, publié ; M51, M52 2 sur 2 ; sur le serveur : `api/sante` rend la version, un tour avec Albert répond, l'URL qui correspondrait au fichier n'est pas servie (404 ou 403). Mesures consignées par un lot de documents (W3f) |
 | W3g | Code (DEB-A21, §5, §3.12) : `web.config` du projet Web qui retire `WebDAVModule` et le gestionnaire `WebDAV` du site ; `AnalysePublication.RetireWebDav` (pure) et sa table de vérité ; `PublicationTests` ; mutations M62 à M64 ; documents ; livraison sur l'IIS local | `Appliquer-Lot W3g` vert, couverture 100 / 100, commité, publié ; M62 à M64 3 sur 3 ; « LIVRAISON RÉUSSIE » ; `web.config` publié portant les deux `remove` et le gestionnaire `aspNetCore` ; au navigateur : « Enregistrer » d'une rubrique et changement de catégorie en 200 (plus de 405). **Tenu** (§3.12) |
 | W3h | Documents : mesures de W3g (§3.12), DEB-A21 close (§5) ; leçons pour le harnais (prompt de reprise §2) | `Appliquer-Lot W3h` vert, commité, publié, sauvegardé |
+| W3i | Pipelines Azure DevOps `ExpressionBesoin/pipelines/build.yml`, `release.yml` (squelettes ; DEB-Q310) | constaté à HEAD `cd06c51a3f97` par W3l ; commit et sortie non relevés |
+| W3j | DEB-Q310 actée, DEB-Q311 (base du serveur dans `appsettings.Development.json`, `ConfigurationEnvironnementsTests`) | idem ; 1672 tests mesurés à HEAD |
+| W3k | `docs/deploiement-serveur-Demonstrateur.md` (placé à la main, commité hors lot selon son en-tête) | idem |
+| W3l | Documents : W3i à W3k inscrits (prompt, historique, §3.4), `docs/exemple-pipelines-Demonstrateur.md` (valeurs fictives) | `Appliquer-Lot W3l` vert, prompt < 30 720 octets, commité |
 
 ### 3.5 Réalisé par W1 (code)
 
