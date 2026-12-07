@@ -35,6 +35,7 @@ describe("lignes", () => {
         numero: "EB-2026-0007",
         intitule: "Contrôle des plates-formes e-commerce",
         demandeur: "Camille Martin",
+        creePar: "ESSAI\\camille.martin",
         creeeLe: "20/11/2026",
         badge: { texte: "À compléter", couleur: "warning" },
         categorie: { texte: "Comptes et accès · à confirmer", couleur: "warning" },
@@ -46,6 +47,7 @@ describe("lignes", () => {
         numero: "—",
         intitule: "(sans intitulé)",
         demandeur: "Claude Petit-Lefèvre",
+        creePar: "—",
         creeeLe: "21/11/2026",
         badge: { texte: "Brouillon", couleur: "secondary" },
         categorie: { texte: "Sans catégorie", couleur: "secondary" },
@@ -70,6 +72,14 @@ describe("lignes", () => {
   it("catégorie (lot X2) : badge de core/categorie.ts, nette sans mention", () => {
     const classement = { categorie: "materiel", libelle: "Matériel numérique", nette: true };
     expect(lignes([resume("Soumise", { classement })], FUSEAU)[0]?.categorie).toEqual({ texte: "Matériel numérique", couleur: "light" });
+  });
+
+  it.each<[string | null, string]>([
+    ["ESSAI\\camille.martin", "ESSAI\\camille.martin"],
+    ["DOMAINE\\Élodie.Durand", "DOMAINE\\Élodie.Durand"],
+    [null, "—"],
+  ])("login Windows (lot Y2, DEB-Q307) : %j affiché « %s » (valeur complète, telle que reçue)", (creePar, attendu) => {
+    expect(lignes([resume("Soumise", { creePar })], FUSEAU)[0]?.creePar).toBe(attendu);
   });
 
   it("« Ouvrir » pour tous les statuts : chemin de la page Dialogue, identifiant encodé (DEB-Q60)", () => {

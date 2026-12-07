@@ -17,6 +17,8 @@ export interface LigneListe {
   /** Intitulé court, « (sans intitulé) » tant qu'il n'est pas retenu. */
   readonly intitule: string;
   readonly demandeur: string;
+  /** Login Windows du créateur (lot Y2, DEB-Q307), `DOMAINE\nom` tel que reçu ; « — » pour une fiche antérieure à Y. */
+  readonly creePar: string;
   /** Date de création, jj/mm/aaaa dans le fuseau. */
   readonly creeeLe: string;
   readonly badge: Badge;
@@ -37,6 +39,7 @@ export function lignes(resumes: readonly ResumeVue[], fuseau: string): LigneList
     numero: resume.numero ?? "—",
     intitule: resume.intitule ?? "(sans intitulé)",
     demandeur: resume.demandeur,
+    creePar: resume.creePar ?? "—",
     creeeLe: dateCourte(resume.creeeLe, fuseau),
     badge: badgeStatut(resume.statut),
     categorie: badgeClassement(resume.classement),

@@ -6,13 +6,15 @@ import { badgeStatut } from "../../core/statuts.ts";
 // sans requête, sans dépendance. Aucune règle métier : statut et catégorie viennent du serveur, seul leur affichage
 // est comparé. Coût : les clés (textes normalisés, instants, libellés) sont calculées UNE fois par chargement
 // (`indexer`) ; chaque frappe ou clic ne fait que filtrer puis trier des clés déjà prêtes (`appliquer`).
+// Colonne « Login Windows » (lot Y2, DEB-Q307) : login du créateur reçu du serveur (`creePar`, DEB-Q306), affiché tel
+// quel, trié et filtré comme N°, Intitulé et Demandeur ; absent (fiche antérieure à Y) : toujours en fin.
 
-export type Colonne = "numero" | "intitule" | "demandeur" | "creeeLe" | "statut" | "categorie";
+export type Colonne = "numero" | "intitule" | "demandeur" | "creePar" | "creeeLe" | "statut" | "categorie";
 export type Sens = "croissant" | "decroissant";
 export interface Tri { readonly colonne: Colonne; readonly sens: Sens }
 
 /** Colonnes filtrées par « contient » (casse et accents ignorés). */
-export type ChampTexte = "numero" | "intitule" | "demandeur";
+export type ChampTexte = "numero" | "intitule" | "demandeur" | "creePar";
 
 /** Valeur « tous » des listes Statut et Catégorie. */
 export const TOUS = "";
@@ -23,6 +25,7 @@ export interface Filtres {
   readonly numero: string;
   readonly intitule: string;
   readonly demandeur: string;
+  readonly creePar: string;
   /** `TOUS` ou un statut du contrat. */
   readonly statut: Statut | typeof TOUS;
   /** `TOUS`, `CATEGORIE_ABSENTE` ou un code de catégorie présent dans la liste chargée. */
@@ -41,7 +44,7 @@ export interface EtatGrille {
 
 export const GRILLE_INITIALE: EtatGrille = {
   tri: null,
-  filtres: { numero: "", intitule: "", demandeur: "", statut: TOUS, categorie: TOUS },
+  filtres: { numero: "", intitule: "", demandeur: "", creePar: "", statut: TOUS, categorie: TOUS },
 };
 
 export type EvenementGrille =
@@ -56,6 +59,7 @@ export const COLONNES: readonly { readonly colonne: Colonne; readonly titre: str
   { colonne: "numero", titre: "N°" },
   { colonne: "intitule", titre: "Intitulé" },
   { colonne: "demandeur", titre: "Demandeur" },
+  { colonne: "creePar", titre: "Login Windows" },
   { colonne: "creeeLe", titre: "Créée le" },
   { colonne: "statut", titre: "Statut" },
   { colonne: "categorie", titre: "Catégorie" },
@@ -73,6 +77,7 @@ export const FILTRES: Readonly<Record<Colonne, FiltreColonne>> = {
   numero: { type: "texte", champ: "numero" },
   intitule: { type: "texte", champ: "intitule" },
   demandeur: { type: "texte", champ: "demandeur" },
+  creePar: { type: "texte", champ: "creePar" },
   creeeLe: null,
   statut: { type: "statut" },
   categorie: { type: "categorie" },
@@ -152,6 +157,7 @@ export function indexer(resumes: readonly ResumeVue[]): IndexGrille {
       numero: resume.numero,
       intitule: resume.intitule,
       demandeur: resume.demandeur,
+      creePar: resume.creePar,
       creeeLe: instant(resume.creeeLe),
       statut: badgeStatut(resume.statut).texte,
       categorie: resume.classement?.libelle ?? null,
@@ -160,6 +166,7 @@ export function indexer(resumes: readonly ResumeVue[]): IndexGrille {
       numero: resume.numero === null ? null : normaliser(resume.numero),
       intitule: resume.intitule === null ? null : normaliser(resume.intitule),
       demandeur: normaliser(resume.demandeur),
+      creePar: resume.creePar === null ? null : normaliser(resume.creePar),
     },
     statut: resume.statut,
     categorie: resume.classement?.categorie ?? null,
@@ -215,11 +222,13 @@ export function appliquer(index: IndexGrille, etat: EtatGrille): number[] {
     numero: normaliser(filtres.numero.trim()),
     intitule: normaliser(filtres.intitule.trim()),
     demandeur: normaliser(filtres.demandeur.trim()),
+    creePar: normaliser(filtres.creePar.trim()),
   };
   const retenues = index.entrees.filter((entree) =>
     contient(entree.cherche.numero, requetes.numero)
     && contient(entree.cherche.intitule, requetes.intitule)
     && contient(entree.cherche.demandeur, requetes.demandeur)
+    && contient(entree.cherche.creePar, requetes.creePar)
     && (filtres.statut === TOUS || entree.statut === filtres.statut)
     && (filtres.categorie === TOUS || (entree.categorie ?? CATEGORIE_ABSENTE) === filtres.categorie));
   if (tri === null) return retenues.map((entree) => entree.rang);
@@ -282,6 +291,7 @@ export function depuisStockage(stocke: string | null): EtatGrille {
       numero: texte(filtres["numero"]),
       intitule: texte(filtres["intitule"]),
       demandeur: texte(filtres["demandeur"]),
+      creePar: texte(filtres["creePar"]),
       statut: estStatut(statut) ? statut : TOUS,
       categorie: texte(filtres["categorie"]),
     },

@@ -17,6 +17,7 @@ import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 // est gardé pour l'onglet (stockage de session, écrit à chaque changement, relu au montage : lot X2d, DEB-Q277) ;
 // « Réinitialiser » le remet à zéro. Les lignes du tableau sont créées une fois par chargement, puis seulement
 // réordonnées : en-têtes et champs de filtre restent en place (le focus aussi), leurs valeurs resynchronisées.
+// Colonne « Login Windows » (lot Y2, DEB-Q307) : après Demandeur ; en-tête, filtre et tri viennent de COLONNES.
 
 function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -55,6 +56,7 @@ function ligneTableau(ligne: LigneListe, adresse: (chemin: string) => string, do
     el("td", "text-nowrap", ligne.numero),
     el("td", "", ligne.intitule),
     el("td", "", ligne.demandeur),
+    el("td", "text-nowrap", ligne.creePar),
     el("td", "text-nowrap", ligne.creeeLe),
     el("td", "", undefined, [el("span", `badge text-bg-${ligne.badge.couleur}`, ligne.badge.texte)]),
     el("td", "", undefined, [el("span", `badge text-bg-${ligne.categorie.couleur} border`, ligne.categorie.texte)]),

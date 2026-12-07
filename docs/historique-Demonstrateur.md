@@ -2154,3 +2154,15 @@
   s'appliquait pas, les sondes passant par un `HttpClient`. Demande du développeur : réclamer le fichier et rendre UNE
   ligne de commande, plutôt que décrire une retouche. Preuve contre `dotnet run` : « SONDE ADAPTEE », `creePar` = login du
   poste. Lot Y1c (plan-v3 v3.34) : documents seuls ; critères 1 et 2 de Y tenus.
+
+## 06/12/2026 — Session `20261206-193725`, lot Y2 (front du chantier Y)
+
+- Ouverture : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 297 entrées d'archive, égales aux totaux de
+  `MASQUAGE.txt`, une valeur masquée dans `appsettings.Development.json`) ; HEAD `cd9c0ce150d6` (Y1c), « ÉTAT : conforme » ;
+  `Compter-Tests` (Debug) : 1654 MESURÉS, 0 échec (estimation de Y1b tenue).
+- Lot Y2 (plan-v3 v3.35, §2, §9.6) : colonne « Login Windows » après Demandeur (`grille.ts`, `vue.ts`, `PageListe.ts`),
+  tri, filtre « contient », « — » en fin, état de l'onglet avec le login ; Vitest 728 → 743 ; mutations MF112 à MF117
+  (6 sur 6) ; banc Chromium 12 constats sur 12, témoin d'avant Y2 en échec ; attendus par `replique_y2.py` (hors dépôt).
+  Erreurs de l'assistant dans le banc (ordre attendu, agent imité incomplet, comptage), corrigées avant la mesure.
+  Chez l'assistant : aucune compilation C# ni exécution de PowerShell (code serveur inchangé). Octets : CRLF sans BOM
+  comme les originaux.
