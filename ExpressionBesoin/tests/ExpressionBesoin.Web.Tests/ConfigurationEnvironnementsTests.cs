@@ -17,7 +17,7 @@ public sealed class ConfigurationEnvironnementsTests
 {
     [Theory]
     [InlineData("Localhost", @"C:\Dev\Demonstrateur-data\fiches.db")]
-    [InlineData("Development", @"D:\Donnees\Demonstrateur-data-development\fiches.db")]
+    [InlineData("Development", @"D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\data\fiches.db")]
     [InlineData("Staging", @"D:\Donnees\Demonstrateur-data-staging\fiches.db")]
     [InlineData("Production", @"D:\Donnees\Demonstrateur-data\fiches.db")]
     public void Chaque_environnement_fixe_son_chemin_de_base(string environnement, string attendu)
