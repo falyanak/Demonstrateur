@@ -1,0 +1,164 @@
+# Pipeline de RELEASE du Demonstrateur vers l'IIS du serveur de développement (Azure DevOps), lot W3i : squelette.
+# Consomme les artefacts « site » et « livraison » d'un run de pipelines/build.yml ; lancement MANUEL (choisir le run).
+# Trame commune du modèle de projet §10.1 : version copiée à côté de celle en service, sauvegarde de la base, bascule du
+# chemin physique, recyclage du pool, contrôle de api/sante, retour arrière automatique.
+#
+# DEPOT PUBLIC (DEB-D1) : aucune valeur du serveur ici. Variables à définir dans Azure DevOps (pipeline ou groupe de
+# variables), contrôlées au début du déploiement :
+#   Site.Iis        chemin IIS de l'application (forme : « Nom du site/Demonstrateur »)
+#   Site.Pool       pool DÉDIÉ de l'application
+#   Site.Releases   dossier des versions (une sous-dossier par version), HORS du dossier des secrets
+#   Site.Base       chemin de fiches.db (celui de appsettings.Development.json, sauf variable Fiches__Base du pool)
+#   Site.Sauvegardes dossier des copies de la base avant migration
+#   Site.UrlSante   URL complète de api/sante (nom du serveur couvert par le certificat)
+# AUCUN secret (clé d'Albert, adresse du proxy) : ils restent dans le fichier des secrets du serveur, jamais touché ici.
+#
+# Ressource : environnement « Demonstrateur-dev » (paramètre) avec le serveur inscrit comme ressource machine virtuelle ;
+# le compte de son agent doit pouvoir administrer IIS (module WebAdministration) et écrire dans Site.Releases,
+# Site.Sauvegardes et le dossier de la base.
+
+trigger: none
+
+pr: none
+
+parameters:
+  - name: environnement
+    displayName: "Environnement Azure DevOps (serveur inscrit)"
+    type: string
+    default: Demonstrateur-dev
+  - name: delaiSante
+    displayName: "Delai du controle de api/sante (secondes)"
+    type: number
+    default: 60
+
+resources:
+  pipelines:
+    - pipeline: build
+      source: Demonstrateur-build   # nom du pipeline de build dans Azure DevOps (à ajuster)
+      trigger: none
+
+stages:
+  - stage: Deployer
+    displayName: "Deploiement sur le serveur de developpement"
+    jobs:
+      - deployment: Site
+        displayName: "Site IIS"
+        environment:
+          name: ${{ parameters.environnement }}
+          resourceType: VirtualMachine
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - download: build
+                  artifact: site
+                - download: build
+                  artifact: livraison
+
+                - powershell: |
+                    $ErrorActionPreference = 'Stop'
+                    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
+                    # --- Fonctions sans effet (decisions) ---
+                    function Test-Renseignee([string] $valeur) { return [bool]($valeur -and $valeur -notmatch '^\$\(') }
+                    function Get-FichiersBase([string] $base) { return @($base, "$base-wal", "$base-shm") }
+
+                    # --- Coquille ---
+                    function Get-VersionServie([string] $url) {
+                      try { return [string](Invoke-RestMethod -Uri $url -UseBasicParsing -TimeoutSec 10).version } catch { return $null }
+                    }
+                    function Wait-Version([string] $url, [string] $attendue, [int] $delai) {
+                      $fin = (Get-Date).AddSeconds($delai)
+                      do {
+                        $lue = Get-VersionServie $url
+                        if ($lue -eq $attendue) { return $true }
+                        Start-Sleep -Seconds 3
+                      } while ((Get-Date) -lt $fin)
+                      Write-Host "api/sante : $lue, $attendue attendue."
+                      return $false
+                    }
+                    function Set-HorsLigne([string] $dossier) {
+                      if ($dossier -and (Test-Path -LiteralPath $dossier)) {
+                        [System.IO.File]::WriteAllText((Join-Path $dossier 'app_offline.htm'), '<html><body>Maintenance en cours.</body></html>')
+                      }
+                    }
+                    function Clear-HorsLigne([string] $dossier) {
+                      if ($dossier) { $f = Join-Path $dossier 'app_offline.htm'; if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f } }
+                    }
+                    function Set-Cible([string] $appIis, [string] $pool, [string] $dossier) {
+                      Set-ItemProperty -Path "IIS:\Sites\$appIis" -Name physicalPath -Value $dossier
+                      Restart-WebAppPool -Name $pool
+                    }
+
+                    # --- Variables ---
+                    $appIis = ([string]$env:SITE_IIS).Replace('/', '\'); $pool = $env:SITE_POOL; $releases = $env:SITE_RELEASES
+                    $base = $env:SITE_BASE; $sauvegardes = $env:SITE_SAUVEGARDES; $url = $env:SITE_URLSANTE
+                    $manquantes = @(@{ n = 'Site.Iis'; v = $appIis }, @{ n = 'Site.Pool'; v = $pool }, @{ n = 'Site.Releases'; v = $releases },
+                      @{ n = 'Site.Base'; v = $base }, @{ n = 'Site.Sauvegardes'; v = $sauvegardes }, @{ n = 'Site.UrlSante'; v = $url }) |
+                      Where-Object { -not (Test-Renseignee $_.v) } | ForEach-Object { $_.n }
+                    if (@($manquantes).Count -gt 0) { throw ('Variables non definies : ' + (@($manquantes) -join ', ')) }
+
+                    $artefacts = Join-Path '$(Pipeline.Workspace)' 'build'
+                    $livraison = [System.IO.File]::ReadAllText((Join-Path $artefacts 'livraison/livraison.json')) | ConvertFrom-Json
+                    $attendue = [string]$livraison.version
+                    $cible = Join-Path $releases ([string]$livraison.dossier)
+
+                    Import-Module WebAdministration
+                    if (-not (Test-Path -LiteralPath "IIS:\Sites\$appIis")) { throw "Application IIS introuvable : $appIis" }
+                    $ancien = [Environment]::ExpandEnvironmentVariables([string](Get-Item -Path "IIS:\Sites\$appIis").physicalPath)
+                    $servie = Get-VersionServie $url
+                    Write-Host "En service : $servie ($ancien). A livrer : $attendue ($cible)."
+                    if ($servie -eq $attendue) { throw 'Version deja en service : rien a livrer.' }
+                    if ([string]::Equals($ancien.TrimEnd('\'), $cible.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) { throw 'Le dossier cible est celui en service.' }
+
+                    # 1. Copie a cote de la version en service (cible libre).
+                    if (Test-Path -LiteralPath $cible) { Remove-Item -LiteralPath $cible -Recurse -Force }
+                    New-Item -ItemType Directory -Path $cible -Force | Out-Null
+                    Copy-Item -Path (Join-Path $artefacts 'site\*') -Destination $cible -Recurse
+                    if (-not (Test-Path -LiteralPath (Join-Path $cible 'ExpressionBesoin.Web.dll'))) { throw 'Copie incomplete.' }
+
+                    # 2. Site hors ligne, puis copie de la base (migration sans retour).
+                    Set-HorsLigne $ancien
+                    Start-Sleep -Seconds 5
+                    $copie = Join-Path $sauvegardes ((Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss') + '-avant-' + [string]$livraison.dossier)
+                    New-Item -ItemType Directory -Path $copie -Force | Out-Null
+                    foreach ($f in (Get-FichiersBase $base)) {
+                      if (Test-Path -LiteralPath $f) {
+                        Copy-Item -LiteralPath $f -Destination $copie
+                        if ((Get-Item -LiteralPath $f).Length -ne (Get-Item -LiteralPath (Join-Path $copie (Split-Path $f -Leaf))).Length) { throw "Copie de $f incomplete." }
+                      }
+                    }
+                    Write-Host "Base copiee dans $copie."
+
+                    # 3. Bascule : chemin physique (IIS relit le web.config du nouveau dossier, W3g), recyclage du pool.
+                    Set-Cible $appIis $pool $cible
+                    Clear-HorsLigne $ancien
+
+                    # 4. Controle ; sinon retour arriere (base remise, ancien dossier, pool recycle).
+                    if (Wait-Version $url $attendue ${{ parameters.delaiSante }}) {
+                      Write-Host "LIVRAISON REUSSIE : $attendue."
+                    } else {
+                      Set-HorsLigne $cible
+                      Start-Sleep -Seconds 5
+                      foreach ($f in (Get-FichiersBase $base)) {
+                        $sauve = Join-Path $copie (Split-Path $f -Leaf)
+                        if (Test-Path -LiteralPath $sauve) { Copy-Item -LiteralPath $sauve -Destination $f -Force }
+                        elseif (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+                      }
+                      Set-Cible $appIis $pool $ancien
+                      Clear-HorsLigne $cible
+                      $retablie = Wait-Version $url $servie ${{ parameters.delaiSante }}
+                      throw ("LIVRAISON EN ECHEC, RETOUR ARRIERE FAIT (version retablie controlee : $retablie).")
+                    }
+
+                    # 5. Retention : liste seulement (aucune suppression dans ce squelette).
+                    $autres = @(Get-ChildItem -LiteralPath $releases -Directory | Where-Object { $_.FullName.TrimEnd('\') -ne $cible.TrimEnd('\') -and $_.FullName.TrimEnd('\') -ne $ancien.TrimEnd('\') } | Sort-Object LastWriteTime -Descending)
+                    if ($autres.Count -gt 1) { Write-Host ('Versions anciennes (a supprimer a la main au-dela de 3) : ' + (($autres | ForEach-Object { $_.Name }) -join ', ')) }
+                  displayName: "Livraison (copie, sauvegarde, bascule, controle, retour arriere)"
+                  env:
+                    SITE_IIS: $(Site.Iis)
+                    SITE_POOL: $(Site.Pool)
+                    SITE_RELEASES: $(Site.Releases)
+                    SITE_BASE: $(Site.Base)
+                    SITE_SAUVEGARDES: $(Site.Sauvegardes)
+                    SITE_URLSANTE: $(Site.UrlSante)

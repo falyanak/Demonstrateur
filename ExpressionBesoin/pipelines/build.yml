@@ -1,0 +1,173 @@
+# Pipeline de BUILD du Demonstrateur (Azure DevOps), lot W3i : squelette.
+# Produit deux artefacts : « site » (paquet IIS publié) et « livraison » (livraison.json : version attendue de api/sante,
+# nom du dossier de version, commit), consommés par pipelines/release.yml.
+#
+# DEPOT PUBLIC (DEB-D1) : aucune valeur propre au serveur ni au réseau ici. Le proxy de l'agent, s'il en faut un pour
+# joindre api.nuget.org, se donne par la variable de pipeline « ProxyAgent » (définie dans Azure DevOps, jamais ici).
+#
+# Agent : Windows x64 auto-hébergé (node_modules versionné avec des binaires Windows, DEB-D6), SDK .NET 10.0.403
+# exactement (global.json, rollForward disable, garde VerifierSdk DEB0001), Node.js 26.x dans le PATH.
+# Scripts en Windows PowerShell 5.1 (étape « powershell ») ; messages en ASCII (fichier temporaire de l'agent).
+# Couverture NON mesurée ici : Lancer-Couverture vient du harnais central, absent de l'agent (mesurée sur le poste).
+
+name: $(Date:yyyyMMdd)$(Rev:.r)
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr: none
+
+parameters:
+  - name: poolAgents
+    displayName: "Pool d'agents (Windows x64)"
+    type: string
+    default: Default
+  - name: testsAttendus
+    displayName: "Nombre de tests .NET attendu (0 = pas de controle)"
+    type: number
+    default: 0
+
+pool:
+  name: ${{ parameters.poolAgents }}
+
+variables:
+  Solution: ExpressionBesoin/ExpressionBesoin.slnx
+  ProjetWeb: ExpressionBesoin/src/ExpressionBesoin.Web/ExpressionBesoin.Web.csproj
+  ClientApp: ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp
+  SdkAttendu: 10.0.403
+  NodeMajeur: 26
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+steps:
+  - checkout: self
+    clean: true
+
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      $sdk = @(& dotnet --version) -join ''
+      if ($LASTEXITCODE -ne 0) { throw 'dotnet introuvable sur l agent.' }
+      $sdk = $sdk.Trim()
+      if ($sdk -ne '$(SdkAttendu)') { throw "SDK $sdk choisi depuis la racine du depot, $(SdkAttendu) attendu (global.json)." }
+      $node = (@(& node --version) -join '').Trim()
+      if ($LASTEXITCODE -ne 0) { throw 'node introuvable dans le PATH de l agent.' }
+      if ($node -notmatch '^v$(NodeMajeur)\.') { throw "Node $node, $(NodeMajeur).x attendu (package.json, engines)." }
+      Write-Host "Prerequis : SDK $sdk ; Node $node"
+    displayName: "Prerequis de l'agent (SDK, Node)"
+    workingDirectory: $(Build.SourcesDirectory)
+
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      $p = $env:PROXY_AGENT
+      if ($p -and $p -notmatch '^\$\(') {
+        $env:HTTPS_PROXY = $p; $env:HTTP_PROXY = $p
+        Write-Host 'Proxy de l agent pris dans la variable ProxyAgent (valeur non affichee).'
+      }
+      & dotnet restore '$(Solution)'
+      if ($LASTEXITCODE -ne 0) { throw "dotnet restore en echec (code $LASTEXITCODE) : acces a api.nuget.org ?" }
+    displayName: "Restauration NuGet (nuget.org seul, DEB-Q11)"
+    workingDirectory: $(Build.SourcesDirectory)
+    env:
+      PROXY_AGENT: $(ProxyAgent)
+
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      & dotnet build '$(Solution)' -c Release --no-restore
+      if ($LASTEXITCODE -ne 0) { throw "dotnet build en echec (code $LASTEXITCODE)." }
+    displayName: "Compilation Release (ViteBuild compris : tsc -b, vite build)"
+    workingDirectory: $(Build.SourcesDirectory)
+
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      # Projets de tests par chemin CONVENTIONNEL (regles, par. 8), executables demandes a MSBuild, jamais dotnet test (par. 6).
+      $projets = @(
+        'ExpressionBesoin/tests/ExpressionBesoin.Domain.Tests/ExpressionBesoin.Domain.Tests.csproj',
+        'ExpressionBesoin/tests/ExpressionBesoin.Application.Tests/ExpressionBesoin.Application.Tests.csproj',
+        'ExpressionBesoin/tests/ExpressionBesoin.Infrastructure.Tests/ExpressionBesoin.Infrastructure.Tests.csproj',
+        'ExpressionBesoin/tests/ExpressionBesoin.Web.Tests/ExpressionBesoin.Web.Tests.csproj',
+        'ExpressionBesoin/tests/ExpressionBesoin.Architecture.Tests/ExpressionBesoin.Architecture.Tests.csproj'
+      )
+      $total = 0; $echecs = @()
+      foreach ($projet in $projets) {
+        $dll = (@(& dotnet msbuild $projet -getProperty:TargetPath -p:Configuration=Release) -join '').Trim()
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $dll)) { throw "TargetPath introuvable pour $projet." }
+        $ErrorActionPreference = 'Continue'
+        $sortie = @(& dotnet $dll 2>&1)
+        $code = $LASTEXITCODE
+        $ErrorActionPreference = 'Stop'
+        foreach ($ligne in $sortie) { Write-Host ([string]$ligne) }
+        $resume = $sortie | ForEach-Object { [string]$_ } | Where-Object { $_ -match 'Total:\s*(\d+),\s*Errors:\s*(\d+),\s*Failed:\s*(\d+)' } | Select-Object -Last 1
+        if ($resume -and $resume -match 'Total:\s*(\d+),\s*Errors:\s*(\d+),\s*Failed:\s*(\d+)') { $total += [int]$Matches[1] }
+        else { $echecs += "$projet : resume introuvable" }
+        if ($code -ne 0) { $echecs += "$projet : code $code" }
+      }
+      Write-Host "Total : $total test(s) dans $($projets.Count) projet(s)."
+      if ($echecs.Count -gt 0) { throw ('Tests en echec : ' + ($echecs -join ' ; ')) }
+      $attendus = [int]'${{ parameters.testsAttendus }}'
+      if ($attendus -gt 0 -and $total -ne $attendus) { throw "Compte de tests : $total mesures, $attendus attendus." }
+    displayName: "Tests .NET (executables, Release)"
+    workingDirectory: $(Build.SourcesDirectory)
+
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      & npm test
+      if ($LASTEXITCODE -ne 0) { throw "npm test en echec (code $LASTEXITCODE)." }
+    displayName: "Tests du front (Vitest)"
+    workingDirectory: $(Build.SourcesDirectory)/$(ClientApp)
+
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      $site = Join-Path '$(Build.ArtifactStagingDirectory)' 'site'
+      & dotnet publish '$(ProjetWeb)' -c Release -p:PublishProfile=IIS-win-x64 -o $site
+      if ($LASTEXITCODE -ne 0) { throw "dotnet publish en echec (code $LASTEXITCODE)." }
+    displayName: "Publication (profil IIS-win-x64)"
+    workingDirectory: $(Build.SourcesDirectory)
+
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      $site = Join-Path '$(Build.ArtifactStagingDirectory)' 'site'
+      $commit = '$(Build.SourceVersion)'
+      $version = (@(& dotnet msbuild '$(ProjetWeb)' -getProperty:Version) -join '').Trim()
+      if ($LASTEXITCODE -ne 0 -or -not $version) { throw 'Version du projet illisible.' }
+      $ecarts = @()
+      # web.config : retrait de WebDAV (W3g) puis gestionnaire aspNetCore ajoute par le SDK.
+      $webConfig = Join-Path $site 'web.config'
+      if (-not (Test-Path -LiteralPath $webConfig)) { $ecarts += 'web.config absent' }
+      else {
+        $texte = [System.IO.File]::ReadAllText($webConfig)
+        foreach ($motif in @('<remove\s+name="WebDAVModule"', '<remove\s+name="WebDAV"', 'name="aspNetCore"')) {
+          if ($texte -notmatch $motif) { $ecarts += "web.config sans $motif" }
+        }
+      }
+      if (-not (Test-Path -LiteralPath (Join-Path $site 'wwwroot/dist/.vite/manifest.json'))) { $ecarts += 'manifeste Vite absent' }
+      if (Test-Path -LiteralPath (Join-Path $site 'appsettings.Localhost.json')) { $ecarts += 'appsettings.Localhost.json publie' }
+      $interdits = @(Get-ChildItem -LiteralPath $site -Recurse -File | Where-Object { $_.Name -like '*.db' -or $_.Name -like 'secrets*.json' })
+      if ($interdits.Count -gt 0) { $ecarts += ('fichiers interdits : ' + (($interdits | ForEach-Object { $_.Name }) -join ', ')) }
+      # Version rendue par api/sante = version informative de l'assembly (SDK : Version + '+' + commit complet).
+      $dll = Join-Path $site 'ExpressionBesoin.Web.dll'
+      $attendue = "$version+$commit"
+      $lue = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($dll).ProductVersion
+      if ($lue -ne $attendue) { $ecarts += "version informative $lue, $attendue attendue" }
+      if ($ecarts.Count -gt 0) { throw ('Artefact non conforme : ' + ($ecarts -join ' ; ')) }
+      $livraison = Join-Path '$(Build.ArtifactStagingDirectory)' 'livraison'
+      New-Item -ItemType Directory -Path $livraison -Force | Out-Null
+      $meta = [ordered]@{ version = $attendue; dossier = "$version-$($commit.Substring(0, 7))"; commit = $commit; build = '$(Build.BuildNumber)' }
+      $json = $meta | ConvertTo-Json
+      [System.IO.File]::WriteAllText((Join-Path $livraison 'livraison.json'), $json, (New-Object System.Text.UTF8Encoding($false)))
+      Write-Host "Artefact conforme : $($meta.dossier), version attendue $attendue"
+    displayName: "Controle de l'artefact"
+    workingDirectory: $(Build.SourcesDirectory)
+
+  - task: PublishPipelineArtifact@1
+    displayName: "Artefact site"
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)/site
+      artifact: site
+
+  - task: PublishPipelineArtifact@1
+    displayName: "Artefact livraison"
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)/livraison
+      artifact: livraison
