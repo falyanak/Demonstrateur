@@ -2184,3 +2184,14 @@
   tests (1672 ESTIMÉS) ; réplique `replique_w3g.py` 0 écart sur 18 ; hors dépôt : `Mutations-W3g.ps1` (M62 à M64). Chez
   l'assistant : aucune compilation C# ni exécution de PowerShell. Octets : CRLF sans BOM comme les originaux ; script
   `.ps1` avec BOM.
+
+## 07/12/2026 — Même session, mesures de W3g, lot W3h
+
+- W3g appliqué, couverture conforme, commité (`8b522a5`) ; M62 à M64 : 3 sur 3. `Publier-Branche -Confirmer` en échec
+  dans l'entreprise (code 128, `github.com` non résolu sans proxy) ; `git push origin main` : ok. Livré : 1672 MESURÉS.
+- 405 persistant après la livraison. Sondes `PUT` sur une fiche inexistante : deux premières lignes de l'assistant sans
+  résultat (flux déjà lu par `Invoke-WebRequest`, corps dans `ErrorDetails`), puis module relevé : `WebDAVModule`. Date
+  du `web.config` servi changée : sans effet ; date du `web.config` de la version précédente : 404 du site. Firefox :
+  `PUT` en 200. DEB-A21 close.
+- Lot W3h (plan-v3 v3.37, §2, §3.4, §3.12, §5) : documents seuls ; leçons (k) à (m) au prompt de reprise §2 ; décision
+  DEB-Q295 à DEB-Q297 condensée au §3 du prompt (taille).
