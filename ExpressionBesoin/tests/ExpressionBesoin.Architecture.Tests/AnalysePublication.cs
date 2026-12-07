@@ -4,7 +4,7 @@ namespace ExpressionBesoin.Architecture.Tests;
 
 /// <summary>
 /// Fonctions pures (W1, DEB-Q263) : texte d'un .csproj ou d'un profil de publication -> fichiers retirés du paquet,
-/// propriétés. Aucune lecture de fichier ici.
+/// propriétés ; texte du web.config -> WebDAV retiré du site (W3g, DEB-A21). Aucune lecture de fichier ici.
 /// </summary>
 internal static class AnalysePublication
 {
@@ -34,6 +34,37 @@ internal static class AnalysePublication
 
         return proprietes;
     }
+
+    /// <summary>
+    /// Vrai si le web.config retire WebDAV du site (W3g, DEB-A21) : un <c>system.webServer</c> qui s'applique au site
+    /// (enfant direct de <c>configuration</c>, ou d'un <c>location</c> de chemin « . » ou vide) dont la DERNIÈRE entrée
+    /// nommée <c>WebDAVModule</c> de <c>modules</c> et la DERNIÈRE entrée nommée <c>WebDAV</c> de <c>handlers</c> sont des
+    /// <c>remove</c> (un <c>add</c> ultérieur le remettrait, comme IIS lit la collection dans l'ordre). Noms comparés casse
+    /// ignorée, comme IIS.
+    /// </summary>
+    public static bool RetireWebDav(string texteWebConfig)
+    {
+        var sections = XDocument.Parse(texteWebConfig).Descendants()
+            .Where(noeud => noeud.Name.LocalName == "system.webServer" && SAppliqueAuSite(noeud))
+            .ToArray();
+        return DernierEstRemove(sections, "modules", "WebDAVModule") && DernierEstRemove(sections, "handlers", "WebDAV");
+    }
+
+    private static bool SAppliqueAuSite(XElement section) => section.Parent switch
+    {
+        { Name.LocalName: "configuration", Parent: null } => true,
+        { Name.LocalName: "location", Parent: { Name.LocalName: "configuration", Parent: null } } location =>
+            ((string?)location.Attribute("path"))?.Trim() is null or "" or ".",
+        _ => false,
+    };
+
+    private static bool DernierEstRemove(IEnumerable<XElement> sections, string collection, string nom) =>
+        sections
+            .SelectMany(section => section.Elements().Where(enfant => enfant.Name.LocalName == collection))
+            .SelectMany(liste => liste.Elements())
+            .Where(entree => entree.Name.LocalName is "add" or "remove"
+                && string.Equals(((string?)entree.Attribute("name"))?.Trim(), nom, StringComparison.OrdinalIgnoreCase))
+            .LastOrDefault()?.Name.LocalName == "remove";
 
     private static bool EstNever(string? valeur) => string.Equals(valeur?.Trim(), "Never", StringComparison.OrdinalIgnoreCase);
 

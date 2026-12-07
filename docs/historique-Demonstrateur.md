@@ -2166,3 +2166,21 @@
   Erreurs de l'assistant dans le banc (ordre attendu, agent imité incomplet, comptage), corrigées avant la mesure.
   Chez l'assistant : aucune compilation C# ni exécution de PowerShell (code serveur inchangé). Octets : CRLF sans BOM
   comme les originaux.
+
+## 07/12/2026 — Même session, mesures de Y2 et lot W3g (DEB-A21)
+
+- Y2 appliqué : 1654 tests, couverture 3798/3798 et 1636/1636, commit `2a1e842` ; `npm test` 743 ; « LIVRAISON
+  RÉUSSIE » ; copie de la base de l'IIS local relue chez l'assistant (schéma 3, intégrité « ok », 6 fiches).
+- 503 au premier tour : adresse du proxy du serveur posée par le développeur dans le fichier des secrets du poste. Sonde
+  hors dépôt `Albert\Sonder-Albert.ps1` (non analysée chez l'assistant : installation de PowerShell refusée dans son
+  environnement) : « ALBERT DISPONIBLE ». Adresse du poste relevée par `GetSystemWebProxy` (copiée sans affichage) ;
+  redémarrage du site par la date de `web.config` ; arrêt et remise à zéro de la base par `app_offline.htm`.
+- Critère 4 de Y (Firefox) : points 1, 2, 4, 6, 7 ok ; point 3 tenu par son résultat (statut non capturé) ; point 5 :
+  tri stable sur cinq logins identiques, pris d'abord pour un défaut par le développeur ; deux logins : sur le serveur ;
+  point 8 : `PUT …/champs/application` en 405.0, réponse HTML d'IIS : **DEB-A21**, « recommandation : ok » (maintenant).
+  Constat de l'assistant d'abord inexact : le 405 attribué à un rejet de proposition (c'était « Enregistrer »).
+- Proposée : **DEB-Q310** (déploiement sur le serveur par la CI/CD), sans réponse.
+- Lot W3g (plan-v3 v3.36, §3.12, §5, §9.6) : `web.config` du site sans WebDAV, `AnalysePublication.RetireWebDav`, +18
+  tests (1672 ESTIMÉS) ; réplique `replique_w3g.py` 0 écart sur 18 ; hors dépôt : `Mutations-W3g.ps1` (M62 à M64). Chez
+  l'assistant : aucune compilation C# ni exécution de PowerShell. Octets : CRLF sans BOM comme les originaux ; script
+  `.ps1` avec BOM.

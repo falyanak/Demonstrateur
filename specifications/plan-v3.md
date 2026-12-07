@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.35 du 06/12/2026 (lot Y2 : colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
+> Version 3.36 du 07/12/2026 (lot W3g : DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
 > login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
 > 3.30 au lot W3c ( chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
 > 3.29 au lot W3e (mesures de W3d, preuve sur l'IIS local, W3 tenu, DEB-A20 close, §3.11, §5) ;
@@ -53,10 +53,10 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé, commité) ; W3d (DEB-A20) ; W3e (documents) : **W3 tenu** (§3.11) ; W3c (code et documents, DEB-Q301, DEB-Q302) : chemin du serveur posé ; restent le déploiement et le critère 4 sur le serveur ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé, commité) ; W3d (DEB-A20) ; W3e (documents) : **W3 tenu** (§3.11) ; W3c (code et documents, DEB-Q301, DEB-Q302) : chemin du serveur posé ; restent le déploiement et le critère 4 sur le serveur ; W3g (code, DEB-A21 : `web.config` du site sans WebDAV, avant le déploiement) ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; U4c (badge masqué, DEB-Q298, §8.11) ; §8 |
-| 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; Y1 (code : serveur, contrat de la liste ; appliqué, tests verts, couverture des branches en recul, non commité) ; Y1b (Y1 corrigé, commité) : **critères 1 et 2 tenus** ; Y1c (`cd9c0ce`, documents) ; Y2 (front : colonne « Login Windows » ; livraison sur l'IIS local, critère 4) ; §9 |
+| 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; Y1 (code : serveur, contrat de la liste ; appliqué, tests verts, couverture des branches en recul, non commité) ; Y1b (Y1 corrigé, commité) : **critères 1 et 2 tenus** ; Y1c (`cd9c0ce`, documents) ; Y2 (`2a1e842`, front : colonne « Login Windows ») : livré, critère 4 tenu sur l'IIS local (tri sur deux logins et statut du `POST` : sur le serveur) ; §9 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -135,6 +135,7 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W3d | DEB-A20 (§5) : ménage des dossiers temporaires des tests retenté, jamais une exception ; tests | `Appliquer-Lot W3d` vert, couverture 100 / 100, commité ; suite Web Release 60 passages sans erreur ni échec |
 | W3e | Documents : mesures de W3d, preuve sur l'IIS local, `docs/exploitation-fichier-secrets.md` (référence d'exploitation) | `Appliquer-Lot W3e` vert, commité, publié, sauvegardé. **W3 tenu** |
 | W3c | Chemin du fichier des secrets du serveur, donné par les administrateurs (DEB-Q301 : `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\secrets\secrets.json` ; dossier hors de toute arborescence servie, DEB-Q302), dans `appsettings.Development.json` ; `ConfigurationEnvironnementsTests` ; mutations M51, M52 ; puis déploiement par les administrateurs ; critère 4 rejoué sur le serveur (préalables du §3.10, forme de l'adresse) | `Appliquer-Lot W3c` vert, couverture 100 / 100, commité, publié ; M51, M52 2 sur 2 ; sur le serveur : `api/sante` rend la version, un tour avec Albert répond, l'URL qui correspondrait au fichier n'est pas servie (404 ou 403). Mesures consignées par un lot de documents (W3f) |
+| W3g | Code (DEB-A21, §5, §3.12) : `web.config` du projet Web qui retire `WebDAVModule` et le gestionnaire `WebDAV` du site ; `AnalysePublication.RetireWebDav` (pure) et sa table de vérité ; `PublicationTests` ; mutations M62 à M64 ; documents ; livraison sur l'IIS local | `Appliquer-Lot W3g` vert, couverture 100 / 100, commité, publié ; M62 à M64 3 sur 3 ; « LIVRAISON RÉUSSIE » ; `web.config` publié portant les deux `remove` et le gestionnaire `aspNetCore` ; au navigateur : « Enregistrer » d'une rubrique et changement de catégorie en 200 (plus de 405) |
 
 ### 3.5 Réalisé par W1 (code)
 
@@ -328,6 +329,23 @@ administrateurs (fichier rempli et contrôlé sans afficher les valeurs, droits 
 répond ; l'URL qui correspondrait au fichier, demandée sans identifiants, répond 404 ou 403 (un 200 : clé exposée, à
 révoquer, règles §13). Mesures consignées par W3f.
 
+### 3.12 Réalisé par W3g (WebDAV retiré du site, DEB-A21)
+
+| Fichier | Contenu |
+| --- | --- |
+| `Web/web.config` (nouveau) | `location path="."` (`inheritInChildApplications="false"`), `system.webServer` : `modules` `remove WebDAVModule`, `handlers` `remove WebDAV` ; complété à la publication par le SDK Web (gestionnaire `aspNetCore`, élément `aspNetCore`) ; sans effet sous Kestrel (`dotnet run`) |
+| Tests Architecture | `AnalysePublication.RetireWebDav` (PURE) : vrai si un `system.webServer` qui s'applique au site (enfant de `configuration`, ou d'un `location` de chemin « . » ou vide) a pour DERNIÈRE entrée `WebDAVModule` de `modules` et `WebDAV` de `handlers` un `remove` (casse ignorée) ; `AnalysePublicationTests` (+17 : 16 cas de table, hors de `configuration`) ; `PublicationTests` (+1 : `web.config` présent, WebDAV retiré, fichier publié) |
+
+Comptes ESTIMÉS : Architecture 39 + 18 = **57**, total **1672** ; Vitest 743 inchangé. Vérifié chez l'assistant : règle
+rejouée par une réplique Python hors dépôt (`verification\replique_w3g.py`, formulée autrement : parcours de l'arbre, état
+par collection) sur les 18 cas et sur le `web.config` livré : 0 écart ; contrôle mis en échec une fois (attendu faussé :
+1 écart). NON vérifié : compilation C# et tests xUnit (aucun SDK .NET) ; script `Mutations-W3g.ps1` (hors dépôt,
+`C:\Dev\Sondes\Demonstrateur\W3\`, clone jetable : **M62** module WebDAV gardé, **M63** gestionnaire WebDAV gardé,
+**M64** première entrée lue au lieu de la dernière ; attendu 3 sur 3) ni analysé ni exécuté (aucun PowerShell) ;
+transformation du `web.config` par la publication (le SDK garde les `remove` et ajoute `aspNetCore`) : à relever dans
+`releases\<version>\web.config` ; cause de DEB-A21 : module de la page d'erreur non relevé, hypothèse WebDAV retirée si le
+405 persiste après la livraison.
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
@@ -392,6 +410,8 @@ Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
 DEB-Q111 (reliquat ; DEB-Q110 devient le chantier U, DEB-Q279). DEB-Q200 révisée par DEB-Q273 (chemin pur).
 
 ## 5. Anomalies
+
+DEB-A21 (07/12/2026, relevée au critère 4 de Y sur l'IIS local, Firefox ; « recommandation : ok » : maintenant) : « Enregistrer » sur une rubrique (`PUT …/champs/application`) répond **405** ; réponse HTML d'IIS de 5,9 Ko, « Erreur HTTP 405.0 - Method Not Allowed » : le refus vient d'IIS, avant ASP.NET Core (le site rend du JSON). Antérieure à Y (le parcours W2c n'avait enregistré aucune rubrique à la main) ; vaut aussi pour `PUT …/categorie`. Cause supposée : module WebDAV d'IIS, qui intercepte `PUT` et `DELETE` (module de la page d'erreur non relevé). Correction : lot W3g (§3.12), avant le déploiement sur le serveur.
 
 DEB-A20 (06/12/2026, relevée au contrôle de stabilité de W3b, « maintenant ») : erreur de nettoyage INTERMITTENTE de la suite Web, 1 passage sur 21 : `Test Class Cleanup Failure (PointsCategorieTests)`, fabrique `UsineMenage`, `UsineWeb.Dispose` → `Directory.Delete` : « fiches.db … used by another process » (réserve SQLite déjà vidée : programme tiers, antivirus ou indexation, selon toute vraisemblance). Antérieure à W3 (code d'E3). Correction : lot W3d, ménage `MenageEssai.Supprimer` (10 essais espacés de 100 ms, puis abandon sans exception : dossier laissé dans `%TEMP%`), employé par `UsineWeb` et `FichierSecretsTests` ; autres suppressions des tests (`DepotCasTests`, `EnvironnementWebEssai`) inchangées, aucune erreur relevée. **Close par W3e** (60 passages sans erreur, §3.11).
 
@@ -1019,3 +1039,24 @@ le login du poste, les fiches antérieures « — » (en fin dans les deux sens)
 (journal conservé, cache désactivé) : `POST fiches` en 201 (une négociation 401 préalable, si elle se produit, est
 relevée), un `GET api/fiches` par affichage, aucun 404 ; console sans erreur. Mesures consignées par Y3 avec la clôture de
 Y (critère 5).
+
+Mesures de Y2 (07/12/2026) : `Appliquer-Lot Y2`, `Lancer-Couverture` : 1654 tests, 0 échec ; 3798/3798 lignes, 1636/1636
+branches, « COUVERTURE CONFORME » ; commit `2a1e842` ; `npm test` : **743** sur 743, 21 fichiers (la mesure de
+l'assistant) ; `Livrer-Executable -Confirmer` : « LIVRAISON RÉUSSIE », `0.1.0+2a1e842…` servie (`releases\0.1.0-2a1e842`) ;
+base de l'IIS local copiée avant (schéma 3, intégrité « ok », 6 fiches ; relue chez l'assistant). Incident d'exploitation :
+503 au premier tour, adresse du proxy du SERVEUR posée par erreur dans le fichier des secrets du poste ; sonde hors dépôt
+`Albert\Sonder-Albert.ps1` : Albert disponible sous le compte du développeur (189 et 244 ms) ; adresse du poste remise
+(relevée par `GetSystemWebProxy`, copiée sans affichage), site redémarré : tours en 200. Base remise à zéro
+(`app_offline.htm`, base mise de côté), puis remise à la main pour le critère 4 : 10 fiches, 6 sans login.
+
+| # (§9.2, critère 4, Firefox) | Résultat |
+| --- | --- |
+| 1 Liste | colonne après Demandeur, « — » sur les 6 fiches antérieures : ok |
+| 2 Nouvelle fiche, tour avec Albert | sans invite ; réponse : ok |
+| 3 `POST api/fiches` | statut non capturé (journal non conservé) ; tenu par son résultat : fiche créée avec le login, ce que seul un `POST` authentifié réussi produit (DEB-Q305) ; statut et négociation relevés sur le serveur |
+| 4 Login | `CCRF\…` complet sur la nouvelle fiche : ok |
+| 5 Tri | ▲ puis ▼, « — » en fin dans les deux sens ; cinq logins identiques : ordre stable, aucun changement visible (DEB-Q275, MF83) ; tri sur deux logins distincts : sur le serveur (un seul compte sur le poste) |
+| 6, 7 Filtre, F5, « Réinitialiser » | ok |
+| 8 Réseau, console | ok, sauf `PUT …/champs/application` en 405 : DEB-A21 |
+
+**Critère 4 de Y tenu sur l'IIS local**, sous les deux réserves des points 3 et 5, levées sur le serveur (DEB-Q309).

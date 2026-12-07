@@ -3,7 +3,8 @@ namespace ExpressionBesoin.Architecture.Tests;
 /// <summary>
 /// Paquet publié pour IIS (W1, DEB-Q263), lu dans les vrais fichiers de la solution : réglages du poste jamais publiés,
 /// fichiers des serveurs toujours publiés ; profil Windows x64, dépendant du framework, sans ReadyToRun (W1b, DEB-Q265 :
-/// publication hors ligne) ; aucun RuntimeIdentifier dans les .csproj de src (modèle générique §4.1).
+/// publication hors ligne) ; aucun RuntimeIdentifier dans les .csproj de src (modèle générique §4.1) ; WebDAV retiré du
+/// site par son web.config, publié (W3g, DEB-A21).
 /// </summary>
 public sealed class PublicationTests
 {
@@ -44,6 +45,16 @@ public sealed class PublicationTests
         Assert.Equal("false", proprietes.GetValueOrDefault("SelfContained"));
         // ReadyToRun réclamerait nuget.org à chaque publication (paquets absents du SDK) : build hors ligne (DEB-Q265).
         Assert.Equal("false", proprietes.GetValueOrDefault("PublishReadyToRun"));
+    }
+
+    [Fact]
+    public void WebDav_retire_par_le_web_config_du_site_et_publie()
+    {
+        // W3g, DEB-A21 : sous IIS, le module WebDAV refusait PUT (405.0) avant ASP.NET Core.
+        var chemin = Path.Combine(DossierWeb, "web.config");
+        Assert.True(File.Exists(chemin), $"web.config attendu : {chemin}");
+        Assert.True(AnalysePublication.RetireWebDav(File.ReadAllText(chemin)), "web.config doit retirer WebDAVModule et le gestionnaire WebDAV du site");
+        Assert.False(AnalysePublication.ExclutDuPaquet(TexteWeb, "web.config"), "web.config doit être publié");
     }
 
     [Fact]
