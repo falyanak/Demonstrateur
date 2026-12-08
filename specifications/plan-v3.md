@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.43 du 08/12/2026 (lot W3q : Node 24 ou 26, DEB-Q314, §3.4, §4) ; 3.42 au lot W3p (SDK 10.0.404, DEB-Q313 tranchée, DEB-A22 close, §3.4, §4, §5) ; 3.41 au lot W3o (DEB-A22, DEB-A23, DEB-Q313, §3.4, §4, §5) ; 3.40 au lot W3n (pipelines sans expression de modèle, DEB-Q312, §3.4, §4) ; 3.39 au lot W3m (pool d'agents `netcore` par défaut du build, §3.4) ; 3.38 au lot W3l (W3i à W3k inscrits, exemple des pipelines, §3.4) ; 3.37 au lot W3h (mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
+> Version 3.44 du 08/12/2026 (lot W3r : DEB-A24, §3.4, §5) ; 3.43 au lot W3q (Node 24 ou 26, DEB-Q314, §3.4, §4) ; 3.42 au lot W3p (SDK 10.0.404, DEB-Q313 tranchée, DEB-A22 close, §3.4, §4, §5) ; 3.41 au lot W3o (DEB-A22, DEB-A23, DEB-Q313, §3.4, §4, §5) ; 3.40 au lot W3n (pipelines sans expression de modèle, DEB-Q312, §3.4, §4) ; 3.39 au lot W3m (pool d'agents `netcore` par défaut du build, §3.4) ; 3.38 au lot W3l (W3i à W3k inscrits, exemple des pipelines, §3.4) ; 3.37 au lot W3h (mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
 > login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
 > 3.30 au lot W3c ( chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
 > 3.29 au lot W3e (mesures de W3d, preuve sur l'IIS local, W3 tenu, DEB-A20 close, §3.11, §5) ;
@@ -146,6 +146,7 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W3o | `build.yml` : diagnostic du SDK au journal (DEB-A22) ; proxy de l'agent (`Agent.ProxyUrl`) pour la restauration et la publication, variable `ProxyAgent` retirée (DEB-A23) | `Appliquer-Lot W3o` vert après W3n ; build suivant : diagnostic lisible ou prérequis passés |
 | W3p | SDK 10.0.404 (DEB-Q313) : `global.json`, `SdkAttendu` de `Directory.Build.props` et de `build.yml` ; documents alignés | SDK 10.0.404 installé sur le poste AVANT l'application ; `Appliquer-Lot W3p` vert (1672 tests), couverture conforme, commité ; build suivant : prérequis passés |
 | W3q | Node 24 ou 26 (DEB-Q314) : `engines` de `package.json` et `package-lock.json`, `NodeMajeurs` de `build.yml` ; documents alignés | `Appliquer-Lot W3q` vert, `npm test` 743 sur le poste (Node 26), commité ; build suivant : prérequis passés, `vite build` et Vitest sous Node 24 |
+| W3r | `tests/maquettes.test.ts` : délai explicite de 30 s sur le test « module chargé à la demande » (DEB-A24) | `Appliquer-Lot W3r` vert, `npm test` 743 sur le poste, commité ; build suivant : Vitest 743 sur l'agent |
 
 ### 3.5 Réalisé par W1 (code)
 
@@ -447,6 +448,14 @@ Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
 DEB-Q111 (reliquat ; DEB-Q110 devient le chantier U, DEB-Q279). DEB-Q200 révisée par DEB-Q273 (chemin pur).
 
 ## 5. Anomalies
+
+DEB-A24 (08/12/2026, relevée au build de W3q, deux exécutions sur deux ; « maintenant », le build s'arrête) : Vitest,
+`tests/maquettes.test.ts` > registre > « partagee : module chargé à la demande » dépasse le délai par défaut de 5 s
+(`TestTimeoutError`) ; le cas suivant (`etapes`) passe en 320 ms. Lecture : le premier `import()` dynamique transforme à
+froid le graphe de la page Dialogue (« transform 71 % »), sur une machine chargée (21 processus de test, ≈ 7 s de
+démarrage chacun) ; aucun défaut fonctionnel (743 sur 743 au poste). Correction : W3r, délai explicite de 30 s sur ce seul
+`it.each` (attente toujours bornée, règles §6) ; ni `vitest.config.ts` ni `--maxWorkers` (les autres tests gardent 5 s).
+Close à la mesure (build suivant).
 
 DEB-A22 (08/12/2026, relevée au premier build ; « ok W3o » : maintenant ; **close** par W3p sur la mesure du build de W3o : lignes `Diagnostic :` et message « SDK 10.0.403 absent » conformes) : l'étape des prérequis de `build.yml` dit « dotnet
 introuvable » quand `dotnet` répond mais qu'aucun SDK ne convient à `global.json` ; le message a égaré le diagnostic

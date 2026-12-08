@@ -2278,3 +2278,15 @@
   `build.yml` : variable `NodeMajeurs` (24|26) ; document de déploiement §2.3, exemple, prompt alignés. Chez
   l'assistant : JSON et YAML relus par un analyseur ; aucune exécution de Node, de PowerShell ni de Vitest ; octets CRLF
   sans BOM comme les originaux.
+
+## 08/12/2026 — Même session, Vitest en échec au build, lot W3r
+
+- Build après W3q : Vitest 742 sur 743, deux exécutions sur deux : délai de 5 s dépassé par le premier chargement
+  dynamique de `tests/maquettes.test.ts` (« partagee ») ; le second (« etapes ») en 320 ms ; « 21 workers spawned,
+  ~6.88 s / ~7.17 s startup each ». DEB-A24 proposée (recommandation : maintenant) ; seconde exécution identique, lot livré.
+  Machine de la sortie et lignes des étapes précédentes (restauration, tests .NET) demandées, non encore reçues :
+  DEB-A23 reste à mesurer.
+- Lot W3r (plan-v3 v3.44, §3.4, §5) : délai explicite de 30 000 ms sur ce seul `it.each` (dernier argument), commentaire
+  de raison ; compte inchangé (743). Prompt condensé (bloc ÉTAT des pipelines). Chez l'assistant : syntaxe TypeScript
+  analysée (`transpileModule`, contrôle mis en échec d'abord) ; types et Vitest NON vérifiés (`node_modules` absent) ; octets CRLF sans BOM comme les originaux (test et
+  documents).

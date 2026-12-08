@@ -11,10 +11,12 @@ describe("registre", () => {
     ]);
   });
 
+  // Délai explicite (DEB-A24, W3r) : le premier import() dynamique transforme à froid tout le graphe de la page Dialogue ;
+  // sur un agent de build chargé (21 processus de test), il dépasse les 5 s par défaut. Attente toujours bornée (règles §6).
   it.each(MAQUETTES.map((maquette) => [maquette.code, maquette] as const))("%s : module chargé à la demande, avec sa disposition", async (_code, maquette) => {
     const disposition = await maquette.charger();
     expect(typeof disposition.disposer).toBe("function");
-  });
+  }, 30_000);
 });
 
 describe("choisirMaquette", () => {
