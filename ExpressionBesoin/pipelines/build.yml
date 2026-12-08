@@ -23,7 +23,7 @@ parameters:
   - name: poolAgents
     displayName: "Pool d'agents (Windows x64)"
     type: string
-    default: Default
+    default: netcore   # pool .NET du developpeur (W3m) ; le pool « legacy » sert au .NET Framework
   - name: testsAttendus
     displayName: "Nombre de tests .NET attendu (0 = pas de controle)"
     type: number

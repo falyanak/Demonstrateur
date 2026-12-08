@@ -12,7 +12,7 @@
 | Objet | Nom attendu par les YAML | Exemple fictif | Remarque |
 | --- | --- | --- | --- |
 | Dépôt (remote `azure`) | — | `https://dev.azure.com/OrgFictive/Demonstrateur/_git/Demonstrateur`, branche `main` | `git push azure main` après `origin` |
-| Pool d'agents | paramètre `poolAgents` (défaut `Default`) | `Agents-Win-Fictif` | agent **Windows x64** auto-hébergé (DEB-D6) |
+| Pool d'agents | paramètre `poolAgents` (défaut **`netcore`**, W3m) | `netcore` (réel : pool .NET ; `legacy` sert au .NET Framework) | agent **Windows x64** auto-hébergé (DEB-D6) |
 | Agent de build | — | `AGT-BUILD-FICTIF`, SDK **10.0.403**, Node **26.13.1** dans le PATH | contrôlé par l'étape « Prerequis de l'agent » |
 | Pipeline de build | **`Demonstrateur-build`** | fichier `/ExpressionBesoin/pipelines/build.yml` | ce nom DOIT être celui de `resources.pipelines.source` de `release.yml` |
 | Pipeline de release | `Demonstrateur-release` (libre) | fichier `/ExpressionBesoin/pipelines/release.yml` | `trigger: none` : lancement manuel |
@@ -35,7 +35,7 @@ variable non définie reste écrite `$(Nom)` : les scripts le détectent (`^\$\(
 | --- | --- | --- | --- |
 | `ProxyAgent` (variable) | `http://proxy-fictif.exemple.intra:3128` | oui (jamais affichée au journal) | posée en `HTTPS_PROXY` et `HTTP_PROXY` le temps de `dotnet restore` ; à ne pas définir si l'agent joint `api.nuget.org` sans proxy |
 | `testsAttendus` (paramètre, au lancement) | **1672** | — | compte exact exigé (606 + 227 + 395 + 387 + 57) ; 0 = pas de contrôle |
-| `poolAgents` (paramètre) | `Agents-Win-Fictif` | — | pool de l'agent |
+| `poolAgents` (paramètre) | `netcore` (défaut) | — | pool d'AGENTS Azure DevOps, sans rapport avec le pool d'applications IIS (`Site.Pool`) |
 
 Les autres variables (`Solution`, `ProjetWeb`, `ClientApp`, `SdkAttendu`, `NodeMajeur`) sont écrites dans le YAML et ne
 se définissent pas dans Azure DevOps.

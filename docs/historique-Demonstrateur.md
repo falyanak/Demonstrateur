@@ -2213,3 +2213,15 @@
   passage) ; prompt de reprise (ÉTAT, §0, §1, §3 : DEB-Q310, DEB-Q311 ; DEB-Q285 à DEB-Q293 condensées en une ligne pour
   la taille). Chez l'assistant : aucune exécution de PowerShell ni d'Azure DevOps ; lignes de journal de l'exemple
   déduites des scripts des deux YAML ; octets CRLF sans BOM comme les autres documents.
+
+## 08/12/2026 — Même session, questions sur les pipelines, lot W3m
+
+- Réponses de l'assistant, sans lot : les YAML restent dans le dépôt, chaque pipeline Azure DevOps pointe sur son fichier
+  (« Existing Azure Pipelines YAML file »), le build nommé `Demonstrateur-build` ; `ProxyAgent` ne concerne que l'accès
+  de l'agent de build à `api.nuget.org`, distinct du proxy du site (fichier des secrets) ; pool d'agents et pool
+  d'applications IIS sont deux notions distinctes.
+- Développeur : l'agent de build joint `api.nuget.org` sans proxy (`ProxyAgent` non définie) ; pools d'agents existants
+  `legacy` et `netcore`, celui du .NET : `netcore`.
+- Lot W3m (plan-v3 v3.39, §3.4), bâti sur W3l (commande conditionnée à W3l à HEAD) : `build.yml`, défaut de
+  `poolAgents` = `netcore` ; exemple des pipelines et prompt de reprise alignés. Chez l'assistant : YAML relu par un
+  analyseur YAML, aucune exécution d'Azure DevOps ; octets CRLF sans BOM.
