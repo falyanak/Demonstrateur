@@ -2290,3 +2290,14 @@
   de raison ; compte inchangé (743). Prompt condensé (bloc ÉTAT des pipelines). Chez l'assistant : syntaxe TypeScript
   analysée (`transpileModule`, contrôle mis en échec d'abord) ; types et Vitest NON vérifiés (`node_modules` absent) ; octets CRLF sans BOM comme les originaux (test et
   documents).
+
+## 08/12/2026 — Même session, artefact refusé, lot W3s
+
+- Build après W3r : arrêt à l'étape « Artefact site » : « La tâche d'artefact de pipeline n'est pas prise en charge
+  localement. Utilisez la tâche d'artefact de build à la place. » Les étapes précédentes, enchaînées et arrêtées au
+  premier échec, ont donc passé : prérequis, restauration (DEB-A23), compilation (`vite build` sous Node 24), tests .NET,
+  Vitest (DEB-A24), publication, contrôle de l'artefact ; lignes exactes demandées pour W3f.
+- Documentation Microsoft : `PublishPipelineArtifact` n'existe que sur Azure DevOps Services ; sur Azure DevOps Server,
+  `PublishBuildArtifacts`. Même limite pour le téléchargement : `release.yml` (`download: build`) à adapter.
+- Lot W3s (plan-v3 v3.45) : deux tâches `PublishBuildArtifacts@1` (`site`, `livraison`, conteneur du serveur). Chez
+  l'assistant : YAML relu par un analyseur ; octets CRLF sans BOM.

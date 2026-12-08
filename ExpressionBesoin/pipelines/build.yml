@@ -196,14 +196,18 @@ steps:
     displayName: "Controle de l'artefact"
     workingDirectory: $(Build.SourcesDirectory)
 
-  - task: PublishPipelineArtifact@1
+  # Artefacts de BUILD (W3s) : les artefacts de pipeline (PublishPipelineArtifact) ne sont pas pris en charge par
+  # Azure DevOps Server (« La tâche d'artefact de pipeline n'est pas prise en charge localement »).
+  - task: PublishBuildArtifacts@1
     displayName: "Artefact site"
     inputs:
-      targetPath: $(Build.ArtifactStagingDirectory)/site
-      artifact: site
+      PathtoPublish: $(Build.ArtifactStagingDirectory)/site
+      ArtifactName: site
+      publishLocation: Container
 
-  - task: PublishPipelineArtifact@1
+  - task: PublishBuildArtifacts@1
     displayName: "Artefact livraison"
     inputs:
-      targetPath: $(Build.ArtifactStagingDirectory)/livraison
-      artifact: livraison
+      PathtoPublish: $(Build.ArtifactStagingDirectory)/livraison
+      ArtifactName: livraison
+      publishLocation: Container

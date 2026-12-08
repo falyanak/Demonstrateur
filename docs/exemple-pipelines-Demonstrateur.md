@@ -73,7 +73,7 @@ Entrée : commit `1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b` poussé sur `azure/m
 | Publication | sortie de `dotnet publish` (profil `IIS-win-x64`) |
 | Contrôle de l'artefact | `Artefact conforme : 0.1.0-1a2b3c4, version attendue 0.1.0+1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b` |
 
-Artefacts produits : `site` (paquet IIS publié) et `livraison`, dont `livraison.json` (UTF-8 sans BOM, mis en forme
+Artefacts de build produits (`PublishBuildArtifacts`, W3s) : `site` (paquet IIS publié) et `livraison`, dont `livraison.json` (UTF-8 sans BOM, mis en forme
 par `ConvertTo-Json` de Windows PowerShell 5.1) :
 
 ```json
