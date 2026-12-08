@@ -12,11 +12,11 @@
 | Objet | Nom attendu par les YAML | Exemple fictif | Remarque |
 | --- | --- | --- | --- |
 | Dépôt (remote `azure`) | — | `https://dev.azure.com/OrgFictive/Demonstrateur/_git/Demonstrateur`, branche `main` | `git push azure main` après `origin` |
-| Pool d'agents | paramètre `poolAgents` (défaut **`netcore`**, W3m) | `netcore` (réel : pool .NET ; `legacy` sert au .NET Framework) | agent **Windows x64** auto-hébergé (DEB-D6) |
+| Pool d'agents | **`netcore`**, écrit dans `build.yml` (W3m, W3n) | `netcore` (réel : pool .NET ; `legacy` sert au .NET Framework) | agent **Windows x64** auto-hébergé (DEB-D6) |
 | Agent de build | — | `AGT-BUILD-FICTIF`, SDK **10.0.403**, Node **26.13.1** dans le PATH | contrôlé par l'étape « Prerequis de l'agent » |
 | Pipeline de build | **`Demonstrateur-build`** | fichier `/ExpressionBesoin/pipelines/build.yml` | ce nom DOIT être celui de `resources.pipelines.source` de `release.yml` |
 | Pipeline de release | `Demonstrateur-release` (libre) | fichier `/ExpressionBesoin/pipelines/release.yml` | `trigger: none` : lancement manuel |
-| Environnement | paramètre `environnement` (défaut **`Demonstrateur-dev`**) | ressource machine virtuelle `SRV-DEV-FICTIF` | inscrite par le script « Ajouter une ressource > Machines virtuelles > Windows » lancé en administrateur sur le serveur |
+| Environnement | **`Demonstrateur-dev`**, écrit dans `release.yml` (W3n) | ressource machine virtuelle `SRV-DEV-FICTIF` | inscrite par le script « Ajouter une ressource > Machines virtuelles > Windows » lancé en administrateur sur le serveur |
 | Compte de l'agent d'environnement | — | `EXEMPLE\svc-azdo-deploiement-fictif` | administre IIS (module `WebAdministration`) ; écrit dans `Site.Releases`, `Site.Sauvegardes` et le dossier de la base ; **aucun** droit sur le dossier `secrets` |
 
 Au premier lancement de chaque pipeline, Azure DevOps demande d'« Autoriser » le pool, l'environnement et l'accès aux
@@ -31,11 +31,13 @@ variable non définie reste écrite `$(Nom)` : les scripts le détectent (`^\$\(
 
 ### 2.1 Build (`Demonstrateur-build`)
 
-| Variable ou paramètre | Exemple fictif | Secret | Effet |
+Aucun paramètre d'exécution (W3n : le serveur Azure DevOps refuse les expressions `${{ }}` à la racine) ; le pool
+d'agents `netcore` est écrit dans le YAML : pool d'AGENTS, sans rapport avec le pool d'applications IIS (`Site.Pool`).
+
+| Variable | Exemple | Secret | Effet |
 | --- | --- | --- | --- |
-| `ProxyAgent` (variable) | `http://proxy-fictif.exemple.intra:3128` | oui (jamais affichée au journal) | posée en `HTTPS_PROXY` et `HTTP_PROXY` le temps de `dotnet restore` ; à ne pas définir si l'agent joint `api.nuget.org` sans proxy |
-| `testsAttendus` (paramètre, au lancement) | **1672** | — | compte exact exigé (606 + 227 + 395 + 387 + 57) ; 0 = pas de contrôle |
-| `poolAgents` (paramètre) | `netcore` (défaut) | — | pool d'AGENTS Azure DevOps, sans rapport avec le pool d'applications IIS (`Site.Pool`) |
+| `ProxyAgent` | non définie : l'agent joint `api.nuget.org` sans proxy (08/12/2026) | — | si elle l'était : `HTTPS_PROXY` le temps de `dotnet restore` |
+| `TestsAttendus` | **1672**, case « modifiable au lancement » cochée | — | compte exact exigé (606 + 227 + 395 + 387 + 57) ; absente ou 0 = pas de contrôle ; autre chose qu'un entier = échec |
 
 Les autres variables (`Solution`, `ProjetWeb`, `ClientApp`, `SdkAttendu`, `NodeMajeur`) sont écrites dans le YAML et ne
 se définissent pas dans Azure DevOps.
@@ -51,10 +53,7 @@ se définissent pas dans Azure DevOps.
 | `Site.Sauvegardes` | `D:\Sauvegardes-fictif\Demonstrateur` | copies de la base avant chaque livraison (migration sans retour) |
 | `Site.UrlSante` | `https://srv-dev-fictif.exemple.intra/Demonstrateur/api/sante` | nom couvert par le certificat du site ; certificat approuvé pour le compte de l'agent (`Invoke-RestMethod` de Windows PowerShell 5.1) |
 
-| Paramètre (au lancement) | Défaut | Effet |
-| --- | --- | --- |
-| `environnement` | `Demonstrateur-dev` | environnement Azure DevOps du serveur |
-| `delaiSante` | 60 | délai borné du contrôle de `api/sante`, après la bascule puis après un retour arrière |
+| `DelaiSante` (facultative) | 60 si absente | délai borné du contrôle de `api/sante`, après la bascule puis après un retour arrière |
 
 **Aucun secret** dans la release : adresse du proxy du serveur et clé d'Albert restent dans le fichier des secrets
 (W3c), jamais lu ni copié par le pipeline.
@@ -62,7 +61,7 @@ se définissent pas dans Azure DevOps.
 ## 3. Un build fictif
 
 Entrée : commit `1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b` poussé sur `azure/main` (déclencheur `main`), run
-`20261208.1` (`name: $(Date:yyyyMMdd)$(Rev:.r)`), lancé à la main avec `testsAttendus = 1672`.
+`20261208.1` (`name: $(Date:yyyyMMdd)$(Rev:.r)`), variable `TestsAttendus = 1672`.
 
 | Étape | Ligne attendue au journal |
 | --- | --- |
@@ -141,4 +140,4 @@ W3f.
 | 1 | La release ne fait que recycler le pool après le changement de chemin physique ; le document de déploiement (§5.3) dit « redémarrer le site, puis recycler le pool ». Un changement de chemin physique (et non de cible de jonction, cas de W3g) devrait suffire à IIS pour relire le `web.config` | vérification 6.6 (`PUT` en 200) ; sinon redémarrer le site à la main |
 | 2 | Si le site ne répond pas avant la release (première mise en place), la version « en service » est vide : un retour arrière se conclut alors par `version retablie controlee : False` même s'il a réussi | journal de la release |
 | 3 | Le contrôle de `api/sante` se fait avec le compte de l'agent d'environnement : le certificat du site doit être approuvé pour ce compte (magasin de l'ordinateur) | `api/sante : , … attendue` alors que le navigateur répond |
-| 4 | Le compte de tests exigé (`testsAttendus`) est saisi à chaque run : 1672 à HEAD `cd06c51a3f97` | journal du build |
+| 4 | Le compte de tests exigé (`TestsAttendus`) suit les lots : 1672 à HEAD `cd06c51a3f97`, à changer quand un lot ajoute des tests | journal du build |

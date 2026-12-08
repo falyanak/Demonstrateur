@@ -9,6 +9,9 @@
 # exactement (global.json, rollForward disable, garde VerifierSdk DEB0001), Node.js 26.x dans le PATH.
 # Scripts en Windows PowerShell 5.1 (étape « powershell ») ; messages en ASCII (fichier temporaire de l'agent).
 # Couverture NON mesurée ici : Lancer-Couverture vient du harnais central, absent de l'agent (mesurée sur le poste).
+# Aucune expression de modèle (double accolade) ni paramètre d'exécution (W3n) : le serveur Azure DevOps les refuse à la racine
+# (« Une expression de modèle n'est pas autorisée dans ce contexte »). Compte de tests attendu : variable TestsAttendus
+# (« modifiable au lancement » ; absente ou 0 = pas de contrôle).
 
 name: $(Date:yyyyMMdd)$(Rev:.r)
 
@@ -19,18 +22,8 @@ trigger:
 
 pr: none
 
-parameters:
-  - name: poolAgents
-    displayName: "Pool d'agents (Windows x64)"
-    type: string
-    default: netcore   # pool .NET du developpeur (W3m) ; le pool « legacy » sert au .NET Framework
-  - name: testsAttendus
-    displayName: "Nombre de tests .NET attendu (0 = pas de controle)"
-    type: number
-    default: 0
-
 pool:
-  name: ${{ parameters.poolAgents }}
+  name: netcore   # pool d'agents .NET du developpeur (W3m) ; le pool « legacy » sert au .NET Framework
 
 variables:
   Solution: ExpressionBesoin/ExpressionBesoin.slnx
@@ -105,10 +98,17 @@ steps:
       }
       Write-Host "Total : $total test(s) dans $($projets.Count) projet(s)."
       if ($echecs.Count -gt 0) { throw ('Tests en echec : ' + ($echecs -join ' ; ')) }
-      $attendus = [int]'${{ parameters.testsAttendus }}'
+      $brut = [string]$env:TESTS_ATTENDUS
+      $attendus = 0
+      if ($brut -and $brut -notmatch '^\$\(') {
+        if ($brut -notmatch '^\d+$') { throw "Variable TestsAttendus : entier attendu, recu '$brut'." }
+        $attendus = [int]$brut
+      }
       if ($attendus -gt 0 -and $total -ne $attendus) { throw "Compte de tests : $total mesures, $attendus attendus." }
     displayName: "Tests .NET (executables, Release)"
     workingDirectory: $(Build.SourcesDirectory)
+    env:
+      TESTS_ATTENDUS: $(TestsAttendus)
 
   - powershell: |
       $ErrorActionPreference = 'Stop'

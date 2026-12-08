@@ -2225,3 +2225,15 @@
 - Lot W3m (plan-v3 v3.39, §3.4), bâti sur W3l (commande conditionnée à W3l à HEAD) : `build.yml`, défaut de
   `poolAgents` = `netcore` ; exemple des pipelines et prompt de reprise alignés. Chez l'assistant : YAML relu par un
   analyseur YAML, aucune exécution d'Azure DevOps ; octets CRLF sans BOM.
+
+## 08/12/2026 — Même session, premier build refusé, lot W3n
+
+- Premier build sur Azure DevOps : refusé à l'analyse du YAML, « /ExpressionBesoin/pipelines/build.yml (Ligne : 33,
+  Colonne : 9): Une expression de modèle n'est pas autorisée dans ce contexte » : `name: ${{ parameters.poolAgents }}`
+  du `pool`. Valide sur Azure DevOps Services : le refus désigne un serveur Azure DevOps sans paramètres d'exécution à
+  la racine. Quatre expressions de ce type dans les deux YAML (deux par fichier).
+- Lot W3n (plan-v3 v3.40, §3.4, §4), bâti sur W3m : expressions et paramètres retirés ; pool `netcore` et environnement
+  `Demonstrateur-dev` écrits ; compte de tests par la variable `TestsAttendus`, délai de `api/sante` par `DelaiSante`
+  (60 par défaut), valeurs non entières refusées ; exemple des pipelines aligné. Posée : DEB-Q312 (version du serveur ;
+  la release suppose Azure DevOps Server 2020 ou plus). Chez l'assistant : YAML relu par un analyseur, aucune
+  expression `${{` restante ; aucune exécution de PowerShell ni d'Azure DevOps ; octets CRLF sans BOM.

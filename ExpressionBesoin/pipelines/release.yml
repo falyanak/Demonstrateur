@@ -11,25 +11,17 @@
 #   Site.Base       chemin de fiches.db (celui de appsettings.Development.json, sauf variable Fiches__Base du pool)
 #   Site.Sauvegardes dossier des copies de la base avant migration
 #   Site.UrlSante   URL complète de api/sante (nom du serveur couvert par le certificat)
+#   DelaiSante      facultative : délai du contrôle de api/sante en secondes (60 si absente)
 # AUCUN secret (clé d'Albert, adresse du proxy) : ils restent dans le fichier des secrets du serveur, jamais touché ici.
 #
-# Ressource : environnement « Demonstrateur-dev » (paramètre) avec le serveur inscrit comme ressource machine virtuelle ;
+# Aucune expression de modèle (double accolade) ni paramètre d'exécution (W3n) : refusés par le serveur Azure DevOps.
+# Ressource : environnement « Demonstrateur-dev » (nom fixe) avec le serveur inscrit comme ressource machine virtuelle ;
 # le compte de son agent doit pouvoir administrer IIS (module WebAdministration) et écrire dans Site.Releases,
 # Site.Sauvegardes et le dossier de la base.
 
 trigger: none
 
 pr: none
-
-parameters:
-  - name: environnement
-    displayName: "Environnement Azure DevOps (serveur inscrit)"
-    type: string
-    default: Demonstrateur-dev
-  - name: delaiSante
-    displayName: "Delai du controle de api/sante (secondes)"
-    type: number
-    default: 60
 
 resources:
   pipelines:
@@ -44,7 +36,7 @@ stages:
       - deployment: Site
         displayName: "Site IIS"
         environment:
-          name: ${{ parameters.environnement }}
+          name: Demonstrateur-dev
           resourceType: VirtualMachine
         strategy:
           runOnce:
@@ -93,6 +85,11 @@ stages:
                     # --- Variables ---
                     $appIis = ([string]$env:SITE_IIS).Replace('/', '\'); $pool = $env:SITE_POOL; $releases = $env:SITE_RELEASES
                     $base = $env:SITE_BASE; $sauvegardes = $env:SITE_SAUVEGARDES; $url = $env:SITE_URLSANTE
+                    $delai = 60
+                    if (Test-Renseignee $env:DELAI_SANTE) {
+                      if ([string]$env:DELAI_SANTE -notmatch '^\d+$') { throw "Variable DelaiSante : entier attendu, recu '$($env:DELAI_SANTE)'." }
+                      $delai = [int]$env:DELAI_SANTE
+                    }
                     $manquantes = @(@{ n = 'Site.Iis'; v = $appIis }, @{ n = 'Site.Pool'; v = $pool }, @{ n = 'Site.Releases'; v = $releases },
                       @{ n = 'Site.Base'; v = $base }, @{ n = 'Site.Sauvegardes'; v = $sauvegardes }, @{ n = 'Site.UrlSante'; v = $url }) |
                       Where-Object { -not (Test-Renseignee $_.v) } | ForEach-Object { $_.n }
@@ -135,7 +132,7 @@ stages:
                     Clear-HorsLigne $ancien
 
                     # 4. Controle ; sinon retour arriere (base remise, ancien dossier, pool recycle).
-                    if (Wait-Version $url $attendue ${{ parameters.delaiSante }}) {
+                    if (Wait-Version $url $attendue $delai) {
                       Write-Host "LIVRAISON REUSSIE : $attendue."
                     } else {
                       Set-HorsLigne $cible
@@ -147,7 +144,7 @@ stages:
                       }
                       Set-Cible $appIis $pool $ancien
                       Clear-HorsLigne $cible
-                      $retablie = Wait-Version $url $servie ${{ parameters.delaiSante }}
+                      $retablie = Wait-Version $url $servie $delai
                       throw ("LIVRAISON EN ECHEC, RETOUR ARRIERE FAIT (version retablie controlee : $retablie).")
                     }
 
@@ -162,3 +159,4 @@ stages:
                     SITE_BASE: $(Site.Base)
                     SITE_SAUVEGARDES: $(Site.Sauvegardes)
                     SITE_URLSANTE: $(Site.UrlSante)
+                    DELAI_SANTE: $(DelaiSante)
