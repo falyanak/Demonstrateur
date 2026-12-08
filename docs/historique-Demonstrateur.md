@@ -2252,3 +2252,18 @@
   (DEB-A23) ; exemple des pipelines aligné ; prompt : décisions DEB-Q256 à DEB-Q270 condensées (taille). Chez
   l'assistant : YAML relu par un analyseur ; PowerShell NON analysé (aucun moteur disponible) ; non vérifié : proxy à
   authentification (identifiants de l'agent non transmis : un 407 le dirait) ; octets CRLF sans BOM.
+
+## 08/12/2026 — Même session, mesure de W3o, lot W3p
+
+- Build de W3o : prérequis en échec, cette fois avec le diagnostic (DEB-A22 mesurée, close) : agent et machine de build
+  de l'entreprise (noms non versionnés), processus 64 bits, un seul `dotnet` (`C:\Program Files\dotnet`), SDK 3.1.426,
+  6.0.136, 6.0.203, 8.0.206, 8.0.428, 10.0.302, 10.0.404 ; 10.0.403 absent. Lecture de l'assistant au run précédent
+  (« aucun SDK », liste vide) RETIRÉE : le développeur avait raison (10.0.404). DEB-A23 non encore mesurée (arrêt avant la
+  restauration).
+- DEB-Q313 tranchée : **B** (le développeur ne touche pas à l'agent ; 10.0.404 sur le poste). Révise DEB-Q47 sur la
+  version seule ; `rollForward: disable` et garde `VerifierSdk` maintenus.
+- Lot W3p (plan-v3 v3.42) : `global.json`, `Directory.Build.props` (`SdkAttendu`), `build.yml` en 10.0.404 ;
+  `docs/deploiement-serveur-Demonstrateur.md` §2.2, exemple des pipelines, prompt alignés. `SdkTests` inchangé (il
+  compare déjà la garde à `global.json`) : 1672 tests attendus. Évolution notée, hors lot : un test qui compare aussi
+  `SdkAttendu` de `build.yml` à `global.json` (trois endroits pour une version). Chez l'assistant : aucune compilation
+  C# ; octets CRLF sans BOM comme les originaux.

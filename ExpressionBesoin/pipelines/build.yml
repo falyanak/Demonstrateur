@@ -5,7 +5,7 @@
 # DEPOT PUBLIC (DEB-D1) : aucune valeur propre au serveur ni au réseau ici. Restauration et publication passent par le
 # proxy de l'AGENT, lu dans la variable prédéfinie Agent.ProxyUrl (W3o, DEB-A23) : rien à définir dans Azure DevOps.
 #
-# Agent : Windows x64 auto-hébergé (node_modules versionné avec des binaires Windows, DEB-D6), SDK .NET 10.0.403
+# Agent : Windows x64 auto-hébergé (node_modules versionné avec des binaires Windows, DEB-D6), SDK .NET 10.0.404
 # exactement (global.json, rollForward disable, garde VerifierSdk DEB0001), Node.js 26.x dans le PATH.
 # Scripts en Windows PowerShell 5.1 (étape « powershell ») ; messages en ASCII (fichier temporaire de l'agent).
 # Couverture NON mesurée ici : Lancer-Couverture vient du harnais central, absent de l'agent (mesurée sur le poste).
@@ -29,7 +29,7 @@ variables:
   Solution: ExpressionBesoin/ExpressionBesoin.slnx
   ProjetWeb: ExpressionBesoin/src/ExpressionBesoin.Web/ExpressionBesoin.Web.csproj
   ClientApp: ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp
-  SdkAttendu: 10.0.403
+  SdkAttendu: 10.0.404   # = global.json (DEB-Q313)
   NodeMajeur: 26
   DOTNET_NOLOGO: 1
   DOTNET_CLI_TELEMETRY_OPTOUT: 1

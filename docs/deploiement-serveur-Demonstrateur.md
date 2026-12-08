@@ -34,7 +34,7 @@
 | # | Exigence | Fait |
 | --- | --- | --- |
 | 2.1 | Agent **Windows x64** auto-hébergé (`node_modules` versionné avec des binaires Windows, DEB-D6) | ☐ |
-| 2.2 | SDK .NET **10.0.403** exactement (`global.json`, `rollForward: disable`, garde DEB0001) ; `dotnet` lancé depuis la racine du dépôt | ☐ |
+| 2.2 | SDK .NET **10.0.404** exactement (DEB-Q313) (`global.json`, `rollForward: disable`, garde DEB0001) ; `dotnet` lancé depuis la racine du dépôt | ☐ |
 | 2.3 | Node.js `^26.13.0` dans le PATH (la cible `ViteBuild` lance `npm run build` pendant le build .NET) | ☐ |
 | 2.4 | Accès de l'agent à `api.nuget.org` (seule source, DEB-Q11), par le proxy si nécessaire | ☐ |
 | 2.5 | Tests .NET en Release lancés par leur `.dll` (`dotnet <dll>`), jamais `dotnet test` ; échec sur code de sortie ≠ 0 ; **1672** attendus (606, 227, 395, 387, 57) | ☐ |
