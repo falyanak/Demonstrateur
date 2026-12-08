@@ -2267,3 +2267,14 @@
   compare déjà la garde à `global.json`) : 1672 tests attendus. Évolution notée, hors lot : un test qui compare aussi
   `SdkAttendu` de `build.yml` à `global.json` (trois endroits pour une version). Chez l'assistant : aucune compilation
   C# ; octets CRLF sans BOM comme les originaux.
+
+## 08/12/2026 — Même session, mesure de W3p, lot W3q
+
+- Build de W3p : SDK accepté (10.0.404) ; prérequis en échec sur Node : « Node v24.13.0, 26.x attendu ». DEB-A23 pas encore
+  mesurée (arrêt avant la restauration).
+- DEB-Q314 posée (B : tout en Node 24 ; C : 24 ou 26), recommandation C (l'installeur de Node remplace la version du
+  poste) ; réponse du développeur : **C**. Vite 8 et Vitest 5.0.3 acceptent Node 24 (notes de version publiées).
+- Lot W3q (plan-v3 v3.43) : `engines` `^24.13.0 || ^26.13.0` dans `package.json` et à la racine de `package-lock.json` ;
+  `build.yml` : variable `NodeMajeurs` (24|26) ; document de déploiement §2.3, exemple, prompt alignés. Chez
+  l'assistant : JSON et YAML relus par un analyseur ; aucune exécution de Node, de PowerShell ni de Vitest ; octets CRLF
+  sans BOM comme les originaux.

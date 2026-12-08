@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | Dépôt (remote `azure`) | — | `https://dev.azure.com/OrgFictive/Demonstrateur/_git/Demonstrateur`, branche `main` | `git push azure main` après `origin` |
 | Pool d'agents | **`netcore`**, écrit dans `build.yml` (W3m, W3n) | `netcore` (réel : pool .NET ; `legacy` sert au .NET Framework) | agent **Windows x64** auto-hébergé (DEB-D6) |
-| Agent de build | — | `AGT-BUILD-FICTIF`, SDK **10.0.404** (DEB-Q313), Node **26.13.1** dans le PATH | contrôlé par l'étape « Prerequis de l'agent » |
+| Agent de build | — | `AGT-BUILD-FICTIF`, SDK **10.0.404** (DEB-Q313), Node **24.13.0** dans le PATH (24 ou 26 acceptés, DEB-Q314) | contrôlé par l'étape « Prerequis de l'agent » |
 | Pipeline de build | **`Demonstrateur-build`** | fichier `/ExpressionBesoin/pipelines/build.yml` | ce nom DOIT être celui de `resources.pipelines.source` de `release.yml` |
 | Pipeline de release | `Demonstrateur-release` (libre) | fichier `/ExpressionBesoin/pipelines/release.yml` | `trigger: none` : lancement manuel |
 | Environnement | **`Demonstrateur-dev`**, écrit dans `release.yml` (W3n) | ressource machine virtuelle `SRV-DEV-FICTIF` | inscrite par le script « Ajouter une ressource > Machines virtuelles > Windows » lancé en administrateur sur le serveur |
@@ -39,7 +39,7 @@ d'agents `netcore` est écrit dans le YAML : pool d'AGENTS, sans rapport avec le
 | (aucune variable de proxy) | proxy de l'agent lu dans la variable prédéfinie `Agent.ProxyUrl` (W3o, DEB-A23) | — | `HTTPS_PROXY` le temps de `dotnet restore` et de `dotnet publish` ; rien à définir |
 | `TestsAttendus` | **1672**, case « modifiable au lancement » cochée | — | compte exact exigé (606 + 227 + 395 + 387 + 57) ; absente ou 0 = pas de contrôle ; autre chose qu'un entier = échec |
 
-Les autres variables (`Solution`, `ProjetWeb`, `ClientApp`, `SdkAttendu`, `NodeMajeur`) sont écrites dans le YAML et ne
+Les autres variables (`Solution`, `ProjetWeb`, `ClientApp`, `SdkAttendu`, `NodeMajeurs`) sont écrites dans le YAML et ne
 se définissent pas dans Azure DevOps.
 
 ### 2.2 Release (`Demonstrateur-release`)
@@ -65,7 +65,7 @@ Entrée : commit `1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b` poussé sur `azure/m
 
 | Étape | Ligne attendue au journal |
 | --- | --- |
-| Prérequis de l'agent | `Prerequis : SDK 10.0.404 ; Node v26.13.1` |
+| Prérequis de l'agent | `Prerequis : SDK 10.0.404 ; Node v24.13.0` |
 | Restauration NuGet | `Proxy de l agent (Agent.ProxyUrl) applique a dotnet (valeur non affichee).` ou `Agent sans proxy configure : acces direct.` (si `ProxyAgent` est définie) |
 | Compilation Release | sortie de `dotnet build`, dont `tsc -b` et `vite build` (cible `ViteBuild`) |
 | Tests .NET | une ligne `Total: …` par projet, puis `Total : 1672 test(s) dans 5 projet(s).` |

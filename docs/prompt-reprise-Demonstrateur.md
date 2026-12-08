@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 08/12/2026 par le lot W3p (SDK 10.0.404, DEB-Q313 ; W3l à W3o : pipelines). Règles génériques : harnais central,
+> Mis à jour le 08/12/2026 par le lot W3q (Node 24 ou 26, DEB-Q314 ; W3l à W3p : pipelines). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,7 +10,7 @@
 
 ## ▶ ÉTAT AU 07/12/2026 (V3 : W clos sur l'IIS local, X clos, U4 tenu, W3 tenu, Y ouvert, pipelines) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (W3p) : la session qui le reçoit trouve W3p à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (W3q) : la session qui le reçoit trouve W3q à HEAD.
 
 **Où on en est** : V1 et V2 closes ; **V3** (`specifications/plan-v3.md`) : liste fermée W, X, U, Y (DEB-Q256, DEB-Q257 ; Y par DEB-Q304).
 **X clos**. **W** : clos sur l'IIS local ; **W3 tenu** (W3b, W3d, W3e ; plan-v3 §3.11) : adresse du proxy et clé
@@ -21,7 +21,7 @@ dans `appsettings.Development.json` (DEB-Q301, DEB-Q302). **U** (plan-v3 §8) : 
 (plan-v3 §9) : critères 1 et 2 (Y1b) ; Y2 (`2a1e842`) livré, critère 4 tenu sur l'IIS local, deux réserves levées
 sur le serveur (plan-v3 §9.6). **DEB-A21** (`PUT` en 405 sous IIS, WebDAV) : corrigée par W3g (`8b522a5`), close par W3h (plan-v3 §3.12).
 **Pipelines** (DEB-Q310) : `ExpressionBesoin/pipelines/` (W3i) ; DEB-Q311 (W3j) ; `docs/deploiement-serveur-Demonstrateur.md`
-(W3k, hors lot) ; exemple fictif `docs/exemple-pipelines-Demonstrateur.md` (W3l) ; pool `netcore` (W3m) ; sans `${{ }}` (W3n) ; proxy de l'agent et diagnostic (W3o) ; SDK 10.0.404 de l'agent (W3p, DEB-Q313) ; commits de W3i à W3k non relevés.
+(W3k, hors lot) ; exemple fictif `docs/exemple-pipelines-Demonstrateur.md` (W3l) ; pool `netcore` (W3m) ; sans `${{ }}` (W3n) ; proxy de l'agent et diagnostic (W3o) ; SDK 10.0.404 (W3p, DEB-Q313) ; Node 24 ou 26 (W3q, DEB-Q314) ; commits de W3i à W3k non relevés.
 **Prochaine action** : UN déploiement de W3c, Y et W3g par les pipelines (DEB-Q309, DEB-Q310), consigné par W3f ; Y3 ;
 U5 (clôture de U et de la V3) ; comptes à l'ouverture (1672 attendus ; Vitest 743).
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
@@ -46,10 +46,10 @@ U5 (clôture de U et de la V3) ; comptes à l'ouverture (1672 attendus ; Vitest 
 | Outils | SDK 10.0.404 bloqué par `global.json` à la racine (`rollForward: disable`, DEB-Q47, DEB-A2 ; version : DEB-Q313) ; garde `VerifierSdk` ; .NET 11 installé, non utilisé ; dotnet-coverage 18.12.0, ReportGenerator 5.6.0 |
 | Paquets | `nuget.config` : nuget.org seul (DEB-Q11) ; versions centralisées (`Directory.Packages.props`) |
 | Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 20 fichiers) ; contrats `tests/contrats/*-reference.json` |
-| Front | Node.js 26.13.1 LTS et son npm (DEB-D7) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
+| Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q313, DEB-A1 à DEB-A23 (ouvertes : A7, A13, A15, A23), DEB-HY1 à DEB-HY3 ; mutations M1 à M64, MF1 à MF117, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p ; W3f prévu), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; ouvert) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q314, DEB-A1 à DEB-A23 (ouvertes : A7, A13, A15, A23), DEB-HY1 à DEB-HY3 ; mutations M1 à M64, MF1 à MF117, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p, W3q ; W3f prévu), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; ouvert) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -83,7 +83,7 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | --- | --- | --- |
 | V1 : P, B, I, F, HY, L, A, S, R | P0a à R1b | **V1 close** (C5, R1b `5d21418`) ; plan v1 §7, historique |
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
-| W — mise en service sur IIS (V3) | W0 à W3p | W0 à W2e : **W clos sur l'IIS local** (05/12/2026) ; W3, W3b, W3d, W3e : fichier des secrets, **W3 tenu** ; W3c (chemin du serveur, DEB-Q301, DEB-Q302) : déploiement à venir ; W3g (`8b522a5`, DEB-A21 close par W3h) ; W3i à W3l : pipelines, DEB-Q310, DEB-Q311, exemple ; plan-v3 §3 |
+| W — mise en service sur IIS (V3) | W0 à W3q | W0 à W2e : **W clos sur l'IIS local** (05/12/2026) ; W3, W3b, W3d, W3e : fichier des secrets, **W3 tenu** ; W3c (chemin du serveur, DEB-Q301, DEB-Q302) : déploiement à venir ; W3g (`8b522a5`, DEB-A21 close par W3h) ; W3i à W3l : pipelines, DEB-Q310, DEB-Q311, exemple ; plan-v3 §3 |
 | X — grille des demandes (V3) | X0 à X2d, X2b | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (`485639f`) : critère 1 tenu ; X2 (`98285ba`) livré : DEB-A18, DEB-A19 ; X2c (`6cafb53`) ; X2d (`937e079`, DEB-Q277) ; X2b : **X clos** (05/12/2026) ; plan-v3 §7 |
 | U — qualification d'incident (V3) | U0 à U4c | ouvert le 05/12/2026 (DEB-Q279 à DEB-Q298) : U1 tenu (§8.6) ; U2 : critère 1 (§8.8) ; U3b tenu (§8.9) ; U4 : critère 4 (§8.10) ; U4c : badge masqué (§8.11) ; reste U5 ; critère plan-v3 §8.3 |
 | Y — login Windows du testeur (V3) | Y0 à Y2 | ouvert le 06/12/2026 (DEB-Q303 à DEB-Q309) : Y1b (critères 1, 2 : `POST api/fiches` authentifiée, schéma 4) ; Y2 (`2a1e842`, colonne « Login Windows » : critère 3, critère 4 sur l'IIS local) ; plan-v3 §9 |
@@ -125,6 +125,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q314 | (08/12/2026, « C ») Node 24 ou 26 acceptés (`engines`, `build.yml`) ; poste en 26, agent en 24 ; révise DEB-D7 (exigence). |
 | DEB-Q313 | (08/12/2026, réponse du développeur : il ne touche pas à l'agent) SDK du projet = 10.0.404, celui de l'agent de build, sur le poste aussi ; `rollForward: disable` maintenu. Révise DEB-Q47 sur la version seule. |
 | DEB-Q310, DEB-Q311 | (07/12/2026, W3j ; plan-v3 §4) Déploiement sur le serveur de développement par pipelines Azure DevOps (`ExpressionBesoin/pipelines/`), conduits par le développeur (serveur, proxy) ; remote `azure` ; aucune valeur du serveur versionnée ; couverture au poste ; révise DEB-Q309 (moyen) et DEB-Q300. Base du serveur : `Fiches:Base` dans `appsettings.Development.json` (révise DEB-Q248, chemin seul). |
 | DEB-Q298 | (06/12/2026, demande du développeur ; plan-v3 §4, §8.11) Badge « Priorité » masqué sur la page Dialogue (`PRIORITE_AFFICHEE = false`, figée par un test) ; priorité toujours calculée, stockée et rendue par l'API ; réaffichage par une nouvelle décision. Révise DEB-Q283 sur l'affichage seul. |

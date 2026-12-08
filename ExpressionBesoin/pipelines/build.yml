@@ -6,7 +6,7 @@
 # proxy de l'AGENT, lu dans la variable prédéfinie Agent.ProxyUrl (W3o, DEB-A23) : rien à définir dans Azure DevOps.
 #
 # Agent : Windows x64 auto-hébergé (node_modules versionné avec des binaires Windows, DEB-D6), SDK .NET 10.0.404
-# exactement (global.json, rollForward disable, garde VerifierSdk DEB0001), Node.js 26.x dans le PATH.
+# exactement (global.json, rollForward disable, garde VerifierSdk DEB0001), Node.js 24.x ou 26.x dans le PATH (DEB-Q314).
 # Scripts en Windows PowerShell 5.1 (étape « powershell ») ; messages en ASCII (fichier temporaire de l'agent).
 # Couverture NON mesurée ici : Lancer-Couverture vient du harnais central, absent de l'agent (mesurée sur le poste).
 # Aucune expression de modèle (double accolade) ni paramètre d'exécution (W3n) : le serveur Azure DevOps les refuse à la racine
@@ -30,7 +30,7 @@ variables:
   ProjetWeb: ExpressionBesoin/src/ExpressionBesoin.Web/ExpressionBesoin.Web.csproj
   ClientApp: ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp
   SdkAttendu: 10.0.404   # = global.json (DEB-Q313)
-  NodeMajeur: 26
+  NodeMajeurs: 24|26   # majeures acceptees = engines de package.json (DEB-Q314)
   DOTNET_NOLOGO: 1
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
 
@@ -73,7 +73,7 @@ steps:
       if ($sdk -ne '$(SdkAttendu)') { Write-DiagnosticDotnet; throw "SDK $sdk choisi depuis la racine du depot, $(SdkAttendu) attendu (global.json)." }
       $node = (@(& node --version) -join '').Trim()
       if ($LASTEXITCODE -ne 0) { throw 'node introuvable dans le PATH de l agent.' }
-      if ($node -notmatch '^v$(NodeMajeur)\.') { throw "Node $node, $(NodeMajeur).x attendu (package.json, engines)." }
+      if ($node -notmatch '^v($(NodeMajeurs))\.') { throw "Node $node, majeure $(NodeMajeurs) attendue (package.json, engines)." }
       Write-Host "Prerequis : SDK $sdk ; Node $node"
     displayName: "Prerequis de l'agent (SDK, Node)"
     workingDirectory: $(Build.SourcesDirectory)
