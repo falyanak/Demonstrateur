@@ -1,6 +1,6 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.40 du 08/12/2026 (lot W3n : pipelines sans expression de modèle, DEB-Q312, §3.4, §4) ; 3.39 au lot W3m (pool d'agents `netcore` par défaut du build, §3.4) ; 3.38 au lot W3l (W3i à W3k inscrits, exemple des pipelines, §3.4) ; 3.37 au lot W3h (mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
+> Version 3.41 du 08/12/2026 (lot W3o : DEB-A22, DEB-A23, DEB-Q313, §3.4, §4, §5) ; 3.40 au lot W3n (pipelines sans expression de modèle, DEB-Q312, §3.4, §4) ; 3.39 au lot W3m (pool d'agents `netcore` par défaut du build, §3.4) ; 3.38 au lot W3l (W3i à W3k inscrits, exemple des pipelines, §3.4) ; 3.37 au lot W3h (mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
 > login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
 > 3.30 au lot W3c ( chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
 > 3.29 au lot W3e (mesures de W3d, preuve sur l'IIS local, W3 tenu, DEB-A20 close, §3.11, §5) ;
@@ -143,6 +143,7 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W3l | Documents : W3i à W3k inscrits (prompt, historique, §3.4), `docs/exemple-pipelines-Demonstrateur.md` (valeurs fictives) | `Appliquer-Lot W3l` vert, prompt < 30 720 octets, commité |
 | W3m | `build.yml` : pool d'agents `netcore` par défaut (pool .NET du développeur ; `legacy` pour le .NET Framework) ; exemple et prompt alignés | `Appliquer-Lot W3m` vert après W3l, commité |
 | W3n | `build.yml`, `release.yml` : expressions `${{ }}` et paramètres d'exécution retirés (refus du serveur Azure DevOps au premier build, ligne 33) ; pool `netcore` et environnement `Demonstrateur-dev` écrits ; variables `TestsAttendus`, `DelaiSante` | `Appliquer-Lot W3n` vert après W3m ; build mis en file sans erreur de modèle |
+| W3o | `build.yml` : diagnostic du SDK au journal (DEB-A22) ; proxy de l'agent (`Agent.ProxyUrl`) pour la restauration et la publication, variable `ProxyAgent` retirée (DEB-A23) | `Appliquer-Lot W3o` vert après W3n ; build suivant : diagnostic lisible ou prérequis passés |
 
 ### 3.5 Réalisé par W1 (code)
 
@@ -379,6 +380,7 @@ lignes qui relisaient le flux de la réponse, déjà lu par `Invoke-WebRequest` 
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q313 | (08/12/2026, POSÉE ; recommandation : A) SDK du build : le premier run (agent de la machine de build, sous son compte de service) trouve un `dotnet` SANS aucun SDK (« Installed SDKs: » vide), alors que des pipelines classiques `DotNetCoreCLI` du même pool fonctionnent (autre agent ou autre `dotnet` du PATH, à trancher par le diagnostic de W3o). A : installer le SDK 10.0.403 sur l'agent, à côté des autres (DEB-Q47 inchangée) ; B : projet entier en 10.0.404 ; C : `rollForward: latestPatch` et garde élargie à 10.0.4xx ≥ 403 (révise DEB-Q47). |
 | DEB-Q312 | (08/12/2026, POSÉE par W3n ; recommandation : la relever avant la release) Version d'Azure DevOps Server (Aide « ? » > À propos) : le refus de `${{ parameters… }}` à la racine désigne un serveur ancien ; `release.yml` emploie une ressource `pipelines` et un travail de déploiement sur un environnement à machine virtuelle, apparus avec Azure DevOps Server 2020 : sur 2019, la release est à réécrire (pipeline de release classique). |
 | DEB-Q311 | (07/12/2026, demande du développeur, lot W3j) Base du serveur de développement : `Fiches:Base` = `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\data\fiches.db` dans `appsettings.Development.json` (révise DEB-Q248 sur le chemin seul) ; dossier `data` à côté du dossier `secrets` (DEB-Q301), hors de toute arborescence servie par IIS (comme DEB-Q302), volume local ; droit Modification de l'identité du pool sur le DOSSIER (SQLite y crée `-wal` et `-shm`) ; preuve sur le serveur : l'URL qui correspondrait à la base répond 404 ou 403 ; figé par `ConfigurationEnvironnementsTests.Chaque_environnement_fixe_son_chemin_de_base` ; variable `Fiches__Base` du pool toujours prioritaire |
 | DEB-Q310 | (07/12/2026, proposée le même jour avec la recommandation « non pour la V3 » ; réponse du développeur : « c'est moi qui crée les pipelines et vais gérer la partie devops sur le serveur de développement », « sur le proxy aussi ») Déploiement sur le serveur de développement par pipelines Azure DevOps (build et release, `ExpressionBesoin/pipelines/`, lot W3i), créés et conduits par le développeur, qui gère aussi le serveur et le proxy ; dépôt Azure DevOps interne (remote `azure`, branche `main`) en plus d'`origin` (GitHub, public) ; aucune valeur du serveur ni du réseau dans les pipelines versionnés (variables d'Azure DevOps) ; couverture mesurée sur le poste seulement (harnais central absent de l'agent). Révise DEB-Q309 sur le moyen seul (un seul déploiement porte W3c, Y, W3g ; critère 4 et vérification de Y dans le même passage, inchangés) et DEB-Q300 (pipeline sorti du reliquat pour ce serveur) |
@@ -442,6 +444,14 @@ Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
 DEB-Q111 (reliquat ; DEB-Q110 devient le chantier U, DEB-Q279). DEB-Q200 révisée par DEB-Q273 (chemin pur).
 
 ## 5. Anomalies
+
+DEB-A22 (08/12/2026, relevée au premier build ; « ok W3o » : maintenant) : l'étape des prérequis de `build.yml` dit « dotnet
+introuvable » quand `dotnet` répond mais qu'aucun SDK ne convient à `global.json` ; le message a égaré le diagnostic
+(10.0.403 lu comme installé). Correction : W3o, diagnostic au journal (agent, copies de `dotnet` du PATH, SDK de chacune
+listés hors du dépôt), message « SDK 10.0.403 absent ». DEB-A23 (même run, « maintenant ») : l'agent s'exécute derrière
+un proxy, que les tâches `DotNetCoreCLI` des autres pipelines transmettent à NuGet ; `dotnet restore` lancé en script ne
+le recevait pas (variable `ProxyAgent` jugée inutile le 08/12/2026, à tort). Correction : W3o, `Agent.ProxyUrl` pour la
+restauration et la publication. Closes à la mesure (build suivant).
 
 DEB-A21 (07/12/2026, relevée au critère 4 de Y sur l'IIS local, Firefox ; « recommandation : ok » : maintenant) : « Enregistrer » sur une rubrique (`PUT …/champs/application`) répond **405** ; réponse HTML d'IIS de 5,9 Ko, « Erreur HTTP 405.0 - Method Not Allowed » : le refus vient d'IIS, avant ASP.NET Core (le site rend du JSON). Antérieure à Y (le parcours W2c n'avait enregistré aucune rubrique à la main) ; vaut aussi pour `PUT …/categorie`. Cause supposée : module WebDAV d'IIS, qui intercepte `PUT` et `DELETE` (module de la page d'erreur non relevé). Correction : lot W3g (§3.12), avant le déploiement sur le serveur. **Close par W3h** (module `WebDAVModule` relevé, `PUT` en 200 après relecture de la configuration, §3.12). Sur le serveur : `PUT` en 200 à vérifier (WebDAV non verrouillé au niveau du serveur).
 

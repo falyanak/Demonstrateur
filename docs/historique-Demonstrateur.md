@@ -2237,3 +2237,18 @@
   (60 par défaut), valeurs non entières refusées ; exemple des pipelines aligné. Posée : DEB-Q312 (version du serveur ;
   la release suppose Azure DevOps Server 2020 ou plus). Chez l'assistant : YAML relu par un analyseur, aucune
   expression `${{` restante ; aucune exécution de PowerShell ni d'Azure DevOps ; octets CRLF sans BOM.
+
+## 08/12/2026 — Même session, build sans SDK, lot W3o
+
+- Build suivant (W3n) : modèle accepté (critère de W3n tenu) ; échec à l'étape des prérequis : `dotnet --version` refusé,
+  « Requested SDK version: 10.0.403 », liste « Installed SDKs: » VIDE ; message du script « dotnet introuvable » (DEB-A22).
+  Lecture du développeur d'abord « l'agent est en 10.0.403 », corrigée par l'assistant. Poste : SDK 10.0.403 et 11.0.100.
+  Question DEB-Q313 posée (A : installer 10.0.403 sur l'agent ; B : 10.0.404 partout ; C : `latestPatch`), recommandation A.
+- Pipelines classiques d'un autre projet sur le même pool : tâches `DotNetCoreCLI` sans installation de SDK : hypothèse
+  « `UseDotNet@2` » de l'assistant RETIRÉE. Journal « Initialiser le travail » : l'agent s'exécute derrière un proxy
+  (noms internes non versionnés) : conclusion « pas de proxy pour le build » du même jour RETIRÉE (DEB-A23).
+- Lot W3o (plan-v3 v3.41, §3.4, §4, §5), « ok W3o », bâti sur W3n : `build.yml` seul pour le code ; diagnostic du SDK
+  (DEB-A22) ; proxy de l'agent par `Agent.ProxyUrl` pour la restauration et la publication, `ProxyAgent` retirée
+  (DEB-A23) ; exemple des pipelines aligné ; prompt : décisions DEB-Q256 à DEB-Q270 condensées (taille). Chez
+  l'assistant : YAML relu par un analyseur ; PowerShell NON analysé (aucun moteur disponible) ; non vérifié : proxy à
+  authentification (identifiants de l'agent non transmis : un 407 le dirait) ; octets CRLF sans BOM.

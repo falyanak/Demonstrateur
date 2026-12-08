@@ -36,7 +36,7 @@ d'agents `netcore` est écrit dans le YAML : pool d'AGENTS, sans rapport avec le
 
 | Variable | Exemple | Secret | Effet |
 | --- | --- | --- | --- |
-| `ProxyAgent` | non définie : l'agent joint `api.nuget.org` sans proxy (08/12/2026) | — | si elle l'était : `HTTPS_PROXY` le temps de `dotnet restore` |
+| (aucune variable de proxy) | proxy de l'agent lu dans la variable prédéfinie `Agent.ProxyUrl` (W3o, DEB-A23) | — | `HTTPS_PROXY` le temps de `dotnet restore` et de `dotnet publish` ; rien à définir |
 | `TestsAttendus` | **1672**, case « modifiable au lancement » cochée | — | compte exact exigé (606 + 227 + 395 + 387 + 57) ; absente ou 0 = pas de contrôle ; autre chose qu'un entier = échec |
 
 Les autres variables (`Solution`, `ProjetWeb`, `ClientApp`, `SdkAttendu`, `NodeMajeur`) sont écrites dans le YAML et ne
@@ -66,7 +66,7 @@ Entrée : commit `1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b` poussé sur `azure/m
 | Étape | Ligne attendue au journal |
 | --- | --- |
 | Prérequis de l'agent | `Prerequis : SDK 10.0.403 ; Node v26.13.1` |
-| Restauration NuGet | `Proxy de l agent pris dans la variable ProxyAgent (valeur non affichee).` (si `ProxyAgent` est définie) |
+| Restauration NuGet | `Proxy de l agent (Agent.ProxyUrl) applique a dotnet (valeur non affichee).` ou `Agent sans proxy configure : acces direct.` (si `ProxyAgent` est définie) |
 | Compilation Release | sortie de `dotnet build`, dont `tsc -b` et `vite build` (cible `ViteBuild`) |
 | Tests .NET | une ligne `Total: …` par projet, puis `Total : 1672 test(s) dans 5 projet(s).` |
 | Tests du front | `Tests  743 passed (743)` (Vitest) |
@@ -87,8 +87,8 @@ par `ConvertTo-Json` de Windows PowerShell 5.1) :
 
 | Échec du build | Message (la tâche s'arrête) | Suite |
 | --- | --- | --- |
-| SDK de l'agent | `SDK 10.0.300 choisi depuis la racine du depot, 10.0.403 attendu (global.json).` | installer 10.0.403 sur l'agent |
-| Accès NuGet | `dotnet restore en echec (code 1) : acces a api.nuget.org ?` | `ProxyAgent`, pare-feu de l'agent |
+| SDK de l'agent | `SDK 10.0.403 absent pour le dotnet de l agent (global.json, rollForward disable) : …`, précédé des lignes `Diagnostic :` (agent, copies de `dotnet`, SDK de chacune) | installer 10.0.403 sur l'agent désigné |
+| Accès NuGet | `dotnet restore en echec (code 1) : acces a api.nuget.org ?` | proxy de l'agent (configuration de l'agent ; 407 = proxy à authentification, non géré), pare-feu de l'agent |
 | Compte de tests | `Compte de tests : 1670 mesures, 1672 attendus.` | un projet n'a pas tourné ou un test a disparu : comparer au poste |
 | Artefact | `Artefact non conforme : web.config sans <remove\s+name="WebDAVModule"` (exemple) | W3g absent du commit construit |
 | Artefact | `Artefact non conforme : appsettings.Localhost.json publie` | profil de publication modifié |
