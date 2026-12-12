@@ -5,12 +5,16 @@ import { CIBLE_MESSAGE, insererTexte } from "./dictee.ts";
 // État de la page Dialogue (DEB-Q49) : réducteur PUR, état × événement → état. Aucune règle métier (DEB-Q50) : la fiche
 // vient toujours du serveur ; la page ne garde que ce que l'agent est en train de saisir et l'attente d'une réponse.
 
-/** Une ligne de la conversation ; `horsPerimetre` et `ecartees` ne sont connus que pour un tour joué dans la page. */
+/**
+ * Une ligne de la conversation ; `horsPerimetre` et `ecartees` ne sont connus que pour un tour joué dans la page ;
+ * `dureeMs` (lot Z1, DEB-Q316), reçue du serveur en direct comme au rechargement, `null` pour l'agent.
+ */
 export interface LigneDialogue {
   readonly auteur: "Agent" | "IA";
   readonly texte: string;
   readonly horsPerimetre: boolean;
   readonly ecartees: number;
+  readonly dureeMs: number | null;
 }
 
 /**
@@ -171,15 +175,21 @@ export function focusApres(evenement: Evenement, envoiMessage: boolean): string 
 export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue {
   switch (evenement.type) {
     case "consultation": {
-      const conversation = evenement.consultation.historique.map((echange) => ({ auteur: echange.auteur, texte: echange.texte, horsPerimetre: false, ecartees: 0 }));
+      const conversation = evenement.consultation.historique.map((echange) => ({
+        auteur: echange.auteur,
+        texte: echange.texte,
+        horsPerimetre: false,
+        ecartees: 0,
+        dureeMs: echange.dureeMs,
+      }));
       return { ...recevoir(etat, evenement.consultation.fiche), cycle: evenement.consultation.cycle, conversation, ecran: ecranPour(evenement.consultation.fiche) };
     }
     case "tour": {
       const { tour } = evenement;
       const conversation = [
         ...etat.conversation,
-        { auteur: "Agent" as const, texte: evenement.envoye, horsPerimetre: false, ecartees: 0 },
-        { auteur: "IA" as const, texte: tour.message, horsPerimetre: tour.horsPerimetre, ecartees: tour.ecartees.length },
+        { auteur: "Agent" as const, texte: evenement.envoye, horsPerimetre: false, ecartees: 0, dureeMs: null },
+        { auteur: "IA" as const, texte: tour.message, horsPerimetre: tour.horsPerimetre, ecartees: tour.ecartees.length, dureeMs: tour.dureeMs },
       ];
       return { ...recevoir(etat, tour.fiche), conversation, message: "", ecran: ecranPour(tour.fiche) };
     }

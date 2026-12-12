@@ -42,7 +42,8 @@ public sealed class FicheVueTests
 
     /// <summary>
     /// Consultation de référence : la fiche de référence, deux échanges (retour à la ligne compris) et son cycle de vie
-    /// (création, soumission, demande de compléments ; DEB-Q77).
+    /// (création, soumission, demande de compléments ; DEB-Q77). Lot Z1 (DEB-Q317) : la réponse suit l'agent d'une
+    /// seconde, <c>dureeMs</c> 1000 ; l'échange de l'agent, <c>null</c>.
     /// </summary>
     internal static FicheConsultee ConsultationReference() =>
         new(
@@ -57,7 +58,10 @@ public sealed class FicheVueTests
                 new Transition(Statut.Soumise, Statut.ACompleter, "Dominique Bernard", new DateTimeOffset(2026, 11, 20, 11, 30, 0, TimeSpan.Zero)),
             ]));
 
-    /// <summary>Tour de référence : hors périmètre, deux propositions écartées, la fiche de référence.</summary>
+    /// <summary>
+    /// Tour de référence : hors périmètre, deux propositions écartées, la fiche de référence ; durée 4167 ms (lot Z1,
+    /// DEB-Q318 : « Réponse en 4,2 s », vérifié par Vitest sur le même fichier).
+    /// </summary>
     internal static TourDialogue TourReference() =>
         new(
             "Quelle application est concernée ? Précisez « le service » s'il y a lieu.",
@@ -66,7 +70,8 @@ public sealed class FicheVueTests
                 new PropositionEcartee(1, "inconnue", MotifEcart.RubriqueInconnue),
                 new PropositionEcartee(2, "intitule", MotifEcart.Doublon),
             ]),
-            Reference());
+            Reference(),
+            4167);
 
     /// <summary>
     /// Liste de référence (F3) : le résumé de la fiche de référence, classée « comptes et accès » sans netteté (lot X1,
@@ -156,7 +161,7 @@ public sealed class FicheVueTests
             ])),
             Grille);
         Assert.Equal(
-            new[] { new EchangeVue("Agent", "Bonjour", le), new EchangeVue("IA", "Question ?", le) },
+            new[] { new EchangeVue("Agent", "Bonjour", le, null), new EchangeVue("IA", "Question ?", le, 0) },
             consultation.Historique.ToArray());
         Assert.Equal(
             new[]
@@ -175,9 +180,10 @@ public sealed class FicheVueTests
                 "Question ?",
                 true,
                 ListeImmuable<PropositionEcartee>.De([new PropositionEcartee(1, "inconnue", MotifEcart.RubriqueInconnue)]),
-                fiche),
+                fiche,
+                null),
             Grille);
-        Assert.Equal(("Question ?", true, "ACompleter"), (tour.Message, tour.HorsPerimetre, tour.Fiche.Statut));
+        Assert.Equal(("Question ?", true, "ACompleter", (long?)null), (tour.Message, tour.HorsPerimetre, tour.Fiche.Statut, tour.DureeMs));
         Assert.Equal(new[] { new EcartVue(1, "inconnue", "RubriqueInconnue") }, tour.Ecartees.ToArray());
 
         Assert.Equal(

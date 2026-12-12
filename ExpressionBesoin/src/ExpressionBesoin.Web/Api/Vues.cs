@@ -135,7 +135,20 @@ public sealed record FicheVue(
             champ.PropositionEnAttente is { } proposition ? new PropositionVue(proposition.Valeur, proposition.Justification) : null);
 }
 
-public sealed record EchangeVue(string Auteur, string Texte, DateTimeOffset Le);
+/// <summary>
+/// Échange du dialogue ; <c>DureeMs</c> en dernier (lot Z1, DEB-Q317) : temps de réponse de l'IA pour une réponse de
+/// l'application qui suit un échange de l'agent (<see cref="DureesTour.De"/>), <c>null</c> sinon (échange de l'agent,
+/// réponse orpheline, écart négatif) ; le début du contrat est inchangé.
+/// </summary>
+public sealed record EchangeVue(string Auteur, string Texte, DateTimeOffset Le, long? DureeMs)
+{
+    /// <summary>Projection d'un historique, durées comprises (une seule passe sur les échanges).</summary>
+    public static ImmutableArray<EchangeVue> De(IReadOnlyList<Echange> echanges)
+    {
+        var durees = DureesTour.DesEchanges(echanges);
+        return [.. echanges.Select((echange, rang) => new EchangeVue(echange.Auteur.ToString(), echange.Texte, echange.Le, durees[rang]))];
+    }
+}
 
 /// <summary>
 /// Étape du cycle de vie (DEB-Q77) : <c>Etape</c> calculée par le Domaine (<see cref="Transitions.EtapeDe"/>), jamais par
@@ -161,21 +174,26 @@ public sealed record ConsultationVue(FicheVue Fiche, ImmutableArray<EchangeVue> 
     public static ConsultationVue De(FicheConsultee consultee, GrilleObligatoires grille) =>
         new(
             FicheVue.De(consultee.Fiche, grille),
-            [.. consultee.Historique.Select(echange => new EchangeVue(echange.Auteur.ToString(), echange.Texte, echange.Le))],
+            EchangeVue.De(consultee.Historique),
             [.. consultee.Transitions.Select(transition => TransitionVue.De(transition))]);
 }
 
 public sealed record EcartVue(int Position, string Code, string Motif);
 
-/// <summary><c>POST api/fiches/{id}/messages</c> : <c>{ message, horsPerimetre, ecartees, fiche }</c> (DEB-Q22, DEB-Q23).</summary>
-public sealed record TourVue(string Message, bool HorsPerimetre, ImmutableArray<EcartVue> Ecartees, FicheVue Fiche)
+/// <summary>
+/// <c>POST api/fiches/{id}/messages</c> : <c>{ message, horsPerimetre, ecartees, fiche, dureeMs }</c> (DEB-Q22, DEB-Q23) ;
+/// <c>DureeMs</c> en dernier (lot Z1, DEB-Q317) : celle du tour (<see cref="TourDialogue.DureeMs"/>), égale à celle que
+/// l'historique relu rendra pour la même réponse.
+/// </summary>
+public sealed record TourVue(string Message, bool HorsPerimetre, ImmutableArray<EcartVue> Ecartees, FicheVue Fiche, long? DureeMs)
 {
     public static TourVue De(TourDialogue tour, GrilleObligatoires grille) =>
         new(
             tour.Message,
             tour.HorsPerimetre,
             [.. tour.Ecartees.Select(ecart => new EcartVue(ecart.Position, ecart.Code, ecart.Motif.ToString()))],
-            FicheVue.De(tour.Fiche, grille));
+            FicheVue.De(tour.Fiche, grille),
+            tour.DureeMs);
 }
 
 /// <summary>
@@ -251,7 +269,7 @@ public sealed record CasVue(
             cas.Fiche.Numero,
             cas.DemandeInitiale,
             [.. cas.Reponses.Select(reponse => new ReponseAgentVue(reponse.Rubrique, reponse.Texte))],
-            [.. cas.Echanges.Select(echange => new EchangeVue(echange.Auteur.ToString(), echange.Texte, echange.Le))],
+            EchangeVue.De(cas.Echanges),
             FicheVue.De(cas.Fiche, grille),
             new EtiquettesVue(null, null));
 }

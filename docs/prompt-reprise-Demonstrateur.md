@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 12/12/2026 par le lot Z0 (ouverture du chantier Z). Règles génériques : harnais central,
+> Mis à jour le 12/12/2026 par le lot Z1 (code du chantier Z). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,21 +8,21 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026) ; pour W2, la spécification
 > du harnais central ci-dessus (DEB-Q264). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 12/12/2026 (V3 : W, X, Y clos ; Z ouvert ; reste U5) — À LIRE D'ABORD
+## ▶ ÉTAT AU 12/12/2026 (V3 : W, X, Y clos ; Z1 livré ; reste Z2, U5) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (Z0) : la session qui le reçoit trouve Z0 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (Z1) : la session qui le reçoit trouve Z1 à HEAD.
 
 **Où on en est** : V1 et V2 closes ; **V3** (`specifications/plan-v3.md`) : liste fermée W, X, U, Y, Z (DEB-Q256, DEB-Q257 ;
 Y par DEB-Q304, Z par DEB-Q315). **X clos** (05/12). **W clos** le 12/12 (plan-v3 §3.13) et **Y clos** le 12/12 (§9.7) : site publié
 sur le serveur de développement par les pipelines, fonctionnel, fiches créées avec le login du testeur, sur la
 DÉCLARATION du développeur (DEB-Q319) ; non mesurés : URL du fichier des secrets et de la base en 404 ou 403, `PUT` sans
 405, version servie (sonde hors dépôt `W3\Controler-Serveur-W3f.ps1`, lecture seule, recommandée). **U** (§8) : U1 à U4c
-tenus ; reste **U5** (critères 2, 3 et 5). **Z** (§10) ouvert par Z0. Pipelines (DEB-Q310) : `ExpressionBesoin/pipelines/`, W3i à W3s ;
+tenus ; reste **U5** (critères 2, 3 et 5). **Z** (§10) : Z0 ; **Z1** (code, §10.5) livré, à mesurer. Pipelines (DEB-Q310) : `ExpressionBesoin/pipelines/`, W3i à W3s ;
 `docs/deploiement-serveur-Demonstrateur.md` ; `docs/exploitation-fichier-secrets.md`.
-**Prochaine action** : `Sauvegarder-Depots` si la sauvegarde n'est pas sur HEAD ; lot **Z1** (code, livraison sur l'IIS
-local, critères 1 à 4 de plan-v3 §10.3) ; puis Z2, U5 (sondes : copies versionnées de `specifications/triage/`) et
-contrôle de clôture de la V3 (plan-v3 §6) ; comptes à
-l'ouverture (1672 attendus ; Vitest 743).
+**Prochaine action** : sur la sortie de Z1 (ligne enchaînée, `npm test` 774, `Mutations-Z1.ps1` 8 sur 8, publication,
+sauvegarde, `Livrer-Executable -Confirmer`, critère 4 au navigateur : plan-v3 §10.5), lot **Z2** (mesures, clôture de
+Z) ; puis U5 (sondes : copies versionnées de `specifications/triage/`) et contrôle de clôture de la V3 (plan-v3 §6) ;
+comptes à l'ouverture (1698 ESTIMÉS ; Vitest 774).
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
 
@@ -46,11 +46,11 @@ DEB-Q111 (reliquat).
 | Couverture | `ExpressionBesoin/coverage-baseline.json` (100 / 100 depuis `a73cb7e`), `coverage-dette.txt` (vide) ; mesurés : Domain, Application, Infrastructure, Web |
 | Outils | SDK 10.0.404 bloqué par `global.json` à la racine (`rollForward: disable`, DEB-Q47, DEB-A2 ; version : DEB-Q313) ; garde `VerifierSdk` ; .NET 11 installé, non utilisé ; dotnet-coverage 18.12.0, ReportGenerator 5.6.0 |
 | Paquets | `nuget.config` : nuget.org seul (DEB-Q11) ; versions centralisées (`Directory.Packages.props`) |
-| Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 20 fichiers) ; contrats `tests/contrats/*-reference.json` |
+| Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 22 fichiers) ; contrats `tests/contrats/*-reference.json` |
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q319, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M64, MF1 à MF117, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p, W3q, W3r, W3s, W3f ; clos), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; Y3 porté par W3f ; clos), Z (Z0 ; ouvert) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q319, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M72, MF1 à MF124, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p, W3q, W3r, W3s, W3f ; clos), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; Y3 porté par W3f ; clos), Z (Z0, Z1 ; ouvert) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -87,7 +87,7 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | W — mise en service sur IIS (V3) | W0 à W3s, W3f | IIS local clos le 05/12 ; fichier des secrets (W3 à W3e), chemin du serveur (W3c), WebDAV retiré (W3g), pipelines (W3i à W3s) ; **W clos** sur le serveur le 12/12 (W3f, DEB-Q319) ; plan-v3 §3 |
 | X — grille des demandes (V3) | X0 à X2d, X2b | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (`485639f`) : critère 1 tenu ; X2 (`98285ba`) livré : DEB-A18, DEB-A19 ; X2c (`6cafb53`) ; X2d (`937e079`, DEB-Q277) ; X2b : **X clos** (05/12/2026) ; plan-v3 §7 |
 | U — qualification d'incident (V3) | U0 à U4c | ouvert le 05/12/2026 (DEB-Q279 à DEB-Q298) : U1 tenu (§8.6) ; U2 : critère 1 (§8.8) ; U3b tenu (§8.9) ; U4 : critère 4 (§8.10) ; U4c : badge masqué (§8.11) ; reste U5 ; critère plan-v3 §8.3 |
-| Z — temps de réponse de l'IA (V3) | Z0 | ouvert le 12/12/2026 ; reste Z1, Z2 ; plan-v3 §10 |
+| Z — temps de réponse de l'IA (V3) | Z0, Z1 | ouvert le 12/12/2026 ; Z1 livré (durée pure, `dureeMs`, note de la bulle) ; reste Z2 ; plan-v3 §10 |
 | Y — login Windows du testeur (V3) | Y0 à Y2, W3f | Y1b (`POST api/fiches` authentifiée, schéma 4) ; Y2 (`2a1e842`, colonne « Login Windows ») ; **Y clos** le 12/12 (W3f, DEB-Q319) ; plan-v3 §9 |
 
 Dernière mesure (session `20261212-153246`, HEAD `9980f3cbfdb9`) : Domain 606, Application 227, Infrastructure 395, Web 387, Architecture 57,
@@ -95,8 +95,8 @@ Dernière mesure (session `20261212-153246`, HEAD `9980f3cbfdb9`) : Domain 606, 
 
 ## §2. Points ouverts
 
-1. Chantier Z ouvert (plan-v3 §10) : Z1 à bâtir sur la sortie d'`Appliquer-Lot Z0` ; `TourDialogue` reçoit la durée,
-   même fonction pure que l'historique (paires agent puis application, `null` si orpheline ou négative).
+1. Chantier Z (plan-v3 §10) : Z1 livré, comptes ESTIMÉS Application 249, Web 391, total 1698 ; `DureesTour` (pure,
+   Application) sert au tour et à l'historique ; l'export des cas de sonde porte aussi `dureeMs` (même `EchangeVue`).
 2. Sondes, jeu d'essai et rapports HORS DÉPÔT : `C:\Dev\Sondes\Demonstrateur\` (W2 : `Preparer-IIS-Administrateur.ps1`,
    `Preparer-IIS-Developpeur.ps1`, `commande-administrateur.txt` ; U : jeu d'essai, sondes de classement et de relevé,
    consignes candidates, rapports, `LISEZMOI-U.md`, chargent les modules de T1 ; T1 version K3, `LISEZMOI-T1.md`, ses
@@ -140,7 +140,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 | DEB-D9 | (05/12/2026) Push de dépannage après `Publier-Branche -Confirmer` tant qu'OT12 n'était pas livré ; caduque depuis OT12 (U2b publié par `Publier-Branche -Confirmer` seule) ; ligne exacte : historique. |
 | DEB-Q285 à DEB-Q293 | Chantier U, mesures de U1 et domaine (plan-v3 §4, §8.6, §8.7) : faits relevés dans tous les messages, demandés une fois, seuls les nécessaires ; « à qualifier » sans réponse ; prochaine question choisie par le Domaine. |
 | DEB-Q279 à DEB-Q284 | Chantier U (plan-v3 §4, §8) : lettre U ; `nature` (`incident`, `demande`) rendue par le classifieur, schéma strict, inconnue → `demande` (révise DEB-Q116 : nature stockée) ; priorité P1 à P4 PURE, matrice impact × urgence, sécurité → urgence haute, fait manquant → « à qualifier », jamais proposée par l'IA ; faits d'une checklist par catégorie en données (`specifications/triage/checklist-U.json`), choisis par l'application, rédigés et relevés par l'IA sous garde-fous, un appel par tour ; JSON de la fiche et badge sur la page Dialogue (grille et .docx au reliquat) ; critère par sondes (≈ 20 incidents, 5 demandes, trois passages ; aucune sous-estimation d'un P1 ou d'un P2), mesure de référence avant tout code. |
-| DEB-Q272 à DEB-Q278 | Chantier X (plan-v3 §4, §7) : lettre X ; tri et filtre PURS sur le tableau actuel, aucune dépendance, DEB-Q39 et DEB-Q61 maintenues, DEB-Q200 révisée (AG Grid mesuré : +839 Ko minifiés à l'accueil, +27 Mo de `node_modules`) ; colonne Catégorie : `classement` en dernier du résumé, colonnes dénormalisées au schéma SQLite 3 (migration par `json_extract`, copie de la base avant la livraison) ; tri d'une colonne à la fois (croissant, décroissant, ordre du serveur ; absents en fin), filtres « contient » sans casse ni accents, listes Statut et Catégorie, compteur, aucune requête de plus ; `grille.ts` pur ; état gardé pour l'onglet (`sessionStorage`) et bouton « Réinitialiser » (DEB-Q277, révise DEB-Q276) ; défilement horizontal accepté en petit écran (DEB-Q278). |
+| DEB-Q272 à DEB-Q278 | Chantier X (plan-v3 §4, §7) : tri et filtre PURS du tableau actuel, sans dépendance (AG Grid écarté sur mesure, révise DEB-Q200) ; `classement` en dernier du résumé, schéma SQLite 3 ; tri d'une colonne, absents en fin ; filtres sans casse ni accents ; `grille.ts` pur ; état gardé pour l'onglet (`sessionStorage`), « Réinitialiser » ; défilement horizontal accepté. |
 | DEB-Q256 à DEB-Q270 | V3 (plan-v3 §4) : liste fermée W, grille, qualification d'incident ; W prouvé sur l'IIS local (sous-application HTTPS, pool dédié, variables du POOL) puis sur le serveur ; paquet `win-x64` sans ReadyToRun (DEB-Q265) ; livraison par `Livrer-Executable` ; IIS préparé une fois par un administrateur (DEB-Q266) ; détail : plan-v3 §4. |
 | DEB-Q238 à DEB-Q255 | Chantier G et fin de la V2 : proxy SORTANT par environnement (`Reseau:Proxy` : `Systeme` au poste, `Explicite` + `Pool` aux serveurs, `Aucun`), lecture pure STRICTE (DEB-Q251), arrêt au démarrage si fautif, aucun mot de passe en fichier ; adresse des serveurs en variable `Reseau__Proxy__Adresse`, jamais versionnée (DEB-Q245) ; `Development` = serveur (DEB-Q248) ; un seul `SocketsHttpHandler` (connexion 10 s) ; optimisations HTTP écartées sur mesure (G2) ; V2 finie à la clôture de G (DEB-Q255). |
 | DEB-Q224 à DEB-Q237, DEB-Q249, DEB-Q250 | Chantier K : panne ou lenteur du classement jamais à l'insu de l'agent ; phrase fixe en tête du tour, classement retenté (trois essais, comptés dans l'historique), délai 30 s ; quota de production au reliquat. |
@@ -193,7 +193,7 @@ ExpressionBesoin/
 | Refus du Domaine | `fiche.nonModifiable`, `proposition.absente`, `cycle.transitionInterdite`, `soumission.*`, `decision.commentaireObligatoire`, `numerotation.*` | tests de B1 |
 | Stockage | JSON v1 (DEB-Q28, `classement` puis `qualification` facultatifs, DEB-Q296) ; SQLite `user_version = 4` (Y1), tables `Fiches` (colonnes `Categorie`, `CategorieNette` depuis X1, `CreePar` depuis Y1 ; `enTete.creePar` facultatif au JSON), `Echanges`, `Transitions` ; migrations 1, 2, 3 → 4 | `CodecFicheTests`, `CodecQualificationTests`, `DepotFichesSqliteTests`, `SchemaFichesTests` |
 | API des fiches | plan v1 §5 ; 404 / 409 / 422, panne 503 `panne.technique` ; `X-Agent` ; ménage, cas, dépôt de cas réservés au poste (`menage.indisponible`, `cas.depotIndisponible`) ; `PUT …/categorie`, `GET api/categories` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests` |
-| JSON de l'API | `Web/Api/Vues.cs`, camelCase ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement, qualification` (U3) ; `cycle` en dernier de la consultation ; résumé de la liste : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement, creePar` (Y1) | `FicheVueTests`, `contrats.test.ts`, `categorie.test.ts`, `qualification.test.ts`, `liste-reference.json` |
+| JSON de l'API | `Web/Api/Vues.cs`, camelCase ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement, qualification` (U3) ; `cycle` en dernier de la consultation ; échange : `auteur, texte, le, dureeMs` ; tour : `message, horsPerimetre, ecartees, fiche, dureeMs` (Z1) ; résumé de la liste : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement, creePar` (Y1) | `FicheVueTests`, `DureeVueTests`, `contrats.test.ts`, `duree.test.ts`, `qualification.test.ts`, `liste-reference.json` |
 | Pages | `GET /` (liste), `GET /Home/Dialogue/{id}` ; identité Windows exigée, `Home/Error` et API anonymes ; thème posé dans le `<head>` | `PointsFichesTests`, `AuthentificationTests`, `ThemeTests`, `themeInitial.test.ts` |
 | Message d'un tour | message de l'IA sans ses « ? », puis « Libellé : » et la question (candidate sous garde-fous ou question type) ou relance fixe ; phrase `Triage.ClassementManquant` en tête si le classement a manqué | `DialogueTests`, `DecisionsFichesTests` |
 | IA réelle | `POST {Point}/chat/completions`, `json_schema` strict (`reponse_fiche`, `reponse_fiche_incident` depuis U3, `triage_demande` avec `nature`) ; transport unique, proxy par environnement (G1) | `PromptFicheTests`, `AssistantIAAlbertTests`, `CompositionIATests`, `CompositionReseauTests`, `ConfigurationEnvironnementsTests` |
@@ -222,7 +222,7 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 ## §7. Prochaine session
 
 Acquis : V1 et V2 closes ; V3 : **W**, **X**, **Y clos**, Z ouvert (Z0) (plan-v3 §3.13, §7.8, §9.7) ; U1 à U4c tenus (plan-v3 §8.6 à
-§8.11). Plan ordonné : Z1, Z2 (plan-v3 §10) ; U5 (sondes : copies versionnées de
+§8.11) ; Z1 livré. Plan ordonné : mesures de Z1, Z2 (plan-v3 §10) ; U5 (sondes : copies versionnées de
 `specifications/triage/`) ; contrôle de clôture de la V3. Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
 Leçons : `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT (un script hors dépôt se place à la racine
 du dépôt ou du clone) ; le `TargetPath` d'un projet de tests est une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot`

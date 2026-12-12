@@ -3,7 +3,7 @@ import type { FicheVue, TypeDecision } from "../../core/contrats.ts";
 import { FUSEAU } from "../../core/dates.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
 import type { EtatDialogue, Evenement } from "./etat.ts";
-import { actions, badgeCategorie, badgePrioriteAffiche, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
+import { actions, badgeCategorie, badgePrioriteAffiche, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteDuree, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
 
 // Parties de la page Dialogue (E2, DEB-Q147) : COQUILLE sans décision, extraite de PageDialogue.ts sans changement du
 // DOM (conversation, en-tête et rubriques de la fiche, circuit, cycle de vie) ; les maquettes (PageMaquette*.ts) ne font
@@ -71,6 +71,8 @@ export function rendreConversation(a: Atelier, options: { readonly classe?: stri
     if (ligne.horsPerimetre) bulle.append(el("div", "small text-warning-emphasis mt-1", "Demande hors du périmètre du service informatique."));
     const note = noteEcartees(ligne.ecartees);
     if (note !== null) bulle.append(el("div", "small text-body-secondary mt-1", note));
+    const duree = noteDuree(ligne.dureeMs);
+    if (duree !== null) bulle.append(el("div", "small text-body-secondary mt-1", duree));
     fil.append(bulle);
   }
   if (etat.attente) fil.append(el("div", "text-body-secondary small", undefined, {}, [el("span", "spinner-border spinner-border-sm me-2", undefined, { "aria-hidden": "true" }), document.createTextNode("Réponse en cours…")]));

@@ -65,7 +65,11 @@ export interface FicheVue {
 
 export type AuteurEchange = "Agent" | "IA";
 
-export interface EchangeVue { readonly auteur: AuteurEchange; readonly texte: string; readonly le: string }
+/**
+ * Un échange du dialogue ; `dureeMs` (lot Z1, DEB-Q317) : temps de réponse de l'IA en millisecondes, calculé par le
+ * serveur pour une réponse qui suit un message de l'agent, `null` sinon ; champ exigé, en dernier.
+ */
+export interface EchangeVue { readonly auteur: AuteurEchange; readonly texte: string; readonly le: string; readonly dureeMs: number | null }
 
 /** Étape du cycle de vie, calculée par le Domaine (`Transitions.EtapeDe`, DEB-Q74), jamais par le front. */
 export type Etape = "Creation" | "Soumission" | "Validation" | "DemandeComplements" | "Refus" | "Reprise";
@@ -78,8 +82,14 @@ export interface ConsultationVue { readonly fiche: FicheVue; readonly historique
 
 export interface EcartVue { readonly position: number; readonly code: string; readonly motif: string }
 
-/** `POST api/fiches/{id}/messages` : un tour de dialogue (DEB-Q22, DEB-Q23). */
-export interface TourVue { readonly message: string; readonly horsPerimetre: boolean; readonly ecartees: readonly EcartVue[]; readonly fiche: FicheVue }
+/** `POST api/fiches/{id}/messages` : un tour de dialogue (DEB-Q22, DEB-Q23) ; `dureeMs` en dernier (lot Z1, DEB-Q317), exigé. */
+export interface TourVue {
+  readonly message: string;
+  readonly horsPerimetre: boolean;
+  readonly ecartees: readonly EcartVue[];
+  readonly fiche: FicheVue;
+  readonly dureeMs: number | null;
+}
 
 export interface AgentVue { readonly identifiant: string; readonly nom: string; readonly bureau: string; readonly valideur: string }
 
@@ -151,6 +161,14 @@ function booleen(o: Objet, cle: string, chemin: string): boolean {
 function entier(o: Objet, cle: string, chemin: string): number {
   const v = o[cle];
   if (typeof v !== "number" || !Number.isInteger(v)) throw new ContratInvalide(`${chemin}.${cle}`, "un entier");
+  return v;
+}
+
+/** Durée en millisecondes (lot Z1) : `null`, ou entier positif ou nul ; champ absent → `ContratInvalide`. */
+function dureeOuNul(o: Objet, cle: string, chemin: string): number | null {
+  if (o[cle] === null) return null;
+  const v = entier(o, cle, chemin);
+  if (v < 0) throw new ContratInvalide(`${chemin}.${cle}`, "un entier positif ou nul");
   return v;
 }
 
@@ -264,7 +282,12 @@ export function lireCategories(valeur: unknown): CategorieVue[] {
 
 function lireEchange(v: unknown, c: string): EchangeVue {
   const o = objet(v, c);
-  return { auteur: parmi<AuteurEchange>(o, "auteur", c, AUTEURS), texte: texte(o, "texte", c), le: texte(o, "le", c) };
+  return {
+    auteur: parmi<AuteurEchange>(o, "auteur", c, AUTEURS),
+    texte: texte(o, "texte", c),
+    le: texte(o, "le", c),
+    dureeMs: dureeOuNul(o, "dureeMs", c),
+  };
 }
 
 function lireEcart(v: unknown, c: string): EcartVue {
@@ -301,6 +324,7 @@ export function lireTour(valeur: unknown): TourVue {
     horsPerimetre: booleen(o, "horsPerimetre", "tour"),
     ecartees: tableau(o, "ecartees", "tour", lireEcart),
     fiche: lireFiche(o["fiche"], "tour.fiche"),
+    dureeMs: dureeOuNul(o, "dureeMs", "tour"),
   };
 }
 

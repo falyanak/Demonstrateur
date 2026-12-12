@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.47 du 12/12/2026 (lot Z0 : ouverture du chantier Z, DEB-Q315 à DEB-Q318 tranchées, §1, §2, §4, §9.7,
+> Version 3.48 du 12/12/2026 (lot Z1 : code du chantier Z, M65 à M72, MF118 à MF124, §2, §10.4, §10.5) ; 3.47 du
+> 12/12/2026 (lot Z0 : ouverture du chantier Z, DEB-Q315 à DEB-Q318 tranchées, §1, §2, §4, §9.7,
 > §10) ; 3.46 du 12/12/2026 (lot W3f : W et Y clos sur le serveur, DEB-Q315 à DEB-Q319, DEB-A23 et DEB-A24 closes,
 > §2, §3.4, §3.13, §4, §5, §9.3, §9.7) ; 3.45 du 08/12/2026 (lot W3s : artefacts de build, §3.4) ; 3.44 au lot W3r (DEB-A24, §3.4, §5) ; 3.43 au lot W3q (Node 24 ou 26, DEB-Q314, §3.4, §4) ; 3.42 au lot W3p (SDK 10.0.404, DEB-Q313 tranchée, DEB-A22 close, §3.4, §4, §5) ; 3.41 au lot W3o (DEB-A22, DEB-A23, DEB-Q313, §3.4, §4, §5) ; 3.40 au lot W3n (pipelines sans expression de modèle, DEB-Q312, §3.4, §4) ; 3.39 au lot W3m (pool d'agents `netcore` par défaut du build, §3.4) ; 3.38 au lot W3l (W3i à W3k inscrits, exemple des pipelines, §3.4) ; 3.37 au lot W3h (mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
 > login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
@@ -60,7 +61,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; U4c (badge masqué, DEB-Q298, §8.11) ; §8 |
 | 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; Y1 (code : serveur, contrat de la liste ; appliqué, tests verts, couverture des branches en recul, non commité) ; Y1b (Y1 corrigé, commité) : **critères 1 et 2 tenus** ; Y1c (`cd9c0ce`, documents) ; Y2 (`2a1e842`, front : colonne « Login Windows ») : livré, critère 4 tenu sur l'IIS local (tri sur deux logins et statut du `POST` : sur le serveur) ; W3f : réserves levées sur le serveur (DEB-Q319) : **Y clos le 12/12/2026** (§9.7) ; §9 |
-| 5 | **Z** — temps de réponse de l'IA (DEB-Q315) | Durée de chaque tour (DEB-Q316), lue de l'écart des deux échanges déjà stockés par une fonction PURE, rendue par l'API en `dureeMs` (DEB-Q317) et affichée dans la bulle de l'assistant, « Réponse en 4,2 s » (DEB-Q318) ; aucun schéma changé ; joué avant U5 | ouvert le 12/12/2026 ; Z0 (documents) ; §10 |
+| 5 | **Z** — temps de réponse de l'IA (DEB-Q315) | Durée de chaque tour (DEB-Q316), lue de l'écart des deux échanges déjà stockés par une fonction PURE, rendue par l'API en `dureeMs` (DEB-Q317) et affichée dans la bulle de l'assistant, « Réponse en 4,2 s » (DEB-Q318) ; aucun schéma changé ; joué avant U5 | ouvert le 12/12/2026 ; Z0 (`c4d081b`, documents) ; Z1 (code : durée pure, contrat, bulle ; livré, à mesurer, §10.5) ; §10 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -1209,5 +1210,51 @@ Le serveur de développement reçoit Z par les pipelines (DEB-Q310), hors du cri
 | Lot | Contenu | Critère de fin |
 | --- | --- | --- |
 | Z0 | Documents : ouverture, DEB-Q315 à DEB-Q318 tranchées, ce §10 ; prompt de reprise, historique | `Appliquer-Lot Z0` vert, commité, publié, sauvegardé |
-| Z1 | Code : fonction pure de la durée, `TourDialogue`, `EchangeVue`, `TourVue`, références partagées ; front : `lireEchange`, `lireTour`, `LigneDialogue`, `noteDuree`, bulle ; tests xUnit et Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 1 à 4 ; `Appliquer-Lot Z1` vert, couverture 100 / 100, `npm test` vert, commité, publié, sauvegardé ; « LIVRAISON RÉUSSIE » |
+| Z1 | Code : fonction pure de la durée, `TourDialogue`, `EchangeVue`, `TourVue`, références partagées ; front : `lireEchange`, `lireTour`, `LigneDialogue`, `noteDuree`, bulle ; tests xUnit et Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 1 à 4 ; `Appliquer-Lot Z1` vert, couverture 100 / 100, `npm test` vert, commité, publié, sauvegardé ; M65 à M72 détectées (`Mutations-Z1.ps1`) ; « LIVRAISON RÉUSSIE » ; mesures consignées par Z2 (§10.5) |
 | Z2 | Documents : mesures de Z1, clôture de Z | critère 5 : Z clos |
+
+### 10.5 Réalisé par Z1 (code, DEB-Q316 à DEB-Q318)
+
+Session `20261212-160530` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 302 entrées d'archive, égales aux
+totaux de `MASQUAGE.txt`, une valeur masquée dans `appsettings.Development.json`) ; HEAD `c4d081b22579` (Z0) ; « ÉTAT :
+1 point(s) d'ATTENTION » : sauvegarde sur `e379ed354ddf`, Z0 non sauvegardé ; `Compter-Tests` (Debug) : **1672
+MESURÉS**, 0 échec.
+
+| Couche | Fichiers |
+| --- | --- |
+| Application | `Fiches/DureesTour.cs` (nouveau, PUR) : `Entre(debut, fin)` (millisecondes tronquées, `null` si négatif), `De(echanges, rang)` (réponse qui suit IMMÉDIATEMENT un échange de l'agent, sinon `null`), `DesEchanges` (une passe) ; `Modeles.cs` : `TourDialogue.DureeMs` en DERNIER, sans valeur par défaut ; `DecisionsFiches` : `ConclureTour` et `Arreter` posent la durée de leurs deux échanges par `DureesTour.De` (`Signaler` la garde) ; `ServiceFiches` inchangé (`debut` déjà lu avant le classement) |
+| Web | `Api/Vues.cs` : `EchangeVue.DureeMs` en dernier et `EchangeVue.De(historique)` (durées de l'Application) ; `TourVue.DureeMs` en dernier ; consultation ET export des cas de sonde (`CasVue.Dialogue`, même record : `dureeMs` en plus dans chaque échange du fichier des cas, lu par les sondes qui ne relèvent que `auteur` et `texte`) |
+| Front | `core/contrats.ts` : `dureeMs` exigé par `lireEchange` et `lireTour`, entier positif ou nul, ou `null` ; `features/dialogue/etat.ts` : `LigneDialogue.dureeMs` (consultation : du serveur ; tour : `null` pour l'agent, celle du tour pour la réponse) ; `vue.ts` : `noteDuree` (PURE, dixièmes en entiers, moitié vers le haut, virgule) ; `PageParties.ts` (coquille) : note après celle des propositions écartées, même classe `small text-body-secondary mt-1` |
+| Références | `consultation-reference.json` (`dureeMs` `null` puis 1000), `tour-reference.json` (4167 : « Réponse en 4,2 s ») ; écrites par une réplique Python hors dépôt (`references_z1.py` : durées recalculées des instants du fichier, le reste gardé à l'octet ; contrôle mis en échec une fois sur une découpe fautive) |
+| Tests xUnit | Application `DureesTourTests` (22 : écart tronqué, négatif, décalage horaire ; neuf historiques ; tour conclu, horloge recalée, signalé ; coquille : classement 2,5 s et réponse 1666,7 ms → 4166, arrêt par le triage → 2500, deux tours) ; `TriageTourTests` (attendu de l'arrêt : 3000) ; Web `DureeVueTests` (4 : historique, consultation = export des cas, tour, contrat par l'API : `dureeMs` en dernier, même valeur en direct et relue) ; `FicheVueTests` (références, projections) |
+| Tests Vitest | `duree.test.ts` (nouveau, 30 : 17 mises en forme, sans durée, références, ordre des champs, 3 valeurs acceptées, 7 refus) ; `dialogueEtat.test.ts` (+1 : tour sans durée ; lignes avec `dureeMs`) ; `contrats.test.ts`, `dialogueEcran.test.ts` (champ ajouté) |
+
+Comptes ESTIMÉS (cas de théorie comptés un à un) : Domain 606, Application 227 + 22 = **249**, Infrastructure 395, Web
+387 + 4 = **391**, Architecture 57 : **total 1698** ; Vitest **774**, 22 fichiers.
+
+Vérifié chez l'assistant : attendus (durées, mises en forme) par une réplique Python hors dépôt (`replique_z1.py` : paires
+consécutives, ticks entiers, `divmod`) ; front (réplique de ClientApp, `npm ci`, Node 22 au lieu de 26.13.1,
+`engine-strict` levé pour la réplique seule) : témoin 743 sur 743, après le lot **774** sur 774, 22 fichiers ; `tsc -b`
+sans erreur ; `vite build` : `PageParties` 13,01 Ko (4,83 Ko gzip ; 12,76 Ko à U4), `main` 12,64 Ko ; `package.json` et
+`package-lock.json` inchangés. Mutations du front sur copie jetable (témoin 774 exigé), **7 sur 7** : **MF118** (arrondi
+vers le bas) 9 échecs, **MF119** (point décimal) 18, **MF120** (durée négative acceptée) 2, **MF121** (`dureeMs` du tour
+jamais lu) 9, **MF122** (réponse en direct sans durée) 1, **MF123** (historique sans durée) 1, **MF124** (champ absent
+accepté) 2. **Banc Chromium** (hors dépôt : build de Z1 sous `/Demonstrateur/`, API imitée ; maquettes « Écran
+partagé » et « Par étapes ») : **12 constats sur 12** chacune : réponse relue « Réponse en 4,2 s », réponse orpheline
+et agent sans note, tour joué : une seule requête (le `POST`), note « Réponse en 2,5 s » (2450 ms) après celle des
+propositions écartées, même classe, couleur et taille ; après rechargement, mêmes durées, mêmes requêtes de l'API
+qu'avant Z (agents, fiche, catégories) ; aucun 404 ; console sans erreur. Témoin : le même banc sur le build d'avant Z1
+échoue (8 sur 12 : aucune note). NON vérifié : compilation C# et tests xUnit (aucun SDK .NET chez l'assistant) ; script
+`Mutations-Z1.ps1` ni analysé ni exécuté (aucun PowerShell chez l'assistant).
+
+Mutations du serveur (script hors dépôt `C:\Dev\Sondes\Demonstrateur\Z\Mutations-Z1.ps1`, clone jetable, après le
+commit ; témoins Application et Web exigés verts) : **M65** durée arrondie au lieu de tronquée, **M66** écart négatif
+rendu, **M67** réponse orpheline mesurée, **M68** tour conclu sans durée, **M69** tour arrêté sans durée, **M72** début
+lu après le classement (Application) ; **M70** historique sans durées, **M71** tour rendu sans durée (Web). Attendu :
+8 sur 8.
+
+Critère 4 sur le poste, après le commit, la publication et `Livrer-Executable -Confirmer` (« LIVRAISON RÉUSSIE ») : Edge,
+`https://localhost/Demonstrateur/`, dans l'entreprise ; une fiche antérieure à Z rouverte : « Réponse en … s » sous
+chaque réponse de l'assistant qui suit un message de l'agent ; une nouvelle fiche, trois tours avec Albert : la note
+sous chaque réponse, durée un peu inférieure à celle de `messages` dans l'onglet Réseau ; F5 : mêmes durées ; onglet
+Réseau (journal conservé, cache désactivé) : aucune requête de plus qu'avant Z, aucun 404 ; console sans erreur.

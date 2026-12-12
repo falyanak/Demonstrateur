@@ -200,11 +200,14 @@ internal static class DecisionsFiches
     /// Issue d'un tour arrêté par le triage (DEB-Q203) : fiche de l'arrêt, message de l'application ; deux échanges,
     /// l'agent à <paramref name="debut"/>, l'application à <paramref name="fin"/> ; aucune proposition.
     /// </summary>
-    public static IssueTour Arreter(TourPrepare tour, ArretTriage arret, DateTimeOffset debut, DateTimeOffset fin) =>
-        new(
+    public static IssueTour Arreter(TourPrepare tour, ArretTriage arret, DateTimeOffset debut, DateTimeOffset fin)
+    {
+        var echanges = Echanges(tour.Contexte.Message, arret.Message, debut, fin);
+        return new(
             arret.Fiche,
-            Echanges(tour.Contexte.Message, arret.Message, debut, fin),
-            new TourDialogue(arret.Message, arret.HorsPerimetre, ListeImmuable<PropositionEcartee>.Vide, arret.Fiche));
+            echanges,
+            new TourDialogue(arret.Message, arret.HorsPerimetre, ListeImmuable<PropositionEcartee>.Vide, arret.Fiche, DureeDuTour(echanges)));
+    }
 
     /// <summary>
     /// Après l'appel de l'IA : réponse relue (refus → rien à écrire, DEB-Q22) ; hors périmètre → propositions ignorées
@@ -231,10 +234,11 @@ internal static class DecisionsFiches
                 .Map(fiche =>
                 {
                     var (message, finale) = Composer(tour, reponse, fiche);
+                    var echanges = Echanges(tour.Contexte.Message, message, debut, fin);
                     return new IssueTour(
                         finale,
-                        Echanges(tour.Contexte.Message, message, debut, fin),
-                        new TourDialogue(message, reponse.HorsPerimetre, reponse.Ecartees, finale));
+                        echanges,
+                        new TourDialogue(message, reponse.HorsPerimetre, reponse.Ecartees, finale, DureeDuTour(echanges)));
                 }));
 
     /// <summary>
@@ -442,6 +446,12 @@ internal static class DecisionsFiches
 
     /// <summary>Arrêt hors périmètre (« non », DEB-Q203, DEB-Q204) : fiche inchangée, message fixe.</summary>
     private static ArretTriage HorsPerimetre(FicheBesoin fiche) => new(fiche, Dialogue.HorsPerimetre, true);
+
+    /// <summary>
+    /// Durée d'un tour (lot Z1, DEB-Q316) : celle de sa réponse, le dernier de ses échanges, par la règle même de
+    /// l'historique (<see cref="DureesTour.De"/>).
+    /// </summary>
+    private static long? DureeDuTour(ListeImmuable<Echange> echanges) => DureesTour.De(echanges, echanges.Count - 1);
 
     /// <summary>Échanges d'un tour : l'agent à <paramref name="debut"/>, l'application à <paramref name="fin"/>.</summary>
     private static ListeImmuable<Echange> Echanges(string messageAgent, string messageIA, DateTimeOffset debut, DateTimeOffset fin) =>

@@ -40,8 +40,8 @@ describe("reduire", () => {
     const etat = reduire({ ...ETAT_INITIAL, attente: true }, { type: "consultation", consultation });
     expect(etat.fiche).toBe(consultation.fiche);
     expect(etat.conversation).toEqual([
-      { auteur: "Agent", texte: "Contrôle des plates-formes e-commerce\net prélèvements à distance", horsPerimetre: false, ecartees: 0 },
-      { auteur: "IA", texte: "Quelle application est concernée ?", horsPerimetre: false, ecartees: 0 },
+      { auteur: "Agent", texte: "Contrôle des plates-formes e-commerce\net prélèvements à distance", horsPerimetre: false, ecartees: 0, dureeMs: null },
+      { auteur: "IA", texte: "Quelle application est concernée ?", horsPerimetre: false, ecartees: 0, dureeMs: 1000 },
     ]);
     expect(etat.attente).toBe(false);
     expect(etat.cycle).toBe(consultation.cycle);
@@ -52,17 +52,23 @@ describe("reduire", () => {
     const avant: EtatDialogue = {
       ...ETAT_INITIAL,
       fiche: fiche("ACompleter"),
-      conversation: [{ auteur: "IA", texte: "Bonjour", horsPerimetre: false, ecartees: 0 }],
+      conversation: [{ auteur: "IA", texte: "Bonjour", horsPerimetre: false, ecartees: 0, dureeMs: null }],
       message: "Pour SICCRF",
       attente: true,
     };
     const etat = reduire(avant, { type: "tour", envoye: "Pour SICCRF", tour });
     expect(etat.conversation).toEqual([
-      { auteur: "IA", texte: "Bonjour", horsPerimetre: false, ecartees: 0 },
-      { auteur: "Agent", texte: "Pour SICCRF", horsPerimetre: false, ecartees: 0 },
-      { auteur: "IA", texte: "Quelle application est concernée ? Précisez « le service » s'il y a lieu.", horsPerimetre: true, ecartees: 2 },
+      { auteur: "IA", texte: "Bonjour", horsPerimetre: false, ecartees: 0, dureeMs: null },
+      { auteur: "Agent", texte: "Pour SICCRF", horsPerimetre: false, ecartees: 0, dureeMs: null },
+      { auteur: "IA", texte: "Quelle application est concernée ? Précisez « le service » s'il y a lieu.", horsPerimetre: true, ecartees: 2, dureeMs: 4167 },
     ]);
     expect([etat.message, etat.attente, etat.fiche]).toEqual(["", false, tour.fiche]);
+  });
+
+  it("tour sans durée (écart négatif côté serveur, lot Z1) : réponse sans durée", () => {
+    const tour = { ...lireTour(JSON.parse(referenceTour)), dureeMs: null };
+    const etat = reduire({ ...ETAT_INITIAL, fiche: fiche("ACompleter") }, { type: "tour", envoye: "Pour SICCRF", tour });
+    expect(etat.conversation.map((ligne) => ligne.dureeMs)).toEqual([null, null]);
   });
 
   it("fiche : brouillon enregistré retiré, autres gardés ; confirmation gardée si le statut ne change pas", () => {
@@ -96,7 +102,7 @@ describe("reduire", () => {
 
 describe("cycle de vie (L2, DEB-Q80)", () => {
   const consultation = lireConsultation(JSON.parse(referenceConsultation));
-  const ligne = { auteur: "IA" as const, texte: "Bonjour", horsPerimetre: true, ecartees: 1 };
+  const ligne = { auteur: "IA" as const, texte: "Bonjour", horsPerimetre: true, ecartees: 1, dureeMs: 2500 };
   const ancienCycle = [consultation.cycle[0]!];
 
   it("état initial : cycle vide", () => {

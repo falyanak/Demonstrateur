@@ -81,7 +81,7 @@ describe("reduire : écran", () => {
 });
 
 describe("dernierMessageAssistant (bandeau, DEB-Q145)", () => {
-  const ligne = (auteur: "Agent" | "IA", texte: string): LigneDialogue => ({ auteur, texte, horsPerimetre: false, ecartees: 0 });
+  const ligne = (auteur: "Agent" | "IA", texte: string): LigneDialogue => ({ auteur, texte, horsPerimetre: false, ecartees: 0, dureeMs: null });
 
   it.each([
     ["conversation vide", [], null],

@@ -122,8 +122,8 @@ describe("lireConsultation et lireTour sur les références partagées avec xUni
     const consultation = lireConsultation(JSON.parse(referenceConsultation));
     expect(consultation.fiche).toEqual(lireFiche(JSON.parse(reference)));
     expect(consultation.historique).toEqual([
-      { auteur: "Agent", texte: "Contrôle des plates-formes e-commerce\net prélèvements à distance", le: "2026-11-20T09:05:00+00:00" },
-      { auteur: "IA", texte: "Quelle application est concernée ?", le: "2026-11-20T09:05:01+00:00" },
+      { auteur: "Agent", texte: "Contrôle des plates-formes e-commerce\net prélèvements à distance", le: "2026-11-20T09:05:00+00:00", dureeMs: null },
+      { auteur: "IA", texte: "Quelle application est concernée ?", le: "2026-11-20T09:05:01+00:00", dureeMs: 1000 },
     ]);
   });
 
@@ -153,6 +153,7 @@ describe("lireConsultation et lireTour sur les références partagées avec xUni
       { position: 2, code: "intitule", motif: "Doublon" },
     ]);
     expect(tour.fiche.numero).toBe("EB-2026-0007");
+    expect(tour.dureeMs).toBe(4167);
   });
 
   it.each([

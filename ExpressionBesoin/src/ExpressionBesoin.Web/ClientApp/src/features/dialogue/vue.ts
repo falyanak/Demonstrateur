@@ -170,6 +170,17 @@ export function noteEcartees(ecartees: number): string | null {
   return ecartees === 1 ? "1 proposition de l'IA écartée (forme non reconnue)." : `${ecartees} propositions de l'IA écartées (forme non reconnue).`;
 }
 
+/**
+ * Note sous une réponse de l'IA (lot Z1, DEB-Q318) : « Réponse en 4,2 s », secondes à une décimale, virgule française,
+ * arrondi au dixième le plus proche (moitié vers le haut), sans séparateur de milliers ; `null` sans durée. La durée vient
+ * du serveur (DEB-Q50) : ici, seulement sa mise en forme, en entiers (aucun arrondi de flottant). Pure.
+ */
+export function noteDuree(dureeMs: number | null): string | null {
+  if (dureeMs === null) return null;
+  const dixiemes = Math.floor(dureeMs / 100) + (dureeMs % 100 >= 50 ? 1 : 0);
+  return `Réponse en ${Math.floor(dixiemes / 10)},${dixiemes % 10} s`;
+}
+
 /** Une ligne du panneau « Cycle de vie » (L2, DEB-Q81). */
 export interface LigneCycle {
   readonly etape: string;

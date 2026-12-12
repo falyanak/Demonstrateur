@@ -328,7 +328,8 @@ public sealed class TriageTourTests
                 new Echange(AuteurEchange.IA, Triage.QuestionPerimetre, Fin),
             },
             issue.Echanges.ToArray());
-        Assert.Equal(new TourDialogue(Triage.QuestionPerimetre, false, ListeImmuable<PropositionEcartee>.Vide, fiche), issue.Tour);
+        // Lot Z1 (DEB-Q316) : un tour arrêté par le triage dure de l'échange de l'agent à celui de l'application (3 s).
+        Assert.Equal(new TourDialogue(Triage.QuestionPerimetre, false, ListeImmuable<PropositionEcartee>.Vide, fiche, 3000), issue.Tour);
     }
 
     // --- Conclusion selon la grille ---

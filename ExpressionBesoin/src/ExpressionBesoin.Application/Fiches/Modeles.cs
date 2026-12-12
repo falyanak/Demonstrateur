@@ -91,13 +91,16 @@ public sealed record FicheConsultee(FicheBesoin Fiche, ListeImmuable<Echange> Hi
 
 /// <summary>
 /// Issue d'un tour (plan §5 : <c>{ message, fiche }</c>) : réponse de l'IA, indicateur hors périmètre (DEB-Q23),
-/// propositions écartées à la lecture (DEB-Q19), fiche après fusion.
+/// propositions écartées à la lecture (DEB-Q19), fiche après fusion. <c>DureeMs</c> en dernier (lot Z1, DEB-Q316,
+/// DEB-Q317) : durée du tour par <see cref="DureesTour.De"/> sur ses deux échanges, <c>null</c> pour un écart négatif ;
+/// sans valeur par défaut, pour qu'une construction qui l'oublie ne compile pas.
 /// </summary>
 public sealed record TourDialogue(
     string Message,
     bool HorsPerimetre,
     ListeImmuable<PropositionEcartee> Ecartees,
-    FicheBesoin Fiche);
+    FicheBesoin Fiche,
+    long? DureeMs);
 
 /// <summary>Fiche validée au format .docx.</summary>
 public sealed record DocumentFiche(string NomFichier, byte[] Contenu);

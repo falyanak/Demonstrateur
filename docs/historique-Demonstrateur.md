@@ -2336,3 +2336,20 @@
 - Lot Z0 (plan-v3 v3.47) : chantier **Z** ouvert (§2, §10 : constat, principe, critère, lots Z0 à Z2) ; précisions
   écrites à l'ouverture : millisecondes tronquées, `null` pour une réponse orpheline ou un écart négatif, arrondi de
   l'affichage au dixième le plus proche, aucun seuil. Documents seuls ; octets CRLF sans BOM comme les originaux.
+
+## 12/12/2026 — Session 20261212-160530, code du chantier Z, lot Z1
+
+- Ouverture : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 302 entrées d'archive, égales aux totaux de
+  `MASQUAGE.txt`, une valeur masquée dans `appsettings.Development.json`) ; HEAD `c4d081b22579` (Z0) ; « ÉTAT : 1
+  point(s) d'ATTENTION » : sauvegarde sur `e379ed354ddf`, Z0 non sauvegardé ; `Compter-Tests` (Debug) : **1672
+  MESURÉS**, 0 échec.
+- Lot Z1 (plan-v3 v3.48, §10.5) : `DureesTour` (Application, PURE) ; `TourDialogue.DureeMs`, `EchangeVue.DureeMs`,
+  `TourVue.DureeMs` en dernier ; références partagées ; front : `dureeMs` exigé, `noteDuree`, note dans la bulle. Choix
+  de forme : `EchangeVue` sert aussi l'export des cas de sonde, qui reçoit donc `dureeMs` (lu par les sondes qui ne
+  relèvent que l'auteur et le texte). Comptes ESTIMÉS : 1698 ; Vitest 774 (mesuré chez l'assistant).
+- Chez l'assistant : Vitest 774 sur 774, `tsc -b`, `vite build`, paquets inchangés ; MF118 à MF124 7 sur 7 (une
+  première passe au témoin faux, 754 au lieu de 774 : copie jetable sans `Views`, que lit `themeInitial.test.ts` ;
+  corrigée, témoin exigé ensuite) ; banc Chromium 12 sur 12 sur les deux maquettes, témoin d'avant Z1 en échec (8 sur
+  12) ; un constat du banc d'abord mal écrit (en-tête « Assistant » pris pour une note), corrigé avant la mesure.
+  NON vérifié : compilation C#, tests xUnit, `Mutations-Z1.ps1` (aucun SDK .NET ; installation de PowerShell refusée
+  dans l'environnement de l'assistant). Octets CRLF sans BOM comme les originaux ; références JSON sans fin de ligne.
