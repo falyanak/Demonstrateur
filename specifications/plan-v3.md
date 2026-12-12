@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.46 du 12/12/2026 (lot W3f : W et Y clos sur le serveur, DEB-Q315 à DEB-Q319, DEB-A23 et DEB-A24 closes,
+> Version 3.47 du 12/12/2026 (lot Z0 : ouverture du chantier Z, DEB-Q315 à DEB-Q318 tranchées, §1, §2, §4, §9.7,
+> §10) ; 3.46 du 12/12/2026 (lot W3f : W et Y clos sur le serveur, DEB-Q315 à DEB-Q319, DEB-A23 et DEB-A24 closes,
 > §2, §3.4, §3.13, §4, §5, §9.3, §9.7) ; 3.45 du 08/12/2026 (lot W3s : artefacts de build, §3.4) ; 3.44 au lot W3r (DEB-A24, §3.4, §5) ; 3.43 au lot W3q (Node 24 ou 26, DEB-Q314, §3.4, §4) ; 3.42 au lot W3p (SDK 10.0.404, DEB-Q313 tranchée, DEB-A22 close, §3.4, §4, §5) ; 3.41 au lot W3o (DEB-A22, DEB-A23, DEB-Q313, §3.4, §4, §5) ; 3.40 au lot W3n (pipelines sans expression de modèle, DEB-Q312, §3.4, §4) ; 3.39 au lot W3m (pool d'agents `netcore` par défaut du build, §3.4) ; 3.38 au lot W3l (W3i à W3k inscrits, exemple des pipelines, §3.4) ; 3.37 au lot W3h (mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
 > login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
 > 3.30 au lot W3c ( chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
@@ -38,7 +39,7 @@
 > (05/12/2026) ; DEB-Q295 à DEB-Q297 : POSÉES à l'ouverture de la session de U3, « recommandations ok » (06/12/2026) ; DEB-Q301,
 > DEB-Q302 : POSÉES dans la session de W3c, réponses du développeur (06/12/2026) ;
 > DEB-Q303 : réponse du développeur (« on laisse tomber serilog », 06/12/2026) ; DEB-Q304 à DEB-Q309 : POSÉES dans la
-> même session, « recommandations ok » (06/12/2026) ; DEB-Q315 à DEB-Q318 : POSÉES le 12/12/2026, en attente ; DEB-Q319 :
+> même session, « recommandations ok » (06/12/2026) ; DEB-Q315 à DEB-Q318 : POSÉES le 12/12/2026, « recommandations ok » (12/12/2026, Z0) ; DEB-Q319 :
 > déclaration du développeur (12/12/2026).
 
 ## 1. Principe et fin de la V3
@@ -47,7 +48,7 @@ Règles de la V1 et de la V2 inchangées : un chantier à la fois (DEB-Q141), cr
 avant tout code, clean architecture, décisions pures testées par table de vérité, coquilles sans décision, aucune règle
 métier dans le front (DEB-Q50), couverture 100 / 100, tests Vitest des fonctions pures du front.
 
-**Fin de la V3** (DEB-Q256) : liste FERMÉE de trois chantiers (§2), étendue à quatre par DEB-Q304 (chantier Y) ; la V3 se termine à la clôture du dernier, constatée
+**Fin de la V3** (DEB-Q256) : liste FERMÉE de trois chantiers (§2), étendue à quatre par DEB-Q304 (chantier Y), puis à cinq par DEB-Q315 (chantier Z) ; la V3 se termine à la clôture du dernier, constatée
 par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise
 §6), pour une V4 ouverte seulement par décision du développeur.
 
@@ -59,6 +60,7 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; U4c (badge masqué, DEB-Q298, §8.11) ; §8 |
 | 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; Y1 (code : serveur, contrat de la liste ; appliqué, tests verts, couverture des branches en recul, non commité) ; Y1b (Y1 corrigé, commité) : **critères 1 et 2 tenus** ; Y1c (`cd9c0ce`, documents) ; Y2 (`2a1e842`, front : colonne « Login Windows ») : livré, critère 4 tenu sur l'IIS local (tri sur deux logins et statut du `POST` : sur le serveur) ; W3f : réserves levées sur le serveur (DEB-Q319) : **Y clos le 12/12/2026** (§9.7) ; §9 |
+| 5 | **Z** — temps de réponse de l'IA (DEB-Q315) | Durée de chaque tour (DEB-Q316), lue de l'écart des deux échanges déjà stockés par une fonction PURE, rendue par l'API en `dureeMs` (DEB-Q317) et affichée dans la bulle de l'assistant, « Réponse en 4,2 s » (DEB-Q318) ; aucun schéma changé ; joué avant U5 | ouvert le 12/12/2026 ; Z0 (documents) ; §10 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -410,10 +412,10 @@ Au reliquat, pour le serveur : clés Data Protection en mémoire seulement (§3.
 | N° | Arbitrage ou décision |
 | --- | --- |
 | DEB-Q319 | (12/12/2026, déclaration du développeur : « le site a été publié sur le serveur et est fonctionnel », « tous ces tests ont été validés par la publication, la création de plusieurs demandes ») Clôture de W (critère 4 de W3c) et de Y (réserves des points 3 et 5 du critère 4, §9.6) sur le serveur de développement, sur la déclaration du développeur, sans sortie relevée ; build et publication par les pipelines : DEB-A23 et DEB-A24 closes. Non mesuré : URL du fichier des secrets et de la base en 404 ou 403 (DEB-Q302, DEB-Q311), `PUT` sans 405 (DEB-A21), version servie, mode de livraison ; sonde `Controler-Serveur-W3f.ps1` (hors dépôt, lecture seule) recommandée, non bloquante. Révise la forme de la preuve du critère 4 de W3c et de Y (déclaration au lieu de sortie) ; DEB-Q312 inchangée |
-| DEB-Q318 | (12/12/2026, POSÉE ; recommandation : note « Réponse en 4,2 s » dans la bulle de l'assistant, à la place des notes existantes, une décimale à la française, libellé sans « Albert » pour rester juste avec le profil `Scenarise`, seuil d'affichage à fixer ; aucune requête de plus) Affichage du temps de réponse de l'IA |
-| DEB-Q317 | (12/12/2026, POSÉE ; recommandation : champ `dureeMs`, entier, `null` pour un échange de l'agent, calculé par une fonction PURE du serveur, en dernier de `EchangeVue` et de `TourVue` ; références partagées xUnit / Vitest du même lot ; le front ne fait que la mise en forme, DEB-Q50) Passage de la durée |
-| DEB-Q316 | (12/12/2026, POSÉE ; recommandation : b) Durée mesurée : (a) appel de réponse seul (mesure dans l'adaptateur, colonne au schéma 5) ; (b) tous les appels du tour (classement, nouveaux essais), lue de l'écart `fin − debut` des deux échanges déjà stockés (`ServiceFiches.EnvoyerMessage`) : même valeur en direct et au rechargement, fiches antérieures comprises, aucun schéma changé ; horloge murale (`GetUtcNow`), un recalage pendant un tour fausse ce seul tour ; (c) bout en bout vu par le navigateur (ne mesure pas l'IA) |
-| DEB-Q315 | (12/12/2026, demande du développeur : « ajouter le temps de réponse de Albert Api à chaque envoi de message » ; POSÉE ; recommandation : oui) Ouverture d'un 5e chantier de la V3, **Z** (seule lettre libre), après Y3 et avant U5, révisant DEB-Q256 comme DEB-Q304 ; sinon reliquat (V4). Critère et lots proposés (Z0 documents, Z1 serveur, contrat et front, Z2 mesures et clôture) : prompt de reprise §2 |
+| DEB-Q318 | (12/12/2026, POSÉE ; « recommandations ok » ; précision du développeur : « le temps que met Albert API pour répondre » doit être « consigné dans la carte réponse ») Affichage : note « Réponse en 4,2 s » dans la bulle de l'assistant (la carte de la réponse), à la suite des notes existantes (hors périmètre, propositions écartées), même style ; secondes à une décimale, virgule française, arrondi au dixième le plus proche ; affichée pour toute réponse dont `dureeMs` n'est pas `null` (aucun seuil) ; libellé sans « Albert », juste aussi avec le profil `Scenarise` ; mise en forme par une fonction pure du front (`noteDuree`), aucune requête de plus (§10.2) |
+| DEB-Q317 | (12/12/2026, POSÉE ; « recommandations ok ») Passage de la durée : champ `dureeMs`, entier ou `null`, calculé par une fonction PURE du serveur (Application), en DERNIER de `EchangeVue` (consultation) et de `TourVue` (tour joué) ; `null` pour un échange de l'agent ; champ exigé par `lireEchange` et `lireTour` ; références partagées xUnit / Vitest (`consultation-reference.json`, `tour-reference.json`) mises à jour dans le même lot ; le front ne fait que la mise en forme (DEB-Q50) |
+| DEB-Q316 | (12/12/2026, POSÉE ; « recommandations ok » : **b**) Durée mesurée : tous les appels du tour (classement du premier message, nouveaux essais, réponse), lue de l'écart `fin − debut` des deux échanges déjà stockés par `ServiceFiches.EnvoyerMessage` (`Echanges.Le`, ticks UTC) ; même valeur en direct et au rechargement, fiches antérieures comprises ; aucun schéma changé (SQLite 4, JSON v1). Millisecondes entières, tronquées ; tour arrêté par le triage : le classement seul ; `null` pour une réponse sans échange de l'agent juste avant ou pour un écart négatif (horloge murale recalée pendant le tour : jamais une durée fausse affichée). Écartés : (a) appel de réponse seul (mesure dans l'adaptateur, colonne au schéma 5) ; (c) bout en bout vu par le navigateur (ne mesure pas l'IA) |
+| DEB-Q315 | (12/12/2026, demande du développeur : « ajouter le temps de réponse de Albert Api à chaque envoi de message » ; POSÉE ; « recommandations ok ») Chantier **Z** (seule lettre libre) ouvert dans la V3 : la liste des chantiers passe de quatre à cinq (révise DEB-Q256 sur ce seul point, comme DEB-Q304 ; fin de la V3 à la clôture du dernier, §6, inchangée) ; joué après la clôture de W et de Y, avant U5 ; critère et lots au §10 |
 | DEB-Q314 | (08/12/2026, POSÉE après le build de W3p, prérequis : « Node v24.13.0, 26.x attendu » ; recommandation : C ; réponse : **C**, lot W3q) Node du build : l'agent a Node 24.13.0, le projet exigeait 26 (DEB-D7). Vite 8 (Node 20.19+ ou 22.12+) et Vitest 5.0.3 (`^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0`) acceptent 24. B : tout en 24 (l'installeur Windows remplace la version du poste) ; C : `engines` `^24.13.0 \|\| ^26.13.0`, poste en 26, agent en 24. Révise DEB-D7 sur l'exigence seule. |
 | DEB-Q313 | (08/12/2026, POSÉE ; recommandation : A ; mesure de W3o : l'agent a les SDK 3.1.426, 6.0.136, 6.0.203, 8.0.206, 8.0.428, 10.0.302, 10.0.404 et un seul `dotnet` 64 bits ; réponse du développeur : « je ne touche pas à l'agent, je peux faire évoluer ma version » : **B**, lot W3p) SDK du build : le premier run (agent de la machine de build, sous son compte de service) trouve un `dotnet` SANS aucun SDK (« Installed SDKs: » vide), alors que des pipelines classiques `DotNetCoreCLI` du même pool fonctionnent (autre agent ou autre `dotnet` du PATH, à trancher par le diagnostic de W3o). A : installer le SDK 10.0.403 sur l'agent, à côté des autres (DEB-Q47 inchangée) ; B : projet entier en 10.0.404 ; C : `rollForward: latestPatch` et garde élargie à 10.0.4xx ≥ 403 (révise DEB-Q47). |
 | DEB-Q312 | (08/12/2026, POSÉE par W3n ; recommandation : la relever avant la release) Version d'Azure DevOps Server (Aide « ? » > À propos) : le refus de `${{ parameters… }}` à la racine désigne un serveur ancien ; `release.yml` emploie une ressource `pipelines` et un travail de déploiement sur un environnement à machine virtuelle, apparus avec Azure DevOps Server 2020 : sur 2019, la release est à réécrire (pipeline de release classique). |
@@ -475,7 +477,7 @@ Au reliquat, pour le serveur : clés Data Protection en mémoire seulement (§3.
 | DEB-Q257 | (04/12/2026, « recommandations ok ») Chantiers de la V3, dans l'ordre : W (mise en service sur IIS), grille des demandes (DEB-Q200), qualification d'incident (DEB-Q110). Raisons : W est le but déclaré du chantier G et presque sans quota d'Albert ; la grille est déterministe ; la qualification, la plus coûteuse en sondes et en quota, vient quand le reste est stable |
 | DEB-Q256 | (04/12/2026, « recommandations ok » ; décision du développeur d'ouvrir la V3 : « on poursuit avec v3 ») Point final de la V3, comme DEB-D4 et DEB-Q255 : liste fermée des chantiers de DEB-Q257, fin à la clôture du dernier, contrôle de clôture (§6), plan alors figé ; idées nouvelles au reliquat, pour une V4 |
 
-Questions ouvertes : DEB-Q315 à DEB-Q318 (temps de réponse de l'IA, en attente) ; DEB-Q312 (version d'Azure DevOps
+Questions ouvertes : DEB-Q312 (version d'Azure DevOps
 Server) ; DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
 DEB-Q111 (reliquat ; DEB-Q110 devient le chantier U, DEB-Q279). DEB-Q200 révisée par DEB-Q273 (chemin pur).
 
@@ -1158,4 +1160,54 @@ base de l'IIS local copiée avant (schéma 3, intégrité « ok », 6 fiches ; r
 | 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; publié, sauvegardé | 1672 MESURÉS à `9980f3cbfdb9` (§3.13) |
 
 **Y clos le 12/12/2026.** Reste à la V3 : U5 (critères 2, 3 et 5 de U, §8.3), puis le contrôle de clôture (§6) ;
-DEB-Q315 (chantier Z) en attente.
+chantier Z ouvert par Z0 (DEB-Q315, §10), joué avant U5.
+
+## 10. Chantier Z — temps de réponse de l'IA
+
+Ouvert le 12/12/2026 (DEB-Q315 à DEB-Q318), après la clôture de W et de Y (§3.13, §9.7), avant U5. Objet : chaque
+réponse de l'assistant porte, dans sa bulle (la carte de la réponse), le temps mis par l'IA pour répondre au message de
+l'agent (Albert avec le profil `Albert`), en direct et au rechargement de la fiche. Placé après le §9 pour garder valides
+les renvois existants.
+
+### 10.1 Constat à l'ouverture (code de `e379ed3`)
+
+| Point | Aujourd'hui |
+| --- | --- |
+| Mesure | `ServiceFiches.EnvoyerMessage` relève `debut` (`TimeProvider`) après la lecture de la fiche et de l'historique, AVANT le classement (premier message, nouveaux essais compris, K) et l'appel de réponse ; `fin` APRÈS la réponse, ou après l'arrêt du triage ; `DecisionsFiches.Echanges` pose `debut` sur l'échange de l'agent et `fin` sur celui de l'application |
+| Stockage | table `Echanges` (`Rang`, `Auteur`, `Le` en ticks UTC) : les deux instants de chaque tour sont déjà conservés, fiches antérieures comprises ; rien n'est écrit pour un tour refusé ou en panne (503) |
+| Contrats | `EchangeVue(auteur, texte, le)` dans `historique` de la consultation ; `TourVue(message, horsPerimetre, ecartees, fiche)` ; `TourDialogue` sans durée ; front : `lireEchange`, `lireTour` (champs exigés) ; références `consultation-reference.json`, `tour-reference.json` |
+| Bulle | `PageParties.rendreConversation` : « Assistant », texte, note hors périmètre, note `noteEcartees` (`small text-body-secondary`) ; `LigneDialogue` construite par `etat.ts` depuis la consultation (rechargement) et depuis le tour (direct) |
+
+### 10.2 Principe (DEB-Q316 à DEB-Q318)
+
+- **Durée d'un tour** : `fin − debut` de la paire (échange de l'agent, échange de l'application qui le suit), en
+  millisecondes entières tronquées ; elle couvre tous les appels à l'IA du tour (classement, nouveaux essais, réponse)
+  et les décisions pures, négligeables ; un tour arrêté par le triage ne compte que le classement. Une seule fonction
+  PURE de l'Application sert au tour joué (`TourDialogue`) et à l'historique (consultation). `null` : échange de
+  l'agent ; réponse sans échange de l'agent juste avant ; écart négatif (horloge recalée pendant le tour).
+- **Contrat** : `dureeMs` (entier ou `null`) en DERNIER de `EchangeVue` et de `TourVue` ; champ exigé par `lireEchange`
+  et `lireTour` ; références partagées mises à jour dans le même lot.
+- **Affichage** : « Réponse en 4,2 s » sous la réponse, à la suite des notes existantes, même style ; une décimale,
+  virgule française, arrondi au dixième le plus proche ; aucun seuil ; fonction pure `noteDuree` (front), aucune règle
+  métier dans le front (DEB-Q50).
+- **Inchangés** : schéma SQLite 4, JSON de la fiche v1, requêtes (aucune de plus), appels à Albert et quota.
+
+### 10.3 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | Serveur : durée pure ; `TourDialogue`, `EchangeVue`, `TourVue` | tables de vérité (paire, tour arrêté, réponse orpheline, écart négatif, troncature, historique de plusieurs tours, fiche antérieure à Z lue avec ses durées) ; attendus par réplique indépendante ; mutations détectées |
+| 2 | Contrat partagé : `dureeMs` en dernier | `consultation-reference.json` et `tour-reference.json` figés par xUnit et lus par Vitest ; `dureeMs` mal formé refusé (Vitest) |
+| 3 | Front : note de la bulle | Vitest (`noteDuree` : arrondi, virgule, `null`) ; attendus par réplique ; mutations ; banc Chromium (direct et rechargement) ; `package.json` et `package-lock.json` inchangés |
+| 4 | Au navigateur (Edge), sur l'IIS local après `Livrer-Executable`, dans l'entreprise (tours avec Albert) : note sous chaque réponse, durée un peu inférieure à celle de `messages` dans l'onglet Réseau (lecture, écriture et réseau hors mesure) ; mêmes durées après F5 ; fiche antérieure à Z : durées affichées | onglet Réseau : aucune requête de plus, aucun 404 ; console sans erreur |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
+
+Le serveur de développement reçoit Z par les pipelines (DEB-Q310), hors du critère, comme X et U.
+
+### 10.4 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| Z0 | Documents : ouverture, DEB-Q315 à DEB-Q318 tranchées, ce §10 ; prompt de reprise, historique | `Appliquer-Lot Z0` vert, commité, publié, sauvegardé |
+| Z1 | Code : fonction pure de la durée, `TourDialogue`, `EchangeVue`, `TourVue`, références partagées ; front : `lireEchange`, `lireTour`, `LigneDialogue`, `noteDuree`, bulle ; tests xUnit et Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 1 à 4 ; `Appliquer-Lot Z1` vert, couverture 100 / 100, `npm test` vert, commité, publié, sauvegardé ; « LIVRAISON RÉUSSIE » |
+| Z2 | Documents : mesures de Z1, clôture de Z | critère 5 : Z clos |

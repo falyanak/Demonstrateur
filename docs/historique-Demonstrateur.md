@@ -2319,3 +2319,20 @@
 - Lot W3f (plan-v3 v3.46) : DEB-Q319 (clôture sur déclaration, points non mesurés listés) ; **W clos** (§3.13) ; **Y clos**
   (§9.7, Y3 porté par W3f) ; DEB-A23, DEB-A24 closes (build de W3s) ; prompt de reprise condensé. Documents seuls ;
   octets CRLF sans BOM comme les originaux. Reste à la V3 : U5.
+
+## 12/12/2026 — Session 20261212-154754, ouverture du chantier Z, lot Z0
+
+- Ouverture : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 302 entrées d'archive, égales aux totaux de
+  `MASQUAGE.txt`, une valeur masquée dans `appsettings.Development.json`) ; HEAD `e379ed354ddf` (W3f), 0 commit à
+  publier ; « ÉTAT : 1 point(s) d'ATTENTION » : sauvegarde d'il y a un jour, HEAD `9980f3cbfdb9`, W3f non sauvegardé ;
+  `Compter-Tests` (Debug) : Domain 606, Application 227, Infrastructure 395, Web 387, Architecture 57 : **1672
+  MESURÉS**, 0 échec.
+- Constat relu dans le code de HEAD : `debut` relevé avant le classement, `fin` après la réponse
+  (`ServiceFiches.EnvoyerMessage`), tous deux stockés en ticks UTC dans `Echanges.Le` ; `TourDialogue` sans durée ;
+  bulle rendue par `PageParties.rendreConversation`, notes au style `small text-body-secondary`.
+- Développeur : « il faut indiquer le temps que met Albert api pour répondre soit consigné dans la carte réponse,
+  recommandations ok ». DEB-Q315 à DEB-Q318 tranchées telles que recommandées ; la « carte réponse » est la bulle de
+  l'assistant (DEB-Q318).
+- Lot Z0 (plan-v3 v3.47) : chantier **Z** ouvert (§2, §10 : constat, principe, critère, lots Z0 à Z2) ; précisions
+  écrites à l'ouverture : millisecondes tronquées, `null` pour une réponse orpheline ou un écart négatif, arrondi de
+  l'affichage au dixième le plus proche, aucun seuil. Documents seuls ; octets CRLF sans BOM comme les originaux.
