@@ -2353,3 +2353,17 @@
   12) ; un constat du banc d'abord mal écrit (en-tête « Assistant » pris pour une note), corrigé avant la mesure.
   NON vérifié : compilation C#, tests xUnit, `Mutations-Z1.ps1` (aucun SDK .NET ; installation de PowerShell refusée
   dans l'environnement de l'assistant). Octets CRLF sans BOM comme les originaux ; références JSON sans fin de ligne.
+
+## 12/12/2026 — Même session, mesures de Z1, clôture de Z, lot Z2
+
+- Sortie du poste : `Sauvegarder-Depots` (Demonstrateur à `d8dad5ba8812`) ; `Appliquer-Lot Z1` : **1698 MESURÉS**
+  (Application 249, Web 391), 0 échec ; couverture 3829/3829, 1642/1642, « COUVERTURE CONFORME » ; commit : « nothing to
+  commit » ; `npm test` 774 ; `Mutations-Z1.ps1` : M65 à M72 8 sur 8 ; `Publier-Branche` : à jour ; `Livrer-Executable
+  -Confirmer` : « LIVRAISON REFUSÉE (rien n'est fait) », HEAD `d8dad5b` déjà livré (HAR-Q40).
+- Lecture de l'assistant, confirmée par `git log` et `api/sante` : Z1 avait déjà été appliqué, commité (`d8dad5b`),
+  publié et livré avant cette sortie ; la séquence rejouée a récrit des fichiers identiques. `api/sante` :
+  `0.1.0+d8dad5ba8812…`. Accents du message de commit abîmés par l'affichage de `git show` seulement.
+- Critère 4 au navigateur : « ok » du développeur pour les quatre points demandés, sans valeur relevée (note comparée à
+  la durée de `messages` non chiffrée).
+- Lot Z2 (plan-v3 v3.49, §10.6) : mesures, **Z clos** ; prompt de reprise. Documents seuls ; octets CRLF sans BOM comme
+  les originaux. Reste à la V3 : U5, puis le contrôle de clôture.

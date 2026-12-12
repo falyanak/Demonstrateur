@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 12/12/2026 par le lot Z1 (code du chantier Z). Règles génériques : harnais central,
+> Mis à jour le 12/12/2026 par le lot Z2 (clôture du chantier Z). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,21 +8,20 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026) ; pour W2, la spécification
 > du harnais central ci-dessus (DEB-Q264). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 12/12/2026 (V3 : W, X, Y clos ; Z1 livré ; reste Z2, U5) — À LIRE D'ABORD
+## ▶ ÉTAT AU 12/12/2026 (V3 : W, X, Y, Z clos ; reste U5) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (Z1) : la session qui le reçoit trouve Z1 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (Z2) : la session qui le reçoit trouve Z2 à HEAD.
 
 **Où on en est** : V1 et V2 closes ; **V3** (`specifications/plan-v3.md`) : liste fermée W, X, U, Y, Z (DEB-Q256, DEB-Q257 ;
 Y par DEB-Q304, Z par DEB-Q315). **X clos** (05/12). **W clos** le 12/12 (plan-v3 §3.13) et **Y clos** le 12/12 (§9.7) : site publié
 sur le serveur de développement par les pipelines, fonctionnel, fiches créées avec le login du testeur, sur la
 DÉCLARATION du développeur (DEB-Q319) ; non mesurés : URL du fichier des secrets et de la base en 404 ou 403, `PUT` sans
 405, version servie (sonde hors dépôt `W3\Controler-Serveur-W3f.ps1`, lecture seule, recommandée). **U** (§8) : U1 à U4c
-tenus ; reste **U5** (critères 2, 3 et 5). **Z** (§10) : Z0 ; **Z1** (code, §10.5) livré, à mesurer. Pipelines (DEB-Q310) : `ExpressionBesoin/pipelines/`, W3i à W3s ;
+tenus ; reste **U5** (critères 2, 3 et 5). **Z clos** le 12/12 (§10.6 : `d8dad5b`, critère 4 sur déclaration). Pipelines (DEB-Q310) : `ExpressionBesoin/pipelines/`, W3i à W3s ;
 `docs/deploiement-serveur-Demonstrateur.md` ; `docs/exploitation-fichier-secrets.md`.
-**Prochaine action** : sur la sortie de Z1 (ligne enchaînée, `npm test` 774, `Mutations-Z1.ps1` 8 sur 8, publication,
-sauvegarde, `Livrer-Executable -Confirmer`, critère 4 au navigateur : plan-v3 §10.5), lot **Z2** (mesures, clôture de
-Z) ; puis U5 (sondes : copies versionnées de `specifications/triage/`) et contrôle de clôture de la V3 (plan-v3 §6) ;
-comptes à l'ouverture (1698 ESTIMÉS ; Vitest 774).
+**Prochaine action** : `Sauvegarder-Depots` si la sauvegarde n'est pas sur HEAD ; **U5** (sondes finales sur le HEAD
+livré : copies versionnées de `specifications/triage/`, quota d'Albert compté par `-Apercu`) ; puis contrôle de clôture
+de la V3 (plan-v3 §6) ; comptes à l'ouverture (1698 attendus ; Vitest 774).
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
 
@@ -50,7 +49,7 @@ DEB-Q111 (reliquat).
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q319, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M72, MF1 à MF124, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p, W3q, W3r, W3s, W3f ; clos), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; Y3 porté par W3f ; clos), Z (Z0, Z1 ; ouvert) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q319, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M72, MF1 à MF124, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p, W3q, W3r, W3s, W3f ; clos), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; Y3 porté par W3f ; clos), Z (Z0, Z1, Z2 ; clos) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -87,16 +86,16 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | W — mise en service sur IIS (V3) | W0 à W3s, W3f | IIS local clos le 05/12 ; fichier des secrets (W3 à W3e), chemin du serveur (W3c), WebDAV retiré (W3g), pipelines (W3i à W3s) ; **W clos** sur le serveur le 12/12 (W3f, DEB-Q319) ; plan-v3 §3 |
 | X — grille des demandes (V3) | X0 à X2d, X2b | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (`485639f`) : critère 1 tenu ; X2 (`98285ba`) livré : DEB-A18, DEB-A19 ; X2c (`6cafb53`) ; X2d (`937e079`, DEB-Q277) ; X2b : **X clos** (05/12/2026) ; plan-v3 §7 |
 | U — qualification d'incident (V3) | U0 à U4c | ouvert le 05/12/2026 (DEB-Q279 à DEB-Q298) : U1 tenu (§8.6) ; U2 : critère 1 (§8.8) ; U3b tenu (§8.9) ; U4 : critère 4 (§8.10) ; U4c : badge masqué (§8.11) ; reste U5 ; critère plan-v3 §8.3 |
-| Z — temps de réponse de l'IA (V3) | Z0, Z1 | ouvert le 12/12/2026 ; Z1 livré (durée pure, `dureeMs`, note de la bulle) ; reste Z2 ; plan-v3 §10 |
+| Z — temps de réponse de l'IA (V3) | Z0 à Z2 | Z1 (`d8dad5b`) : durée pure, `dureeMs`, note de la bulle ; **Z clos** le 12/12/2026 ; plan-v3 §10 |
 | Y — login Windows du testeur (V3) | Y0 à Y2, W3f | Y1b (`POST api/fiches` authentifiée, schéma 4) ; Y2 (`2a1e842`, colonne « Login Windows ») ; **Y clos** le 12/12 (W3f, DEB-Q319) ; plan-v3 §9 |
 
-Dernière mesure (session `20261212-153246`, HEAD `9980f3cbfdb9`) : Domain 606, Application 227, Infrastructure 395, Web 387, Architecture 57,
-**total 1672**, 0 échec ; couverture 100 / 100 ; Vitest **743** ; détail : plan-v3 §3.12, §9.6.
+Dernière mesure (`Appliquer-Lot Z1`, HEAD `d8dad5b`) : Domain 606, Application 249, Infrastructure 395, Web 391,
+Architecture 57, **total 1698**, 0 échec ; couverture 3829/3829, 1642/1642 ; Vitest **774** ; détail : plan-v3 §10.6.
 
 ## §2. Points ouverts
 
-1. Chantier Z (plan-v3 §10) : Z1 livré, comptes ESTIMÉS Application 249, Web 391, total 1698 ; `DureesTour` (pure,
-   Application) sert au tour et à l'historique ; l'export des cas de sonde porte aussi `dureeMs` (même `EchangeVue`).
+1. Chantier Z clos (plan-v3 §10.6) : `DureesTour` (pure, Application) sert au tour et à l'historique ; l'export des cas
+   de sonde porte aussi `dureeMs` (même `EchangeVue`) ; serveur de développement : par les pipelines (DEB-Q310).
 2. Sondes, jeu d'essai et rapports HORS DÉPÔT : `C:\Dev\Sondes\Demonstrateur\` (W2 : `Preparer-IIS-Administrateur.ps1`,
    `Preparer-IIS-Developpeur.ps1`, `commande-administrateur.txt` ; U : jeu d'essai, sondes de classement et de relevé,
    consignes candidates, rapports, `LISEZMOI-U.md`, chargent les modules de T1 ; T1 version K3, `LISEZMOI-T1.md`, ses
@@ -221,8 +220,8 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Acquis : V1 et V2 closes ; V3 : **W**, **X**, **Y clos**, Z ouvert (Z0) (plan-v3 §3.13, §7.8, §9.7) ; U1 à U4c tenus (plan-v3 §8.6 à
-§8.11) ; Z1 livré. Plan ordonné : mesures de Z1, Z2 (plan-v3 §10) ; U5 (sondes : copies versionnées de
+Acquis : V1 et V2 closes ; V3 : **W**, **X**, **Y**, **Z clos** (plan-v3 §3.13, §7.8, §9.7) ; U1 à U4c tenus (plan-v3 §8.6 à
+§8.11). Plan ordonné : U5 (sondes : copies versionnées de
 `specifications/triage/`) ; contrôle de clôture de la V3. Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
 Leçons : `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT (un script hors dépôt se place à la racine
 du dépôt ou du clone) ; le `TargetPath` d'un projet de tests est une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot`
