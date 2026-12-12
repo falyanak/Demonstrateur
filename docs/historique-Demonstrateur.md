@@ -2301,3 +2301,21 @@
   `PublishBuildArtifacts`. Même limite pour le téléchargement : `release.yml` (`download: build`) à adapter.
 - Lot W3s (plan-v3 v3.45) : deux tâches `PublishBuildArtifacts@1` (`site`, `livraison`, conteneur du serveur). Chez
   l'assistant : YAML relu par un analyseur ; octets CRLF sans BOM.
+
+## 12/12/2026 — Session 20261212-153246, clôture de W et de Y sur le serveur, lot W3f
+
+- Ouverture : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 302 entrées d'archive, égales aux totaux de
+  `MASQUAGE.txt`, une valeur masquée dans `appsettings.Development.json`) ; HEAD `9980f3cbfdb9`, « ÉTAT : conforme »,
+  0 commit à publier, sauvegarde sur HEAD ; `Compter-Tests` (Debug) : Domain 606, Application 227, Infrastructure 395,
+  Web 387, Architecture 57 : **1672 MESURÉS**, 0 échec.
+- Demande du développeur : temps de réponse d'Albert à chaque envoi de message. Idée nouvelle, V3 fermée (DEB-Q256) :
+  DEB-Q315 à DEB-Q318 POSÉES (chantier Z, mesure, contrat, affichage), en attente. Constat dans le code : `fin − debut`
+  des deux échanges stockés par `ServiceFiches.EnvoyerMessage` donne déjà la durée du tour (classement compris).
+- Développeur : site publié sur le serveur et fonctionnel ; « tous ces tests ont été validés par la publication, la
+  création de plusieurs demandes ». Sonde hors dépôt `W3\Controler-Serveur-W3f.ps1` livrée avant cette réponse (lecture
+  seule : `api/sante`, URL du fichier des secrets et de la base, `PUT` sur une fiche inexistante), non lancée ; chez
+  l'assistant : octets contrôlés (BOM, CRLF, équilibre ; contrôle mis en échec une fois), aucune analyse PowerShell
+  (installation refusée dans son environnement).
+- Lot W3f (plan-v3 v3.46) : DEB-Q319 (clôture sur déclaration, points non mesurés listés) ; **W clos** (§3.13) ; **Y clos**
+  (§9.7, Y3 porté par W3f) ; DEB-A23, DEB-A24 closes (build de W3s) ; prompt de reprise condensé. Documents seuls ;
+  octets CRLF sans BOM comme les originaux. Reste à la V3 : U5.

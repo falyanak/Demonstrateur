@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 08/12/2026 par le lot W3s (artefacts de build ; W3l à W3r : pipelines). Règles génériques : harnais central,
+> Mis à jour le 12/12/2026 par le lot W3f (W et Y clos sur le serveur). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,22 +8,20 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026) ; pour W2, la spécification
 > du harnais central ci-dessus (DEB-Q264). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 07/12/2026 (V3 : W clos sur l'IIS local, X clos, U4 tenu, W3 tenu, Y ouvert, pipelines) — À LIRE D'ABORD
+## ▶ ÉTAT AU 12/12/2026 (V3 : W, X, Y clos ; reste U5) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (W3s) : la session qui le reçoit trouve W3s à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (W3f) : la session qui le reçoit trouve W3f à HEAD.
 
-**Où on en est** : V1 et V2 closes ; **V3** (`specifications/plan-v3.md`) : liste fermée W, X, U, Y (DEB-Q256, DEB-Q257 ; Y par DEB-Q304).
-**X clos**. **W** : clos sur l'IIS local ; **W3 tenu** (W3b, W3d, W3e ; plan-v3 §3.11) : adresse du proxy et clé
-d'Albert dans un FICHIER DES SECRETS hors dépôt (DEB-Q299), prouvé sur l'IIS local (variables du pool remplacées par le
-fichier, tour avec Albert) ; exploitation : `docs/exploitation-fichier-secrets.md`. **W3c** : chemin du serveur
-dans `appsettings.Development.json` (DEB-Q301, DEB-Q302). **U** (plan-v3 §8) : U1 à U4 tenus
-(critère 1 par U2, critère 4 par U4) ; badge masqué par U4c (DEB-Q298) ; reste U5 (critères 2, 3 et 5). **Y**
-(plan-v3 §9) : critères 1 et 2 (Y1b) ; Y2 (`2a1e842`) livré, critère 4 tenu sur l'IIS local, deux réserves levées
-sur le serveur (plan-v3 §9.6). **DEB-A21** (`PUT` en 405 sous IIS, WebDAV) : corrigée par W3g (`8b522a5`), close par W3h (plan-v3 §3.12).
-**Pipelines** (DEB-Q310) : `ExpressionBesoin/pipelines/`, mis au point par W3i à W3s (plan-v3 §3.4 ; `release.yml` à adapter à Azure DevOps Server, DEB-Q312 ; SDK 10.0.404,
-DEB-Q313 ; Node 24 ou 26, DEB-Q314) ; `docs/deploiement-serveur-Demonstrateur.md` ; `docs/exemple-pipelines-Demonstrateur.md`.
-**Prochaine action** : UN déploiement de W3c, Y et W3g par les pipelines (DEB-Q309, DEB-Q310), consigné par W3f ; Y3 ;
-U5 (clôture de U et de la V3) ; comptes à l'ouverture (1672 attendus ; Vitest 743).
+**Où on en est** : V1 et V2 closes ; **V3** (`specifications/plan-v3.md`) : liste fermée W, X, U, Y (DEB-Q256, DEB-Q257 ;
+Y par DEB-Q304). **X clos** (05/12). **W clos** le 12/12 (plan-v3 §3.13) et **Y clos** le 12/12 (§9.7) : site publié
+sur le serveur de développement par les pipelines, fonctionnel, fiches créées avec le login du testeur, sur la
+DÉCLARATION du développeur (DEB-Q319) ; non mesurés : URL du fichier des secrets et de la base en 404 ou 403, `PUT` sans
+405, version servie (sonde hors dépôt `W3\Controler-Serveur-W3f.ps1`, lecture seule, recommandée). **U** (§8) : U1 à U4c
+tenus ; reste **U5** (critères 2, 3 et 5). Pipelines (DEB-Q310) : `ExpressionBesoin/pipelines/`, W3i à W3s ;
+`docs/deploiement-serveur-Demonstrateur.md` ; `docs/exploitation-fichier-secrets.md`.
+**Prochaine action** : réponse à DEB-Q315 à DEB-Q318 (temps de réponse de l'IA, §2) ; puis Z0 si Z est ouvert, sinon U5
+(sondes : copies versionnées de `specifications/triage/`) et contrôle de clôture de la V3 (plan-v3 §6) ; comptes à
+l'ouverture (1672 attendus ; Vitest 743).
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
 
@@ -31,9 +29,11 @@ U5 (clôture de U et de la V3) ; comptes à l'ouverture (1672 attendus ; Vitest 
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces
     # 8 pièces et donner ce compte.
 
-**Décisions récentes** : DEB-Q310, DEB-Q311 (pipelines, base) ; DEB-Q303 à DEB-Q309 (Y) ; DEB-Q301, DEB-Q302 (W3c) ; DEB-Q299, DEB-Q300 (W3) ; DEB-Q298 (badge masqué) ; DEB-Q295 à DEB-Q297 (U3) ; DEB-Q294 (§3, W3) ; DEB-Q279 à DEB-Q293 (U) ; harnais : HAR-Q47.
-**Anomalies ouvertes** : DEB-A23 (W3o), DEB-A24 (W3r) : corrigées, à mesurer ; reliquat : DEB-A7, DEB-A13, DEB-A15. Hygiène : DEB-HY3 (§6).
-**Questions ouvertes** : DEB-Q312 (version d'Azure DevOps Server) ; DEB-Q128 (à confirmer) ; DEB-Q109, DEB-Q111 (reliquat).
+**Décisions récentes** : DEB-Q319 (clôture de W et Y) ; DEB-Q310 à DEB-Q314 (pipelines, base, SDK, Node) ; DEB-Q303 à
+DEB-Q309 (Y) ; DEB-Q299 à DEB-Q302 (secrets) ; DEB-Q295 à DEB-Q298 (U3, badge masqué) ; harnais : HAR-Q47.
+**Anomalies ouvertes** : reliquat DEB-A7, DEB-A13, DEB-A15 (DEB-A23, DEB-A24 closes par W3f). Hygiène : DEB-HY3 (§6).
+**Questions ouvertes** : DEB-Q315 à DEB-Q318 (§2) ; DEB-Q312 (version d'Azure DevOps Server) ; DEB-Q128 ; DEB-Q109,
+DEB-Q111 (reliquat).
 
 ## §0. Protocole (propre au projet)
 
@@ -49,7 +49,7 @@ U5 (clôture de U et de la V3) ; comptes à l'ouverture (1672 attendus ; Vitest 
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q314, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15, A23, A24), DEB-HY1 à DEB-HY3 ; mutations M1 à M64, MF1 à MF117, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p, W3q, W3r, W3s ; W3f prévu), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; ouvert) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q319, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M64, MF1 à MF117, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p, W3q, W3r, W3s, W3f ; clos), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; Y3 porté par W3f ; clos) ; Z proposée (DEB-Q315) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -83,19 +83,22 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | --- | --- | --- |
 | V1 : P, B, I, F, HY, L, A, S, R | P0a à R1b | **V1 close** (C5, R1b `5d21418`) ; plan v1 §7, historique |
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
-| W — mise en service sur IIS (V3) | W0 à W3s | W0 à W2e : **W clos sur l'IIS local** (05/12/2026) ; W3, W3b, W3d, W3e : fichier des secrets, **W3 tenu** ; W3c (chemin du serveur, DEB-Q301, DEB-Q302) : déploiement à venir ; W3g (`8b522a5`, DEB-A21 close par W3h) ; W3i à W3l : pipelines, DEB-Q310, DEB-Q311, exemple ; plan-v3 §3 |
+| W — mise en service sur IIS (V3) | W0 à W3s, W3f | IIS local clos le 05/12 ; fichier des secrets (W3 à W3e), chemin du serveur (W3c), WebDAV retiré (W3g), pipelines (W3i à W3s) ; **W clos** sur le serveur le 12/12 (W3f, DEB-Q319) ; plan-v3 §3 |
 | X — grille des demandes (V3) | X0 à X2d, X2b | ouvert le 05/12/2026 (DEB-Q272 à DEB-Q275) : tri et filtre purs, colonne Catégorie (schéma 3) ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs, non commité) ; X1b (`485639f`) : critère 1 tenu ; X2 (`98285ba`) livré : DEB-A18, DEB-A19 ; X2c (`6cafb53`) ; X2d (`937e079`, DEB-Q277) ; X2b : **X clos** (05/12/2026) ; plan-v3 §7 |
 | U — qualification d'incident (V3) | U0 à U4c | ouvert le 05/12/2026 (DEB-Q279 à DEB-Q298) : U1 tenu (§8.6) ; U2 : critère 1 (§8.8) ; U3b tenu (§8.9) ; U4 : critère 4 (§8.10) ; U4c : badge masqué (§8.11) ; reste U5 ; critère plan-v3 §8.3 |
-| Y — login Windows du testeur (V3) | Y0 à Y2 | ouvert le 06/12/2026 (DEB-Q303 à DEB-Q309) : Y1b (critères 1, 2 : `POST api/fiches` authentifiée, schéma 4) ; Y2 (`2a1e842`, colonne « Login Windows » : critère 3, critère 4 sur l'IIS local) ; plan-v3 §9 |
+| Y — login Windows du testeur (V3) | Y0 à Y2, W3f | Y1b (`POST api/fiches` authentifiée, schéma 4) ; Y2 (`2a1e842`, colonne « Login Windows ») ; **Y clos** le 12/12 (W3f, DEB-Q319) ; plan-v3 §9 |
 
-Dernière mesure (W3g `8b522a5`, 07/12/2026) : Domain 606, Application 227, Infrastructure 395, Web 387, Architecture 57,
+Dernière mesure (session `20261212-153246`, HEAD `9980f3cbfdb9`) : Domain 606, Application 227, Infrastructure 395, Web 387, Architecture 57,
 **total 1672**, 0 échec ; couverture 100 / 100 ; Vitest **743** ; détail : plan-v3 §3.12, §9.6.
 
 ## §2. Points ouverts
 
-1. Chantier W (plan-v3 §3) : **W clos sur l'IIS local** (W2 à W2e : livraison, retour arrière, bascule réelle, parcours,
-   rétention ; plan-v3 §3.6 à §3.9). Serveur (W3b, W3c) : adresse du proxy et clé d'Albert dans le fichier des secrets,
-   dossier à part des administrateurs (DEB-Q299) ; forme de l'adresse, questions et preuve : plan-v3 §3.10.
+1. Temps de réponse de l'IA à chaque message (demande du 12/12/2026), questions POSÉES (plan-v3 §4), recommandations :
+   DEB-Q315 chantier **Z** dans la V3, après Y3 et avant U5 ; DEB-Q316 durée de tous les appels du tour, lue de
+   l'écart `fin − debut` des deux échanges déjà stockés (aucun schéma changé, fiches antérieures comprises) ; DEB-Q317
+   `dureeMs` pur, en dernier de `EchangeVue` et `TourVue`, contrat partagé ; DEB-Q318 note « Réponse en 4,2 s » dans la
+   bulle. Critère proposé : table de vérité et mutations ; contrat xUnit / Vitest ; Edge sur l'IIS local (durée à chaque
+   tour et au rechargement, aucune requête de plus) ; `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert.
 2. Sondes, jeu d'essai et rapports HORS DÉPÔT : `C:\Dev\Sondes\Demonstrateur\` (W2 : `Preparer-IIS-Administrateur.ps1`,
    `Preparer-IIS-Developpeur.ps1`, `commande-administrateur.txt` ; U : jeu d'essai, sondes de classement et de relevé,
    consignes candidates, rapports, `LISEZMOI-U.md`, chargent les modules de T1 ; T1 version K3, `LISEZMOI-T1.md`, ses
@@ -125,6 +128,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q319 | (12/12/2026, déclaration du développeur ; plan-v3 §3.13, §9.7) W et Y clos sur le serveur sans sortie relevée ; DEB-A23, DEB-A24 closes ; URL des secrets et de la base, `PUT`, version servie non mesurés (sonde recommandée). |
 | DEB-Q314 | (08/12/2026, « C ») Node 24 ou 26 acceptés (`engines`, `build.yml`) ; poste en 26, agent en 24 ; révise DEB-D7 (exigence). |
 | DEB-Q313 | (08/12/2026, réponse du développeur : il ne touche pas à l'agent) SDK du projet = 10.0.404, celui de l'agent de build, sur le poste aussi ; `rollForward: disable` maintenu. Révise DEB-Q47 sur la version seule. |
 | DEB-Q310, DEB-Q311 | (07/12/2026, W3j ; plan-v3 §4) Déploiement sur le serveur de développement par pipelines Azure DevOps (`ExpressionBesoin/pipelines/`), conduits par le développeur (serveur, proxy) ; remote `azure` ; aucune valeur du serveur versionnée ; couverture au poste ; révise DEB-Q309 (moyen) et DEB-Q300. Base du serveur : `Fiches:Base` dans `appsettings.Development.json` (révise DEB-Q248, chemin seul). |
@@ -218,10 +222,9 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Acquis : V1 et V2 closes ; V3 : **W clos sur l'IIS local** (W2e, `e652fe5` ; W3 en attente), **X clos** (X2b, plan-v3
-§7.8, `937e079` servie) ; **U** : U1 tenu (plan-v3 §8.6), U2 tenu, critère 1 (plan-v3 §8.8), U2b publié par
-`Publier-Branche -Confirmer` seule, **U3 tenu** (U3b, plan-v3 §8.9), **U4 tenu** (critère 4, plan-v3 §8.10), badge masqué par U4c (DEB-Q298). Plan ordonné (DEB-Q309, DEB-Q310) : déploiement de W3c, Y et W3g par les pipelines (exemple : W3l), critère 4 sur le serveur (W3f) ; Y3 ; U5 (sondes : lire
-les copies versionnées de `specifications/triage/`). Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
+Acquis : V1 et V2 closes ; V3 : **W**, **X**, **Y clos** (plan-v3 §3.13, §7.8, §9.7) ; U1 à U4c tenus (plan-v3 §8.6 à
+§8.11). Plan ordonné : réponse à DEB-Q315 à DEB-Q318 ; Z s'il est ouvert ; U5 (sondes : copies versionnées de
+`specifications/triage/`) ; contrôle de clôture de la V3. Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
 Leçons : `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT (un script hors dépôt se place à la racine
 du dépôt ou du clone) ; le `TargetPath` d'un projet de tests est une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot`
 compile en Release : un diagnostic relance la `.dll` Release ; un script de plusieurs lignes se livre en fichier `.ps1`.

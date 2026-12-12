@@ -1,6 +1,7 @@
 # Plan de la V3 du démonstrateur « Expression de besoin »
 
-> Version 3.45 du 08/12/2026 (lot W3s : artefacts de build, §3.4) ; 3.44 au lot W3r (DEB-A24, §3.4, §5) ; 3.43 au lot W3q (Node 24 ou 26, DEB-Q314, §3.4, §4) ; 3.42 au lot W3p (SDK 10.0.404, DEB-Q313 tranchée, DEB-A22 close, §3.4, §4, §5) ; 3.41 au lot W3o (DEB-A22, DEB-A23, DEB-Q313, §3.4, §4, §5) ; 3.40 au lot W3n (pipelines sans expression de modèle, DEB-Q312, §3.4, §4) ; 3.39 au lot W3m (pool d'agents `netcore` par défaut du build, §3.4) ; 3.38 au lot W3l (W3i à W3k inscrits, exemple des pipelines, §3.4) ; 3.37 au lot W3h (mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
+> Version 3.46 du 12/12/2026 (lot W3f : W et Y clos sur le serveur, DEB-Q315 à DEB-Q319, DEB-A23 et DEB-A24 closes,
+> §2, §3.4, §3.13, §4, §5, §9.3, §9.7) ; 3.45 du 08/12/2026 (lot W3s : artefacts de build, §3.4) ; 3.44 au lot W3r (DEB-A24, §3.4, §5) ; 3.43 au lot W3q (Node 24 ou 26, DEB-Q314, §3.4, §4) ; 3.42 au lot W3p (SDK 10.0.404, DEB-Q313 tranchée, DEB-A22 close, §3.4, §4, §5) ; 3.41 au lot W3o (DEB-A22, DEB-A23, DEB-Q313, §3.4, §4, §5) ; 3.40 au lot W3n (pipelines sans expression de modèle, DEB-Q312, §3.4, §4) ; 3.39 au lot W3m (pool d'agents `netcore` par défaut du build, §3.4) ; 3.38 au lot W3l (W3i à W3k inscrits, exemple des pipelines, §3.4) ; 3.37 au lot W3h (mesures de W3g, DEB-A21 close, §2, §3.4, §3.12, §5) ; 3.36 au lot W3g ( DEB-A21, WebDAV retiré du site, §2, §3.4, §3.12, §5 ; mesures de Y2, §9.6) ; 3.35 au lot Y2 (colonne « Login Windows » de la liste, §2, §9.6) ; 3.34 au lot Y1c (mesures de Y1b, critères 1 et 2 de Y tenus, §2, §9.5) ; 3.33 au lot Y1b (Y1 corrigé) ; 3.32 au lot Y1 (serveur du chantier Y) ; 3.31 au lot Y0 (ouverture du chantier Y,
 > login Windows du testeur, DEB-Q303 à DEB-Q309, §2, §9) ;
 > 3.30 au lot W3c ( chemin du fichier des secrets du serveur, DEB-Q301, DEB-Q302, §3.4, §3.11) ;
 > 3.29 au lot W3e (mesures de W3d, preuve sur l'IIS local, W3 tenu, DEB-A20 close, §3.11, §5) ;
@@ -37,7 +38,8 @@
 > (05/12/2026) ; DEB-Q295 à DEB-Q297 : POSÉES à l'ouverture de la session de U3, « recommandations ok » (06/12/2026) ; DEB-Q301,
 > DEB-Q302 : POSÉES dans la session de W3c, réponses du développeur (06/12/2026) ;
 > DEB-Q303 : réponse du développeur (« on laisse tomber serilog », 06/12/2026) ; DEB-Q304 à DEB-Q309 : POSÉES dans la
-> même session, « recommandations ok » (06/12/2026).
+> même session, « recommandations ok » (06/12/2026) ; DEB-Q315 à DEB-Q318 : POSÉES le 12/12/2026, en attente ; DEB-Q319 :
+> déclaration du développeur (12/12/2026).
 
 ## 1. Principe et fin de la V3
 
@@ -53,10 +55,10 @@ par un contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvel
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé, commité) ; W3d (DEB-A20) ; W3e (documents) : **W3 tenu** (§3.11) ; W3c (code et documents, DEB-Q301, DEB-Q302) : chemin du serveur posé ; restent le déploiement et le critère 4 sur le serveur ; W3g (`8b522a5`, code, DEB-A21 : `web.config` du site sans WebDAV) : **tenu** sur l'IIS local ; W3h (documents) : DEB-A21 close ; §3 |
+| 1 | **W** — mise en service sur IIS (DEB-Q259) | DEB-A16 corrigée ; paquet de publication ; livraison avec contrôle et retour arrière ; site joué sous IIS, d'abord sur l'IIS local du poste (DEB-Q258), puis sur le serveur de développement quand l'accès arrive | ouvert le 04/12/2026 ; W0 (`ca8a8a1`, documents) ; W1 (`bdf9221`, code : 1351 tests MESURÉS, couverture 100 / 100) ; W1b (`592193f`, profil sans ReadyToRun) ; W1c (documents) : **critères 1 et 2 tenus**, DEB-A16 close ; W1d (documents) : DEB-Q266 tranchée ; harnais OT3 (`Livrer-Executable`, v1.10.0, `6f7d4d3`) ; W2 (`53e1ac7`, configuration ; préparation de l'IIS hors dépôt, DEB-Q267 à DEB-Q269) : **tenu**, première livraison servie ; W2b (`163572c`, documents, DEB-Q270) : **tenu**, retour arrière éprouvé ; W2c (`38f02ee`, documents) : **tenu**, critère 3 (bascule réelle), critère 4 (DEB-Q271) ; W2d (`ebce618`, code, DEB-A17) : **tenu** ; W2e (documents) : **W clos sur l'IIS local le 05/12/2026** (critères 1 à 5) ; W3 en attente de l'accès au serveur, préalables au §3.10 (DEB-Q294) ; **W3 ouvert le 06/12/2026** avant U5 (DEB-Q299, DEB-Q300) : fichier des secrets du serveur ; W3 (1 échec intermittent, non commité), W3b (W3 corrigé, commité) ; W3d (DEB-A20) ; W3e (documents) : **W3 tenu** (§3.11) ; W3c (code et documents, DEB-Q301, DEB-Q302) : chemin du serveur posé ; restent le déploiement et le critère 4 sur le serveur ; W3g (`8b522a5`, code, DEB-A21 : `web.config` du site sans WebDAV) : **tenu** sur l'IIS local ; W3h (documents) : DEB-A21 close ; W3i à W3s : pipelines ; **W3f** (documents) : déploiement sur le serveur de développement constaté par le développeur (DEB-Q319) : **W clos le 12/12/2026** (§3.13) ; §3 |
 | 2 | **X** — grille des demandes (DEB-Q272) | Liste des fiches triable et filtrable par colonne (DEB-Q200), par un tri et un filtre PURS sur le tableau actuel, sans dépendance (DEB-Q273, mesures au §7.1) ; colonne Catégorie (DEB-Q274) ; tri et filtres (DEB-Q275) | ouvert le 05/12/2026 ; X0 (`9836f0c`, documents) ; X1 (code, 2 échecs mesurés, non commité) ; X1b (`485639f`, code : 1375 MESURÉS, couverture 100 / 100, M25 à M29 5 sur 5) : **critère 1 tenu** ; X2 (`98285ba`, front) : livré, tri et filtres au navigateur ; DEB-A18 (état perdu au retour arrière), DEB-A19 ; X2c (`6cafb53`, DEB-Q276) : retour arrière gardé, mais pas le retour par le lien de l'en-tête ; X2d (`937e079`, DEB-Q277 : état de l'onglet, « Réinitialiser ») : livré, vérifié au navigateur ; X2b (documents) : **X clos le 05/12/2026** (critères 1 à 5) ; §7 |
 | 3 | **U** — qualification d'incident (DEB-Q279) | Nature « incident / demande » rendue par le classifieur (DEB-Q280) ; priorité P1 à P4 calculée par une fonction pure, matrice impact × urgence (DEB-Q281) ; faits recueillis par une checklist par catégorie, en données (DEB-Q282) ; badge sur la page Dialogue (DEB-Q283) ; critère par sondes, mesure de référence avant tout code (DEB-Q284) ; DEB-Q110, séparée de T par DEB-Q188 | ouvert le 05/12/2026 ; U0 (`4b8be4f`, documents) ; U1 (hors dépôt : jeu d'essai, sondes, référence, consignes candidates) : **tenu**, critères 2 et 3 tenus avant tout code sauf les tours (U5) ; U1b (`2d13937`, documents, DEB-Q285 à DEB-Q288) ; U2 (`9115dd6`, code : domaine pur, DEB-Q289 à DEB-Q293) : **critère 1 tenu** (1499 MESURÉS, couverture 100 / 100, M30 à M40 11 sur 11) ; U2b (`ca63653`, documents, DEB-Q294) ; U3 (code, 1 échec, non commité) ; U3b (U3 corrigé) : **tenu** (1595 MESURÉS, couverture 100 / 100, M41 à M47 7 sur 7) ; U3c (`2ef48e0`, documents) ; U4 (`cffa6ae`, front : badge « Priorité ») : **tenu**, critère 4 (§8.10) ; U4b (documents) ; U4c (badge masqué, DEB-Q298, §8.11) ; §8 |
-| 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; Y1 (code : serveur, contrat de la liste ; appliqué, tests verts, couverture des branches en recul, non commité) ; Y1b (Y1 corrigé, commité) : **critères 1 et 2 tenus** ; Y1c (`cd9c0ce`, documents) ; Y2 (`2a1e842`, front : colonne « Login Windows ») : livré, critère 4 tenu sur l'IIS local (tri sur deux logins et statut du `POST` : sur le serveur) ; §9 |
+| 4 | **Y** — login Windows du testeur (DEB-Q304) | Login Windows de la personne qui crée la fiche, lu par `POST api/fiches` authentifiée (DEB-Q305), consigné en base (schéma SQLite 4) et affiché dans une colonne « Login Windows » de la liste (DEB-Q306, DEB-Q307) ; agents et chefs fictifs du flux inchangés | ouvert le 06/12/2026 ; Y0 (documents) ; Y1 (code : serveur, contrat de la liste ; appliqué, tests verts, couverture des branches en recul, non commité) ; Y1b (Y1 corrigé, commité) : **critères 1 et 2 tenus** ; Y1c (`cd9c0ce`, documents) ; Y2 (`2a1e842`, front : colonne « Login Windows ») : livré, critère 4 tenu sur l'IIS local (tri sur deux logins et statut du `POST` : sur le serveur) ; W3f : réserves levées sur le serveur (DEB-Q319) : **Y clos le 12/12/2026** (§9.7) ; §9 |
 
 ## 3. Chantier W — mise en service sur IIS
 
@@ -148,6 +150,7 @@ DEB-Q244, DEB-Q245, DEB-Q248).
 | W3q | Node 24 ou 26 (DEB-Q314) : `engines` de `package.json` et `package-lock.json`, `NodeMajeurs` de `build.yml` ; documents alignés | `Appliquer-Lot W3q` vert, `npm test` 743 sur le poste (Node 26), commité ; build suivant : prérequis passés, `vite build` et Vitest sous Node 24 |
 | W3r | `tests/maquettes.test.ts` : délai explicite de 30 s sur le test « module chargé à la demande » (DEB-A24) | `Appliquer-Lot W3r` vert, `npm test` 743 sur le poste, commité ; build suivant : Vitest 743 sur l'agent |
 | W3s | `build.yml` : `PublishBuildArtifacts@1` (conteneur du serveur) au lieu de `PublishPipelineArtifact@1`, refusé par Azure DevOps Server ; `release.yml` inchangé : son `download: build` repose aussi sur les artefacts de pipeline, à adapter par un lot à part (après DEB-Q312) | `Appliquer-Lot W3s` vert, commité ; build suivant VERT, artefacts `site` et `livraison` visibles dans le run |
+| W3f | Documents : déploiement de W3c, Y et W3g sur le serveur de développement constaté (DEB-Q319) ; **W clos** (§3.13) ; **Y clos** (Y3 porté par W3f, §9.7) ; DEB-A23, DEB-A24 closes ; DEB-Q315 à DEB-Q318 posées (temps de réponse de l'IA) | `Appliquer-Lot W3f` vert, commité, publié, sauvegardé |
 
 ### 3.5 Réalisé par W1 (code)
 
@@ -380,10 +383,37 @@ sans effet sur une copie en place, qui modifie le `web.config` lui-même. Erreur
 lignes qui relisaient le flux de la réponse, déjà lu par `Invoke-WebRequest` (Windows PowerShell 5.1 range le corps dans
 `ErrorDetails`), puis un motif sans casse qui a pris « module configuré » pour le module. **W3g tenu ; DEB-A21 close.**
 
+### 3.13 Clôture de W sur le serveur de développement (W3f, 12/12/2026)
+
+Constat du développeur (DEB-Q319) : site publié sur le serveur de développement et fonctionnel ; plusieurs demandes
+créées, tours avec Albert ; publication par les pipelines (build vert : DEB-A23, DEB-A24 closes). Aucune sortie
+relevée dans la conversation : la preuve est la déclaration du développeur, tracée comme telle.
+
+| # | Critère (§3.3, W3c) | Preuve |
+| --- | --- | --- |
+| 1 | DEB-A16 corrigée | W1, W1c (§3.5) |
+| 2 | Paquet de publication | W1b (§3.5) ; artefacts du build (W3s) |
+| 3 | Livraison avec contrôle et retour arrière | IIS local, W2 à W2d (§3.6 à §3.9) ; serveur : publication par les pipelines (DEB-Q310), mode exact non relevé |
+| 4 | Parcours sur le serveur : `api/sante`, tour avec Albert par le proxy, fiches créées | déclaration du développeur (DEB-Q319) |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; publié, sauvegardé | 1672 tests MESURÉS à HEAD `9980f3cbfdb9` (session `20261212-153246`), 0 échec ; Vitest 743 (W3r) ; « ÉTAT : conforme », 0 commit à publier, sauvegarde sur HEAD |
+
+**W clos le 12/12/2026.** Non mesuré (DEB-Q319) : l'URL qui correspondrait au fichier des secrets et à la base
+répond 404 ou 403 (DEB-Q302, DEB-Q311) ; `PUT` sans 405 sur le serveur (DEB-A21) ; version servie. Sonde hors dépôt,
+lecture seule, livrée le 12/12/2026 : `C:\Dev\Sondes\Demonstrateur\W3\Controler-Serveur-W3f.ps1` (`api/sante`
+anonyme et version comparée au HEAD ; les deux URL, anonyme et avec l'identité, contenu jamais affiché ; `PUT` sur une
+fiche inexistante ; « SERVEUR CONFORME », code 0) ; non analysée chez l'assistant (aucun PowerShell). Recommandée, non
+bloquante ; un 200 sur le fichier des secrets : clé révoquée et remplacée (règles §13). DEB-Q312 reste ouverte.
+Au reliquat, pour le serveur : clés Data Protection en mémoire seulement (§3.8).
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q319 | (12/12/2026, déclaration du développeur : « le site a été publié sur le serveur et est fonctionnel », « tous ces tests ont été validés par la publication, la création de plusieurs demandes ») Clôture de W (critère 4 de W3c) et de Y (réserves des points 3 et 5 du critère 4, §9.6) sur le serveur de développement, sur la déclaration du développeur, sans sortie relevée ; build et publication par les pipelines : DEB-A23 et DEB-A24 closes. Non mesuré : URL du fichier des secrets et de la base en 404 ou 403 (DEB-Q302, DEB-Q311), `PUT` sans 405 (DEB-A21), version servie, mode de livraison ; sonde `Controler-Serveur-W3f.ps1` (hors dépôt, lecture seule) recommandée, non bloquante. Révise la forme de la preuve du critère 4 de W3c et de Y (déclaration au lieu de sortie) ; DEB-Q312 inchangée |
+| DEB-Q318 | (12/12/2026, POSÉE ; recommandation : note « Réponse en 4,2 s » dans la bulle de l'assistant, à la place des notes existantes, une décimale à la française, libellé sans « Albert » pour rester juste avec le profil `Scenarise`, seuil d'affichage à fixer ; aucune requête de plus) Affichage du temps de réponse de l'IA |
+| DEB-Q317 | (12/12/2026, POSÉE ; recommandation : champ `dureeMs`, entier, `null` pour un échange de l'agent, calculé par une fonction PURE du serveur, en dernier de `EchangeVue` et de `TourVue` ; références partagées xUnit / Vitest du même lot ; le front ne fait que la mise en forme, DEB-Q50) Passage de la durée |
+| DEB-Q316 | (12/12/2026, POSÉE ; recommandation : b) Durée mesurée : (a) appel de réponse seul (mesure dans l'adaptateur, colonne au schéma 5) ; (b) tous les appels du tour (classement, nouveaux essais), lue de l'écart `fin − debut` des deux échanges déjà stockés (`ServiceFiches.EnvoyerMessage`) : même valeur en direct et au rechargement, fiches antérieures comprises, aucun schéma changé ; horloge murale (`GetUtcNow`), un recalage pendant un tour fausse ce seul tour ; (c) bout en bout vu par le navigateur (ne mesure pas l'IA) |
+| DEB-Q315 | (12/12/2026, demande du développeur : « ajouter le temps de réponse de Albert Api à chaque envoi de message » ; POSÉE ; recommandation : oui) Ouverture d'un 5e chantier de la V3, **Z** (seule lettre libre), après Y3 et avant U5, révisant DEB-Q256 comme DEB-Q304 ; sinon reliquat (V4). Critère et lots proposés (Z0 documents, Z1 serveur, contrat et front, Z2 mesures et clôture) : prompt de reprise §2 |
 | DEB-Q314 | (08/12/2026, POSÉE après le build de W3p, prérequis : « Node v24.13.0, 26.x attendu » ; recommandation : C ; réponse : **C**, lot W3q) Node du build : l'agent a Node 24.13.0, le projet exigeait 26 (DEB-D7). Vite 8 (Node 20.19+ ou 22.12+) et Vitest 5.0.3 (`^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0`) acceptent 24. B : tout en 24 (l'installeur Windows remplace la version du poste) ; C : `engines` `^24.13.0 \|\| ^26.13.0`, poste en 26, agent en 24. Révise DEB-D7 sur l'exigence seule. |
 | DEB-Q313 | (08/12/2026, POSÉE ; recommandation : A ; mesure de W3o : l'agent a les SDK 3.1.426, 6.0.136, 6.0.203, 8.0.206, 8.0.428, 10.0.302, 10.0.404 et un seul `dotnet` 64 bits ; réponse du développeur : « je ne touche pas à l'agent, je peux faire évoluer ma version » : **B**, lot W3p) SDK du build : le premier run (agent de la machine de build, sous son compte de service) trouve un `dotnet` SANS aucun SDK (« Installed SDKs: » vide), alors que des pipelines classiques `DotNetCoreCLI` du même pool fonctionnent (autre agent ou autre `dotnet` du PATH, à trancher par le diagnostic de W3o). A : installer le SDK 10.0.403 sur l'agent, à côté des autres (DEB-Q47 inchangée) ; B : projet entier en 10.0.404 ; C : `rollForward: latestPatch` et garde élargie à 10.0.4xx ≥ 403 (révise DEB-Q47). |
 | DEB-Q312 | (08/12/2026, POSÉE par W3n ; recommandation : la relever avant la release) Version d'Azure DevOps Server (Aide « ? » > À propos) : le refus de `${{ parameters… }}` à la racine désigne un serveur ancien ; `release.yml` emploie une ressource `pipelines` et un travail de déploiement sur un environnement à machine virtuelle, apparus avec Azure DevOps Server 2020 : sur 2019, la release est à réécrire (pipeline de release classique). |
@@ -445,7 +475,8 @@ lignes qui relisaient le flux de la réponse, déjà lu par `Invoke-WebRequest` 
 | DEB-Q257 | (04/12/2026, « recommandations ok ») Chantiers de la V3, dans l'ordre : W (mise en service sur IIS), grille des demandes (DEB-Q200), qualification d'incident (DEB-Q110). Raisons : W est le but déclaré du chantier G et presque sans quota d'Albert ; la grille est déterministe ; la qualification, la plus coûteuse en sondes et en quota, vient quand le reste est stable |
 | DEB-Q256 | (04/12/2026, « recommandations ok » ; décision du développeur d'ouvrir la V3 : « on poursuit avec v3 ») Point final de la V3, comme DEB-D4 et DEB-Q255 : liste fermée des chantiers de DEB-Q257, fin à la clôture du dernier, contrôle de clôture (§6), plan alors figé ; idées nouvelles au reliquat, pour une V4 |
 
-Questions ouvertes : DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
+Questions ouvertes : DEB-Q315 à DEB-Q318 (temps de réponse de l'IA, en attente) ; DEB-Q312 (version d'Azure DevOps
+Server) ; DEB-Q128 (appliquée par A6, à confirmer) ; DEB-Q109,
 DEB-Q111 (reliquat ; DEB-Q110 devient le chantier U, DEB-Q279). DEB-Q200 révisée par DEB-Q273 (chemin pur).
 
 ## 5. Anomalies
@@ -456,7 +487,7 @@ DEB-A24 (08/12/2026, relevée au build de W3q, deux exécutions sur deux ; « ma
 froid le graphe de la page Dialogue (« transform 71 % »), sur une machine chargée (21 processus de test, ≈ 7 s de
 démarrage chacun) ; aucun défaut fonctionnel (743 sur 743 au poste). Correction : W3r, délai explicite de 30 s sur ce seul
 `it.each` (attente toujours bornée, règles §6) ; ni `vitest.config.ts` ni `--maxWorkers` (les autres tests gardent 5 s).
-Close à la mesure (build suivant).
+Close à la mesure (build suivant). **Close par W3f** (build de W3s : Vitest passé, historique du 08/12/2026 ; DEB-Q319).
 
 DEB-A22 (08/12/2026, relevée au premier build ; « ok W3o » : maintenant ; **close** par W3p sur la mesure du build de W3o : lignes `Diagnostic :` et message « SDK 10.0.403 absent » conformes) : l'étape des prérequis de `build.yml` dit « dotnet
 introuvable » quand `dotnet` répond mais qu'aucun SDK ne convient à `global.json` ; le message a égaré le diagnostic
@@ -464,7 +495,7 @@ introuvable » quand `dotnet` répond mais qu'aucun SDK ne convient à `global.j
 listés hors du dépôt), message « SDK 10.0.403 absent ». DEB-A23 (même run, « maintenant ») : l'agent s'exécute derrière
 un proxy, que les tâches `DotNetCoreCLI` des autres pipelines transmettent à NuGet ; `dotnet restore` lancé en script ne
 le recevait pas (variable `ProxyAgent` jugée inutile le 08/12/2026, à tort). Correction : W3o, `Agent.ProxyUrl` pour la
-restauration et la publication. Closes à la mesure (build suivant).
+restauration et la publication. Closes à la mesure (build suivant). DEB-A23 **close par W3f** (restauration passée au build de W3s ; DEB-Q319).
 
 DEB-A21 (07/12/2026, relevée au critère 4 de Y sur l'IIS local, Firefox ; « recommandation : ok » : maintenant) : « Enregistrer » sur une rubrique (`PUT …/champs/application`) répond **405** ; réponse HTML d'IIS de 5,9 Ko, « Erreur HTTP 405.0 - Method Not Allowed » : le refus vient d'IIS, avant ASP.NET Core (le site rend du JSON). Antérieure à Y (le parcours W2c n'avait enregistré aucune rubrique à la main) ; vaut aussi pour `PUT …/categorie`. Cause supposée : module WebDAV d'IIS, qui intercepte `PUT` et `DELETE` (module de la page d'erreur non relevé). Correction : lot W3g (§3.12), avant le déploiement sur le serveur. **Close par W3h** (module `WebDAVModule` relevé, `PUT` en 200 après relecture de la configuration, §3.12). Sur le serveur : `PUT` en 200 à vérifier (WebDAV non verrouillé au niveau du serveur).
 
@@ -981,7 +1012,7 @@ testeur).
 | Y0 | Documents : ouverture, DEB-Q303 à DEB-Q309, ce §9 ; prompt de reprise, historique | `Appliquer-Lot Y0` vert, commité, publié, sauvegardé |
 | Y1 | Serveur : en-tête de la fiche, `CreerBrouillon` avec le login, codec JSON, schéma 4 et migration, colonne écrite et relue, résumé, `POST api/fiches` authentifiée ; contrat de la liste (`liste-reference.json`, `lireResumes`) ; tests, mutations ; hors dépôt : sondes adaptées | critères 1 et 2 ; `Appliquer-Lot Y1` vert, couverture 100 / 100, `npm test` vert, commité |
 | Y2 | Front : colonne « Login Windows » dans `grille.ts` et `PageListe.ts` ; tests Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 3 et 4 ; « LIVRAISON RÉUSSIE » |
-| Y3 | Documents : mesures, clôture de Y | critère 5 : Y clos |
+| Y3 | Documents : mesures, clôture de Y | critère 5 : Y clos. **Porté par W3f** (DEB-Q319, §9.7) ; nom Y3 non employé |
 
 ### 9.4 Risque relevé à l'ouverture
 
@@ -1115,3 +1146,16 @@ base de l'IIS local copiée avant (schéma 3, intégrité « ok », 6 fiches ; r
 | 8 Réseau, console | ok, sauf `PUT …/champs/application` en 405 : DEB-A21 |
 
 **Critère 4 de Y tenu sur l'IIS local**, sous les deux réserves des points 3 et 5, levées sur le serveur (DEB-Q309).
+
+### 9.7 Clôture de Y (W3f, 12/12/2026)
+
+| # | Critère (§9.2) | Preuve |
+| --- | --- | --- |
+| 1 | Serveur : login posé à la création, JSON `creePar`, schéma 4, résumé | Y1b : M53 à M61 9 sur 9, couverture 100 / 100 (§9.5) |
+| 2 | API : `POST api/fiches` authentifiée, autres routes anonymes ; sondes adaptées | Y1b ; « SONDE ADAPTEE » contre `dotnet run` (§9.5) |
+| 3 | Front : colonne « Login Windows », tri, filtre ; aucune dépendance | Y2 : Vitest 743, MF112 à MF117 6 sur 6, banc Chromium 12 sur 12 (§9.6) |
+| 4 | Navigateur : fiche avec le login, « — » pour les antérieures, tri et filtre | IIS local (§9.6) ; réserves des points 3 (`POST` en 201) et 5 (tri sur deux logins) levées sur le serveur par la déclaration du développeur (DEB-Q319) |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; publié, sauvegardé | 1672 MESURÉS à `9980f3cbfdb9` (§3.13) |
+
+**Y clos le 12/12/2026.** Reste à la V3 : U5 (critères 2, 3 et 5 de U, §8.3), puis le contrôle de clôture (§6) ;
+DEB-Q315 (chantier Z) en attente.
