@@ -145,6 +145,16 @@ public static class Incidents
         return (texte.Length == 0 ? relance : texte + Dialogue.Separateur + relance, suite);
     }
 
+    /// <summary>
+    /// Garde-fou du relevé (lot U6, DEB-Q323) : quand la réponse de l'agent à la question d'un fait
+    /// (<paramref name="questionne"/>, <see cref="FaitQuestionne"/>) exprime une incertitude (<see cref="Incertitude.Exprimee"/>),
+    /// ce fait est retiré du relevé de l'IA (<see cref="Faits.Oublier"/>) et reste inconnu : la priorité reste « à qualifier »
+    /// au lieu d'être affirmée sur une valeur que l'agent dit ignorer (U-I18 : « Je ne sais pas, parfois… » lu
+    /// « bloque = non »). Les autres faits du relevé sont gardés ; sans fait questionné, relevé inchangé.
+    /// </summary>
+    public static Faits Garder(Faits releves, Fait? questionne, string reponse) =>
+        questionne is { } fait && Incertitude.Exprimee(reponse) ? releves.Oublier(fait) : releves;
+
     /// <summary>Fiche où les faits relevés sont fusionnés (DEB-Q291) ; une demande est rendue telle quelle.</summary>
     public static FicheBesoin AvecReleves(FicheBesoin fiche, Faits releves) =>
         fiche.Qualification is { } qualification ? fiche with { Qualification = qualification.AvecReleves(releves) } : fiche;

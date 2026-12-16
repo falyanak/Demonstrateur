@@ -246,7 +246,9 @@ internal static class DecisionsFiches
     /// fiche inchangée (comportement d'avant U). Avec : faits relevés par l'IA fusionnés (DEB-Q285, DEB-Q291 ; ignorés hors
     /// périmètre, comme les propositions, DEB-Q23), puis <see cref="Incidents.Composer"/> avec le fait annoncé au tour
     /// (celui du contexte, calculé sur la fiche d'avant l'appel) et la question rédigée par l'IA (DEB-Q295). Une demande
-    /// passe par le même chemin et rend le même message que sans checklist.
+    /// passe par le même chemin et rend le même message que sans checklist. Avant la fusion, le relevé passe le garde-fou
+    /// d'incertitude (lot U6, DEB-Q323, <see cref="Incidents.Garder"/>) pour le fait de la dernière question
+    /// (<see cref="ContexteIncident.FaitQuestionne"/>), jugé sur le message de l'agent du tour.
     /// </summary>
     internal static (string Message, FicheBesoin Fiche) Composer(TourPrepare tour, ReponseIA reponse, FicheBesoin fiche)
     {
@@ -255,7 +257,8 @@ internal static class DecisionsFiches
             return (Dialogue.Composer(reponse.Message, reponse.HorsPerimetre, fiche, reponse.Questions, tour.Grille), fiche);
         }
 
-        var relevee = reponse.HorsPerimetre ? fiche : Incidents.AvecReleves(fiche, reponse.Faits);
+        var releves = Incidents.Garder(reponse.Faits, FaitQuestionne(tour.Contexte.Incident), tour.Contexte.Message);
+        var relevee = reponse.HorsPerimetre ? fiche : Incidents.AvecReleves(fiche, releves);
         return Incidents.Composer(
             reponse.Message,
             reponse.HorsPerimetre,
@@ -266,6 +269,10 @@ internal static class DecisionsFiches
             Incidents.ProchainFait(tour.Fiche.Qualification),
             reponse.QuestionFait);
     }
+
+    /// <summary>Fait de la dernière question, par son code du contexte (lot U6) ; <c>null</c> sans fait questionné.</summary>
+    private static Fait? FaitQuestionne(ContexteIncident? incident) =>
+        incident?.FaitQuestionne is { } code && FaitsIncident.EssayerTrouver(code, out var fait) ? fait : null;
 
     /// <summary>
     /// Soumission (DEB-Q17, DEB-Q24) : une fiche déjà numérotée garde son numéro (le dernier numéro n'est pas lu) ; sinon

@@ -131,6 +131,19 @@ public readonly record struct Faits(Impact? Impact, bool? Bloque, bool? Contourn
         releves.Bloque ?? Bloque,
         releves.Contournement ?? Contournement,
         releves.Securite ?? Securite);
+
+    /// <summary>
+    /// Faits où <paramref name="fait"/> redevient inconnu, les autres inchangés (lot U6, DEB-Q323) : un relevé ainsi
+    /// réduit, fusionné (<see cref="Fusionner"/>), laisse la valeur précédente du fait, inconnue pour un fait questionné.
+    /// </summary>
+    public Faits Oublier(Fait fait) => fait switch
+    {
+        Fait.Impact => this with { Impact = null },
+        Fait.Bloque => this with { Bloque = null },
+        Fait.Contournement => this with { Contournement = null },
+        Fait.Securite => this with { Securite = null },
+        _ => throw new ArgumentOutOfRangeException(nameof(fait), fait, "Fait inconnu."),
+    };
 }
 
 /// <summary>
