@@ -1,0 +1,144 @@
+# Plan de la V4 du démonstrateur « Expression de besoin »
+
+> Version 4.0 du 17/12/2026 (lot K4, qui crée ce plan : ouverture de la V4, chantier K repris, DEB-Q325 à DEB-Q332,
+> mesures de la sonde K4). La V3 est close (contrôle de clôture du 17/12/2026, plan-v3 §6 : 1747 tests mesurés sans
+> échec) ; son plan `specifications/plan-v3.md` (v3.52) est figé, comme ceux de la V1 (v1.35) et de la V2 (v2.40) : ils
+> restent la référence des décisions DEB-Q1 à DEB-Q324, lisibles dans l'archive de chaque session. Ce plan-ci ne recopie
+> rien : il n'ajoute que les chantiers de la V4 et leurs décisions (DEB-Q325 et suivantes). Arbitrages : DEB-Q325 à
+> DEB-Q328 : réponses du développeur en fin de session du 14 au 17/12/2026, consignées par la note de passation du
+> 17/12/2026 (hors dépôt) et inscrites par K4 ; DEB-Q329 à DEB-Q332 : POSÉES après la sonde K4, « recommandations ok »
+> (17/12/2026).
+
+## 1. Principe et fin de la V4
+
+Règles des V1 à V3 inchangées : un chantier à la fois (DEB-Q141), critère de fin vérifiable sur le poste écrit avant tout
+code, clean architecture, décisions pures testées par table de vérité, coquilles sans décision, aucune règle métier dans
+le front (DEB-Q50), couverture 100 / 100, tests Vitest des fonctions pures du front, mesure avant tout code (règles §9).
+
+**Fin de la V4** (DEB-Q325) : liste des chantiers fixée par ce lot (§2) : K, puis les tours hors périmètre répétés
+(DEB-Q328) ; un autre chantier ne s'y ajoute que par décision du développeur (comme DEB-Q304 et DEB-Q315 en V3). La V4 se
+termine à la clôture du dernier chantier de la liste, constatée par un contrôle de clôture (§6) ; ce plan est alors
+figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
+
+## 2. Chantiers de la V4
+
+| Ordre | Chantier | Objet | État |
+| --- | --- | --- | --- |
+| 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; §3 |
+| 2 | Tours hors périmètre répétés (DEB-Q328) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert | à ouvrir après la clôture de K ; lettre, seuil et critère à son ouverture ; §7 |
+
+## 3. Chantier K repris — quota et saturation d'Albert
+
+Ouvert le 17/12/2026 (DEB-Q326, DEB-Q327), sur le modèle de A repris en V2 : suite de K0 à K3b (V2, DEB-Q224 à
+DEB-Q237, DEB-Q249, DEB-Q250 : panne ou lenteur du classement jamais à l'insu de l'agent). Lots K4 et suivants.
+
+### 3.1 Constat à l'ouverture (code de `932d1d5`, U6d)
+
+| Point | Aujourd'hui |
+| --- | --- |
+| Chaîne HTTP | `ClientCompatibleOpenAI` (assistant, classifieur) et `TranscripteurWhisper` (dictée) : `GestionnaireLimiteDebit` sur le transport unique (`Reseau.TransportHttp`, G1) ; le client OpenAI lève sur tout statut d'échec |
+| 429 (DEB-Q87) | `LimiteDebit.Nature` (pure) lit le CORPS : minute, jour ou autre ; un seul nouvel essai pour la minute si l'attente (`Retry-After`, sinon 2 s) ne dépasse pas 10 s ; jour : aucun |
+| 503 d'Albert | aucun traitement propre : panne ordinaire |
+| En-têtes `x-ratelimit-*` | jamais lus |
+| Rendu à l'agent | `PointsFiches.FiltrerPannes` : toute exception → 503 `panne.technique`, « Service momentanément indisponible ; réessayer. » ; cause journalisée ; tour non écrit (brouillon intact) ; le front affiche le message reçu |
+| Reste du quota | ni lu, ni rendu, ni affiché |
+
+### 3.2 Mesures de la sonde K4 (hors dépôt, 17/12/2026)
+
+Sonde `C:\Dev\Sondes\Demonstrateur\K4\Sonder-QuotaAlbert.ps1` (lecture seule, fonctions pures `Sonde-K4.psm1`) : Pester
+33 sur 33 sous 4.10.1 et sous 3.4.0 ; attendus de la forme du `reset` par réplique Python (`verification\replique_k4.py`,
+26 cas, contrôle mis en échec une fois). Mesure du 17/12/2026 à 22:10 UTC (`Rapports\sonde-quota-20261217-221009.json`),
+Windows PowerShell 5.1, passage direct (proxy du système contourné, hors de l'entreprise) : `GET /v1/limits`, deux appels
+à `gemma-4-31b-it` (`max_tokens` 1, statut 200, 483 et 271 ms), `GET /v1/limits`.
+
+| Question | Mesure | Lecture |
+| --- | --- | --- |
+| En-têtes | les six `x-ratelimit-*` présents aux deux appels ; aucun autre en-tête de limite ; `Retry-After` absent (200) | lisibles sans appel de plus |
+| Fenêtre décrite | limite 25 requêtes et 128 000 tokens : rpm et tpm | fenêtre au plus petit reste (24 à la minute contre 328 au jour), comme le dit la documentation |
+| Forme de `reset` | durée relative au format Go : `1m0s`, puis `54s` six secondes plus tard (`Date` 22:10:37, 22:10:43 GMT) | instant de remise à zéro = `Date` + durée ; fenêtre de la minute FIXE selon toute vraisemblance |
+| Décompte | 1 requête par appel ; 38 tokens = 2 × 19 (`total_tokens` de `usage`) | `GET /v1/limits` non compté (rpm 25 sur 25 avant le premier appel) |
+| `remaining-tokens` | 127 994 au premier appel, 127 975 au second | l'appel en cours compté sur une estimation (≈ 6 tokens), corrigée ensuite : reste surestimé de quelques tokens |
+| `/v1/limits` (`gemma-4-31b-it`) | rpm 25, rpd 500 (reste 328), tpm 128 000, tpd 2 460 000 (reste 2 235 695) | 172 requêtes consommées dans la journée à 22:10 UTC |
+
+Non mesuré : forme des en-têtes quand la journée devient la fenêtre la plus contraignante (moins de 25 requêtes
+restantes ; l'observer coûterait environ 300 requêtes) ; corps exacts d'un 429 et du 503 « Model is too busy » (non
+provoqués, quota partagé) ; fenêtre du jour (jour UTC ou 24 heures glissantes). Constat propre à la sonde : premier
+`GET /v1/limits` en 28,5 s (95 ms au second), attribué à la détection du proxy de Windows PowerShell 5.1, sans lien avec
+Albert ni le site. Conséquence pour K : 25 requêtes par minute pour toute la clé ; avec plusieurs testeurs, la limite de
+la minute est la plus probable.
+
+### 3.3 Principe (DEB-Q327, DEB-Q329 à DEB-Q332)
+
+- **Lecture du quota** (PURE, Infrastructure) : en-têtes et `Date` d'une réponse → limite, reste et instant de remise à
+  zéro, pour les requêtes et pour les tokens ; durée Go lue par une fonction pure (`1m0s`, `54s`, `1h2m3.5s`, `20ms`) ;
+  fenêtre déduite de la durée (60 s au plus : minute, sinon jour) ; en-tête absent ou illisible → valeur inconnue,
+  jamais devinée.
+- **Classement d'un échec** (PUR, extension de `LimiteDebit`, DEB-Q87 ; aucune seconde fonction) : statut, en-têtes,
+  corps, exception → quota de la minute (429 minute) ; quota du jour (429 jour, instant de remise à zéro) ; modèle saturé
+  (503 « too busy » ou `Retry-After`) ; Albert injoignable (407, délai, exception réseau) ; autre panne. Nouvel essai :
+  429 minute inchangé (DEB-Q87) ; 503 saturé, un seul nouvel essai si `Retry-After` ≤ 10 s (DEB-Q331).
+- **Rendu** : les adaptateurs d'Albert (assistant, classifieur, dictée) lèvent une panne TYPÉE ; `FiltrerPannes` la
+  traduit en 503 avec un code par classe (`panne.quota`, `panne.saturation`, `panne.reseau` ; `panne.technique`
+  inchangé pour le reste) et un message choisi par une fonction pure du serveur (DEB-Q50) ; tour non écrit, brouillon
+  intact (comportement actuel, figé par un test). Panne du classement : conduite de K (V2) inchangée.
+- **Reste du jour** (DEB-Q329) : `GET api/quota` (anonyme, comme le reste de l'API) ; le serveur lit `GET /v1/limits`
+  par le transport unique, délai court, au plus une fois par 60 s (cache de l'Infrastructure, fraîcheur décidée par une
+  fonction pure, horloge `TimeProvider`) ; panne de `/v1/limits` → état « indisponible », jamais une panne de la page.
+  La page Dialogue lit `api/quota` au chargement et après chaque tour (réponse ou panne), jamais par minuterie.
+- **Alerte** (DEB-Q330) : reste du jour sous 10 % de la limite, pour les requêtes OU les tokens.
+- **Heure** (DEB-Q332) : instant UTC converti à l'heure de Paris pour l'affichage seulement (fuseau `Europe/Paris`,
+  repli `Romance Standard Time`), par une fonction pure ; heure inconnue → message sans heure, jamais une heure fausse.
+- **Inchangés** : schéma SQLite 4, JSON de la fiche v1, consignes et schémas des prompts, contrat des tours.
+
+### 3.4 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | Lecture du quota et classement des échecs, PURS | tables de vérité (durées Go, en-têtes absents ou illisibles, fenêtres, 429 minute et jour, 503 avec et sans `Retry-After`, 407, délai, exception réseau, autre) ; attendus par réplique indépendante ; mutations détectées |
+| 2 | API : 503 avec un code par classe, instant de remise à zéro ou délai ; brouillon intact ; `GET api/quota` (cache, « indisponible ») | tests d'intégration sur un faux transport ; contrat partagé xUnit / Vitest ; mutations détectées |
+| 3 | Front : reste du jour, alerte, messages des pannes | Vitest, attendus par réplique ; mutations ; banc Chromium (pannes et quota imités par l'API) ; `package.json` et `package-lock.json` inchangés |
+| 4 | Au navigateur (Edge), sur l'IIS local après `Livrer-Executable` : reste du jour affiché au chargement et après un tour réel avec Albert | onglet Réseau : un `GET api/quota` au chargement et après chaque tour, aucun 404 ; console sans erreur. Messages des pannes : banc seulement (aucun 429 provoqué sur un quota partagé) |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
+
+### 3.5 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| K4 | Documents : ouverture de la V4, ce plan, DEB-Q325 à DEB-Q332, mesures de la sonde K4 ; `Session.Documents` : plan-v4 au lieu de plan-v3 ; prompt de reprise, historique | `Appliquer-Lot K4` vert, commité, publié, sauvegardé ; `Ouvrir-Session` suivante : 8 pièces, dont `plan-v4.md` |
+| K5 | Serveur : lecture du quota, classement des échecs, pannes typées, `FiltrerPannes`, `GET api/quota` ; contrat partagé ; tests, mutations | critères 1 et 2 ; `Appliquer-Lot K5` vert, couverture 100 / 100, commité |
+| K6 | Front : reste du jour, alerte, messages ; Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 3 et 4 ; « LIVRAISON RÉUSSIE » |
+| K7 | Documents : mesures, clôture de K | critère 5 : K clos |
+
+Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
+
+## 4. Arbitrages et décisions
+
+| N° | Arbitrage ou décision |
+| --- | --- |
+| DEB-Q332 | (17/12/2026, POSÉE après la sonde K4 ; recommandation : oui ; « recommandations ok ») Heure de remise à zéro du quota du jour affichée à l'heure de Paris (« vers 01:00 ») : instant UTC = `Date` de la réponse + durée de `reset`, converti pour l'affichage seulement, par une fonction pure du serveur ; si la forme de `reset` du jour diffère de celle de la minute (non mesurée, §3.2) ou est illisible : message sans heure, jamais une heure fausse |
+| DEB-Q331 | (17/12/2026, POSÉE après la sonde K4 ; recommandation : oui ; « recommandations ok ») 503 « Model is too busy » d'Albert (non compté dans le quota) : même règle que le 429 de la minute (DEB-Q87) : un seul nouvel essai si `Retry-After` ≤ 10 s, sinon panne `panne.saturation`, « réessayer dans N s » |
+| DEB-Q330 | (17/12/2026, POSÉE après la sonde K4 ; recommandation : oui ; « recommandations ok ») Seuil d'alerte : reste du jour sous 10 % de la limite (50 requêtes sur 500 aujourd'hui), pour les requêtes OU les tokens ; part de la limite et non nombre fixe, pour suivre le niveau d'accès de la clé. Précise DEB-Q327 (« seuil à fixer ») |
+| DEB-Q329 | (17/12/2026, POSÉE après la sonde K4 ; recommandation : oui ; « recommandations ok ») Source du reste affiché : les en-têtes du dernier appel ne décrivent presque toujours que la minute (§3.2) ; ils servent au classement d'un 429 et à l'heure de remise à zéro ; le reste du JOUR vient de `GET /v1/limits`, mesuré non compté, lu par le serveur au plus une fois par 60 s (cache, délai court) et rendu par `GET api/quota` ; panne → « indisponible », jamais bloquante. Révise DEB-Q327 sur « aucun appel de plus » : un appel à Albert non compté, au plus un par minute |
+| DEB-Q328 | (17/12/2026, réponse du développeur : « d'accord pour ce comportement » ; note de passation) Tours HORS PÉRIMÈTRE répétés : compteur des tours hors périmètre CONSÉCUTIFS relu dans l'historique par une fonction pure, sans état ajouté ; au-delà d'un seuil (2 ou 3, à mesurer), réponse fixe de l'application SANS appel à Albert (objet du service, reformuler ou abandonner) ; remise à zéro par un message dans le sujet ; fiche jamais fermée d'office. Chantier de la V4, après K (§2, §7) |
+| DEB-Q327 | (17/12/2026, réponse du développeur : « ok premier point » ; note de passation) Objet de K : quota et saturation d'Albert ; chaque échec d'appel classé par une fonction PURE d'après le statut et les en-têtes (quota épuisé : 429, remise à zéro par `x-ratelimit-reset-requests` / `-tokens` ; modèle saturé : 503 « Model is too busy », `Retry-After` ; proxy ou réseau ; autre panne) ; message juste à l'agent, brouillon intact ; reste du quota rendu par l'API et affiché sur la page Dialogue (indicatif, seuil d'alerte). Précisée par DEB-Q329 à DEB-Q332 |
+| DEB-Q326 | (17/12/2026, réponse du développeur : « K repris : lots K4, K4b… » ; note de passation) Premier chantier de la V4 : **K repris** (robustesse des appels à Albert, suite de K0 à K3b de la V2, sur le modèle de A repris en V2) ; lots K4 et suivants ; Q écartée (confusion avec DEB-Q) |
+| DEB-Q325 | (17/12/2026, réponse du développeur : « Ouvrir une V4 (Recommandé) » ; note de passation) Ouverture de la **V4** : plan séparé `specifications/plan-v4.md`, créé par K4 ; chantiers ouverts un à un par décision, liste fixée par K4 (§2) ; `Session.Documents` : prompt de reprise et ce plan (plan-v3 figé, lu dans l'archive, comme DEB-Q260) |
+
+Questions ouvertes reprises de la V3 : DEB-Q312 (version d'Azure DevOps Server) ; DEB-Q128 ; DEB-Q109, DEB-Q111
+(reliquat).
+
+## 5. Anomalies
+
+Aucune relevée en V4. Reliquat inchangé : DEB-A7, DEB-A13, DEB-A15 (prompt de reprise §6).
+
+## 6. Clôture de la V4 (DEB-Q325)
+
+Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v3 §6 : chantiers clos, dernier lot appliqué, publié et
+sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close, ce plan figé.
+
+## 7. Tours hors périmètre répétés (DEB-Q328)
+
+Ouvert après la clôture de K, par un lot de documents qui fixe la lettre, le seuil (mesuré d'abord sur des parcours
+réels ou de sonde), le texte de la réponse fixe et le critère de fin. Repères du code : indicateur `horsPerimetre` du tour
+(`TourVue`) et note de la bulle ; historique des échanges relu par les fonctions pures de l'Application (comme
+`DureesTour`, Z1, et `Incidents.FaitsIgnores`, DEB-Q323).

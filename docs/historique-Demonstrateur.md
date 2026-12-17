@@ -2420,3 +2420,21 @@
   4 tenus : **V3 close**, plan-v3 figé (v3.52).
 - Lot U6d : plan-v3 (§2, §6, §8.5, §8.12, version figée), prompt de reprise (état après la V3), cette entrée. Documents
   seuls, octets CRLF sans BOM comme les originaux. Aucune V4 décidée.
+
+## 17/12/2026 — Ouverture de la V4, chantier K repris ; sonde K4 (hors dépôt) ; lot K4
+
+- Note de passation de fin de session (17/12, hors dépôt) : DEB-Q325 (V4, plan-v4), DEB-Q326 (K repris, lots K4 et
+  suivants), DEB-Q327 (quota et saturation d'Albert), DEB-Q328 (tours hors périmètre répétés, après K), numéros proposés.
+- Session `20261217-224911` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 310 entrées d'archive, égales aux
+  totaux de `MASQUAGE.txt`, une valeur masquée) ; HEAD `932d1d5` (U6d), « ÉTAT : conforme » ; `Compter-Tests` : 1747,
+  0 échec.
+- Sonde K4 (hors dépôt, `C:\Dev\Sondes\Demonstrateur\K4\`, lecture seule) : Pester 33 sur 33 sous 4.10.1 et 3.4.0 ;
+  mesure à 22:10 UTC (`sonde-quota-20261217-221009.json`) : deux appels à `gemma-4-31b-it` en 200, six en-têtes
+  `x-ratelimit-*` de la minute (25 requêtes, 128 000 tokens), `reset` en durée Go (`1m0s`, `54s`), `/v1/limits` non
+  compté (rpm, rpd 500 reste 328, tpm, tpd), 1 requête et 19 tokens par appel. Premier `/v1/limits` en 28,5 s
+  (détection du proxy de la sonde). Détail : plan-v4 §3.2. Non exécuté chez l'assistant : PowerShell (installation
+  refusée dans son environnement) ; forme du reset vérifiée par réplique Python.
+- DEB-Q329 à DEB-Q332 POSÉES après la sonde, « recommandations ok » (17/12/2026) : reste du jour par `GET api/quota`
+  (`/v1/limits`, cache 60 s), alerte sous 10 %, 503 saturé comme DEB-Q87, heure de Paris jamais fausse.
+- Lot K4 (documents seuls) : `specifications/plan-v4.md` (v4.0, créé), `harnais.config.psd1` (`Session.Documents` :
+  plan-v4), prompt de reprise, cette entrée ; octets CRLF sans BOM comme les originaux (BOM gardé pour le `.psd1`).
