@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 16/12/2026 par le lot HY4 (exception de sécurité, DEB-Q320). Règles génériques : harnais central,
+> Mis à jour le 17/12/2026 par le lot U6c (mesures de U5 à U6b, DEB-Q321 à DEB-Q324). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v5) ; modèle de projet : `regles\harnais-modele-generique.md` (v2) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,20 +8,19 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (document de cadrage, novembre 2026) ; pour W2, la spécification
 > du harnais central ci-dessus (DEB-Q264). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 16/12/2026 (V3 : W, X, Y, Z clos ; reste U5) — À LIRE D'ABORD
+## ▶ ÉTAT AU 17/12/2026 (V3 : W, X, Y, Z clos ; U : reste le critère 5) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY4) : la session qui le reçoit trouve HY4 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (U6c) : la session qui le reçoit trouve U6c à HEAD.
 
 **Où on en est** : V1 et V2 closes ; **V3** (`specifications/plan-v3.md`) : liste fermée W, X, U, Y, Z (DEB-Q256, DEB-Q257 ;
 Y par DEB-Q304, Z par DEB-Q315). **X clos** (05/12). **W clos** le 12/12 (plan-v3 §3.13) et **Y clos** le 12/12 (§9.7) : site publié
 sur le serveur de développement par les pipelines, fonctionnel, fiches créées avec le login du testeur, sur la
 DÉCLARATION du développeur (DEB-Q319) ; non mesurés : URL du fichier des secrets et de la base en 404 ou 403, `PUT` sans
 405, version servie (sonde hors dépôt `W3\Controler-Serveur-W3f.ps1`, lecture seule, recommandée). **U** (§8) : U1 à U4c
-tenus ; reste **U5** (critères 2, 3 et 5). **Z clos** le 12/12 (§10.6). Sécurité (HY4, DEB-Q320) : `Verifier-Securite` conforme attendu, exception `masquage` du chemin des secrets ; aucun secret dans l'historique. Pipelines (DEB-Q310) : `ExpressionBesoin/pipelines/`, W3i à W3s ;
+tenus ; critères 2 et 3 tenus (U6b, DEB-Q323, §8.12) ; reste le critère 5. **Z clos** le 12/12 (§10.6). Sécurité (HY4, DEB-Q320) : `Verifier-Securite` conforme attendu, exception `masquage` du chemin des secrets ; aucun secret dans l'historique. Pipelines (DEB-Q310) : `ExpressionBesoin/pipelines/`, W3i à W3s ;
 `docs/deploiement-serveur-Demonstrateur.md` ; `docs/exploitation-fichier-secrets.md`.
-**Prochaine action** : `Sauvegarder-Depots` si la sauvegarde n'est pas sur HEAD ; **U5** (sondes finales sur le HEAD
-livré : copies versionnées de `specifications/triage/`, quota d'Albert compté par `-Apercu`) ; puis contrôle de clôture
-de la V3 (plan-v3 §6) ; comptes à l'ouverture (1698 attendus ; Vitest 774).
+**Prochaine action** : critère 5 de U : `npm test`, `Publier-Branche -Confirmer`, `Sauvegarder-Depots` : **U clos** ;
+puis contrôle de clôture de la V3 (plan-v3 §6) ; comptes à l'ouverture (1747 attendus ; Vitest 774).
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
 
@@ -29,7 +28,7 @@ de la V3 (plan-v3 §6) ; comptes à l'ouverture (1698 attendus ; Vitest 774).
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces
     # 8 pièces et donner ce compte.
 
-**Décisions récentes** : DEB-Q320 (exception de sécurité) ; DEB-Q315 à DEB-Q318 (Z) ; DEB-Q319 (clôture de W et Y) ; DEB-Q310 à DEB-Q314 (pipelines, base, SDK, Node) ; DEB-Q303 à
+**Décisions récentes** : DEB-Q321 à DEB-Q324 (U5, U6) ; DEB-Q320 (exception de sécurité) ; DEB-Q315 à DEB-Q318 (Z) ; DEB-Q319 (clôture de W et Y) ; DEB-Q310 à DEB-Q314 (pipelines, base, SDK, Node) ; DEB-Q303 à
 DEB-Q309 (Y) ; DEB-Q299 à DEB-Q302 (secrets) ; DEB-Q295 à DEB-Q298 (U3, badge masqué) ; harnais : HAR-Q47.
 **Anomalies ouvertes** : reliquat DEB-A7, DEB-A13, DEB-A15 (DEB-A23, DEB-A24 closes par W3f). Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q312 (version d'Azure DevOps Server) ; DEB-Q128 ; DEB-Q109,
@@ -49,7 +48,7 @@ DEB-Q111 (reliquat).
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q320, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M72, MF1 à MF124, MU1 à MU9 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p, W3q, W3r, W3s, W3f ; clos), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; Y3 porté par W3f ; clos), Z (Z0, Z1, Z2 ; clos), HY4 (sécurité) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q324, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M72, MF1 à MF124, MU1 à MU25 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, K, G, W (W0, W1, W1b, W1c, W1d, W2, W2b, W2c, W2d, W2e, W3 non commité, W3b, W3d, W3e, W3c, W3g, W3h, W3i, W3j, W3k, W3l, W3m, W3n, W3o, W3p, W3q, W3r, W3s, W3f ; clos), X (X0, X1, X1b, X2, X2b, X2c, X2d ; clos), U (U0, U1, U1b, U2, U2b, U3 non commité, U3b, U3c, U4, U4b, U4c, U5 et U5b hors dépôt, U6, U6b, U6c ; ouvert), Y (Y0, Y1 non commité, Y1b, Y1c, Y2 ; Y3 porté par W3f ; clos), Z (Z0, Z1, Z2 ; clos), HY4 (sécurité) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -125,6 +124,8 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q323 | (16/12/2026 ; plan-v3 §8.12) Réponse incertaine à la question d'un fait : fait INCONNU pour tout le dialogue ; garde PURE relue à chaque tour, avant la fusion. |
+| DEB-Q321, DEB-Q322, DEB-Q324 | (12/12/2026 ; plan-v3 §4) Parcours U : fait faux ou inventé non conforme ; 2 passes par 24 h ; plafond = référence + 3. |
 | DEB-Q320 | (16/12/2026 ; plan-v3 §4) `Hebergement:FichierSecrets` est un chemin : exception `masquage` commentée dans `securite-exceptions.txt` (racine de lot) ; clé et adresse absentes de l'historique, rien à changer. |
 | DEB-Q315 à DEB-Q318 | (12/12/2026, « recommandations ok » ; plan-v3 §4, §10) Chantier Z (révise DEB-Q256) : durée = `fin − debut` des échanges stockés, PURE, aucun schéma changé ; `dureeMs` en dernier de `EchangeVue`, `TourVue` ; « Réponse en 4,2 s » dans la bulle. |
 | DEB-Q319 | (12/12/2026, déclaration du développeur ; plan-v3 §3.13, §9.7) W et Y clos sur le serveur sans sortie relevée ; DEB-A23, DEB-A24 closes ; URL des secrets et de la base, `PUT`, version servie non mesurés (sonde recommandée). |
@@ -222,8 +223,9 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 ## §7. Prochaine session
 
 Acquis : V1 et V2 closes ; V3 : **W**, **X**, **Y**, **Z clos** (plan-v3 §3.13, §7.8, §9.7) ; U1 à U4c tenus (plan-v3 §8.6 à
-§8.11). Plan ordonné : U5 (sondes : copies versionnées de
-`specifications/triage/`) ; contrôle de clôture de la V3. Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
+§8.11). Plan ordonné : critère 5 de U ; contrôle de clôture
+de la V3. Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
 Leçons : `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT (un script hors dépôt se place à la racine
 du dépôt ou du clone) ; le `TargetPath` d'un projet de tests est une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot`
-compile en Release : un diagnostic relance la `.dll` Release ; un script de plusieurs lignes se livre en fichier `.ps1`.
+compile en Release : un diagnostic relance la `.dll` Release ; un script de plusieurs lignes se livre en fichier `.ps1` ; `Lancer-TestsUnitaires` ne compile
+pas (`dotnet build -c Release` avant) ; aucun VPN au poste pendant une sonde (U5b, U6).

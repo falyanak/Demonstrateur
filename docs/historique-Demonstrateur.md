@@ -2386,3 +2386,25 @@
 - Lot HY4 (plan-v3 v3.50) : DEB-Q320 ; `securite-exceptions.txt` (une exception `masquage`, commentée) ; racine ajoutée
   à `Lot.Racines` ; prompt de reprise condensé (≤ 30 Ko). Aucun secret à changer. Hors chantier (U5 inchangé), comme
   W3 avant U5. Documents et configuration seuls ; octets CRLF comme les originaux (configuration avec BOM).
+
+## 14/12 au 17/12/2026 — Sondes finales de U (U5, U5b), garde-fou d'incertitude (U6, U6b), lot U6c
+
+- U5 (hors dépôt, 12/12) : sonde de parcours U (DEB-Q324, ex-« DEB-Q320 » du LISEZMOI), MU10 à MU25 ; classement U
+  `rapport-classementU-20261212-212305` : nature 60 / 60, catégorie 72 / 75, **critère 2 tenu**. U5b : sonde corrigée (fin
+  au résumé) ; Pester 105 / 105 (3.4.0, 4.10.1), 187 / 187 ; mutations 16 / 16.
+- Campagne U5b (`057c59e`, `sonde-U5b.db`, 14–15/12) : coupure à la passe 2 (`HttpRequestException`,
+  `Sonde-Http.ps1:73`, après des durées en hausse et un 503 `panne.technique`) : VPN du poste ; reprise refusée sur le
+  mauvais rapport (budget), puis reprise juste ; résultat 57 / 60, **3 faits inventés (U-I18)**, NON CONFORMES (code 1).
+  Fiche retrouvée par recalage des heures de création (intitulé vide en brouillon), dialogue lu par l'API : « Je ne sais
+  pas, parfois les courriels arrivent, parfois non. » relevé « bloque = non ». Sorties console reconstituées
+  (`sorties-sondes.txt`, deux lacunes) ; dossier `Renvoi-U5b`.
+- Décision du développeur (16/12) : « Corriger : un garde-fou pur : ok » (DEB-Q323). U6 (`4bb5536`) : garde au tour de
+  la question ; 1745 tests, couverture 100 / 100 ; `Lancer-TestsUnitaires` a d'abord tourné sur des binaires Release
+  périmés (606 / 249), recompilés à la main. Mesure : U-I18 encore P4 (l'IA relève de nouveau « bloque = non » au tour de
+  la sécurité) ; nouvelle coupure après U-I19.
+- U6b (`c014021`) : garde relue sur tout le dialogue ; 1747 tests (Architecture 57), couverture 3928 / 3928, 1683 / 1683.
+  VPN désinstallé le 17/12. Campagne `sonde-U6b.db` : `parcoursU-20261217-104021` (interrompu), `-153502` (passes 1–2,
+  `-Partielle`), `-185616` (passe 3) : **60 / 60, 0 faux, 0 inventé, CONFORMES** : **critère 3 tenu**.
+- Lot U6c (plan-v3 v3.51, §2, §4, §8.5, §8.12) : DEB-Q321 à DEB-Q324 (conflit de numéro avec HY4 tranché par le
+  développeur : DEB-Q324 pour l'ex-« DEB-Q320 » de U5) ; prompt de reprise ; documents seuls, octets CRLF sans BOM comme
+  les originaux. Reste : critère 5 (`npm test`, publication, sauvegarde), puis le contrôle de clôture de la V3.
