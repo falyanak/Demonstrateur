@@ -3,8 +3,8 @@ using ExpressionBesoin.Domain.Fiches;
 namespace ExpressionBesoin.Domain.Tests.Fiches;
 
 /// <summary>
-/// Lot U6 (DEB-Q323) : réponse incertaine reconnue, fait questionné oublié du relevé, parcours de U-I18 rendu « à
-/// qualifier ». Attendus calculés par la réplique Python indépendante (<c>verification\replique_u6.py</c>, écrite avant le
+/// Lots U6 et U6b (DEB-Q323) : réponse incertaine reconnue, faits ignorés relus sur tout le dialogue et oubliés du
+/// relevé, parcours de U-I18 rendu « à qualifier » même quand l'IA reproduit le fait au tour suivant. Attendus calculés par la réplique Python indépendante (<c>verification\replique_u6.py</c>, écrite avant le
 /// code), jamais recopiés de la sortie du code ; réponses du jeu d'essai U1 reprises mot pour mot.
 /// </summary>
 public sealed class IncertitudeTests
@@ -85,63 +85,83 @@ public sealed class IncertitudeTests
     public void Oublier_un_fait_inconnu_leve() =>
         Assert.Equal("fait", Assert.Throws<ArgumentOutOfRangeException>(() => Tous.Oublier((Fait)9)).ParamName);
 
-    // --- Garde-fou du relevé ---
+    // --- Faits ignorés, relus sur tout le dialogue (U6b) ---
+
+    private const string QuestionImpact = "Je comprends.\n\nPersonnes touchées : Qui est touché par l'incident : vous seul, votre service, ou plusieurs services ?";
+
+    private const string QuestionBloque = "J'ai bien noté.\n\nTravail bloqué : Ce message d'erreur vous empêche-t-il de faire votre travail ?";
+
+    private const string QuestionSecurite = "Je prends note.\n\nSécurité : Soupçonnez-vous une attaque, un piratage, une fraude ou un virus ?";
+
+    private const string QuestionRubrique = "Merci.\n\nSituation actuelle : Que se passe-t-il exactement ?";
+
+    private const string ReponseU18 = "Je ne sais pas, parfois les courriels arrivent, parfois non.";
 
     [Fact]
-    public void Reponse_incertaine_au_fait_questionne_oublie_ce_fait_seul()
+    public void Fait_ignore_par_sa_reponse_incertaine_et_garde_aux_tours_suivants()
     {
-        var gardes = Incidents.Garder(new Faits(Impact.Personne, false, null, false), Fait.Bloque, "Je ne sais pas, parfois les courriels arrivent, parfois non.");
+        var paires = new[] { (QuestionImpact, "Moi."), (QuestionBloque, ReponseU18), (QuestionSecurite, "Non.") };
 
-        Assert.Equal(new Faits(Impact.Personne, null, null, false), gardes);
+        Assert.Equal(FaitsDemandes.Bloque, Incidents.FaitsIgnores(paires, EssaisIncident.ChecklistU));
     }
 
     [Fact]
-    public void Autre_fait_releve_dans_la_meme_reponse_garde()
+    public void Plusieurs_faits_ignores()
     {
-        var gardes = Incidents.Garder(new Faits(Impact.Personne, true, null, null), Fait.Impact, "Je ne sais pas qui d'autre l'utilise, mais moi je suis bloqué.");
+        var paires = new[] { (QuestionImpact, "Je ne sais pas qui d'autre l'utilise."), (QuestionBloque, "Ça dépend des jours.") };
 
-        Assert.Equal(new Faits(null, true, null, null), gardes);
+        Assert.Equal(FaitsDemandes.Impact | FaitsDemandes.Bloque, Incidents.FaitsIgnores(paires, EssaisIncident.ChecklistU));
     }
 
     [Fact]
-    public void Reponse_nette_releve_inchange()
+    public void Reponse_incertaine_a_une_rubrique_n_ignore_aucun_fait()
     {
-        var releves = new Faits(null, true, null, null);
+        var paires = new[] { (QuestionRubrique, ReponseU18), (QuestionBloque, "Oui, je ne peux plus rien faire.") };
 
-        Assert.Equal(releves, Incidents.Garder(releves, Fait.Bloque, "Oui, je ne peux plus rien faire."));
+        Assert.Equal(FaitsDemandes.Aucun, Incidents.FaitsIgnores(paires, EssaisIncident.ChecklistU));
+        Assert.Equal(FaitsDemandes.Aucun, Incidents.FaitsIgnores([], EssaisIncident.ChecklistU));
     }
 
     [Fact]
-    public void Sans_fait_questionne_releve_inchange()
+    public void Garder_oublie_les_faits_ignores_seulement()
     {
-        var releves = new Faits(Impact.Personne, false, null, null);
+        var releves = new Faits(Impact.Personne, false, true, false);
 
-        Assert.Equal(releves, Incidents.Garder(releves, null, "Je ne sais pas, parfois les courriels arrivent, parfois non."));
+        Assert.Equal(new Faits(Impact.Personne, null, true, false), Incidents.Garder(releves, FaitsDemandes.Bloque));
+        Assert.Equal(new Faits(null, null, true, null), Incidents.Garder(releves, FaitsDemandes.Impact | FaitsDemandes.Bloque | FaitsDemandes.Securite));
+        Assert.Equal(releves, Incidents.Garder(releves, FaitsDemandes.Aucun));
     }
 
     // --- Parcours de U-I18 : « à qualifier » au lieu de P4 ---
 
     [Fact]
-    public void Parcours_U_I18_reste_a_qualifier()
+    public void Parcours_U_I18_reste_a_qualifier_meme_si_l_IA_reproduit_bloque_au_tour_suivant()
     {
+        var checklist = EssaisIncident.ChecklistU;
+
         // Tour 1 : impact demandé, « Moi. » → personne.
+        var paires = new List<(string, string)> { (QuestionImpact, "Moi.") };
         var qualification = Qualification.Vide.AvecDemande(Fait.Impact)
-            .AvecReleves(Incidents.Garder(new Faits(Impact.Personne, null, null, null), Fait.Impact, "Moi."));
+            .AvecReleves(Incidents.Garder(new Faits(Impact.Personne, null, null, null), Incidents.FaitsIgnores(paires, checklist)));
         Assert.Equal(Fait.Bloque, Incidents.ProchainFait(qualification));
 
         // Tour 2 : bloque demandé ; l'IA relève « non » (défaut mesuré par U5b), le garde-fou l'oublie.
+        paires.Add((QuestionBloque, ReponseU18));
         qualification = qualification.AvecDemande(Fait.Bloque)
-            .AvecReleves(Incidents.Garder(new Faits(null, false, null, null), Fait.Bloque, "Je ne sais pas, parfois les courriels arrivent, parfois non."));
+            .AvecReleves(Incidents.Garder(new Faits(Impact.Personne, false, null, null), Incidents.FaitsIgnores(paires, checklist)));
         Assert.Null(qualification.Faits.Bloque);
         Assert.Equal(Fait.Securite, Incidents.ProchainFait(qualification)); // contournement sauté : bloque inconnu
 
-        // Tour 3 : sécurité demandée, « Non. ».
+        // Tour 3 : sécurité demandée, « Non. » ; l'IA relit tout le dialogue et relève de nouveau « bloque = non »
+        // (défaut de U6 mesuré le 16/12/2026) : toujours oublié.
+        paires.Add((QuestionSecurite, "Non."));
         qualification = qualification.AvecDemande(Fait.Securite)
-            .AvecReleves(Incidents.Garder(new Faits(null, null, null, false), Fait.Securite, "Non."));
+            .AvecReleves(Incidents.Garder(new Faits(Impact.Personne, false, null, false), Incidents.FaitsIgnores(paires, checklist)));
+        Assert.Null(qualification.Faits.Bloque);
         Assert.Null(Incidents.ProchainFait(qualification));
         Assert.Equal(Priorite.AQualifier, Priorites.Calculer(qualification.Faits));
 
-        // Sans le garde-fou : P4, la priorité mesurée aux trois passes de U5b.
+        // Sans le garde-fou : P4, la priorité mesurée par U5b et par U6.
         Assert.Equal(Priorite.P4, Priorites.Calculer(qualification.Faits with { Bloque = false }));
     }
 }

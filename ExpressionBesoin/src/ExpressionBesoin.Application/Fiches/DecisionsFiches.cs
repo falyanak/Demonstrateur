@@ -247,8 +247,8 @@ internal static class DecisionsFiches
     /// périmètre, comme les propositions, DEB-Q23), puis <see cref="Incidents.Composer"/> avec le fait annoncé au tour
     /// (celui du contexte, calculé sur la fiche d'avant l'appel) et la question rédigée par l'IA (DEB-Q295). Une demande
     /// passe par le même chemin et rend le même message que sans checklist. Avant la fusion, le relevé passe le garde-fou
-    /// d'incertitude (lot U6, DEB-Q323, <see cref="Incidents.Garder"/>) pour le fait de la dernière question
-    /// (<see cref="ContexteIncident.FaitQuestionne"/>), jugé sur le message de l'agent du tour.
+    /// d'incertitude (lots U6 et U6b, DEB-Q323, <see cref="Incidents.Garder"/>) : les faits que l'agent a dit ignorer, dans
+    /// tout le dialogue et au tour courant (<see cref="Paires"/>, <see cref="Incidents.FaitsIgnores"/>), restent inconnus.
     /// </summary>
     internal static (string Message, FicheBesoin Fiche) Composer(TourPrepare tour, ReponseIA reponse, FicheBesoin fiche)
     {
@@ -257,7 +257,8 @@ internal static class DecisionsFiches
             return (Dialogue.Composer(reponse.Message, reponse.HorsPerimetre, fiche, reponse.Questions, tour.Grille), fiche);
         }
 
-        var releves = Incidents.Garder(reponse.Faits, FaitQuestionne(tour.Contexte.Incident), tour.Contexte.Message);
+        var ignores = Incidents.FaitsIgnores(Paires(tour.Contexte.Historique, tour.Contexte.Message), checklist);
+        var releves = Incidents.Garder(reponse.Faits, ignores);
         var relevee = reponse.HorsPerimetre ? fiche : Incidents.AvecReleves(fiche, releves);
         return Incidents.Composer(
             reponse.Message,
@@ -270,9 +271,31 @@ internal static class DecisionsFiches
             reponse.QuestionFait);
     }
 
-    /// <summary>Fait de la dernière question, par son code du contexte (lot U6) ; <c>null</c> sans fait questionné.</summary>
-    private static Fait? FaitQuestionne(ContexteIncident? incident) =>
-        incident?.FaitQuestionne is { } code && FaitsIncident.EssayerTrouver(code, out var fait) ? fait : null;
+    /// <summary>
+    /// Paires question → réponse du dialogue (lot U6b) : chaque message de l'agent avec le dernier message de l'application
+    /// qui le précède, puis le message du tour (<paramref name="message"/>) avec le dernier message de l'application de
+    /// l'historique. Un message de l'agent sans message de l'application avant lui (la demande initiale) n'a pas de paire.
+    /// </summary>
+    internal static IEnumerable<(string Question, string Reponse)> Paires(ListeImmuable<Echange> historique, string message)
+    {
+        string? question = null;
+        foreach (var echange in historique)
+        {
+            if (echange.Auteur == AuteurEchange.IA)
+            {
+                question = echange.Texte;
+            }
+            else if (question is not null)
+            {
+                yield return (question, echange.Texte);
+            }
+        }
+
+        if (question is not null)
+        {
+            yield return (question, message);
+        }
+    }
 
     /// <summary>
     /// Soumission (DEB-Q17, DEB-Q24) : une fiche déjà numérotée garde son numéro (le dernier numéro n'est pas lu) ; sinon

@@ -146,14 +146,45 @@ public static class Incidents
     }
 
     /// <summary>
-    /// Garde-fou du relevé (lot U6, DEB-Q323) : quand la réponse de l'agent à la question d'un fait
-    /// (<paramref name="questionne"/>, <see cref="FaitQuestionne"/>) exprime une incertitude (<see cref="Incertitude.Exprimee"/>),
-    /// ce fait est retiré du relevé de l'IA (<see cref="Faits.Oublier"/>) et reste inconnu : la priorité reste « à qualifier »
-    /// au lieu d'être affirmée sur une valeur que l'agent dit ignorer (U-I18 : « Je ne sais pas, parfois… » lu
-    /// « bloque = non »). Les autres faits du relevé sont gardés ; sans fait questionné, relevé inchangé.
+    /// Faits que l'agent dit ignorer, sur TOUT le dialogue (lots U6 et U6b, DEB-Q323) : ceux dont la question
+    /// (<see cref="FaitQuestionne"/> du message de l'application) a reçu une réponse incertaine
+    /// (<see cref="Incertitude.Exprimee"/>). Chaque paire est une question de l'application et la réponse de l'agent qui la
+    /// suit ; l'ensemble est relu à chaque tour, sans état ajouté à la fiche, parce que l'IA relève les faits dans tous les
+    /// messages de l'agent (DEB-Q285) et reproduirait au tour suivant la valeur retirée au tour de la question (U6, mesure
+    /// du 16/12/2026 : U-I18 encore P4).
     /// </summary>
-    public static Faits Garder(Faits releves, Fait? questionne, string reponse) =>
-        questionne is { } fait && Incertitude.Exprimee(reponse) ? releves.Oublier(fait) : releves;
+    public static FaitsDemandes FaitsIgnores(IEnumerable<(string Question, string Reponse)> paires, ChecklistIncident checklist)
+    {
+        var ignores = FaitsDemandes.Aucun;
+        foreach (var (question, reponse) in paires)
+        {
+            if (FaitQuestionne(question, checklist) is { } fait && Incertitude.Exprimee(reponse))
+            {
+                ignores |= (FaitsDemandes)(1 << (int)fait);
+            }
+        }
+
+        return ignores;
+    }
+
+    /// <summary>
+    /// Garde-fou du relevé (DEB-Q323) : chaque fait de <paramref name="ignores"/> est retiré du relevé de l'IA
+    /// (<see cref="Faits.Oublier"/>) et reste donc inconnu à la fusion ; la priorité reste « à qualifier » au lieu d'être
+    /// affirmée sur une valeur que l'agent dit ignorer. Les autres faits du relevé sont gardés.
+    /// </summary>
+    public static Faits Garder(Faits releves, FaitsDemandes ignores)
+    {
+        var gardes = releves;
+        foreach (var fait in OrdreFaits)
+        {
+            if ((ignores & (FaitsDemandes)(1 << (int)fait)) != 0)
+            {
+                gardes = gardes.Oublier(fait);
+            }
+        }
+
+        return gardes;
+    }
 
     /// <summary>Fiche où les faits relevés sont fusionnés (DEB-Q291) ; une demande est rendue telle quelle.</summary>
     public static FicheBesoin AvecReleves(FicheBesoin fiche, Faits releves) =>
