@@ -2408,3 +2408,15 @@
 - Lot U6c (plan-v3 v3.51, §2, §4, §8.5, §8.12) : DEB-Q321 à DEB-Q324 (conflit de numéro avec HY4 tranché par le
   développeur : DEB-Q324 pour l'ex-« DEB-Q320 » de U5) ; prompt de reprise ; documents seuls, octets CRLF sans BOM comme
   les originaux. Reste : critère 5 (`npm test`, publication, sauvegarde), puis le contrôle de clôture de la V3.
+
+## 17/12/2026 — Critère 5 de U, U clos ; contrôle de clôture de la V3, V3 close ; lot U6d
+
+- Critère 5 de U : `Appliquer-Lot U6c` (« 3 fichier(s) écrit(s) et relu(s) à l'octet près », « LOT U6c APPLIQUÉ »),
+  commit `7cfd486` ; `npm test` 774 sur 774, 22 fichiers ; `Publier-Branche -Confirmer` : `74dc377..7cfd486` (U6, HY4,
+  U6b, U6c) ; `Sauvegarder-Depots` : 4 dépôts `ok`, Demonstrateur à `7cfd4868702b` : **U clos**.
+- Contrôle de clôture de la V3 (plan-v3 §6), session `20261217-200053` : 8 pièces conformes (tailles et SHA-256 de
+  `PIECES.txt`, 310 entrées d'archive égales aux totaux de `MASQUAGE.txt`, une valeur masquée) ; « ÉTAT : conforme »,
+  HEAD `7cfd4868702b`, 0 commit à publier, sauvegarde du jour sur HEAD ; `Compter-Tests` : 1747, 0 échec. Critères 1 à
+  4 tenus : **V3 close**, plan-v3 figé (v3.52).
+- Lot U6d : plan-v3 (§2, §6, §8.5, §8.12, version figée), prompt de reprise (état après la V3), cette entrée. Documents
+  seuls, octets CRLF sans BOM comme les originaux. Aucune V4 décidée.
