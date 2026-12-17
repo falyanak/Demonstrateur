@@ -3,6 +3,7 @@
 # Documents de session : prompt de reprise et plan de la V3 ; plans V1 et V2 figés, lus dans l'archive (DEB-Q260, W0).
 # Livraison (W2, DEB-Q264) : Livrer-Executable du harnais v1.10.0 vers l'IIS local (cible IisJonction, spécification
 # §4.7, §6.11) ; IIS préparé une fois par l'administrateur local distinct (DEB-Q266), hors dépôt.
+# securite-exceptions.txt (HY4, DEB-Q320) : exceptions de Verifier-Securite, racine de lot.
 @{
     Schema         = 1
     Depot          = 'Demonstrateur'
@@ -25,7 +26,7 @@
     }
 
     Lot = @{
-        Racines        = @('ExpressionBesoin', 'docs', 'specifications', 'harnais.config.psd1', '.gitignore', '.gitattributes', 'README.md', 'global.json')
+        Racines        = @('ExpressionBesoin', 'docs', 'specifications', 'harnais.config.psd1', '.gitignore', '.gitattributes', 'README.md', 'global.json', 'securite-exceptions.txt')
         ProjetsTests   = @('ExpressionBesoin/tests/ExpressionBesoin.Domain.Tests', 'ExpressionBesoin/tests/ExpressionBesoin.Application.Tests', 'ExpressionBesoin/tests/ExpressionBesoin.Infrastructure.Tests', 'ExpressionBesoin/tests/ExpressionBesoin.Web.Tests', 'ExpressionBesoin/tests/ExpressionBesoin.Architecture.Tests')
         TestsUnitaires = @('ExpressionBesoin/tests/ExpressionBesoin.Domain.Tests', 'ExpressionBesoin/tests/ExpressionBesoin.Application.Tests', 'ExpressionBesoin/tests/ExpressionBesoin.Infrastructure.Tests', 'ExpressionBesoin/tests/ExpressionBesoin.Web.Tests', 'ExpressionBesoin/tests/ExpressionBesoin.Architecture.Tests')
     }

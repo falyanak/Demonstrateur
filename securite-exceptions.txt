@@ -1,0 +1,9 @@
+# Exceptions au contrôle Verifier-Securite (règles de sécurité §2, spécification du harnais central §6.12).
+# Une ligne « règle chemin », précédée de sa justification. La liste se vide, elle ne s'allonge pas.
+
+# DEB-Q320 (16/12/2026, lot HY4) : Hebergement:FichierSecrets de Development est le CHEMIN du fichier des secrets du
+# serveur (DEB-Q299, DEB-Q301), masqué par le seul filet de nom (« *secret* ») ; figé par
+# ConfigurationEnvironnementsTests.Chemin_du_fichier_des_secrets, refusé au démarrage s'il n'est pas un chemin absolu
+# de .json (FichierSecrets.Chemin). Clé d'Albert et adresse du proxy absentes de tout l'historique (contrôle du
+# 16/12/2026). Limite (HAR-Q66) : l'exception vaut pour tout le fichier ; aucune autre valeur sensible n'y entre.
+masquage ExpressionBesoin/src/ExpressionBesoin.Web/appsettings.Development.json

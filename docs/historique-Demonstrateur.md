@@ -2367,3 +2367,22 @@
   la durée de `messages` non chiffrée).
 - Lot Z2 (plan-v3 v3.49, §10.6) : mesures, **Z clos** ; prompt de reprise. Documents seuls ; octets CRLF sans BOM comme
   les originaux. Reste à la V3 : U5, puis le contrôle de clôture.
+
+## 16/12/2026 — Constat de sécurité du harnais (OT17), lot HY4
+
+- Constat transmis par le harnais central (prompt du harnais, point 11) : `Verifier-Securite` relève une valeur
+  `masquage` sur `Hebergement.FichierSecrets` (`appsettings.Development.json`), seul constat du dépôt ; archive au commit
+  `4bb5536be39c`, `MASQUAGE.txt` : « 1 (nom 1) », filet de nom seulement.
+- Première réponse du développeur : « site déjà publié, c'est un vrai secret ». Lecture de l'assistant dans l'archive :
+  la valeur est le chemin de DEB-Q301, figé par `ConfigurationEnvironnementsTests` et contrôlé par `FichierSecrets.Chemin`
+  (une clé arrêterait le site au démarrage). Contrôle proposé avant tout retrait.
+- Script hors dépôt `C:\Dev\Sondes\Demonstrateur\OT17\Chercher-Secret-Historique.ps1` (lecture seule ; version b :
+  `-FichierSecrets`, valeurs lues sans affichage) : deux premiers lancements sans valeur (invite « Entrée vide pour
+  lancer » mal comprise, consigne précisée) ; puis, avec le fichier des secrets du poste : valeurs 1 et 2 (clé d'Albert,
+  adresse du proxy) dans 0 commit et 0 fichier suivi ; valeurs 3 et 4, saisies par le développeur, = les chemins du
+  fichier des secrets et de la base, dans `appsettings.Development.json` (2 et 1 commits), publiés sur GitHub comme
+  voulu (DEB-Q301, DEB-Q311). Verdict « HISTORIQUE EXPOSE » du script : faux positif, il ne distingue pas un chemin d'un
+  secret. Chez l'assistant : aucune exécution de PowerShell.
+- Lot HY4 (plan-v3 v3.50) : DEB-Q320 ; `securite-exceptions.txt` (une exception `masquage`, commentée) ; racine ajoutée
+  à `Lot.Racines` ; prompt de reprise condensé (≤ 30 Ko). Aucun secret à changer. Hors chantier (U5 inchangé), comme
+  W3 avant U5. Documents et configuration seuls ; octets CRLF comme les originaux (configuration avec BOM).
