@@ -2546,3 +2546,31 @@
 - Lot HP0 (documents seuls) : plan-v4 v4.4 (§2, §4 : DEB-Q341 à DEB-Q345 ; §7 réécrit : constat, principe, mesure,
   critère, lots HP0 à HP3), prompt de reprise (30 127 octets ; §2 point 2 condensé), cette entrée ; octets CRLF sans BOM
   comme les originaux. Numéros pris : DEB-Q341 à DEB-Q345 ; mutations MH1 à MH8.
+
+## 18/12/2026 — HP0 appliqué, mesures des sondes HP0 et HP0b, lot HP1 (seuil 2, K6b inscrit)
+
+- `Appliquer-Lot HP0` : 3 fichiers écrits et relus, aucune vérification (lot hors solution) ; commit `5e5c684`.
+- **Correction de l'entrée précédente** (« +8 non expliqué ») : `git log --oneline ea26cc3..HEAD` montre `3df719c K6b`
+  (« quota d'Albert au délai du profil, échec gardé 10 s, corps illisible journalisé »), absent de tous les documents ;
+  `git diff --stat` : `LimitesAlbert.cs`, `QuotaAlbert.cs` et leurs tests (89 lignes ajoutées, 31 retirées). Ses
+  numéros (code et message de commit) : DEB-Q339, DEB-Q340, DEB-Q341, DEB-A25, déjà donnés par K7 et HP0 à d'autres
+  objets. DEB-Q346 (« recommandations ok ») : les documents font foi ; K6b → DEB-Q347 à DEB-Q349, DEB-A25 gardée (close),
+  DEB-A26 close (traitée par K6b) ; commentaires du code au lot HP2. Aucun document de K6b reçu : contenu lu dans le code.
+- Sonde HP0 (`sonde-hp0-20261218-231925.json`, 5 hors périmètre et 1 mixte, 3 passes) : 64 tours, 58 répondus, 6 en 503
+  au code « inconnu » ; 48 tours hors périmètre signalés sur 52 ; congé 1, 2, 2 ; 59 requêtes. Rapports de U : aucun ne
+  garde `horsPerimetre` par tour. Journal Application (23:19 à 23:45) : erreurs de `PointsFiches` et deux
+  avertissements du classifieur ; premières lignes seulement (en-têtes), cause non lue.
+- Défauts de la sonde HP0 vus à la mesure, corrigés par HP0b (hors dépôt) : corps des 503 perdu (Windows PowerShell
+  5.1 : `ErrorDetails` vide, contrairement à l'annexe des règles ; leçon (n) à verser au harnais) ; quota de la MINUTE
+  traité comme celui du jour (arrêt de toute la sonde). HP0b : corps relu sur le flux, attente puis même message pour la
+  minute ou la saturation, pause de 2 s, verdict à deux lectures ; 65 tests sur 65 (Pester 4.10.1 et 3.4.0 chez
+  l'assistant et 4.10.1 au poste) ; mutations MH9 à MH16 détectées (MH12 a d'abord survécu : cas « quota du jour avec
+  délai » ajouté) ; fausse API : quota de la minute, corps vide, quota du jour.
+- Sonde HP0b (`sonde-hp0-20261218-233835.json`, 5 légitimes, 3 passes) : 51 tours, 47 répondus, **0 signalé**, 4 en 503
+  `panne.reseau` (corps lus sur le flux) ; 11 parcours complets, suite max 0 ; 61 requêtes ; durée médiane 11,4 s.
+  Verdict : DEB-Q344 « incomplet » (aucun N, congé à 1) ; sans coupure à tort : 2.
+- « Recommandations ok » (18/12/2026) : DEB-Q346 et DEB-Q350 (seuil = plus petit N qu'aucun légitime n'atteint,
+  révise DEB-Q344) → **seuil 2**. DEB-A27 ouverte (10 tours sur 115 en 503, cause à lire), maintenant ou plus tard posé.
+- Lot HP1 (documents seuls) : plan-v4 v4.5 (§2, §3.9 K6b, §4 DEB-Q346 à DEB-Q350, §5 DEB-A25 à DEB-A27, §7.3, §7.4,
+  §7.5, §7.6 mesures), prompt de reprise (30 302 octets ; ligne DEB-Q279 à DEB-Q284 condensée), cette entrée ; CRLF sans
+  BOM. Numéros pris : DEB-Q346 à DEB-Q350, DEB-A27 ; mutations MH9 à MH16.
