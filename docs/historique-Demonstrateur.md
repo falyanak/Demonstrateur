@@ -2497,31 +2497,24 @@
   C# et cibles MSBuild (`ViteBuild`), Node 26 du poste, Edge et l'IIS local (critère 4).
 - Numéros pris : DEB-Q337, DEB-Q338 ; mutations MF125 à MF143.
 
-## 18/12/2026 — Mesures de K6 au poste ; DEB-A25 ; lot K6b (correctif du serveur)
+## 18/12/2026 — Mesures de K6, critère 4 sur l'IIS local, lot K7 (clôture de K)
 
-- Session `20261218-174339` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 332 entrées d'archive, égales aux
-  totaux de `MASQUAGE.txt`, une valeur masquée) ; HEAD `ea26cc3` (K6), arbre propre, 0 commit à publier, sauvegardé ;
-  `Compter-Tests` : 1941, 0 échec.
-- Au poste : `npm test` 836 (23 fichiers, Vitest 5.1.1), 0 échec ; `Lancer-Couverture` : « COUVERTURE CONFORME », lignes
-  4213/4213, branches 1833/1833 (1835 au K5b : K5c a retiré la paire inatteignable de `RemiseDuJour`) ; `Publier-Branche
-  -Confirmer` : à jour ; `Sauvegarder-Depots` : ok ; `Livrer-Executable -Confirmer` : refus « HEAD déjà livré :
-  releases\0.1.0-ea26cc3 » (HAR-Q40), preuve que K6 est en service.
-- Critère 4 (Edge, `https://localhost/demonstrateur/`) : rechargement, 12 requêtes en 200, aucun 404 ; console vide ;
-  après un tour réel, `GET api/quota` en 133 ms, `ok`, 499 / 500 requêtes, 2 455 854 / 2 460 000 tokens, alerte fausse
-  (forme de `/v1/limits`, DEB-Q336, confirmée) ; deux tours rapprochés : même reste (cache de 60 s). Au chargement :
-  « indisponible » (2 ms, lecture gardée) : **DEB-A25**.
-- Diagnostic : journal Application (`Get-WinEvent`, niveau Avertissement, « Quota d'Albert illisible ») : délai de 5 s
-  dépassé à 16:38, 16:40, 16:41, 20:12, 20:21 ; nom du proxy du système introuvable de 16:50 à 17:16 (poste hors du réseau
-  de l'entreprise) ; 502 à 17:44 et 20:10 : tests `PointsQuotaTests` lancés par `Ouvrir-Session` et `Lancer-Couverture`
-  (DEB-HY3). Cause : lecture du quota à 5 s, sous le délai de connexion du transport (10 s), connexion fermée après 2 min
-  d'inactivité, à refaire à travers le proxy ; les tours (60 s) la refont, la lecture qui suit passe ; échec gardé 60 s
-  (DEB-Q335). Défaut du lot K5 : délai fixé sans mesure à froid sous IIS. Corps illisible : aucune trace au journal.
-- « Recommandations ok » (18/12/2026) : DEB-A25 corrigée maintenant ; DEB-Q339 (délai du profil), DEB-Q340 (échec gardé
-  10 s, quota lu 60 s ; révise DEB-Q335), DEB-Q341 (corps illisible journalisé : statut et longueur, jamais le contenu).
-- Lot K6b (plan-v4 §3.8) : `LimitesAlbert` (`FraicheurEchec`, `Frais(lu, maintenant, etat)`), `QuotaAlbert`
-  (`Timeout = options.Delai`, propriété interne `Delai`, avertissement `GabaritIllisible`) ; `LimitesAlbertTests`
-  (fraîcheur : 13 cas), `QuotaAlbertTests` (échec gardé 10 s puis relu, corps illisible journalisé, délai du profil).
-  Vérifié chez l'assistant : syntaxe C# par tree-sitter (contrôle mis en échec une fois sur un fichier fautif) ; attendus
-  par réplique Python (longueur du corps 24 ; table de fraîcheur ; seuil de 60 s partout : 4 cas sur 13 en échec). NON
-  vérifié : compilation C#, xUnit, couverture, mutations. Fichiers en CRLF sans BOM comme les originaux.
-- Numéros pris : DEB-A25 ; DEB-Q339 à DEB-Q341.
+- `Appliquer-Lot K6` : 10 fichiers, compilation Release (`ViteBuild`), 1941 tests, 0 échec ; `Lancer-Couverture` : lignes
+  4213/4213, branches 1833/1833 (100 / 100, K5c compris) ; commit `ea26cc3`. `npm test` au poste : 23 fichiers, 836
+  tests. `Livrer-Executable` refusé d'abord (3 commits à publier, HAR-Q39), puis `Publier-Branche -Confirmer`
+  (`3579156..ea26cc3`), aperçu, `-Confirmer` : « LIVRAISON RÉUSSIE », `0.1.0+ea26cc3…`. `Sauvegarder-Depots` : HEAD
+  `ea26cc3` sauvegardé.
+- `Ouvrir-Session` refusée (« Harnais : arbre propre : non (15 fichier(s)) ») : lot OT19b du harnais appliqué, non
+  commité (d'où « v1.16.0 » affiché au HEAD `a2b15fb53890`) ; commité ensuite dans sa session (`4753612`, 1580 tests
+  Pester). DEB-Q339 tranchée : une session par dépôt.
+- Au navigateur : `api/quota` « indisponible » sur 5080 puis sur l'IIS. Hypothèse de l'assistant (première lecture trop
+  lente) FAUSSE, retirée : journal Application, « Quota d'Albert illisible », `HttpRequestException`, hôte du proxy
+  inconnu (IIS en `Development`, proxy explicite, hors de l'entreprise). En cherchant, DEB-A26 relevée dans le code de K5
+  (corps illisible de `/v1/limits` non journalisé), plus tard. DEB-Q340 : contournement d'Albert dans le fichier des
+  secrets du poste (proposé d'abord en variable du pool, abandonné : élévation), ligne ajoutée par le développeur après un
+  contrôle qui l'a trouvée absente ; `web.config` redaté ; `api/quota` → `ok` (322 sur 500).
+- Critère 4 (Edge, IIS local, page Dialogue, VPN coupé) : `quota` 200 au chargement (2,49 s), après le tour 1 (292 ms,
+  322 → 320) et après le tour 2 (8 ms, lecture gardée 60 s) ; aucun 404 ni erreur du site. DEB-Q336 confirmée.
+- Lot K7 (documents seuls) : plan-v4 v4.3 (§2, §3.5, §3.8 : mesures et **K clos** ; DEB-Q339, DEB-Q340 ; DEB-A26),
+  `docs/exploitation-fichier-secrets.md` (§9 : IIS local hors de l'entreprise), prompt de reprise, cette entrée ; octets
+  CRLF sans BOM comme les originaux. Numéros pris : DEB-Q339, DEB-Q340, DEB-A26.
