@@ -5,7 +5,8 @@ import { enregistrer, microDisponible, type Enregistrement } from "../../core/mi
 import { CIBLE_MESSAGE, erreurMicro, SECONDES_MAX } from "./dictee.ts";
 import { apresTransition, categoriesAcharger, commencer, ETAT_INITIAL, focusApres, reduire, type EtatDialogue, type Evenement } from "./etat.ts";
 import { maquetteDe, MAQUETTES } from "./maquettes.ts";
-import { bouton, el, ZONE_MESSAGE, type Atelier, type Commandable, type Disposition } from "./PageParties.ts";
+import { BANDEAU_QUOTA, bouton, el, remplirQuota, ZONE_MESSAGE, type Atelier, type Commandable, type Disposition } from "./PageParties.ts";
+import { quotaDe, QUOTA_INDISPONIBLE, relireQuotaApres } from "./quota.ts";
 import { boutonDictee } from "./vue.ts";
 
 // Page Dialogue (F2, DEB-Q48 à DEB-Q53) : COQUILLE sans décision. L'état vient du réducteur (etat.ts), l'affichage du
@@ -17,6 +18,9 @@ import { boutonDictee } from "./vue.ts";
 // par le réducteur (insertion au curseur), jamais envoyé ni enregistré de lui-même (DEB-Q133).
 // Maquettes (E2, DEB-Q143, DEB-Q147) : la disposition des parties (PageParties.ts) est déléguée à la maquette courante,
 // chargée à la demande ; un changement dans l'en-tête la remplace à chaud, l'état (brouillons compris) est gardé.
+// Quota du jour (lot K6, DEB-Q329, DEB-Q337, DEB-Q338) : `api/quota` lu au chargement et après chaque tour, jamais par
+// minuterie, hors de l'attente de la page ; le bandeau est mis à jour sur place (focus gardé) ; un échec vaut
+// « indisponible », jamais une erreur affichée.
 
 export const page: Page = {
   async monter(racine: HTMLElement, contexte: ContextePage): Promise<void> {
@@ -27,6 +31,7 @@ export const page: Page = {
     let enregistrement: Enregistrement | null = null;
     let disposition: Disposition | null = null;
     let chargement = 0; // dernier chargement de maquette demandé : un plus ancien qui finit après lui est ignoré
+    let lectureQuota = 0; // dernière lecture du quota demandée : une plus ancienne qui finit après elle est ignorée
     // Commandes à rafraîchir sans reconstruire la page : élément → condition d'activation.
     let commandes: { readonly element: Commandable; readonly actif: (e: EtatDialogue) => boolean }[] = [];
 
@@ -50,6 +55,22 @@ export const page: Page = {
       appliquer(evenement, true);
       // E4 (DEB-Q155) : après un tour, la zone de message reprend le focus pour enchaîner la saisie (rendue de nouveau).
       if (focusApres(evenement, envoiMessage) === CIBLE_MESSAGE) document.getElementById(ZONE_MESSAGE)?.focus();
+      if (relireQuotaApres(evenement, envoiMessage)) void chargerQuota();
+    }
+
+    // Quota du jour : l'état seul change, le bandeau est rempli sur place (aucune reconstruction, le focus reste).
+    async function chargerQuota(): Promise<void> {
+      const demande = ++lectureQuota;
+      let quota = QUOTA_INDISPONIBLE;
+      try {
+        quota = quotaDe(await client.quota());
+      } catch {
+        // réseau coupé ou contrat invalide : « indisponible » (DEB-Q338)
+      }
+      if (demande !== lectureQuota) return;
+      etat = reduire(etat, { type: "quota", quota });
+      const bandeau = document.getElementById(BANDEAU_QUOTA);
+      if (bandeau !== null) remplirQuota(bandeau, etat);
     }
 
     function executer<T>(appel: () => Promise<Issue<T>>, succes: (valeur: T) => Evenement, envoiMessage = false): Promise<void> {
@@ -192,6 +213,7 @@ export const page: Page = {
     rendre();
     await Promise.all([
       chargerMaquette(contexte.maquette()),
+      chargerQuota(),
       executer(() => client.consulter(id), (consultation) => ({ type: "consultation", consultation })).then(chargerCategories),
     ]);
   },

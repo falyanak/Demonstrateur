@@ -1,5 +1,5 @@
 import type { Issue } from "../../core/api.ts";
-import type { CategorieVue, ConsultationVue, ErreurVue, FicheVue, TourVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
+import type { CategorieVue, ConsultationVue, ErreurVue, FicheVue, QuotaVue, TourVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
 import { CIBLE_MESSAGE, insererTexte } from "./dictee.ts";
 
 // État de la page Dialogue (DEB-Q49) : réducteur PUR, état × événement → état. Aucune règle métier (DEB-Q50) : la fiche
@@ -51,6 +51,11 @@ export interface EtatDialogue {
   readonly ecran: Ecran;
   /** Liste fermée des catégories (`GET api/categories`, T4, DEB-Q218) : vide tant qu'elle n'est pas chargée. */
   readonly categories: readonly CategorieVue[];
+  /**
+   * Reste du jour d'Albert (lot K6, DEB-Q329) : `null` avant la première lecture ; relu au chargement et après chaque tour.
+   * Hors de l'attente « une requête à la fois » et de l'erreur de la page : jamais bloquant (DEB-Q338).
+   */
+  readonly quota: QuotaVue | null;
 }
 
 export type Evenement =
@@ -79,7 +84,9 @@ export type Evenement =
   /** Catégories chargées (T4, DEB-Q218). */
   | { readonly type: "categories"; readonly categories: readonly CategorieVue[] }
   /** Catégories non chargées : erreur affichée, attente en cours inchangée (le choix reste absent, le badge seul). */
-  | { readonly type: "categoriesEchec"; readonly erreur: ErreurVue };
+  | { readonly type: "categoriesEchec"; readonly erreur: ErreurVue }
+  /** Quota du jour lu (lot K6) ; un échec de lecture arrive ici comme « indisponible » (`quotaDe`, DEB-Q338). */
+  | { readonly type: "quota"; readonly quota: QuotaVue };
 
 export const ETAT_INITIAL: EtatDialogue = {
   fiche: null,
@@ -95,6 +102,7 @@ export const ETAT_INITIAL: EtatDialogue = {
   dictee: DICTEE_INACTIVE,
   ecran: "dialogue",
   categories: [],
+  quota: null,
 };
 
 /**
@@ -231,5 +239,7 @@ export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue 
       return { ...etat, categories: evenement.categories };
     case "categoriesEchec":
       return { ...etat, erreur: evenement.erreur };
+    case "quota":
+      return { ...etat, quota: evenement.quota };
   }
 }

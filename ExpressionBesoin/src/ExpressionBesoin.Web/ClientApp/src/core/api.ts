@@ -8,6 +8,7 @@ import {
   lireErreur,
   lireFiche,
   lireMenage,
+  lireQuota,
   lireResumes,
   lireTour,
   type AgentVue,
@@ -18,6 +19,7 @@ import {
   type ErreurVue,
   type FicheVue,
   type MenageVue,
+  type QuotaVue,
   type ResumeVue,
   type TourVue,
   type TypeDecision,
@@ -85,6 +87,8 @@ export interface ClientApi {
   changerCategorie(id: string, categorie: string): Promise<Issue<FicheVue>>;
   /** Dictée (lot S1) : WAV canonique → texte ; refus `dictee.*` (422), panne 503. */
   dicter(audio: Uint8Array<ArrayBuffer>): Promise<Issue<DicteeVue>>;
+  /** Reste du jour d'Albert (lot K6, DEB-Q329) : jamais en panne côté serveur (état `indisponible`, `sansQuota`). */
+  quota(): Promise<Issue<QuotaVue>>;
   /** Adresse du .docx (lien de téléchargement, aucun appel). */
   urlDocument(id: string): string;
   /** Adresse du fichier des cas de sonde (lot E3b : fiches validées et leur dialogue ; lien, aucun appel). */
@@ -120,6 +124,7 @@ export function creerClient(recuperer: Recuperer, resoudre: (chemin: string) => 
     categories: () => appeler("api/categories", { headers: json }, lireCategories),
     changerCategorie: (id, categorie) => appeler(`${fiche(id)}/categorie`, { ...envoyer({ categorie }), method: "PUT" }, lire),
     dicter: (audio) => appeler("api/dictee", { method: "POST", headers: { ...json, "Content-Type": "audio/wav" }, body: audio }, lireDictee),
+    quota: () => appeler("api/quota", { headers: json }, lireQuota),
     urlDocument: (id) => resoudre(`${fiche(id)}/document`),
     urlCas: () => resoudre("api/fiches/cas"),
   };

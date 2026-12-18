@@ -3,6 +3,7 @@ import type { FicheVue, TypeDecision } from "../../core/contrats.ts";
 import { FUSEAU } from "../../core/dates.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
 import type { EtatDialogue, Evenement } from "./etat.ts";
+import { ALERTE_QUOTA, bandeauQuota } from "./quota.ts";
 import { actions, badgeCategorie, badgePrioriteAffiche, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteDuree, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
 
 // Parties de la page Dialogue (E2, DEB-Q147) : COQUILLE sans décision, extraite de PageDialogue.ts sans changement du
@@ -39,6 +40,9 @@ export interface Disposition {
 
 /** Identifiant de la zone de message (focus après un tour, E4). */
 export const ZONE_MESSAGE = "zone-message";
+
+/** Identifiant du bandeau du quota (lot K6) : mis à jour sur place, sans reconstruire la page ni déplacer le focus. */
+export const BANDEAU_QUOTA = "quota-jour";
 
 export function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, attributs: Attributs = {}, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -97,9 +101,25 @@ export function rendreConversation(a: Atelier, options: { readonly classe?: stri
     }
   });
   // E1 (DEB-Q142) : zone de saisie au pied de la colonne collante en grand écran ; contiguë au fil en petit écran (DEB-Q152).
-  const saisie = el("div", "dialogue-saisie", undefined, {}, [formulaire, el("div", "form-text", "Ctrl+Entrée pour envoyer.")]);
+  const saisie = el("div", "dialogue-saisie", undefined, {}, [formulaire, el("div", "form-text", "Ctrl+Entrée pour envoyer."), rendreQuota(etat)]);
   const entete = options.entete ?? [el("h2", "h5", "Dialogue")];
   return el("section", options.classe ?? "col-lg-5 dialogue-colonne", undefined, {}, [...entete, fil, saisie]);
+}
+
+/** Bandeau du quota du jour (lot K6, DEB-Q329) : zone annoncée (`role="status"`), remplie par `remplirQuota`. */
+export function rendreQuota(etat: EtatDialogue): HTMLElement {
+  return remplirQuota(el("div", "form-text d-flex flex-wrap align-items-center gap-2 mt-1", undefined, { id: BANDEAU_QUOTA, role: "status" }), etat);
+}
+
+/**
+ * Contenu du bandeau d'après `bandeauQuota` (pur) : vide si rien à montrer ; pastille « Quota bas » quand le serveur lève
+ * l'alerte (DEB-Q330). Rend l'élément reçu, mis à jour.
+ */
+export function remplirQuota(bandeau: HTMLElement, etat: EtatDialogue): HTMLElement {
+  const vue = bandeauQuota(etat.quota);
+  if (vue === null) bandeau.replaceChildren();
+  else bandeau.replaceChildren(...(vue.alerte ? [el("span", "badge text-bg-warning", ALERTE_QUOTA)] : []), el("span", "", vue.texte));
+  return bandeau;
 }
 
 /** Badge de la catégorie (T4, DEB-Q217), bordé, précédé d'un intitulé lu par les lecteurs d'écran seulement. */

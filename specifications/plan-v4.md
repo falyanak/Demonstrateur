@@ -1,5 +1,6 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.2 du 18/12/2026 (lot K6 : front du chantier K ; DEB-Q333 à DEB-Q336 acceptées, DEB-Q337 et DEB-Q338).
 > Version 4.1 du 17/12/2026 (lot K5 : serveur du chantier K, DEB-Q333 à DEB-Q336 POSÉES). Version 4.0 du 17/12/2026
 > (lot K4, qui crée ce plan : ouverture de la V4, chantier K repris, DEB-Q325 à DEB-Q332, mesures de la sonde K4). La V3 est close (contrôle de clôture du 17/12/2026, plan-v3 §6 : 1747 tests mesurés sans
 > échec) ; son plan `specifications/plan-v3.md` (v3.52) est figé, comme ceux de la V1 (v1.35) et de la V2 (v2.40) : ils
@@ -24,7 +25,7 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 (serveur) livré ; §3 |
+| 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) livré, livraison sur l'IIS local à faire ; §3 |
 | 2 | Tours hors périmètre répétés (DEB-Q328) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert | à ouvrir après la clôture de K ; lettre, seuil et critère à son ouverture ; §7 |
 
 ## 3. Chantier K repris — quota et saturation d'Albert
@@ -106,7 +107,7 @@ la minute est la plus probable.
 | --- | --- | --- |
 | K4 | Documents : ouverture de la V4, ce plan, DEB-Q325 à DEB-Q332, mesures de la sonde K4 ; `Session.Documents` : plan-v4 au lieu de plan-v3 ; prompt de reprise, historique | `Appliquer-Lot K4` vert, commité, publié, sauvegardé ; `Ouvrir-Session` suivante : 8 pièces, dont `plan-v4.md` |
 | K5 | Serveur : lecture du quota, classement des échecs, pannes typées, `FiltrerPannes`, `GET api/quota` ; contrat partagé ; tests, mutations | critères 1 et 2 ; `Appliquer-Lot K5` vert, couverture 100 / 100, commité ; livré le 17/12/2026 (§3.6) |
-| K6 | Front : reste du jour, alerte, messages ; Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 3 et 4 ; « LIVRAISON RÉUSSIE » |
+| K6 | Front : reste du jour, alerte, messages ; Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 3 et 4 ; « LIVRAISON RÉUSSIE » ; front livré le 18/12/2026 (§3.7) |
 | K7 | Documents : mesures, clôture de K | critère 5 : K clos |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
@@ -123,15 +124,32 @@ Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au 
 | Tests | +194, MESURÉS à `Appliquer-Lot K5` : Infrastructure 395 → 550, Web 391 → 430 ; total 1941 ; un échec (nombre écrit en texte lu par les options Web), corrigé par K5b (lecture stricte), commité `a74e8ef` ; couverture au K5b : lignes 4213/4213, branches 1834/1835, K5c réécrit la branche inatteignable de `RemiseDuJour`. Attendus recalculés par réplique Python (`replique_k5.py`, hors dépôt), contrôle mis en échec une fois |
 | Mutations | `Mutations-K5.ps1` (hors dépôt, `C:\Dev\Sondes\Demonstrateur\K5\`) : M73 à M94, copie jetable (`git worktree`), témoin vert d'abord ; 22 détectées sur 22 (18/12/2026) |
 | Non vérifié chez l'assistant | compilation C#, tests xUnit, couverture, mutations (aucun SDK .NET) ; analyse du script de mutations (PowerShell refusé dans son environnement) ; syntaxe C# contrôlée par tree-sitter |
+| K5c | `Appliquer-Lot K5c` et commit `dcf0449` ; `Compter-Tests` 1941, 0 échec ; `Lancer-Couverture` : « COUVERTURE CONFORME » (18/12/2026), comptes non relevés : à relever au critère 5 (K7) |
+
+### 3.7 Lot K6 (front), livré le 18/12/2026
+
+| Élément | Contenu |
+| --- | --- |
+| Contrat | `core/contrats.ts` : `QuotaVue`, `AxeQuotaVue`, `lireQuota` (STRICT : `ok` exige les deux axes ; hors `ok`, axes nuls et alerte fausse ; entiers positifs ou nuls ou `null`) ; `core/api.ts` : `quota()` (`GET api/quota` par `Url.resolve`) |
+| Pur | `features/dialogue/quota.ts` : `milliers` (espace fine insécable, sans `Intl`), `texteAxe` (illimité, reste inconnu), `bandeauQuota` (rien avant la lecture ni pour `sansQuota` ; « indisponible » ; requêtes puis tokens ; alerte telle que reçue, jamais recalculée, DEB-Q50), `quotaDe` (échec → indisponible, DEB-Q338), `relireQuotaApres` (tour réussi ou refusé, DEB-Q337) ; `etat.ts` : champ `quota`, événement `quota` (attente, erreur et saisie inchangées) |
+| Coquilles | `PageParties.ts` : bandeau `role="status"` sous la zone de message (`rendreQuota`, `remplirQuota`), pastille « Quota bas » (`text-bg-warning`, contraste déjà mesuré) ; `PageDialogue.ts` : `chargerQuota` au chargement et après chaque tour, hors de l'attente, la plus récente seule retenue, bandeau rempli SUR PLACE (le focus rendu à la zone de message après un tour reste) |
+| Pannes | rien à changer : le front affiche déjà `message` du 503 (DEB-Q333) ; figé par Vitest sur `panne-quota-reference.json` et les trois autres codes ; brouillon intact au refus |
+| Tests | Vitest 774 → 836 (`tests/quota.test.ts`, +62) ; attendus des textes par réplique Python (`replique_k6.py`, hors dépôt) ; couverture des modules touchés 100 / 100 |
+| Mutations | MF125 à MF143 (`mutations_k6.py`, hors dépôt, copie jetable, témoin vert d'abord) : 19 détectées sur 19 |
+| Banc | Chromium sans tête, build du lot servi sous `/Demonstrateur/`, API imitée (`banc_k6.py`, hors dépôt) : 6 cas sur 6 (ok puis alerte après un tour, focus gardé ; panne du quota du jour et saturation, message du serveur, brouillon intact, quota relu ; `api/quota` en 500 ou hors contrat → indisponible sans erreur ; `sansQuota` → bandeau vide) ; témoin : build d'avant le lot, 0 sur 6 |
+| Inchangés | `package.json`, `package-lock.json`, serveur, contrats JSON |
+| Non vérifié chez l'assistant | compilation C# et `Appliquer-Lot` (cibles `ViteBuild`) ; Node 22 au lieu de 26 (`engines` contourné dans la réplique seulement) ; Edge et l'IIS local (critère 4) |
 
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
-| DEB-Q336 | (17/12/2026, POSÉE par K5 ; recommandation : oui) Forme du corps de `/v1/limits` prise à l'OpenAPI d'Albert (`data[].model`, `limits[].type` `rpd` et `tpd`, `value` nulle = illimitée, `remaining`), cohérente avec les nombres de la sonde K4 (§3.2) ; le rapport brut de la sonde n'a pas été joint : forme confirmée au critère 4 (K6, onglet Réseau, réponse de `api/quota` à l'état `ok`) |
-| DEB-Q335 | (17/12/2026, POSÉE par K5 ; recommandation : oui) `GET api/quota` : `{ etat, requetes, tokens, alerte }`, champs toujours présents ; `etat` : `ok`, `indisponible` (`/v1/limits` en panne ou illisible), `sansQuota` (profil scénarisé, hors réseau : rien à afficher, distinct d'une panne) ; axe `{ limite, reste }`, limite nulle = illimitée ; délai de `/v1/limits` 5 s ; une lecture gardée 60 s, réussie ou non (au plus un appel par minute, DEB-Q329) |
-| DEB-Q334 | (17/12/2026, POSÉE par K5 ; recommandation : oui) Classement dans le maillon `GestionnaireLimiteDebit`, seul à voir statut, en-têtes et corps, commun à l'assistant, au classifieur et à la dictée : panne typée `PanneAlbert`, retrouvée par la route dans la chaîne des causes ; statut non classé (500…) et exception hors du maillon : `panne.technique` inchangé ; délai dépassé (`TimeoutException`) → `panne.reseau`. 503 saturé sans `Retry-After` (corps « too busy » seul) : attente par défaut de DEB-Q87 (2 s), lecture de « même règle » (DEB-Q331) ; 429 dont seuls les en-têtes disent la minute : pas de nouvel essai (DEB-Q87 inchangé) |
-| DEB-Q333 | (17/12/2026, POSÉE par K5 ; recommandation : oui) Corps de TOUTE réponse 503 : `{ code, message, delaiSecondes, remiseAZero }`, les deux derniers nuls quand inconnus (`panne.technique` compris) ; le front ne lit que `code` et `message` (DEB-Q50 : message choisi par le serveur) ; figé à l'octet par `panne-quota-reference.json` |
+| DEB-Q338 | (18/12/2026, « recommandation ok ») Échec de `GET api/quota` vu du navigateur (réseau, statut, contrat invalide) : bandeau « indisponible », jamais d'erreur affichée ni d'attente bloquée (suit DEB-Q329, « jamais bloquante ») |
+| DEB-Q337 | (18/12/2026, « recommandation ok ») `api/quota` relu par la page Dialogue au chargement et après chaque TOUR (réussi ou refusé) seulement ; ni après une dictée (qui appelle aussi Albert), ni après une autre action, ni par minuterie |
+| DEB-Q336 | (17/12/2026, POSÉE par K5 ; recommandation : oui ; « recommandation ok » le 18/12/2026) Forme du corps de `/v1/limits` prise à l'OpenAPI d'Albert (`data[].model`, `limits[].type` `rpd` et `tpd`, `value` nulle = illimitée, `remaining`), cohérente avec les nombres de la sonde K4 (§3.2) ; le rapport brut de la sonde n'a pas été joint : forme confirmée au critère 4 (K6, onglet Réseau, réponse de `api/quota` à l'état `ok`) |
+| DEB-Q335 | (17/12/2026, POSÉE par K5 ; recommandation : oui ; « recommandation ok » le 18/12/2026) `GET api/quota` : `{ etat, requetes, tokens, alerte }`, champs toujours présents ; `etat` : `ok`, `indisponible` (`/v1/limits` en panne ou illisible), `sansQuota` (profil scénarisé, hors réseau : rien à afficher, distinct d'une panne) ; axe `{ limite, reste }`, limite nulle = illimitée ; délai de `/v1/limits` 5 s ; une lecture gardée 60 s, réussie ou non (au plus un appel par minute, DEB-Q329) |
+| DEB-Q334 | (17/12/2026, POSÉE par K5 ; recommandation : oui ; « recommandation ok » le 18/12/2026) Classement dans le maillon `GestionnaireLimiteDebit`, seul à voir statut, en-têtes et corps, commun à l'assistant, au classifieur et à la dictée : panne typée `PanneAlbert`, retrouvée par la route dans la chaîne des causes ; statut non classé (500…) et exception hors du maillon : `panne.technique` inchangé ; délai dépassé (`TimeoutException`) → `panne.reseau`. 503 saturé sans `Retry-After` (corps « too busy » seul) : attente par défaut de DEB-Q87 (2 s), lecture de « même règle » (DEB-Q331) ; 429 dont seuls les en-têtes disent la minute : pas de nouvel essai (DEB-Q87 inchangé) |
+| DEB-Q333 | (17/12/2026, POSÉE par K5 ; recommandation : oui ; « recommandation ok » le 18/12/2026) Corps de TOUTE réponse 503 : `{ code, message, delaiSecondes, remiseAZero }`, les deux derniers nuls quand inconnus (`panne.technique` compris) ; le front ne lit que `code` et `message` (DEB-Q50 : message choisi par le serveur) ; figé à l'octet par `panne-quota-reference.json` |
 | DEB-Q332 | (17/12/2026, POSÉE après la sonde K4 ; recommandation : oui ; « recommandations ok ») Heure de remise à zéro du quota du jour affichée à l'heure de Paris (« vers 01:00 ») : instant UTC = `Date` de la réponse + durée de `reset`, converti pour l'affichage seulement, par une fonction pure du serveur ; si la forme de `reset` du jour diffère de celle de la minute (non mesurée, §3.2) ou est illisible : message sans heure, jamais une heure fausse |
 | DEB-Q331 | (17/12/2026, POSÉE après la sonde K4 ; recommandation : oui ; « recommandations ok ») 503 « Model is too busy » d'Albert (non compté dans le quota) : même règle que le 429 de la minute (DEB-Q87) : un seul nouvel essai si `Retry-After` ≤ 10 s, sinon panne `panne.saturation`, « réessayer dans N s » |
 | DEB-Q330 | (17/12/2026, POSÉE après la sonde K4 ; recommandation : oui ; « recommandations ok ») Seuil d'alerte : reste du jour sous 10 % de la limite (50 requêtes sur 500 aujourd'hui), pour les requêtes OU les tokens ; part de la limite et non nombre fixe, pour suivre le niveau d'accès de la clé. Précise DEB-Q327 (« seuil à fixer ») |
@@ -146,7 +164,7 @@ Questions ouvertes reprises de la V3 : DEB-Q312 (version d'Azure DevOps Server) 
 
 ## 5. Anomalies
 
-Aucune relevée en V4 (K5 compris). Reliquat inchangé : DEB-A7, DEB-A13, DEB-A15 (prompt de reprise §6).
+Aucune relevée en V4 (K5 et K6 compris). Reliquat inchangé : DEB-A7, DEB-A13, DEB-A15 (prompt de reprise §6).
 
 ## 6. Clôture de la V4 (DEB-Q325)
 

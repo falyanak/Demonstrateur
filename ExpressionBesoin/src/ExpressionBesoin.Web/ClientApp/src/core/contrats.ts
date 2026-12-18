@@ -380,6 +380,50 @@ export function lireDepotCas(valeur: unknown): DepotCasVue {
   return { cas, fichier };
 }
 
+/** État du quota du jour d'Albert (lot K5, DEB-Q335) : lu, illisible ou en panne, ou sans objet (profil scénarisé). */
+export type EtatQuota = "ok" | "indisponible" | "sansQuota";
+
+/** Un axe du quota du jour : `limite` nulle = illimitée ou inconnue ; `reste` nul = inconnu (DEB-Q335). */
+export interface AxeQuotaVue { readonly limite: number | null; readonly reste: number | null }
+
+/**
+ * `GET api/quota` (lot K5, DEB-Q329, DEB-Q335) : `requetes` et `tokens` présents pour `ok` seulement ; `alerte` décidée
+ * par le serveur (DEB-Q330, sous 10 % de la limite), jamais recalculée ici (DEB-Q50). Mêmes octets que `PointsQuotaTests`
+ * (`tests/contrats/quota-reference.json`).
+ */
+export interface QuotaVue { readonly etat: EtatQuota; readonly requetes: AxeQuotaVue | null; readonly tokens: AxeQuotaVue | null; readonly alerte: boolean }
+
+const ETATS_QUOTA: readonly string[] = ["ok", "indisponible", "sansQuota"];
+
+/** Entier positif ou nul, ou `null` ; champ absent → `ContratInvalide`. */
+function compteOuNul(o: Objet, cle: string, chemin: string): number | null {
+  if (o[cle] === null) return null;
+  const v = entier(o, cle, chemin);
+  if (v < 0) throw new ContratInvalide(`${chemin}.${cle}`, "un entier positif ou nul");
+  return v;
+}
+
+function lireAxeQuota(o: Objet, cle: string): AxeQuotaVue | null {
+  if (o[cle] === null) return null;
+  const axe = objet(o[cle], `quota.${cle}`);
+  return { limite: compteOuNul(axe, "limite", `quota.${cle}`), reste: compteOuNul(axe, "reste", `quota.${cle}`) };
+}
+
+/**
+ * Quota du jour (lot K6) : `ok` exige les deux axes ; hors `ok`, axes nuls et alerte fausse. Tout écart lève, jamais
+ * deviné. Pure.
+ */
+export function lireQuota(valeur: unknown): QuotaVue {
+  const o = objet(valeur, "quota");
+  const etat = parmi<EtatQuota>(o, "etat", "quota", ETATS_QUOTA);
+  const requetes = lireAxeQuota(o, "requetes");
+  const tokens = lireAxeQuota(o, "tokens");
+  const alerte = booleen(o, "alerte", "quota");
+  if (etat === "ok" && (requetes === null || tokens === null)) throw new ContratInvalide("quota", "complet (requetes et tokens) à l'état ok");
+  if (etat !== "ok" && (requetes !== null || tokens !== null || alerte)) throw new ContratInvalide("quota", `sans axes ni alerte à l'état ${etat}`);
+  return { etat, requetes, tokens, alerte };
+}
+
 /** Corps d'un refus ou d'une panne (`{ code, message }`) ; `null` si le corps n'a pas cette forme. Pure. */
 export function lireErreur(valeur: unknown): ErreurVue | null {
   if (typeof valeur !== "object" || valeur === null) return null;

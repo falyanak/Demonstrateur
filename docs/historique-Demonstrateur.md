@@ -2475,3 +2475,24 @@
 - Lot K5c : branche supposée non couverte, `LimiteDebit.RemiseDuJour` (comparaison levée `instant > remise` sur
   `DateTimeOffset?` : son cas « remise nulle » est inatteignable après `remise is null`) réécrite sans nullable
   (`remise is not { } retenue || instant > retenue`), comportement inchangé ; M81 de `Mutations-K5.ps1` suit le texte.
+
+## 18/12/2026 — Lot K6 (front du chantier K : reste du jour, alerte, messages des pannes)
+
+- Session `20261218-112851` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 330 entrées d'archive, égales aux
+  totaux de `MASQUAGE.txt`, une valeur masquée) ; HEAD `dcf0449` (K5c) ; 2 commits à publier (K5b, K5c) ;
+  `Compter-Tests` : 1941, 0 échec. `Lancer-Couverture` relancé à la demande de l'assistant : « COUVERTURE CONFORME »,
+  comptes non transmis (à relever au critère 5, K7).
+- « Recommandation ok » (18/12/2026) : DEB-Q333 à DEB-Q336 (K5) acceptées ; DEB-Q337 (quota relu après chaque tour
+  seulement, ni dictée ni minuterie) et DEB-Q338 (échec de lecture → « indisponible », jamais une erreur de page).
+- Lot K6 (plan-v4 §3.7) : `core/contrats.ts` (`QuotaVue`, `lireQuota` strict), `core/api.ts` (`quota()`),
+  `features/dialogue/quota.ts` (nouveau, pur), `etat.ts` (champ et événement `quota`), `PageParties.ts` (bandeau
+  `role="status"` sous la zone de message, pastille « Quota bas »), `PageDialogue.ts` (lecture au chargement et après
+  chaque tour, bandeau rempli sur place, focus gardé) ; `tests/quota.test.ts` (nouveau). Messages des pannes : déjà
+  affichés tels que reçus (DEB-Q333), figés par Vitest. `package.json`, `package-lock.json` et serveur inchangés.
+- Vérifié chez l'assistant (réplique de `ClientApp`, Node 22, dépendances du lock) : `tsc -b` vert ; Vitest 774 au témoin,
+  836 après (+62) ; couverture des modules touchés 100 / 100 (seule branche manquante : `grille.ts`, antérieure) ;
+  attendus par `replique_k6.py` (hors dépôt) ; mutations MF125 à MF143, 19 détectées sur 19 (`mutations_k6.py`, copie
+  jetable, témoin vert) ; banc Chromium (`banc_k6.py`, build servi sous `/Demonstrateur/`, API imitée) : 6 cas sur 6,
+  témoin du build d'avant le lot 0 sur 6. Fichiers rendus en CRLF sans BOM comme les originaux. NON vérifié : compilation
+  C# et cibles MSBuild (`ViteBuild`), Node 26 du poste, Edge et l'IIS local (critère 4).
+- Numéros pris : DEB-Q337, DEB-Q338 ; mutations MF125 à MF143.
