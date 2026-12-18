@@ -141,7 +141,7 @@ public static class LimiteDebit
         DateTimeOffset? remise = null;
         foreach (var limite in new[] { quota.Requetes, quota.Tokens })
         {
-            if (limite.Fenetre == FenetreQuota.Jour && limite.RemiseAZero is { } instant && (remise is null || instant > remise))
+            if (limite.Fenetre == FenetreQuota.Jour && limite.RemiseAZero is { } instant && (remise is not { } retenue || instant > retenue))
             {
                 remise = instant;
             }

@@ -120,8 +120,8 @@ Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au 
 | Coquilles | `GestionnaireLimiteDebit` lève `PanneAlbert` (échec classé qui demeure, exception réseau) ; `QuotaAlbertReel` (`GET {Point}/limits`, transport unique, délai 5 s, cache d'une lecture, panne → « indisponible » journalisée) ; `QuotaAlbertAbsent` (profil scénarisé) |
 | Web | `FiltrerPannes` → `MessagesPanne.Decrire` (PUR : code par classe, délai arrondi au-dessus, heure de Paris arrondie à la minute supérieure, repli `Romance Standard Time`, sinon message sans heure) ; `GET api/quota` (`PointsQuota`, `CompositionQuota`) |
 | Contrats | `quota-reference.json`, `panne-quota-reference.json` (`ClientApp/tests/contrats/`, octets relus par xUnit ; lecture Vitest en K6) |
-| Tests | +194, MESURÉS à `Appliquer-Lot K5` : Infrastructure 395 → 550, Web 391 → 430 ; total 1941 ; un échec (nombre écrit en texte lu par les options Web), corrigé par K5b (lecture stricte). Attendus recalculés par réplique Python (`replique_k5.py`, hors dépôt), contrôle mis en échec une fois |
-| Mutations | `Mutations-K5.ps1` (hors dépôt, `C:\Dev\Sondes\Demonstrateur\K5\`) : M73 à M94, copie jetable (`git worktree`), témoin vert d'abord |
+| Tests | +194, MESURÉS à `Appliquer-Lot K5` : Infrastructure 395 → 550, Web 391 → 430 ; total 1941 ; un échec (nombre écrit en texte lu par les options Web), corrigé par K5b (lecture stricte), commité `a74e8ef` ; couverture au K5b : lignes 4213/4213, branches 1834/1835, K5c réécrit la branche inatteignable de `RemiseDuJour`. Attendus recalculés par réplique Python (`replique_k5.py`, hors dépôt), contrôle mis en échec une fois |
+| Mutations | `Mutations-K5.ps1` (hors dépôt, `C:\Dev\Sondes\Demonstrateur\K5\`) : M73 à M94, copie jetable (`git worktree`), témoin vert d'abord ; 22 détectées sur 22 (18/12/2026) |
 | Non vérifié chez l'assistant | compilation C#, tests xUnit, couverture, mutations (aucun SDK .NET) ; analyse du script de mutations (PowerShell refusé dans son environnement) ; syntaxe C# contrôlée par tree-sitter |
 
 ## 4. Arbitrages et décisions

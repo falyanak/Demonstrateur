@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 18/12/2026 par le lot K5b (serveur du chantier K ; K5 relivré, lecture stricte des nombres). Règles génériques : harnais central,
+> Mis à jour le 18/12/2026 par le lot K5c (serveur du chantier K : K5, K5b, branche de couverture). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,16 +10,16 @@
 
 ## ▶ ÉTAT AU 17/12/2026 (V4 OUVERTE ; chantier K repris) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (K5b) : la session qui le reçoit trouve K5b à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (K5c) : la session qui le reçoit trouve K5c à HEAD.
 
 **Où on en est** : V1, V2, V3 closes (plan-v3 v3.52 FIGÉ). **V4 ouverte** (DEB-Q325, `specifications/plan-v4.md`
 v4.0) : liste K, puis tours hors périmètre répétés (DEB-Q328). **K repris** (DEB-Q326, DEB-Q327, quota et saturation
 d'Albert) : sonde K4 hors dépôt mesurée (en-têtes `x-ratelimit-*` de la MINUTE, `reset` en durée Go, `/v1/limits` non
-compté ; plan-v4 §3.2) ; principe et critère écrits (plan-v4 §3.3, §3.4). **K5b livré** (K5 relivré ; serveur, plan-v4 §3.6 : lecture du quota et classement
+compté ; plan-v4 §3.2) ; principe et critère écrits (plan-v4 §3.3, §3.4). **K5b commité** (`a74e8ef` ; serveur, plan-v4 §3.6 : lecture du quota et classement
 PURS, panne typée `PanneAlbert`, 503 à code par classe, `GET api/quota` ; DEB-Q333 à DEB-Q336 POSÉES).
-**Prochaine action** : relever la sortie d'`Appliquer-Lot K5b` (couverture) et de `Mutations-K5.ps1` (hors dépôt, M73 à
-M94 : « 22 detectee(s) sur 22 » attendu), puis lot **K6** (front : reste du jour, alerte, messages ; critères 3 et 4).
-Pièces en plus des 8 : ces deux sorties. Comptes : 1941 MESURÉS au K5 (Infrastructure 550, Web 430) ; Vitest 774.
+Mutations M73 à M94 : 22 sur 22. K5c : branche de `RemiseDuJour` (couverture 1834/1835 au K5b).
+**Prochaine action** : sortie d'`Appliquer-Lot K5c` (couverture 100 / 100 attendue) ; puis lot **K6** (front : reste du
+jour, alerte, messages ; critères 3 et 4). Comptes : 1941 MESURÉS (Infrastructure 550, Web 430) ; Vitest 774.
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
 
@@ -46,7 +46,7 @@ sécurité) ; DEB-Q315 à DEB-Q319 (Z, clôture de W et Y) ; harnais : HAR-Q47.
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q336, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M94, MF1 à MF124, MU1 à MU25 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4, K5, K5b) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q336, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M94, MF1 à MF124, MU1 à MU25 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4, K5, K5b, K5c) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -81,7 +81,7 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V1 : P, B, I, F, HY, L, A, S, R | P0a à R1b | **V1 close** (C5, R1b `5d21418`) ; plan v1 §7, historique |
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
 | V3 : W, X, Y, Z, U | W0 à W3f, X0 à X2b, Y0 à Y2, Z0 à Z2, U0 à U6d | **V3 close** le 17/12/2026 (contrôle de clôture, HEAD `7cfd486`, 1747 tests) ; plan-v3 §2 à §10 |
-| K repris — quota et saturation d'Albert (V4) | K4, K5, K5b | ouvert le 17/12/2026 (DEB-Q325 à DEB-Q336) ; sonde K4 hors dépôt ; K4 (documents) ; K5b (serveur) livré, 1941 tests ; prochain : K6 (front) ; plan-v4 §3 |
+| K repris — quota et saturation d'Albert (V4) | K4 à K5c | ouvert le 17/12/2026 (DEB-Q325 à DEB-Q336) ; sonde K4 hors dépôt ; K4 (documents) ; K5b (serveur, `a74e8ef`), K5c ; 1941 tests, mutations 22 sur 22 ; prochain : K6 (front) ; plan-v4 §3 |
 
 Dernière mesure (`Compter-Tests`, HEAD `7cfd486`) : Domain 648, Application 256, Infrastructure 395, Web 391,
 Architecture 57, **total 1747**, 0 échec ; couverture 3928/3928, 1683/1683 ; Vitest **774** ; détail : plan-v3 §6, §8.12.

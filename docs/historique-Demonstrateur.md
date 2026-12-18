@@ -2469,3 +2469,9 @@
   options `JsonSerializerDefaults.Web` lisent les nombres écrits en texte). Défaut du code du lot, non commité. Lot K5b
   (K5 complet relivré sous un nouveau nom) : `LimitesAlbert` lit les nombres en mode `Strict` ; le test existant devient
   le test de non-régression.
+- `Appliquer-Lot K5b` (18/12/2026) : 1941 tests, 0 échec ; « COUVERTURE CONFORME » mais lignes 4213/4213, branches
+  1834/1835 (99,95 %, cliquet de 0,1 point) : critère « 100 / 100 » non tenu ; commité `a74e8ef`. `Mutations-K5.ps1` :
+  témoins verts, « 22 detectee(s) sur 22 » (M73 à M94).
+- Lot K5c : branche supposée non couverte, `LimiteDebit.RemiseDuJour` (comparaison levée `instant > remise` sur
+  `DateTimeOffset?` : son cas « remise nulle » est inatteignable après `remise is null`) réécrite sans nullable
+  (`remise is not { } retenue || instant > retenue`), comportement inchangé ; M81 de `Mutations-K5.ps1` suit le texte.
