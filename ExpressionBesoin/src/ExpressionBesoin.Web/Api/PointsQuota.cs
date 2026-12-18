@@ -1,0 +1,50 @@
+using ExpressionBesoin.Infrastructure.IA;
+
+namespace ExpressionBesoin.Web.Api;
+
+/// <summary>Limite et reste d'un axe du quota du jour ; <c>null</c> : illimitée ou inconnue, reste inconnu.</summary>
+public sealed record AxeQuotaVue(long? Limite, long? Reste);
+
+/// <summary>
+/// Corps de <c>GET api/quota</c> (lot K5, DEB-Q329, DEB-Q330), camelCase, champs toujours présents dans cet ordre :
+/// <c>etat</c> (<see cref="Disponible"/>, <see cref="Indisponible"/>, <see cref="SansQuota"/>), <c>requetes</c> et
+/// <c>tokens</c> (<c>null</c> hors <see cref="Disponible"/>), <c>alerte</c> (décidée par le serveur, DEB-Q50). Figé à
+/// l'octet par <c>quota-reference.json</c>, partagé avec Vitest.
+/// </summary>
+public sealed record QuotaVue(string Etat, AxeQuotaVue? Requetes, AxeQuotaVue? Tokens, bool Alerte)
+{
+    public const string Disponible = "ok";
+
+    public const string Indisponible = "indisponible";
+
+    public const string SansQuota = "sansQuota";
+
+    public static QuotaVue De(QuotaDuJour quota) =>
+        quota.Etat switch
+        {
+            EtatQuota.Disponible when quota.Reste is { } reste => new(
+                Disponible,
+                new AxeQuotaVue(reste.LimiteRequetes, reste.ResteRequetes),
+                new AxeQuotaVue(reste.LimiteTokens, reste.ResteTokens),
+                LimitesAlbert.Alerte(reste)),
+            EtatQuota.SansQuota => new(SansQuota, null, null, false),
+            _ => new(Indisponible, null, null, false),
+        };
+}
+
+/// <summary>
+/// Route <c>GET api/quota</c> (lot K5, DEB-Q329) : reste du jour d'Albert pour la page Dialogue, lue au chargement et
+/// après chaque tour. Adaptateur mince, anonyme comme le reste de l'API ; jamais en panne : une lecture impossible rend
+/// l'état « indisponible » (<see cref="QuotaAlbertReel"/>).
+/// </summary>
+public static class PointsQuota
+{
+    public const string Route = "/api/quota";
+
+    public static IEndpointRouteBuilder MapQuota(this IEndpointRouteBuilder routes)
+    {
+        routes.MapGet(Route, async (IQuotaAlbert quota, CancellationToken annulation) =>
+            Results.Json(QuotaVue.De(await quota.Lire(annulation)), ContratJson.Options));
+        return routes;
+    }
+}

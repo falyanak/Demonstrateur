@@ -2438,3 +2438,34 @@
   (`/v1/limits`, cache 60 s), alerte sous 10 %, 503 saturé comme DEB-Q87, heure de Paris jamais fausse.
 - Lot K4 (documents seuls) : `specifications/plan-v4.md` (v4.0, créé), `harnais.config.psd1` (`Session.Documents` :
   plan-v4), prompt de reprise, cette entrée ; octets CRLF sans BOM comme les originaux (BOM gardé pour le `.psd1`).
+
+## 17/12/2026 — Lot K5 (serveur du chantier K : quota et saturation d'Albert)
+
+- Session `20261217-231919` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 311 entrées d'archive, égales aux
+  totaux de `MASQUAGE.txt`, une valeur masquée) ; HEAD `3579156637a7` (K4), « ÉTAT : conforme » ; `Compter-Tests` :
+  1747, 0 échec.
+- Forme du corps de `GET /v1/limits` absente des pièces (rapport de la sonde K4 hors dépôt, non joint) : prise à
+  l'OpenAPI publiée d'Albert (`LimitsResponse` : `data[].model`, `limits[]` `type`, `value`, `remaining`), cohérente
+  avec les nombres de la sonde (DEB-Q336, posée).
+- Lot K5 (plan-v4 §3.6) : Infrastructure/IA `DureeGo`, `EnTetesQuota`, `LimiteDebit` (classement des échecs, nouvel essai
+  du 503 saturé, panne dans la chaîne des causes ; `NouvelEssai(corps, Retry-After)` remplacé par
+  `NouvelEssai(EchecAlbert)`, table de DEB-Q87 rejouée telle quelle), `PanneAlbert`, `GestionnaireLimiteDebit` (lève la
+  panne typée ; un 429 sans nouvel essai n'est plus rendu au client), `LimitesAlbert`, `QuotaAlbert` ; Web
+  `MessagesPanne`, `PointsQuota`, `CompositionQuota`, `FiltrerPannes` (`PointsFiches`), `Program` (deux lignes) ;
+  contrats `quota-reference.json`, `panne-quota-reference.json`. Tests : 7 fichiers nouveaux, 3 refaits
+  (`LimiteDebitTests`, `GestionnaireLimiteDebitTests` : les 429 sans nouvel essai attendent désormais la panne typée) ;
+  +194 ESTIMÉS (Infrastructure 550, Web 430 ; total 1941). DEB-Q333 à DEB-Q336 POSÉES (corps de toute réponse 503 à
+  quatre champs ; classement dans le maillon, 503 « too busy » sans `Retry-After` attendu 2 s ; `api/quota` et son état
+  `sansQuota` ; forme de `/v1/limits`).
+- Vérifié chez l'assistant : attendus recalculés par `replique_k5.py` (hors dépôt ; durées Go, instants, heures de Paris
+  par `zoneinfo`, seuils), contrôle mis en échec une fois ; syntaxe des 23 fichiers C# par tree-sitter (témoin fautif
+  rejeté) ; 22 textes de mutation présents une fois chacun. NON vérifié : compilation C#, tests xUnit, couverture,
+  mutations (aucun SDK .NET) ; analyse de `Mutations-K5.ps1` (installation de PowerShell refusée).
+- Hors dépôt : `C:\Dev\Sondes\Demonstrateur\K5\Mutations-K5.ps1` (M73 à M94 : durée Go, fenêtre, remise à zéro,
+  407, quota du jour, saturation, priorité du jour, délai dépassé, panne typée, exception réseau, `/v1/limits`, seuil,
+  cache, arrondi de l'heure et du délai, fuseau, `FiltrerPannes`, alerte, composition).
+- `Appliquer-Lot K5` (18/12/2026) : 28 fichiers écrits, compilation Release verte ; tests 1941 MESURÉS (Infrastructure
+  550, Web 430), 1 échec : `LimitesAlbertTests.Corps_illisible_valeur_inconnue`, cas `"value":"500"` lu 500 (les
+  options `JsonSerializerDefaults.Web` lisent les nombres écrits en texte). Défaut du code du lot, non commité. Lot K5b
+  (K5 complet relivré sous un nouveau nom) : `LimitesAlbert` lit les nombres en mode `Strict` ; le test existant devient
+  le test de non-régression.

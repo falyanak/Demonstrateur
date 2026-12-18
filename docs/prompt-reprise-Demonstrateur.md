@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 17/12/2026 par le lot K4 (ouverture de la V4, chantier K repris). Règles génériques : harnais central,
+> Mis à jour le 18/12/2026 par le lot K5b (serveur du chantier K ; K5 relivré, lecture stricte des nombres). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,15 +10,16 @@
 
 ## ▶ ÉTAT AU 17/12/2026 (V4 OUVERTE ; chantier K repris) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (K4) : la session qui le reçoit trouve K4 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (K5b) : la session qui le reçoit trouve K5b à HEAD.
 
 **Où on en est** : V1, V2, V3 closes (plan-v3 v3.52 FIGÉ). **V4 ouverte** (DEB-Q325, `specifications/plan-v4.md`
 v4.0) : liste K, puis tours hors périmètre répétés (DEB-Q328). **K repris** (DEB-Q326, DEB-Q327, quota et saturation
 d'Albert) : sonde K4 hors dépôt mesurée (en-têtes `x-ratelimit-*` de la MINUTE, `reset` en durée Go, `/v1/limits` non
-compté ; plan-v4 §3.2) ; principe et critère écrits (plan-v4 §3.3, §3.4 ; DEB-Q329 à DEB-Q332).
-**Prochaine action** : lot **K5** (serveur : lecture du quota et classement des échecs PURS, pannes typées,
-`FiltrerPannes`, `GET api/quota` ; critères 1 et 2). Pièces en plus des 8 : aucune (l'archive porte le code). Comptes à
-l'ouverture : 1747 ; Vitest 774.
+compté ; plan-v4 §3.2) ; principe et critère écrits (plan-v4 §3.3, §3.4). **K5b livré** (K5 relivré ; serveur, plan-v4 §3.6 : lecture du quota et classement
+PURS, panne typée `PanneAlbert`, 503 à code par classe, `GET api/quota` ; DEB-Q333 à DEB-Q336 POSÉES).
+**Prochaine action** : relever la sortie d'`Appliquer-Lot K5b` (couverture) et de `Mutations-K5.ps1` (hors dépôt, M73 à
+M94 : « 22 detectee(s) sur 22 » attendu), puis lot **K6** (front : reste du jour, alerte, messages ; critères 3 et 4).
+Pièces en plus des 8 : ces deux sorties. Comptes : 1941 MESURÉS au K5 (Infrastructure 550, Web 430) ; Vitest 774.
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
 
@@ -26,10 +27,10 @@ l'ouverture : 1747 ; Vitest 774.
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » (prompt et
     # plan-v4) ; joindre ces 8 pièces et donner ce compte.
 
-**Décisions récentes** : DEB-Q325 à DEB-Q332 (V4, K) ; DEB-Q321 à DEB-Q324 (U5, U6) ; DEB-Q320 (exception de
+**Décisions récentes** : DEB-Q325 à DEB-Q332 (V4, K) ; DEB-Q333 à DEB-Q336 POSÉES (K5) ; DEB-Q321 à DEB-Q324 (U5, U6) ; DEB-Q320 (exception de
 sécurité) ; DEB-Q315 à DEB-Q319 (Z, clôture de W et Y) ; harnais : HAR-Q47.
 **Anomalies ouvertes** : reliquat DEB-A7, DEB-A13, DEB-A15. Hygiène : DEB-HY3 (§6).
-**Questions ouvertes** : DEB-Q312 (version d'Azure DevOps Server) ; DEB-Q128 ; DEB-Q109, DEB-Q111 (reliquat).
+**Questions ouvertes** : DEB-Q333 à DEB-Q336 (K5, recommandation : oui ; corps des 503, classement dans le maillon, `api/quota`, forme de `/v1/limits`, plan-v4 §4) ; DEB-Q312 (version d'Azure DevOps Server) ; DEB-Q128 ; DEB-Q109, DEB-Q111 (reliquat).
 
 ## §0. Protocole (propre au projet)
 
@@ -45,7 +46,7 @@ sécurité) ; DEB-Q315 à DEB-Q319 (Z, clôture de W et Y) ; harnais : HAR-Q47.
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q332, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M72, MF1 à MF124, MU1 à MU25 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q336, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M94, MF1 à MF124, MU1 à MU25 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4, K5, K5b) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -80,7 +81,7 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V1 : P, B, I, F, HY, L, A, S, R | P0a à R1b | **V1 close** (C5, R1b `5d21418`) ; plan v1 §7, historique |
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
 | V3 : W, X, Y, Z, U | W0 à W3f, X0 à X2b, Y0 à Y2, Z0 à Z2, U0 à U6d | **V3 close** le 17/12/2026 (contrôle de clôture, HEAD `7cfd486`, 1747 tests) ; plan-v3 §2 à §10 |
-| K repris — quota et saturation d'Albert (V4) | K4 | ouvert le 17/12/2026 (DEB-Q325 à DEB-Q332) ; sonde K4 hors dépôt (plan-v4 §3.2) ; K4 (documents) ; prochain : K5 (serveur) ; plan-v4 §3 |
+| K repris — quota et saturation d'Albert (V4) | K4, K5, K5b | ouvert le 17/12/2026 (DEB-Q325 à DEB-Q336) ; sonde K4 hors dépôt ; K4 (documents) ; K5b (serveur) livré, 1941 tests ; prochain : K6 (front) ; plan-v4 §3 |
 
 Dernière mesure (`Compter-Tests`, HEAD `7cfd486`) : Domain 648, Application 256, Infrastructure 395, Web 391,
 Architecture 57, **total 1747**, 0 échec ; couverture 3928/3928, 1683/1683 ; Vitest **774** ; détail : plan-v3 §6, §8.12.
@@ -129,8 +130,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 | DEB-Q298 | (06/12/2026 ; plan-v3 §8.11) Badge « Priorité » masqué (`PRIORITE_AFFICHEE = false`) ; priorité calculée, stockée, rendue par l'API. |
 | DEB-Q295 à DEB-Q297 | (06/12/2026 ; plan-v3 §4, §8.9) Tour d'un incident : faits annoncés à l'IA, schéma `reponse_fiche_incident`, prompt d'une demande inchangé ; `qualification` facultative au JSON de la fiche, en dernier de `FicheVue` (`null` pour une demande). |
 | DEB-Q303 à DEB-Q309 | (06/12/2026 ; plan-v3 §4, §9) Serilog au reliquat ; chantier Y dans la V3 (révise DEB-Q256) : login Windows du CRÉATEUR, lu par `POST api/fiches` seule authentifiée (révise DEB-Q166 sur cette route ; sondes en `-UseDefaultCredentials`), JSON `creePar`, schéma 4, `creePar` en dernier du résumé, colonne « Login Windows » ; flux fictif, API de la fiche et .docx inchangés ; login jamais journalisé ; Y avant UN déploiement de W3c et Y, puis U5. |
-| DEB-Q301, DEB-Q302 | (06/12/2026, réponses du développeur ; plan-v3 §4, §3.11) Fichier des secrets du serveur de développement : `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\secrets\secrets.json`, dans `appsettings.Development.json` ; dossier hors de toute arborescence servie par IIS ; preuve : URL du fichier non servie (404 ou 403). |
-| DEB-Q299, DEB-Q300 | (06/12/2026 ; plan-v3 §4, §3.11) Adresse du proxy et clé d'Albert d'un serveur dans un FICHIER DES SECRETS hors dépôt et hors des versions, dossier à part des administrateurs, chemin par `Hebergement:FichierSecrets` ; variables prioritaires ; jamais dans un `appsettings` versionné (dépôt public). W3 avant U5 ; pipeline Azure DevOps et secrets chiffrés en base : évolutions. |
+| DEB-Q299 à DEB-Q302 | (06/12/2026 ; plan-v3 §4, §3.11) Proxy et clé d'Albert d'un serveur dans un FICHIER DES SECRETS hors dépôt et hors des versions, chemin par `Hebergement:FichierSecrets` (`appsettings.Development.json`), dossier hors de toute arborescence servie par IIS (URL non servie) ; variables prioritaires ; jamais dans un `appsettings` versionné. |
 | DEB-Q294 | (05/12/2026 ; plan-v3 §3.10) Adresse du proxy des serveurs : `http://`, nom DNS complet, port, donnée par l'exploitation. |
 | DEB-D9 | (05/12/2026) Push de dépannage après `Publier-Branche -Confirmer` tant qu'OT12 n'était pas livré ; caduque depuis OT12 (U2b publié par `Publier-Branche -Confirmer` seule) ; ligne exacte : historique. |
 | DEB-Q285 à DEB-Q293 | Chantier U, mesures de U1 et domaine (plan-v3 §4, §8.6, §8.7) : faits relevés dans tous les messages, demandés une fois, seuls les nécessaires ; « à qualifier » sans réponse ; prochaine question choisie par le Domaine. |
@@ -170,9 +170,10 @@ ExpressionBesoin/
                                         Dictee/ ITranscripteur, DecisionsDictee, ServiceDictee
   src/ExpressionBesoin.Infrastructure/  Fiches/ CodecFiche, SchemaFiches, DepotFichesSqlite, RessourcesTriage ; Sqlite/ ;
                                         Organisation/ ; Documents/ (FEB) ; IA/ (assistant, classifieur, transcripteur, purs et
-                                        coquilles) ; Reseau/ ReglageProxy, Contournement, ProxyExplicite, TransportHttp (G1)
-  src/ExpressionBesoin.Web/             Program.cs (composition ; page d'erreur : DEB-A16) ; Sante/ ; Hebergement/ (Composition*,
-                                        EnvironnementExtensions, DepotCas) ; Api/ ; Vite/ ; Controllers/ ; Views/ ;
+                                        coquilles ; K5 : DureeGo, EnTetesQuota, LimiteDebit, PanneAlbert, LimitesAlbert,
+                                        QuotaAlbert) ; Reseau/ ReglageProxy, Contournement, ProxyExplicite, TransportHttp (G1)
+  src/ExpressionBesoin.Web/             Program.cs (composition ; page d'erreur : DEB-A16) ; Sante/ ; Hebergement/ (Composition*, dont CompositionQuota,
+                                        EnvironnementExtensions, DepotCas) ; Api/ (PointsQuota, MessagesPanne : K5) ; Vite/ ; Controllers/ ; Views/ ;
                                         appsettings.json, appsettings.{Localhost,Development,Staging,Production}.json ; .csproj
                                         (NpmInstall, ViteBuild, IncludeViteDist, ViteClean)
   src/ExpressionBesoin.Web/ClientApp/   Vite + TypeScript ; src/core, src/features/{liste,dialogue}, styles ; tests/ ; node_modules/
@@ -187,7 +188,8 @@ ExpressionBesoin/
 | Réponse de l'IA | plan v1 §2 (`questions` depuis A7) ; tolérances DEB-Q19 ; refus `reponseIA.{jsonInvalide,formeInvalide}` | `ReponseIATests` |
 | Refus du Domaine | `fiche.nonModifiable`, `proposition.absente`, `cycle.transitionInterdite`, `soumission.*`, `decision.commentaireObligatoire`, `numerotation.*` | tests de B1 |
 | Stockage | JSON v1 (DEB-Q28, `classement` puis `qualification` facultatifs, DEB-Q296) ; SQLite `user_version = 4` (Y1), tables `Fiches` (colonnes `Categorie`, `CategorieNette` depuis X1, `CreePar` depuis Y1 ; `enTete.creePar` facultatif au JSON), `Echanges`, `Transitions` ; migrations 1, 2, 3 → 4 | `CodecFicheTests`, `CodecQualificationTests`, `DepotFichesSqliteTests`, `SchemaFichesTests` |
-| API des fiches | plan v1 §5 ; 404 / 409 / 422, panne 503 `panne.technique` ; `X-Agent` ; ménage, cas, dépôt de cas réservés au poste (`menage.indisponible`, `cas.depotIndisponible`) ; `PUT …/categorie`, `GET api/categories` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests` |
+| API des fiches | plan v1 §5 ; 404 / 409 / 422 ; panne 503 `{ code, message, delaiSecondes, remiseAZero }`, code `panne.technique`, `panne.quota`, `panne.saturation` ou `panne.reseau` (K5) ; `X-Agent` ; ménage, cas, dépôt de cas réservés au poste (`menage.indisponible`, `cas.depotIndisponible`) ; `PUT …/categorie`, `GET api/categories` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests` |
+| `GET api/quota` | `{ etat, requetes, tokens, alerte }`, `etat` `ok` / `indisponible` / `sansQuota`, axe `{ limite, reste }` (K5) | `PointsQuotaTests`, `quota-reference.json`, `panne-quota-reference.json` |
 | JSON de l'API | `Web/Api/Vues.cs`, camelCase ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement, qualification` (U3) ; `cycle` en dernier de la consultation ; échange : `auteur, texte, le, dureeMs` ; tour : `message, horsPerimetre, ecartees, fiche, dureeMs` (Z1) ; résumé de la liste : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement, creePar` (Y1) | `FicheVueTests`, `DureeVueTests`, `contrats.test.ts`, `duree.test.ts`, `qualification.test.ts`, `liste-reference.json` |
 | Pages | `GET /` (liste), `GET /Home/Dialogue/{id}` ; identité Windows exigée, `Home/Error` et API anonymes ; thème posé dans le `<head>` | `PointsFichesTests`, `AuthentificationTests`, `ThemeTests`, `themeInitial.test.ts` |
 | Message d'un tour | message de l'IA sans ses « ? », puis « Libellé : » et la question (candidate sous garde-fous ou question type) ou relance fixe ; phrase `Triage.ClassementManquant` en tête si le classement a manqué | `DialogueTests`, `DecisionsFichesTests` |
@@ -216,8 +218,8 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Acquis : V3 close ; V4 ouverte, K repris : mesure (sonde K4), principe et critère écrits (plan-v4 §3). Plan : K5
-(serveur, critères 1 et 2), K6 (front, livraison), K7 (clôture). Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
+Acquis : V3 close ; V4 ouverte, K repris : mesure (sonde K4), principe et critère écrits (plan-v4 §3), K5 livré. Plan : K5
+mesuré (sorties d'`Appliquer-Lot` et des mutations ; correctif éventuel), K6 (front, livraison), K7 (clôture). Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
 Leçons : `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT ; le `TargetPath` d'un projet de tests est
 une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot` compile en Release ; un script de plusieurs lignes se livre en
 fichier `.ps1` ; `Lancer-TestsUnitaires` ne compile pas (`dotnet build -c Release` avant) ; aucun VPN au poste pendant

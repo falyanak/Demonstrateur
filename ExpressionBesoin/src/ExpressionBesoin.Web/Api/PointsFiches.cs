@@ -3,6 +3,7 @@ using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
+using ExpressionBesoin.Infrastructure.IA;
 using ExpressionBesoin.Web.Hebergement;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,7 +27,7 @@ public sealed record CategorieRequete(string? Categorie);
 /// <summary>
 /// Routes des fiches (plan §5) : adaptateur mince, un appel de <see cref="ServiceFiches"/> par route, puis projection
 /// (projections de <c>Vues.cs</c>, selon la grille des rubriques obligatoires, lot T3) ; refus → <see cref="StatutHttp.De"/> et corps <c>{ code, message }</c> ; panne d'un port
-/// (exception) → 503 <c>panne.technique</c> (DEB-Q22). L'agent courant arrive par l'en-tête <c>X-Agent</c>, jamais pris
+/// (exception) → 503 <c>panne.technique</c> (DEB-Q22), ou le code de l'échec d'Albert (lot K5, DEB-Q327). L'agent courant arrive par l'en-tête <c>X-Agent</c>, jamais pris
 /// pour une autorisation. Seule la création (<c>POST api/fiches</c>, lot Y1, DEB-Q305) exige l'identité Windows : sans
 /// elle, 401 et rien de créé ; son login est consigné (DEB-Q306), jamais journalisé (DEB-Q308). Toutes les autres routes
 /// restent anonymes (DEB-Q166).
@@ -39,6 +40,11 @@ public static class PointsFiches
 
     /// <summary>Fuseau du nom du fichier des cas de sonde (lot E3b) : celui des numéros et des documents (DEB-Q24).</summary>
     private static readonly TimeZoneInfo FuseauCas = TimeZoneInfo.FindSystemTimeZoneById(CompositionFiches.Fuseau);
+
+    /// <summary>
+    /// Fuseau des heures d'une panne (DEB-Q332) : Paris, repli Windows ; introuvable → <c>null</c>, message sans heure.
+    /// </summary>
+    private static readonly TimeZoneInfo? FuseauAffichage = MessagesPanne.FuseauParis(ChercherFuseau);
 
     public static IEndpointRouteBuilder MapFiches(this IEndpointRouteBuilder routes)
     {
@@ -152,8 +158,10 @@ public static class PointsFiches
         Results.Json(new ErreurVue(refus.Code, refus.Message), ContratJson.Options, statusCode: StatutHttp.De(refus.Code));
 
     /// <summary>
-    /// Panne d'un port (base, IA, document) : 503 et corps <c>{ code, message }</c>, cause journalisée. Sans filtre
-    /// d'exception : une requête annulée par le client n'a plus de lecteur, sa réponse est sans effet.
+    /// Panne d'un port (base, IA, document) : 503, cause journalisée ; corps <see cref="PanneVue"/> choisi par
+    /// <see cref="MessagesPanne.Decrire"/> d'après l'échec d'Albert que porte l'exception (lot K5, DEB-Q327 :
+    /// <see cref="LimiteDebit.Classer(Exception)"/>), <c>panne.technique</c> pour toute autre. Sans filtre d'exception :
+    /// une requête annulée par le client n'a plus de lecteur, sa réponse est sans effet.
     /// </summary>
     private static async ValueTask<object?> FiltrerPannes(EndpointFilterInvocationContext contexte, EndpointFilterDelegate suivant)
     {
@@ -167,9 +175,22 @@ public static class PointsFiches
                 .CreateLogger(typeof(PointsFiches))
                 .LogError(exception, "Panne pendant {Methode} {Chemin}.", contexte.HttpContext.Request.Method, contexte.HttpContext.Request.Path);
             return Results.Json(
-                new ErreurVue(StatutHttp.Panne, "Service momentanément indisponible ; réessayer."),
+                MessagesPanne.Decrire(LimiteDebit.Classer(exception), FuseauAffichage),
                 ContratJson.Options,
                 statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+    }
+
+    /// <summary>Fuseau du système par son identifiant ; inconnu → <c>null</c> (jamais une exception au démarrage).</summary>
+    internal static TimeZoneInfo? ChercherFuseau(string identifiant)
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(identifiant);
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return null;
         }
     }
 }
