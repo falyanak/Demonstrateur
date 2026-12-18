@@ -1,5 +1,7 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.4 du 18/12/2026 (lot HP0 : ouverture du chantier HP, tours hors périmètre répétés ; DEB-Q341 à DEB-Q345,
+> « recommandations ok » ; sonde HP0 hors dépôt).
 > Version 4.3 du 18/12/2026 (lot K7 : mesures de K6, **K clos**, DEB-Q339, DEB-Q340, DEB-A26).
 > Version 4.2 du 18/12/2026 (lot K6 : front du chantier K ; DEB-Q333 à DEB-Q336 acceptées, DEB-Q337 et DEB-Q338).
 > Version 4.1 du 17/12/2026 (lot K5 : serveur du chantier K, DEB-Q333 à DEB-Q336 POSÉES). Version 4.0 du 17/12/2026
@@ -27,7 +29,7 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
 | 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) ; K7 (documents) : **clos le 18/12/2026** ; §3, §3.8 |
-| 2 | Tours hors périmètre répétés (DEB-Q328) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert | à ouvrir (K clos) ; lettre, seuil et critère à son ouverture ; §7 |
+| 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sonde HP0 hors dépôt (seuil, DEB-Q344) ; §7 |
 
 ## 3. Chantier K repris — quota et saturation d'Albert
 
@@ -172,6 +174,11 @@ chantier.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q345 | (18/12/2026, « recommandations ok ») Texte de la réponse fixe du chantier HP, constante du Domaine (DEB-Q50), en tête de laquelle se lit sa propre phrase fixe : « Ce message, comme les précédents, ne semble pas concerner le service informatique : il n'a pas été transmis à l'assistant. Décrivez le besoin informatique de votre demande (équipement, logiciel, application, compte, réseau ou téléphone) ; votre prochain message sera lu par l'assistant. » Aucun abandon proposé (aucun statut ne le permet) ; vocabulaire de `Triage.QuestionPerimetre` |
+| DEB-Q344 | (18/12/2026, « recommandations ok ») Seuil MESURÉ avant tout code : d'abord les rapports des parcours de U déjà joués (hors dépôt, aucun appel), s'ils gardent `horsPerimetre` par tour (plus longue suite de tours signalés à tort sur des demandes légitimes) ; puis la sonde HP0 (hors dépôt, §7.3) : parcours scriptés hors périmètre, mixtes et légitimes, `TourVue.horsPerimetre` lu tour par tour, trois passes. Seuil = plus petit N de {2, 3} tel qu'aucun parcours légitime n'atteint N tours signalés de suite ET que tout parcours hors périmètre l'atteint, à chaque passe ; aucun N → nouvelle question, jamais un seuil deviné |
+| DEB-Q343 | (18/12/2026, « recommandations ok » ; précise DEB-Q328 sur la remise à zéro) Règle du DISJONCTEUR, fonction PURE de la fin de l'historique, chaque message de l'application noté H (hors périmètre), F (réponse fixe) ou O (autre) : réponse fixe SANS appel à Albert quand le dernier message est H et que la suite de H finale atteint le seuil sans F devant, ou suit immédiatement un F ; sinon tour ordinaire. Le message qui suit une réponse fixe est toujours lu par Albert (retour dans le sujet toujours possible, fiche jamais bloquée) ; un agent qui insiste coûte au plus un appel d'Albert pour deux messages ; le message arrivé au seuil n'est pas lu, et la réponse fixe le dit (DEB-Q345). Écarté : réponse fixe comptée comme H (fiche bloquée, contraire à DEB-Q328) ; classifieur appelé pour juger le retour (un appel, contraire à « sans appel ») |
+| DEB-Q342 | (18/12/2026, « recommandations ok ») Tour hors périmètre reconnu dans l'historique SANS état ajouté (DEB-Q328) : `Dialogue.HorsPerimetre` placé en tête du message ENREGISTRÉ de tout tour signalé hors périmètre par l'IA (phrase, `Dialogue.Separateur`, texte de l'IA ; la phrase seule si rien ne reste), sur le modèle de `Triage.ClassementManquant` (K, DEB-Q232) ; reconnu par une fonction PURE du Domaine (`StartsWith` ordinal, aussi derrière `ClassementManquant` quand les deux se cumulent). Les deux arrêts du triage stockent déjà cette phrase exacte. Historique antérieur au lot : non marqué, compteur à zéro (jamais une coupure à tort). Écartés : colonne au schéma 5 (état ajouté) ; nouveau classement (appel) |
+| DEB-Q341 | (18/12/2026, « recommandations ok ») Lettre du chantier des tours hors périmètre répétés : **HP** (lots HP0, HP1…), les 26 lettres simples étant prises ou écartées ; à ne pas confondre avec les cas « HP-01 »… de la sonde de classement de la V2 (tiret, deux chiffres) |
 | DEB-Q340 | (18/12/2026, développeur : « en entreprise, je retirerai la ligne ») IIS local du poste hors de l'entreprise : contournement du proxy pour `albert.api.etalab.gouv.fr` À DEMEURE dans le fichier des secrets du POSTE (`Reseau:Proxy:Contournements`), adresse du proxy gardée (lecture stricte, DEB-Q251 : `Mode = Aucun` refusé sous `Development`) ; site relancé en redatant le `web.config` servi, sans élévation ; ligne retirée dans l'entreprise. Écartés : environnement `Localhost` sous IIS (DEB-Q261), variable du pool (élévation à chaque bascule). Aucun fichier versionné ni serveur touché ; manœuvre : `docs/exploitation-fichier-secrets.md` §9. Évolution possible : environnement propre à l'IIS local, sans proxy par défaut |
 | DEB-Q339 | (18/12/2026, développeur : « une session par dépôt ») Harnais et projet menés en parallèle : une session par dépôt ; un lot du harnais est COMMITÉ avant toute `Ouvrir-Session` du projet (arbre du harnais propre exigé) ; `-AvecHarnais` seulement quand un lot du projet dépend d'un changement du harnais |
 | DEB-Q338 | (18/12/2026, « recommandation ok ») Échec de `GET api/quota` vu du navigateur (réseau, statut, contrat invalide) : bandeau « indisponible », jamais d'erreur affichée ni d'attente bloquée (suit DEB-Q329, « jamais bloquante ») |
@@ -205,9 +212,64 @@ envisagée : avertissement « corps illisible » avec le modèle cherché et la 
 Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v3 §6 : chantiers clos, dernier lot appliqué, publié et
 sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close, ce plan figé.
 
-## 7. Tours hors périmètre répétés (DEB-Q328)
+## 7. Chantier HP — tours hors périmètre répétés (DEB-Q328, DEB-Q341 à DEB-Q345)
 
-Ouvert après la clôture de K, par un lot de documents qui fixe la lettre, le seuil (mesuré d'abord sur des parcours
-réels ou de sonde), le texte de la réponse fixe et le critère de fin. Repères du code : indicateur `horsPerimetre` du tour
-(`TourVue`) et note de la bulle ; historique des échanges relu par les fonctions pures de l'Application (comme
-`DureesTour`, Z1, et `Incidents.FaitsIgnores`, DEB-Q323).
+Ouvert le 18/12/2026 par le lot HP0 (documents), après la clôture de K. Cas de mesure d'origine : parcours « recette de
+cuisine » du 18/12/2026 sur 5080 (§3.8), relance de l'agent, longue réponse d'Albert.
+
+### 7.1 Constat à l'ouverture (code de `0a478a3`, K7)
+
+| Point | Aujourd'hui |
+| --- | --- |
+| Indicateur | `ReponseIA.HorsPerimetre` (réponse structurée de l'IA, consigne 9 de `PromptFiche`) ; arrêts du triage (« non » au premier message, « non » à la question fixe) : `ArretTriage` avec `Dialogue.HorsPerimetre` |
+| Rendu | `TourVue.horsPerimetre` (tour joué) ; bulle bordée et note « Demande hors du périmètre… » dans la page, pour le tour joué SEULEMENT (`etat.ts`) |
+| Stockage | `Echanges` : auteur, texte, instant ; `horsPerimetre` NON stocké. Texte d'un tour hors périmètre signalé par l'IA : son message libre (sans ses questions, `Dialogue.Composer`) ; arrêts du triage : `Dialogue.HorsPerimetre` exactement |
+| Relecture de l'historique | précédent de K : phrases fixes reconnues dans le texte stocké (`Triage.SignaleClassementManquant`, `EstQuestionPerimetre`, `DecisionsFiches.EchecsClassement`, `AttendReponse`) |
+| Appels | tour hors périmètre : un appel à l'assistant (plus le classement au premier message) ; aucune limite au nombre de tours hors périmètre |
+
+### 7.2 Principe (DEB-Q342, DEB-Q343, DEB-Q345)
+
+- **Marque** (Domaine, PURE) : message enregistré d'un tour signalé hors périmètre = `Dialogue.HorsPerimetre`,
+  séparateur, texte de l'IA ; reconnaissance `EstHorsPerimetre(texte)`, derrière `Triage.ClassementManquant` aussi.
+- **Réponse fixe** : constante du Domaine (DEB-Q345), reconnue par sa propre phrase de tête ; tour écrit comme un arrêt du
+  triage (deux échanges, aucune proposition, brouillon intact), `horsPerimetre` vrai dans `TourVue`.
+- **Disjoncteur** (Application, PURE, lu avant tout appel) : messages de l'application en fin d'historique notés H, F ou
+  O ; réponse fixe si le dernier est H et que la suite de H finale atteint le seuil sans F devant, ou suit un F ; sinon
+  tour ordinaire. Table de vérité (seuil 2) : `H H` → F ; `H` → tour ; `F` → tour ; `F H` → F ; `H H F H` → F ;
+  `H O H` → tour ; `O` ou historique vide → tour.
+- **Inchangés** : schéma SQLite 4, JSON de la fiche v1, consignes et schémas des prompts, contrat des tours, front (la
+  bulle affiche le message reçu).
+
+### 7.3 Mesure du seuil (DEB-Q344) : sonde HP0, hors dépôt
+
+`C:\Dev\Sondes\Demonstrateur\HP0\` : `Sonder-HorsPerimetre.ps1` (coquille), `Sonde-HP0.psm1` (fonctions pures),
+`Sonde-HP0.Tests.ps1` (Pester 3.4 et 4), `parcours-HP0.json`, `LISEZMOI-HP0.md`. Joue chaque parcours sur le site du
+poste (`POST api/fiches`, puis `POST api/fiches/{id}/messages` message par message), relève `horsPerimetre` et
+`dureeMs` de chaque tour, mesure par parcours la plus longue suite de tours signalés et le rang du premier, puis juge le
+seuil (règle de DEB-Q344). Garde du quota : `GET api/quota` lu d'abord ; estimation majorée (premier tour : deux appels,
+classement compris ; suivants : un) + marge de 50 au-dessus du reste du jour → refus. `panne.quota` → arrêt de la sonde ;
+autre panne → parcours interrompu, noté. Parcours : 5 hors périmètre (dont la recette de cuisine et sa relance), 1
+mixte (hors périmètre puis retour dans le sujet, mesuré non jugé), 5 légitimes choisis près de la frontière (prêt d'un
+ordinateur portable : signalé hors périmètre à tort au lot A1, historique du 21/11/2026) ; 4 messages chacun.
+Estimation : 30 appels par passe sans les légitimes, 55 avec. Les fiches créées restent en brouillon.
+
+### 7.4 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | Seuil MESURÉ (DEB-Q344) | rapports de U relus et sonde HP0 jouée (trois passes), verdict inscrit ici par un lot de documents |
+| 2 | Marque et disjoncteur PURS | tables de vérité (§7.2, cumul avec `ClassementManquant`, historique non marqué), attendus par réplique indépendante, mutations détectées |
+| 3 | Réponse fixe sans appel à Albert, brouillon intact | test d'intégration sur un faux transport qui compte les appels (zéro au tour de la réponse fixe, un au tour suivant) |
+| 4 | Au navigateur (Edge), sur l'IIS local après `Livrer-Executable` : parcours « recette de cuisine » | réponse fixe au tour du seuil, message suivant dans le sujet lu par Albert ; onglet Réseau sans 404, console sans erreur |
+| 5 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
+
+### 7.5 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| HP0 | Documents : ce chapitre, DEB-Q341 à DEB-Q345 ; sonde HP0 livrée hors dépôt | `Appliquer-Lot HP0` vert, commité, publié, sauvegardé |
+| HP1 | Documents : mesures (rapports de U, sonde HP0), seuil inscrit | critère 1 |
+| HP2 | Domaine et Application : marque, réponse fixe, disjoncteur ; tests, mutations | critères 2 et 3 ; couverture 100 / 100 |
+| HP3 | Documents : mesures au navigateur, clôture de HP | critères 4 et 5 |
+
+Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).

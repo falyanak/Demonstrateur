@@ -2518,3 +2518,31 @@
 - Lot K7 (documents seuls) : plan-v4 v4.3 (§2, §3.5, §3.8 : mesures et **K clos** ; DEB-Q339, DEB-Q340 ; DEB-A26),
   `docs/exploitation-fichier-secrets.md` (§9 : IIS local hors de l'entreprise), prompt de reprise, cette entrée ; octets
   CRLF sans BOM comme les originaux. Numéros pris : DEB-Q339, DEB-Q340, DEB-A26.
+
+## 18/12/2026 — Ouverture de session, lot HP0 (ouverture du chantier HP), sonde HP0 hors dépôt
+
+- Session `20261218-223933` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 332 entrées d'archive, égales aux
+  totaux de `MASQUAGE.txt`, une valeur masquée) ; HEAD `0a478a3db484` (K7), arbre propre, 0 commit à publier, harnais
+  v1.16.0 (`ed1a5677904e`). `Compter-Tests` : **1949**, 0 échec (Domain 648, Application 256, Infrastructure 558, Web
+  430, Architecture 57). Écart : 1941 annoncés après K6 (Infrastructure 550), K7 de documents seuls ; +8 non expliqué
+  dans l'archive (sans historique git) ; à rapprocher par `git log --oneline ea26cc3..HEAD` et
+  `git diff --stat ea26cc3..HEAD -- '*.cs'` avant toute hypothèse (règles §8).
+- Lecture du code de `0a478a3` (plan-v4 §7.1) : `horsPerimetre` non stocké (`Echanges` : auteur, texte, instant ;
+  `etat.ts` : connu pour le tour joué seulement) ; précédent de K pour relire l'historique par phrase fixe
+  (`EchecsClassement`, `AttendReponse`) ; les arrêts du triage stockent déjà `Dialogue.HorsPerimetre` ; aucun statut
+  d'abandon. Lecture littérale de DEB-Q328 (réponse fixe comptée hors périmètre) : fiche bloquée → règle du disjoncteur.
+- « Recommandations ok » (18/12/2026) : DEB-Q341 (lettre HP), DEB-Q342 (marque en tête du message enregistré), DEB-Q343
+  (disjoncteur, précise DEB-Q328), DEB-Q344 (seuil mesuré : rapports de U, puis sonde HP0), DEB-Q345 (texte de la
+  réponse fixe).
+- Sonde HP0 livrée hors dépôt (`C:\Dev\Sondes\Demonstrateur\HP0\`, plan-v4 §7.3) : coquille
+  `Sonder-HorsPerimetre.ps1`, module pur `Sonde-HP0.psm1`, `Sonde-HP0.Tests.ps1`, `parcours-HP0.json` (11 parcours),
+  `LISEZMOI-HP0.md`. Vérifié chez l'assistant (PowerShell 7.4.6, Linux) : 51 tests sur 51 sous Pester 4.10.1 et 3.4.0 ;
+  attendus par `replique_hp0.py` (hors dépôt) ; mutations MH1 à MH8, 8 détectées sur 8, témoin vert ; coquille jouée
+  contre une fausse API (aperçu sans POST, profil scénarisé refusé, 132 tours, accents à l'octet, `panne.quota` → arrêt,
+  `panne.saturation` → parcours interrompu). Deux écarts trouvés par cet essai et corrigés avant livraison :
+  PowerShell 7 exige `AllowUnencryptedAuthentication` pour l'identité Windows en `http` (ajouté à partir de la
+  version 7 seulement) ; natures passées « a,b » en une chaîne (découpées). NON vérifié : Windows PowerShell 5.1,
+  authentification Windows réelle, site du poste, Albert.
+- Lot HP0 (documents seuls) : plan-v4 v4.4 (§2, §4 : DEB-Q341 à DEB-Q345 ; §7 réécrit : constat, principe, mesure,
+  critère, lots HP0 à HP3), prompt de reprise (30 127 octets ; §2 point 2 condensé), cette entrée ; octets CRLF sans BOM
+  comme les originaux. Numéros pris : DEB-Q341 à DEB-Q345 ; mutations MH1 à MH8.
