@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 18/12/2026 par le lot K6 (front du chantier K). Règles génériques : harnais central,
+> Mis à jour le 18/12/2026 par le lot K6b (correctif du serveur, DEB-A25). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,17 +10,16 @@
 
 ## ▶ ÉTAT AU 18/12/2026 (V4 OUVERTE ; chantier K repris) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (K6) : la session qui le reçoit trouve K6 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (K6b) : la session qui le reçoit trouve K6b à HEAD.
 
-**Où on en est** : V1 à V3 closes. **V4 ouverte** (DEB-Q325, `specifications/plan-v4.md` v4.2) : K, puis tours hors
-périmètre répétés (DEB-Q328). **K repris** (quota et saturation d'Albert) : sonde K4 (plan-v4 §3.2) ; serveur K5 à K5c
-(`dcf0449`, §3.6 : classement PUR des échecs, 503 à code par classe, `GET api/quota`) ; **front K6** (§3.7 : bandeau du
-reste du jour sous la zone de message, pastille « Quota bas » décidée par le serveur, relu après chaque tour, DEB-Q337 ;
-échec → « indisponible », DEB-Q338). Mutations : M73 à M94, 22 sur 22 ; MF125 à MF143, 19 sur 19 ; banc Chromium 6 sur 6.
-**Prochaine action** : sorties d'`Appliquer-Lot K6` et de `npm test` (836 attendus) ; publier ; `Livrer-Executable` sur
-l'IIS local ; critère 4 dans Edge (onglet Réseau : un `GET api/quota` au chargement et après un tour réel, aucun 404,
-console vide) ; puis **K7** (clôture de K ; comptes de couverture de K5c et K6 à relever). Comptes : 1941 MESURÉS ;
-Vitest 836 (mesuré chez l'assistant, à mesurer au poste).
+**Où on en est** : V1 à V3 closes. **V4 ouverte** (DEB-Q325, `specifications/plan-v4.md` v4.3) : K, puis tours hors
+périmètre répétés (DEB-Q328). **K repris** (quota et saturation d'Albert) : serveur K5 à K5c (§3.6) ; front K6 (§3.7)
+mesuré au poste et livré (`ea26cc3` : 1941, Vitest 836, couverture 4213/4213, 1833/1833) ; critère 4 tenu après un tour,
+pas au chargement : **DEB-A25** (lecture du quota coupée à 5 s sur connexion froide), corrigée par **K6b** (§3.8 :
+délai du profil DEB-Q339, échec gardé 10 s DEB-Q340, corps illisible journalisé DEB-Q341).
+**Prochaine action** : sortie d'`Appliquer-Lot K6b` (Infrastructure 558 ESTIMÉS, total 1949) ; publier ;
+`Livrer-Executable` ; dans Edge, après 3 min sans appel à Albert, F5 : bandeau rempli dès le chargement ; journal
+Application sans avertissement « Quota d'Albert illisible » du site ; puis **K7** (clôture de K).
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
 
@@ -28,9 +27,9 @@ Vitest 836 (mesuré chez l'assistant, à mesurer au poste).
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » (prompt et
     # plan-v4) ; joindre ces 8 pièces et donner ce compte.
 
-**Décisions récentes** : DEB-Q325 à DEB-Q338 (V4, K) ; DEB-Q321 à DEB-Q324 (U5, U6) ; DEB-Q320 (exception de
+**Décisions récentes** : DEB-Q325 à DEB-Q341 (V4, K) ; DEB-Q321 à DEB-Q324 (U5, U6) ; DEB-Q320 (exception de
 sécurité) ; DEB-Q315 à DEB-Q319 (Z, clôture de W et Y) ; harnais : HAR-Q47.
-**Anomalies ouvertes** : reliquat DEB-A7, DEB-A13, DEB-A15. Hygiène : DEB-HY3 (§6).
+**Anomalies ouvertes** : DEB-A25 (K6b, à prouver au poste) ; reliquat DEB-A7, DEB-A13, DEB-A15. Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q312 (version d'Azure DevOps Server) ; DEB-Q128 ; DEB-Q109, DEB-Q111 (reliquat).
 
 ## §0. Protocole (propre au projet)
@@ -47,7 +46,7 @@ sécurité) ; DEB-Q315 à DEB-Q319 (Z, clôture de W et Y) ; harnais : HAR-Q47.
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q338, DEB-A1 à DEB-A24 (ouvertes : A7, A13, A15), DEB-HY1 à DEB-HY3 ; mutations M1 à M94, MF1 à MF143, MU1 à MU25 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4, K5, K5b, K5c, K6) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q341, DEB-A1 à DEB-A25 (ouvertes : A7, A13, A15, A25), DEB-HY1 à DEB-HY3 ; mutations M1 à M94, MF1 à MF143, MU1 à MU25 (sondes de U) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4, K5, K5b, K5c, K6, K6b) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -75,17 +74,17 @@ Démonstrateur d'un assistant conversationnel qui aide un agent à rédiger la f
 demande adressée au service informatique (DEB-Q89), au clavier ou dictée (S1) ; décision du chef de service simulée ;
 fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur statut. Plans : V1
 `specifications/plan-demonstrateur.md` (v1.35, figé) ; V2 `specifications/plan-v2.md` (v2.40, figé) ; V3
-`specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.0, K4).
+`specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.3, K6b).
 
 | Chantier | Lots | État |
 | --- | --- | --- |
 | V1 : P, B, I, F, HY, L, A, S, R | P0a à R1b | **V1 close** (C5, R1b `5d21418`) ; plan v1 §7, historique |
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
 | V3 : W, X, Y, Z, U | W0 à W3f, X0 à X2b, Y0 à Y2, Z0 à Z2, U0 à U6d | **V3 close** le 17/12/2026 (contrôle de clôture, HEAD `7cfd486`, 1747 tests) ; plan-v3 §2 à §10 |
-| K repris — quota et saturation d'Albert (V4) | K4 à K6 | ouvert le 17/12/2026 (DEB-Q325 à DEB-Q338) ; sonde K4 hors dépôt ; K4 (documents) ; K5 à K5c (serveur, `dcf0449`) ; K6 (front) ; 1941 tests, Vitest 836 ; prochain : livraison IIS, critère 4, K7 ; plan-v4 §3 |
+| K repris — quota et saturation d'Albert (V4) | K4 à K6b | ouvert le 17/12/2026 (DEB-Q325 à DEB-Q341) ; K5 à K5c (serveur) ; K6 (front, livré) ; K6b (DEB-A25) ; prochain : preuve de K6b au poste, K7 ; plan-v4 §3 |
 
-Dernière mesure (`Compter-Tests`, HEAD `7cfd486`) : Domain 648, Application 256, Infrastructure 395, Web 391,
-Architecture 57, **total 1747**, 0 échec ; couverture 3928/3928, 1683/1683 ; Vitest **774** ; détail : plan-v3 §6, §8.12.
+Dernière mesure (HEAD `ea26cc3`, K6) : Domain 648, Application 256, Infrastructure 550, Web 430, Architecture 57,
+**total 1941**, 0 échec ; couverture 4213/4213, 1833/1833 ; Vitest **836** ; détail : plan-v4 §3.8.
 
 ## §2. Points ouverts
 
@@ -114,7 +113,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q325 à DEB-Q338 | (17 et 18/12/2026 ; plan-v4 §4) V4 : plan-v4, liste K puis tours hors périmètre répétés (DEB-Q328 : réponse fixe sans Albert au-delà d'un seuil de tours hors périmètre consécutifs). K : échec d'appel à Albert classé par une fonction PURE (quota minute ou jour, saturé, réseau, autre), 503 à code par classe, brouillon intact ; reste du JOUR par `GET api/quota` (`/v1/limits` non compté, au plus 1 par 60 s) ; alerte sous 10 % ; 503 saturé : 1 nouvel essai si `Retry-After` ≤ 10 s ; heure de Paris, jamais fausse. Corps de tout 503 `{ code, message, delaiSecondes, remiseAZero }`, classement dans `GestionnaireLimiteDebit` ; front : quota relu après chaque tour seulement, échec → « indisponible ». |
+| DEB-Q325 à DEB-Q341 | (17 et 18/12/2026 ; plan-v4 §4) V4 : plan-v4, liste K puis tours hors périmètre répétés (DEB-Q328 : réponse fixe sans Albert au-delà d'un seuil de tours hors périmètre consécutifs). K : échec d'appel à Albert classé par une fonction PURE (quota minute ou jour, saturé, réseau, autre), 503 à code par classe, brouillon intact ; reste du JOUR par `GET api/quota` (`/v1/limits` non compté) ; alerte sous 10 % ; 503 saturé : 1 nouvel essai si `Retry-After` ≤ 10 s ; heure de Paris, jamais fausse. Corps de tout 503 `{ code, message, delaiSecondes, remiseAZero }`, classement dans `GestionnaireLimiteDebit` ; front : quota relu après chaque tour seulement, échec → « indisponible ». K6b : lecture au délai du profil (DEB-Q339) ; quota lu gardé 60 s, échec 10 s (DEB-Q340, révise DEB-Q335) ; corps illisible journalisé sans contenu (DEB-Q341). |
 | DEB-Q323 | (16/12/2026 ; plan-v3 §8.12) Réponse incertaine à la question d'un fait : fait INCONNU pour tout le dialogue ; garde PURE relue à chaque tour, avant la fusion. |
 | DEB-Q321, DEB-Q322, DEB-Q324 | (12/12/2026 ; plan-v3 §4) Parcours U : fait faux ou inventé non conforme ; 2 passes par 24 h ; plafond = référence + 3. |
 | DEB-Q320 | (16/12/2026 ; plan-v3 §4) `Hebergement:FichierSecrets` est un chemin : exception `masquage` commentée dans `securite-exceptions.txt` (racine de lot) ; clé et adresse absentes de l'historique, rien à changer. |
@@ -194,7 +193,7 @@ ExpressionBesoin/
 
 ## §6. Reliquat, hygiène, leçons
 
-Anomalies ouvertes : DEB-A7 (dictée au milieu d'une
+Anomalies ouvertes : DEB-A25 (quota « indisponible » au chargement, connexion froide ; K6b, plan-v4 §3.8) ; DEB-A7 (dictée au milieu d'une
 phrase ; DEB-Q135) ; DEB-A13 (Firefox sans authentification Windows automatique vers `localhost` ; DEB-Q168) ;
 DEB-A15 (premier message « incertain » sans catégorie ; DEB-Q246). Closes : historique.
 **Hygiène** : DEB-HY3 (05/12/2026, « plus tard ») : l'hôte de test garde le fournisseur `EventLog` d'ASP.NET Core ;
@@ -213,9 +212,11 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Acquis : V3 close ; V4 ouverte, K repris : sonde K4, serveur K5 à K5c, front K6 (plan-v4 §3). Plan : K6 mesuré au poste
-(`Appliquer-Lot`, `npm test`), livraison IIS et critère 4 (Edge), correctif éventuel, K7 (clôture). Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
+Acquis : V3 close ; V4 ouverte, K repris : serveur K5 à K5c, front K6 mesuré et livré, correctif K6b (plan-v4 §3.8). Plan :
+K6b appliqué, livré, prouvé à froid (Edge, journal) ; K7 (clôture). Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
 Leçons : `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT ; le `TargetPath` d'un projet de tests est
 une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot` compile en Release ; un script de plusieurs lignes se livre en
 fichier `.ps1` ; `Lancer-TestsUnitaires` ne compile pas (`dotnet build -c Release` avant) ; aucun VPN au poste pendant
-une sonde ; aucun 429 provoqué sur le quota partagé d'Albert (pannes prouvées au banc et par faux transport).
+une sonde ; aucun 429 provoqué sur le quota partagé d'Albert (pannes prouvées au banc et par faux transport) ; un délai
+d'appel à Albert ne descend jamais sous le délai de connexion du transport (DEB-A25) ; le journal Application mêle les
+avertissements des tests (DEB-HY3) à ceux du site : trier par l'heure.

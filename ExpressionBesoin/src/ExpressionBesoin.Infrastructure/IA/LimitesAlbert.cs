@@ -41,8 +41,14 @@ public sealed record QuotaDuJour(EtatQuota Etat, ResteDuJour? Reste)
 /// </summary>
 public static class LimitesAlbert
 {
-    /// <summary>Âge au-delà duquel le quota est relu : au plus un appel à <c>/v1/limits</c> par minute (DEB-Q329).</summary>
+    /// <summary>Âge au-delà duquel un quota LU est relu : au plus un appel à <c>/v1/limits</c> par minute (DEB-Q329).</summary>
     public static readonly TimeSpan Fraicheur = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// Âge au-delà duquel un ÉCHEC de lecture est relu (lot K6b, DEB-Q340, révise DEB-Q335) : <c>/v1/limits</c> n'est pas
+    /// compté dans le quota ; un échec passager (connexion froide, DEB-A25) n'est plus affiché une minute entière.
+    /// </summary>
+    public static readonly TimeSpan FraicheurEchec = TimeSpan.FromSeconds(10);
 
     /// <summary>Alerte quand le reste du jour passe SOUS ce pourcentage de la limite (DEB-Q330).</summary>
     public const int SeuilAlertePourcent = 10;
@@ -73,8 +79,12 @@ public static class LimitesAlbert
         return new ResteDuJour(limiteRequetes, resteRequetes, limiteTokens, resteTokens);
     }
 
-    /// <summary>Lecture faite à <paramref name="lu"/> encore fraîche à <paramref name="maintenant"/> (moins de 60 s).</summary>
-    public static bool Frais(DateTimeOffset lu, DateTimeOffset maintenant) => maintenant - lu < Fraicheur;
+    /// <summary>
+    /// Lecture faite à <paramref name="lu"/>, d'état <paramref name="etat"/>, encore fraîche à <paramref name="maintenant"/> :
+    /// moins de 60 s pour un quota lu, moins de 10 s pour tout autre état (DEB-Q340).
+    /// </summary>
+    public static bool Frais(DateTimeOffset lu, DateTimeOffset maintenant, EtatQuota etat) =>
+        maintenant - lu < (etat == EtatQuota.Disponible ? Fraicheur : FraicheurEchec);
 
     /// <summary>Alerte : reste des requêtes OU des tokens sous 10 % de sa limite (DEB-Q330) ; inconnu ou illimité : non.</summary>
     public static bool Alerte(ResteDuJour reste) =>

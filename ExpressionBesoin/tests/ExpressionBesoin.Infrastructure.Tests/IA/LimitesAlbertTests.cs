@@ -54,16 +54,25 @@ public sealed class LimitesAlbertTests
     [Fact]
     public void Modele_absent_valeur_inconnue() => Assert.Null(LimitesAlbert.Lire(Corps, "mistral-small"));
 
+    /// <summary>Quota lu : 60 s (DEB-Q329) ; échec ou autre état : 10 s (lot K6b, DEB-Q340).</summary>
     [Theory]
-    [InlineData(0, true)]
-    [InlineData(59999, true)]
-    [InlineData(60000, false)]
-    [InlineData(61000, false)]
-    [InlineData(-5000, true)]
-    public void Fraicheur_moins_d_une_minute(int millisecondes, bool frais)
+    [InlineData(0, EtatQuota.Disponible, true)]
+    [InlineData(59999, EtatQuota.Disponible, true)]
+    [InlineData(60000, EtatQuota.Disponible, false)]
+    [InlineData(61000, EtatQuota.Disponible, false)]
+    [InlineData(-5000, EtatQuota.Disponible, true)]
+    [InlineData(0, EtatQuota.Indisponible, true)]
+    [InlineData(9999, EtatQuota.Indisponible, true)]
+    [InlineData(10000, EtatQuota.Indisponible, false)]
+    [InlineData(30000, EtatQuota.Indisponible, false)]
+    [InlineData(59999, EtatQuota.Indisponible, false)]
+    [InlineData(-5000, EtatQuota.Indisponible, true)]
+    [InlineData(9999, EtatQuota.SansQuota, true)]
+    [InlineData(10000, EtatQuota.SansQuota, false)]
+    public void Fraicheur_une_minute_si_lu_dix_secondes_sinon(int millisecondes, EtatQuota etat, bool frais)
     {
         var lu = new DateTimeOffset(2026, 12, 17, 22, 10, 9, TimeSpan.Zero);
-        Assert.Equal(frais, LimitesAlbert.Frais(lu, lu.AddMilliseconds(millisecondes)));
+        Assert.Equal(frais, LimitesAlbert.Frais(lu, lu.AddMilliseconds(millisecondes), etat));
     }
 
     [Theory]
@@ -101,5 +110,8 @@ public sealed class LimitesAlbertTests
     }
 
     [Fact]
-    public void Constantes() => Assert.Equal((TimeSpan.FromSeconds(60), 10), (LimitesAlbert.Fraicheur, LimitesAlbert.SeuilAlertePourcent));
+    public void Constantes() =>
+        Assert.Equal(
+            (TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(10), 10),
+            (LimitesAlbert.Fraicheur, LimitesAlbert.FraicheurEchec, LimitesAlbert.SeuilAlertePourcent));
 }

@@ -1,5 +1,6 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.3 du 18/12/2026 (lot K6b : mesures de K6 au poste, DEB-A25, DEB-Q339 à DEB-Q341, correctif du serveur).
 > Version 4.2 du 18/12/2026 (lot K6 : front du chantier K ; DEB-Q333 à DEB-Q336 acceptées, DEB-Q337 et DEB-Q338).
 > Version 4.1 du 17/12/2026 (lot K5 : serveur du chantier K, DEB-Q333 à DEB-Q336 POSÉES). Version 4.0 du 17/12/2026
 > (lot K4, qui crée ce plan : ouverture de la V4, chantier K repris, DEB-Q325 à DEB-Q332, mesures de la sonde K4). La V3 est close (contrôle de clôture du 17/12/2026, plan-v3 §6 : 1747 tests mesurés sans
@@ -25,7 +26,7 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) livré, livraison sur l'IIS local à faire ; §3 |
+| 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) livré sur l'IIS local ; K6b (DEB-A25) ; §3 |
 | 2 | Tours hors périmètre répétés (DEB-Q328) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert | à ouvrir après la clôture de K ; lettre, seuil et critère à son ouverture ; §7 |
 
 ## 3. Chantier K repris — quota et saturation d'Albert
@@ -107,7 +108,8 @@ la minute est la plus probable.
 | --- | --- | --- |
 | K4 | Documents : ouverture de la V4, ce plan, DEB-Q325 à DEB-Q332, mesures de la sonde K4 ; `Session.Documents` : plan-v4 au lieu de plan-v3 ; prompt de reprise, historique | `Appliquer-Lot K4` vert, commité, publié, sauvegardé ; `Ouvrir-Session` suivante : 8 pièces, dont `plan-v4.md` |
 | K5 | Serveur : lecture du quota, classement des échecs, pannes typées, `FiltrerPannes`, `GET api/quota` ; contrat partagé ; tests, mutations | critères 1 et 2 ; `Appliquer-Lot K5` vert, couverture 100 / 100, commité ; livré le 17/12/2026 (§3.6) |
-| K6 | Front : reste du jour, alerte, messages ; Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 3 et 4 ; « LIVRAISON RÉUSSIE » ; front livré le 18/12/2026 (§3.7) |
+| K6 | Front : reste du jour, alerte, messages ; Vitest, mutations, banc Chromium ; livraison sur l'IIS local | critères 3 et 4 ; « LIVRAISON RÉUSSIE » ; front livré le 18/12/2026 (§3.7) ; critère 4 tenu après un tour, PAS au chargement (DEB-A25, §3.8) |
+| K6b | Correctif du serveur (DEB-A25) : délai de lecture du quota, fraîcheur d'un échec, corps illisible journalisé (DEB-Q339 à DEB-Q341) | `Appliquer-Lot K6b` vert, couverture 100 / 100 ; livré sur l'IIS local ; critère 4 au chargement sur connexion froide (§3.8) |
 | K7 | Documents : mesures, clôture de K | critère 5 : K clos |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
@@ -140,10 +142,25 @@ Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au 
 | Inchangés | `package.json`, `package-lock.json`, serveur, contrats JSON |
 | Non vérifié chez l'assistant | compilation C# et `Appliquer-Lot` (cibles `ViteBuild`) ; Node 22 au lieu de 26 (`engines` contourné dans la réplique seulement) ; Edge et l'IIS local (critère 4) |
 
+### 3.8 Mesures de K6 au poste et lot K6b (18/12/2026)
+
+| Élément | Contenu |
+| --- | --- |
+| Mesures de K6 | HEAD `ea26cc3` publié, sauvegardé, livré (`releases\0.1.0-ea26cc3` ; relivraison refusée, HAR-Q40) ; `Compter-Tests` 1941, 0 échec ; `npm test` 836 (Vitest 5.1.1), 0 échec ; `Lancer-Couverture` : lignes 4213/4213, branches 1833/1833 (K5c a retiré la paire inatteignable de `RemiseDuJour`) |
+| Critère 4 (Edge, IIS local) | rechargement : 12 requêtes en 200, aucun 404, console vide ; après un tour réel : un `GET api/quota` (133 ms), `ok`, 499 / 500 requêtes, 2 455 854 / 2 460 000 tokens, alerte fausse : forme de DEB-Q336 CONFIRMÉE ; deux tours rapprochés : même reste (cache de 60 s, voulu) ; **au chargement : « indisponible »** (2 ms, lecture gardée) : DEB-A25 |
+| Cause (DEB-A25) | journal Application : délai de 5 s de `QuotaAlbertReel` dépassé (16:38 à 16:41, 20:12, 20:21) ; connexion à Albert à refaire à travers le proxy du système après 2 min d'inactivité (`InactiviteMax`), délai de connexion 10 s, tours 60 s : la lecture du quota échoue à froid, réussit après un tour ; l'échec était gardé 60 s (DEB-Q335). Autres entrées : 502 des tests (`PointsQuotaTests`, DEB-HY3) ; nom du proxy introuvable hors du réseau de l'entreprise (environnement) |
+| Correctif K6b | `QuotaAlbertReel` : délai `OptionsIA.Delai` du profil (DEB-Q339) ; `LimitesAlbert.Frais(lu, maintenant, etat)` : 60 s pour un quota lu, `FraicheurEchec` 10 s sinon (DEB-Q340) ; corps illisible ou modèle absent : avertissement `MessagePanne` + statut et longueur du corps (DEB-Q341) ; front, contrats et `package.json` inchangés |
+| Tests | Infrastructure +8 ESTIMÉS (fraîcheur : 13 cas au lieu de 5 ; échec gardé 10 s puis relu ; corps illisible journalisé ; délai du profil) ; attendus recalculés par réplique Python ; seuil de 60 s partout : 4 cas sur 13 en échec |
+| Non vérifié chez l'assistant | compilation C#, xUnit, couverture (aucun SDK .NET) ; syntaxe contrôlée par tree-sitter (contrôle mis en échec une fois) ; mutations C# non exécutées |
+| Critère de fin | `Appliquer-Lot K6b` vert, couverture 100 / 100, commité, publié ; `Livrer-Executable` ; dans Edge, après 3 min sans appel à Albert, F5 : bandeau rempli dès le chargement ; aucun avertissement « Quota d'Albert illisible » du site après la livraison |
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q341 | (18/12/2026, « recommandations ok ») Corps de `/v1/limits` illisible ou sans le modèle : avertissement au journal (`MessagePanne`, statut, longueur du corps, jamais son contenu), comme une panne ; état « indisponible » inchangé |
+| DEB-Q340 | (18/12/2026, « recommandations ok » ; révise DEB-Q335 sur ce point) Un ÉCHEC de lecture du quota est gardé 10 s ; un quota lu reste gardé 60 s (au plus une lecture réussie par minute) ; `/v1/limits` n'est pas compté dans le quota |
+| DEB-Q339 | (18/12/2026, « recommandations ok » ; révise DEB-Q335 sur ce point) Délai de lecture de `/v1/limits` : celui du profil (`OptionsIA.Delai`, 60 s par défaut), celui des tours, au lieu de 5 s, plus court que la connexion du transport (10 s) ; la page n'attend pas (bandeau vide jusqu'à la réponse, DEB-Q338) ; une lecture à la fois |
 | DEB-Q338 | (18/12/2026, « recommandation ok ») Échec de `GET api/quota` vu du navigateur (réseau, statut, contrat invalide) : bandeau « indisponible », jamais d'erreur affichée ni d'attente bloquée (suit DEB-Q329, « jamais bloquante ») |
 | DEB-Q337 | (18/12/2026, « recommandation ok ») `api/quota` relu par la page Dialogue au chargement et après chaque TOUR (réussi ou refusé) seulement ; ni après une dictée (qui appelle aussi Albert), ni après une autre action, ni par minuterie |
 | DEB-Q336 | (17/12/2026, POSÉE par K5 ; recommandation : oui ; « recommandation ok » le 18/12/2026) Forme du corps de `/v1/limits` prise à l'OpenAPI d'Albert (`data[].model`, `limits[].type` `rpd` et `tpd`, `value` nulle = illimitée, `remaining`), cohérente avec les nombres de la sonde K4 (§3.2) ; le rapport brut de la sonde n'a pas été joint : forme confirmée au critère 4 (K6, onglet Réseau, réponse de `api/quota` à l'état `ok`) |
@@ -164,7 +181,11 @@ Questions ouvertes reprises de la V3 : DEB-Q312 (version d'Azure DevOps Server) 
 
 ## 5. Anomalies
 
-Aucune relevée en V4 (K5 et K6 compris). Reliquat inchangé : DEB-A7, DEB-A13, DEB-A15 (prompt de reprise §6).
+| N° | Anomalie | État |
+| --- | --- | --- |
+| DEB-A25 | (18/12/2026, critère 4 de K6) Reste du jour « indisponible » au chargement de la page Dialogue sur l'IIS local : lecture de `/v1/limits` coupée à 5 s sur une connexion froide, échec gardé 60 s ; corps illisible non journalisé (§3.8) | corrigée par K6b (« maintenant »), à prouver au poste |
+
+Reliquat inchangé : DEB-A7, DEB-A13, DEB-A15 (prompt de reprise §6).
 
 ## 6. Clôture de la V4 (DEB-Q325)
 

@@ -19,17 +19,19 @@ public sealed class QuotaAlbertAbsent : IQuotaAlbert
 /// <summary>
 /// Reste du jour d'Albert (DEB-Q329), coquille sans décision : <c>GET {Point}/limits</c> (non compté dans le quota, sonde
 /// K4) sur le transport UNIQUE du site (lot G1, DEB-Q242), jamais libéré ici, avec la clé et le modèle du profil courant,
-/// délai court (<see cref="Delai"/>) ; lecture par <see cref="LimitesAlbert.Lire"/> ; cache d'une lecture, réussie ou
-/// non, tant que <see cref="LimitesAlbert.Frais"/> le dit (au plus un appel par minute, horloge <see cref="TimeProvider"/>),
-/// une seule lecture à la fois. Panne (statut d'échec, réseau, délai) → avertissement au journal, état « indisponible »,
-/// jamais une panne de la page ; l'annulation de la requête elle-même passe, sans rien garder.
+/// délai du PROFIL, celui des tours (lot K6b, DEB-Q339 : 5 s coupaient la connexion froide à travers le proxy, DEB-A25 ;
+/// la page n'attend pas, DEB-Q338) ; lecture par <see cref="LimitesAlbert.Lire"/> ; cache d'une lecture, réussie ou non,
+/// tant que <see cref="LimitesAlbert.Frais"/> le dit (60 s pour un quota lu, 10 s pour un échec, DEB-Q340 ; horloge
+/// <see cref="TimeProvider"/>), une seule lecture à la fois. Panne (statut d'échec, réseau, délai) ou corps illisible
+/// (DEB-Q341 : statut et longueur, jamais le contenu) → avertissement au journal, état « indisponible », jamais une panne
+/// de la page ; l'annulation de la requête elle-même passe, sans rien garder.
 /// </summary>
 public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
 {
-    /// <summary>Délai d'une lecture : l'indicateur du quota ne doit jamais retenir la page.</summary>
-    public static readonly TimeSpan Delai = TimeSpan.FromSeconds(5);
-
     public const string MessagePanne = "Quota d'Albert illisible (GET /v1/limits) : état « indisponible » rendu à la page.";
+
+    /// <summary>Gabarit de l'avertissement d'un corps illisible (DEB-Q341) : <see cref="MessagePanne"/>, statut, longueur.</summary>
+    public const string GabaritIllisible = "{Message} Statut {Statut}, corps de {Longueur} caractère(s).";
 
     private readonly HttpClient _http;
 
@@ -56,15 +58,19 @@ public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
 
     /// <summary>
     /// Assemblage sur <paramref name="transport"/>, le transport unique du site ou un faux réseau (tests), jamais libéré ;
-    /// <paramref name="journal"/> reçoit l'avertissement d'une panne ; à défaut, rien n'est écrit.
+    /// délai d'une lecture : <see cref="OptionsIA.Delai"/> du profil (DEB-Q339) ; <paramref name="journal"/> reçoit
+    /// l'avertissement d'une panne ; à défaut, rien n'est écrit.
     /// </summary>
     public static QuotaAlbertReel Creer(OptionsIA options, HttpMessageHandler transport, TimeProvider horloge, ILogger? journal = null)
     {
         // disposeHandler: false : libérer ce client libérerait le transport partagé (DEB-Q242).
-        var http = new HttpClient(transport, disposeHandler: false) { Timeout = Delai };
+        var http = new HttpClient(transport, disposeHandler: false) { Timeout = options.Delai };
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", options.Cle);
         return new QuotaAlbertReel(http, Adresse(options.Point), options.Modele, horloge, journal ?? NullLogger.Instance);
     }
+
+    /// <summary>Délai d'une lecture, celui du profil (DEB-Q339).</summary>
+    internal TimeSpan Delai => _http.Timeout;
 
     /// <summary>Adresse des limites sous le point du profil, barre finale ou non.</summary>
     internal static Uri Adresse(Uri point) => new(point.AbsoluteUri.TrimEnd('/') + "/limits");
@@ -75,7 +81,7 @@ public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
         try
         {
             var maintenant = _horloge.GetUtcNow();
-            if (_derniere is { } derniere && LimitesAlbert.Frais(derniere.Lu, maintenant))
+            if (_derniere is { } derniere && LimitesAlbert.Frais(derniere.Lu, maintenant, derniere.Quota.Etat))
             {
                 return derniere.Quota;
             }
@@ -96,7 +102,14 @@ public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
         {
             using var reponse = await _http.GetAsync(_adresse, annulation).ConfigureAwait(false);
             reponse.EnsureSuccessStatusCode();
-            return QuotaDuJour.De(LimitesAlbert.Lire(await reponse.Content.ReadAsStringAsync(annulation).ConfigureAwait(false), _modele));
+            var corps = await reponse.Content.ReadAsStringAsync(annulation).ConfigureAwait(false);
+            var quota = QuotaDuJour.De(LimitesAlbert.Lire(corps, _modele));
+            if (quota.Etat != EtatQuota.Disponible)
+            {
+                _journal.LogWarning(GabaritIllisible, MessagePanne, (int)reponse.StatusCode, corps.Length);
+            }
+
+            return quota;
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !annulation.IsCancellationRequested)
         {
