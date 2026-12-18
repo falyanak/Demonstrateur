@@ -45,7 +45,7 @@ public static class LimitesAlbert
     public static readonly TimeSpan Fraicheur = TimeSpan.FromSeconds(60);
 
     /// <summary>
-    /// Âge au-delà duquel un ÉCHEC de lecture est relu (lot K6b, DEB-Q340, révise DEB-Q335) : <c>/v1/limits</c> n'est pas
+    /// Âge au-delà duquel un ÉCHEC de lecture est relu (lot K6b, DEB-Q348, révise DEB-Q335) : <c>/v1/limits</c> n'est pas
     /// compté dans le quota ; un échec passager (connexion froide, DEB-A25) n'est plus affiché une minute entière.
     /// </summary>
     public static readonly TimeSpan FraicheurEchec = TimeSpan.FromSeconds(10);
@@ -81,7 +81,7 @@ public static class LimitesAlbert
 
     /// <summary>
     /// Lecture faite à <paramref name="lu"/>, d'état <paramref name="etat"/>, encore fraîche à <paramref name="maintenant"/> :
-    /// moins de 60 s pour un quota lu, moins de 10 s pour tout autre état (DEB-Q340).
+    /// moins de 60 s pour un quota lu, moins de 10 s pour tout autre état (DEB-Q348).
     /// </summary>
     public static bool Frais(DateTimeOffset lu, DateTimeOffset maintenant, EtatQuota etat) =>
         maintenant - lu < (etat == EtatQuota.Disponible ? Fraicheur : FraicheurEchec);

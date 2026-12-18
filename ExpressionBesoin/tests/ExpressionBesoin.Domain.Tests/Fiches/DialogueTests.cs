@@ -210,11 +210,16 @@ public sealed class DialogueTests
         Assert.Equal(QuestionApplication, Dialogue.Composer("Quel est le poste concerné ?", false, Brouillon(), Aucune));
     }
 
+    /// <summary>
+    /// Lot HP2 (DEB-Q342) : le message d'un tour hors périmètre est MARQUÉ ; l'IA qui écrit « … informatique : … » (sans le
+    /// point de la marque) reçoit la marque en tête. Comportement d'avant HP2 : le texte de l'IA seul.
+    /// </summary>
     [Fact]
     public void Composer_hors_perimetre_sans_relance_ni_question()
     {
         Assert.Equal(
-            "Cette demande ne relève pas du service informatique : adressez-vous aux services généraux.",
+            "Cette demande ne relève pas du service informatique.\n\n"
+            + "Cette demande ne relève pas du service informatique : adressez-vous aux services généraux.",
             Dialogue.Composer(
                 "Cette demande ne relève pas du service informatique : adressez-vous aux services généraux. Puis-je vous aider autrement ?",
                 true,
@@ -227,6 +232,23 @@ public sealed class DialogueTests
     {
         Assert.Equal("Cette demande ne relève pas du service informatique.", Dialogue.Composer("Voulez-vous réserver une salle ?", true, Brouillon(), Aucune));
     }
+
+    // --- Marque d'un tour hors périmètre (lot HP2, DEB-Q342 ; attendus par replique_hp2.py) ---
+
+    [Theory]
+    [InlineData("", "Cette demande ne relève pas du service informatique.")]
+    [InlineData("Cette demande ne relève pas du service informatique.", "Cette demande ne relève pas du service informatique.")]
+    [InlineData(
+        "Cette demande ne relève pas du service informatique. Adressez-vous ailleurs.",
+        "Cette demande ne relève pas du service informatique. Adressez-vous ailleurs.")]
+    [InlineData(
+        "Cela ne relève pas du service informatique.",
+        "Cette demande ne relève pas du service informatique.\n\nCela ne relève pas du service informatique.")]
+    [InlineData(
+        " Cette demande ne relève pas du service informatique.",
+        "Cette demande ne relève pas du service informatique.\n\n Cette demande ne relève pas du service informatique.")]
+    public void MarquerHorsPerimetre_marque_une_seule_fois_en_tete(string texte, string attendu) =>
+        Assert.Equal(attendu, Dialogue.MarquerHorsPerimetre(texte));
 
     // --- Rubrique questionnée par le dernier message de l'application ---
 

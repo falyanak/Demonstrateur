@@ -54,7 +54,7 @@ public sealed class LimitesAlbertTests
     [Fact]
     public void Modele_absent_valeur_inconnue() => Assert.Null(LimitesAlbert.Lire(Corps, "mistral-small"));
 
-    /// <summary>Quota lu : 60 s (DEB-Q329) ; échec ou autre état : 10 s (lot K6b, DEB-Q340).</summary>
+    /// <summary>Quota lu : 60 s (DEB-Q329) ; échec ou autre état : 10 s (lot K6b, DEB-Q348).</summary>
     [Theory]
     [InlineData(0, EtatQuota.Disponible, true)]
     [InlineData(59999, EtatQuota.Disponible, true)]

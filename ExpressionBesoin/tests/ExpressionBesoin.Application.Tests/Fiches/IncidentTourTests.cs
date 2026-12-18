@@ -237,7 +237,7 @@ public sealed class IncidentTourTests
         var issue = Valeur(DecisionsFiches.ConclureTour(tour, Reponse, Debut, Fin));
 
         Assert.True(issue.Tour.HorsPerimetre);
-        Assert.Equal("Cela ne relève pas du service informatique.", issue.Tour.Message);
+        Assert.Equal("Cette demande ne relève pas du service informatique.\n\nCela ne relève pas du service informatique.", issue.Tour.Message);
         Assert.Equal(Vide, issue.Fiche.Qualification);
     }
 

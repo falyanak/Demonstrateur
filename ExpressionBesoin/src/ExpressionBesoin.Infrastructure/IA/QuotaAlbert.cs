@@ -19,18 +19,18 @@ public sealed class QuotaAlbertAbsent : IQuotaAlbert
 /// <summary>
 /// Reste du jour d'Albert (DEB-Q329), coquille sans décision : <c>GET {Point}/limits</c> (non compté dans le quota, sonde
 /// K4) sur le transport UNIQUE du site (lot G1, DEB-Q242), jamais libéré ici, avec la clé et le modèle du profil courant,
-/// délai du PROFIL, celui des tours (lot K6b, DEB-Q339 : 5 s coupaient la connexion froide à travers le proxy, DEB-A25 ;
+/// délai du PROFIL, celui des tours (lot K6b, DEB-Q347 : 5 s coupaient la connexion froide à travers le proxy, DEB-A25 ;
 /// la page n'attend pas, DEB-Q338) ; lecture par <see cref="LimitesAlbert.Lire"/> ; cache d'une lecture, réussie ou non,
-/// tant que <see cref="LimitesAlbert.Frais"/> le dit (60 s pour un quota lu, 10 s pour un échec, DEB-Q340 ; horloge
+/// tant que <see cref="LimitesAlbert.Frais"/> le dit (60 s pour un quota lu, 10 s pour un échec, DEB-Q348 ; horloge
 /// <see cref="TimeProvider"/>), une seule lecture à la fois. Panne (statut d'échec, réseau, délai) ou corps illisible
-/// (DEB-Q341 : statut et longueur, jamais le contenu) → avertissement au journal, état « indisponible », jamais une panne
+/// (DEB-Q349 : statut et longueur, jamais le contenu) → avertissement au journal, état « indisponible », jamais une panne
 /// de la page ; l'annulation de la requête elle-même passe, sans rien garder.
 /// </summary>
 public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
 {
     public const string MessagePanne = "Quota d'Albert illisible (GET /v1/limits) : état « indisponible » rendu à la page.";
 
-    /// <summary>Gabarit de l'avertissement d'un corps illisible (DEB-Q341) : <see cref="MessagePanne"/>, statut, longueur.</summary>
+    /// <summary>Gabarit de l'avertissement d'un corps illisible (DEB-Q349) : <see cref="MessagePanne"/>, statut, longueur.</summary>
     public const string GabaritIllisible = "{Message} Statut {Statut}, corps de {Longueur} caractère(s).";
 
     private readonly HttpClient _http;
@@ -58,7 +58,7 @@ public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
 
     /// <summary>
     /// Assemblage sur <paramref name="transport"/>, le transport unique du site ou un faux réseau (tests), jamais libéré ;
-    /// délai d'une lecture : <see cref="OptionsIA.Delai"/> du profil (DEB-Q339) ; <paramref name="journal"/> reçoit
+    /// délai d'une lecture : <see cref="OptionsIA.Delai"/> du profil (DEB-Q347) ; <paramref name="journal"/> reçoit
     /// l'avertissement d'une panne ; à défaut, rien n'est écrit.
     /// </summary>
     public static QuotaAlbertReel Creer(OptionsIA options, HttpMessageHandler transport, TimeProvider horloge, ILogger? journal = null)
@@ -69,7 +69,7 @@ public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
         return new QuotaAlbertReel(http, Adresse(options.Point), options.Modele, horloge, journal ?? NullLogger.Instance);
     }
 
-    /// <summary>Délai d'une lecture, celui du profil (DEB-Q339).</summary>
+    /// <summary>Délai d'une lecture, celui du profil (DEB-Q347).</summary>
     internal TimeSpan Delai => _http.Timeout;
 
     /// <summary>Adresse des limites sous le point du profil, barre finale ou non.</summary>

@@ -383,6 +383,32 @@ internal static class DecisionsFiches
         historique.LastOrDefault(echange => echange.Auteur == AuteurEchange.IA) is { } dernier && Triage.EstQuestionPerimetre(dernier.Texte);
 
     /// <summary>
+    /// Disjoncteur des tours hors périmètre répétés (chantier HP, DEB-Q343, seuil <see cref="ToursHorsPerimetre.Seuil"/>,
+    /// DEB-Q350), lu AVANT tout appel (classifieur compris) : réponse fixe (<see cref="ToursHorsPerimetre.ReponseFixe"/>),
+    /// fiche inchangée, tour hors périmètre ; <c>null</c> : tour ordinaire. Historique relu sans état ajouté
+    /// (<see cref="NotesDuPlusRecent"/>).
+    /// </summary>
+    internal static SuiteTriage? Disjoncter(TourPrepare tour) =>
+        ToursHorsPerimetre.Disjoncter(NotesDuPlusRecent(tour.Contexte.Historique), ToursHorsPerimetre.Seuil)
+            ? new SuiteTriage(tour, new ArretTriage(tour.Fiche, ToursHorsPerimetre.ReponseFixe, true))
+            : null;
+
+    /// <summary>
+    /// Notes des messages de l'application (<see cref="ToursHorsPerimetre.Noter"/>), du plus récent au plus ancien, lues à
+    /// la demande : le disjoncteur n'en lit que ce qu'il lui faut.
+    /// </summary>
+    internal static IEnumerable<NoteTour> NotesDuPlusRecent(ListeImmuable<Echange> historique)
+    {
+        for (var rang = historique.Count - 1; rang >= 0; rang--)
+        {
+            if (historique[rang].Auteur == AuteurEchange.IA)
+            {
+                yield return ToursHorsPerimetre.Noter(historique[rang].Texte);
+            }
+        }
+    }
+
+    /// <summary>
     /// Essais manqués du classifieur pour la fiche : messages de l'application qui le signalent
     /// (<see cref="Triage.SignaleClassementManquant"/>), relus dans l'historique, sans état ajouté à la fiche (DEB-Q235).
     /// </summary>

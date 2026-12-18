@@ -261,6 +261,7 @@ public sealed class DecisionsFichesTests
         Assert.Equal(MotifEcart.RubriqueInconnue, ecartee.Motif);
     }
 
+    /// <summary>Lot HP2 (DEB-Q342) : message rendu et enregistré MARQUÉ (avant HP2 : le texte de l'IA seul).</summary>
     [Fact]
     public void ConclureTour_hors_perimetre_ignore_les_propositions()
     {
@@ -271,9 +272,10 @@ public sealed class DecisionsFichesTests
         Assert.Equal(tour.Fiche, issue.Fiche);
         Assert.Null(issue.Fiche.ChampDe(Rubrique.Application).PropositionEnAttente);
         Assert.True(issue.Tour.HorsPerimetre);
-        Assert.Equal("Cette demande relève de l'assistance.", issue.Tour.Message);
+        Assert.Equal("Cette demande ne relève pas du service informatique.\n\nCette demande relève de l'assistance.", issue.Tour.Message);
         Assert.Empty(issue.Tour.Ecartees);
-        Assert.Equal("Cette demande relève de l'assistance.", issue.Echanges[1].Texte);
+        Assert.Equal(issue.Tour.Message, issue.Echanges[1].Texte);
+        Assert.Equal(NoteTour.HorsPerimetre, ToursHorsPerimetre.Noter(issue.Echanges[1].Texte));
     }
 
     /// <summary>

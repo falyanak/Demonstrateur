@@ -21,8 +21,10 @@ public static class Dialogue
     public const string RelanceFin = "Relisez la fiche, acceptez ou corrigez les propositions, puis confirmez et soumettez.";
 
     /// <summary>
-    /// Message d'une réponse hors périmètre dont il ne reste rien après le retrait des questions : l'échange enregistré
-    /// n'est jamais vide.
+    /// Marque d'un tour hors périmètre (chantier HP, DEB-Q342) : en tête du message ENREGISTRÉ de tout tour que l'IA dit
+    /// hors périmètre (<see cref="MarquerHorsPerimetre"/>), message entier des arrêts du triage ; reconnue dans l'historique
+    /// par <see cref="ToursHorsPerimetre.Noter"/>. Seule, elle est aussi le message d'une réponse hors périmètre dont il ne
+    /// reste rien après le retrait des questions : l'échange enregistré n'est jamais vide.
     /// </summary>
     public const string HorsPerimetre = "Cette demande ne relève pas du service informatique.";
 
@@ -159,8 +161,8 @@ public static class Dialogue
     /// <summary>
     /// Message enregistré et rendu à l'agent pour un tour (DEB-Q102, DEB-Q103) : message de l'IA privé de ses questions
     /// (<see cref="SansQuestion"/>), puis la relance calculée sur la fiche APRÈS fusion, avec les questions candidates de
-    /// l'IA (<see cref="Relance"/>) ; hors périmètre, aucune relance ni question (et <see cref="HorsPerimetre"/> si rien ne
-    /// reste du message).
+    /// l'IA (<see cref="Relance"/>) ; hors périmètre, aucune relance ni question, message marqué
+    /// (<see cref="MarquerHorsPerimetre"/>, chantier HP, DEB-Q342).
     /// </summary>
     public static string Composer(string messageIA, bool horsPerimetre, FicheBesoin fiche, ListeImmuable<QuestionCandidate> questions) =>
         Composer(messageIA, horsPerimetre, fiche, questions, GrilleObligatoires.Aucune);
@@ -176,12 +178,22 @@ public static class Dialogue
         var texte = SansQuestion(messageIA);
         if (horsPerimetre)
         {
-            return texte.Length == 0 ? HorsPerimetre : texte;
+            return MarquerHorsPerimetre(texte);
         }
 
         var relance = Relance(fiche, questions, grille);
         return texte.Length == 0 ? relance : texte + Separateur + relance;
     }
+
+    /// <summary>
+    /// Message hors périmètre MARQUÉ (chantier HP, DEB-Q342) : <see cref="HorsPerimetre"/> seul si
+    /// <paramref name="texte"/> est vide ; <paramref name="texte"/> tel quel s'il commence déjà par la marque (comparaison
+    /// ordinale : jamais deux fois) ; sinon la marque, <see cref="Separateur"/>, puis le texte. Pure.
+    /// </summary>
+    public static string MarquerHorsPerimetre(string texte) =>
+        texte.Length == 0 ? HorsPerimetre
+        : texte.StartsWith(HorsPerimetre, StringComparison.Ordinal) ? texte
+        : HorsPerimetre + Separateur + texte;
 
     /// <summary>
     /// Garde-fou contre la question reposée en boucle (lot A8, DEB-A9, DEB-Q160) : quand l'IA range la réponse de l'agent

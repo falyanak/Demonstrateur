@@ -145,8 +145,9 @@ public sealed class GrilleFicheTests
         Assert.Equal(
             "C'est noté.\n\n" + Dialogue.RelanceResume,
             Dialogue.Composer("C'est noté. Autre chose ?", false, fiche, ListeImmuable<QuestionCandidate>.Vide, GrilleT1));
+        // Lot HP2b (DEB-Q342) : message hors périmètre marqué (avant HP2 : « C'est noté. » seul).
         Assert.Equal(
-            "C'est noté.",
+            "Cette demande ne relève pas du service informatique.\n\nC'est noté.",
             Dialogue.Composer("C'est noté.", true, fiche, ListeImmuable<QuestionCandidate>.Vide, GrilleT1));
     }
 

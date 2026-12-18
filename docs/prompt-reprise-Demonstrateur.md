@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 18/12/2026 par le lot HP1 (seuil mesuré, K6b inscrit). Règles génériques : harnais central,
+> Mis à jour le 19/12/2026 par le lot HP2 (code du chantier HP). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,18 +8,18 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (cadrage, novembre 2026) ; sonde K4 et son rapport
 > (`C:\Dev\Sondes\Demonstrateur\K4\`, plan-v4 §3.2) ; sonde HP0 et ses rapports (`…\HP0\`, plan-v4 §7.3). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 18/12/2026 (V4 OUVERTE ; K CLOS ; HP OUVERT, SEUIL 2) — À LIRE D'ABORD
+## ▶ ÉTAT AU 19/12/2026 (V4 OUVERTE ; HP : CODE LIVRÉ, À MESURER) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HP1) : la session qui le reçoit trouve HP1 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HP2) : la session qui le reçoit trouve HP2 à HEAD.
 
-**Où on en est** : V1 à V3 closes ; V4 ouverte (`specifications/plan-v4.md` v4.5). K clos (plan-v4 §3.8 ; lot K6b
-`3df719c` inscrit après coup, §3.9 : DEB-Q347 à DEB-Q349, cités DEB-Q339 à DEB-Q341 dans le code, DEB-Q346). **HP
-ouvert** (plan-v4 §7) : marque `Dialogue.HorsPerimetre` en tête du message enregistré, réponse fixe sans Albert par le
-disjoncteur (DEB-Q342, DEB-Q343, DEB-Q345) ; **seuil 2 MESURÉ** (DEB-Q350, §7.6 : 0 tour légitime signalé sur 47 ;
-10 parcours hors périmètre complets sur 11 l'atteignent) ; critère 1 tenu. Comptes : 1949 MESURÉS (`0a478a3`) ; Vitest 836.
-**Prochaine action** : lot **HP2** (Domaine, Application : marque, réponse fixe, disjoncteur au seuil 2 ; tests par
-table de vérité, faux transport qui compte les appels, mutations ; commentaires de K6b renumérotés) ; ligne enchaînée
-avec `Lancer-Couverture`. DEB-A27 (503 sur 8,7 % des tours des sondes, `panne.reseau` pour les 4 lus) : maintenant ou plus tard, posée.
+**Où on en est** : V1 à V3 closes ; V4 ouverte (`specifications/plan-v4.md` v4.6). K clos (plan-v4 §3.8, K6b §3.9).
+**HP** (plan-v4 §7) : seuil 2 mesuré (HP1, §7.6) ; **HP2 livré** (§7.7) : `ToursHorsPerimetre` (Domaine, pur),
+marque `Dialogue.HorsPerimetre` en tête du message enregistré, réponse fixe sans classifieur ni IA par le disjoncteur
+(`DecisionsFiches.Disjoncter`, branché dans `ServiceFiches`) ; commentaires de K6b renumérotés. Comptes : 1949 MESURÉS
+(`0a478a3`), **2016 ESTIMÉS** après HP2 ; Vitest 836 (front inchangé).
+**Prochaine action** : `Appliquer-Lot HP2` avec `Lancer-Couverture` (100 / 100 attendu), puis `Mutations-HP2.ps1`
+(M95 à M105, hors dépôt) ; lot suivant HP3 : `Livrer-Executable`, parcours « recette de cuisine » au navigateur
+(critère 4), clôture de HP. DEB-A27 (503 sur 8,7 % des tours des sondes) : maintenant ou plus tard, posée.
 **Ouverture de la session suivante** (site `dotnet run` arrêté : il verrouille les DLL de `bin\Debug`), SANS
 `-AvecHarnais` ; un écart d'une commande du harnais reste un lot du harnais :
 
@@ -46,7 +46,7 @@ sécurité) ; DEB-Q315 à DEB-Q319 (Z, clôture de W et Y) ; harnais : HAR-Q47.
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q350, DEB-A1 à DEB-A27 (ouvertes : A7, A13, A15, A27 ; A25 : K6b), DEB-HY1 à DEB-HY3 ; mutations M1 à M94, MF1 à MF143, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0, HP1, DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q350, DEB-A1 à DEB-A27 (ouvertes : A7, A13, A15, A27 ; A25 : K6b), DEB-HY1 à DEB-HY3 ; mutations M1 à M105, MF1 à MF143, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b) ; M95 à M105 (HP2) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP2, DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -74,7 +74,7 @@ Démonstrateur d'un assistant conversationnel qui aide un agent à rédiger la f
 demande adressée au service informatique (DEB-Q89), au clavier ou dictée (S1) ; décision du chef de service simulée ;
 fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur statut. Plans : V1
 `specifications/plan-demonstrateur.md` (v1.35, figé) ; V2 `specifications/plan-v2.md` (v2.40, figé) ; V3
-`specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.5, HP1).
+`specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.6, HP2).
 
 | Chantier | Lots | État |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V2 : E, A (repris), T, K, G | E1 à E8b, A8 à A8d, T0 à T5b, K0 à K3b, G0 à G2b | **V2 close** le 04/12/2026 (contrôle de clôture, HEAD `0013f458b8ff`) ; plan-v2 §2 à §9 |
 | V3 : W, X, Y, Z, U | W0 à W3f, X0 à X2b, Y0 à Y2, Z0 à Z2, U0 à U6d | **V3 close** le 17/12/2026 (contrôle de clôture, HEAD `7cfd486`, 1747 tests) ; plan-v3 §2 à §10 |
 | K repris — quota et saturation d'Albert (V4) | K4 à K7 | **clos le 18/12/2026** (DEB-Q325 à DEB-Q340) ; K5 à K5c (serveur), K6 (front, `ea26cc3`), K6b (`3df719c`), K7 (documents) ; 1949 tests, Vitest 836, 100 / 100 ; plan-v4 §3.8 |
-| HP — tours hors périmètre répétés (V4) | HP0, HP1 | **ouvert le 18/12/2026** (DEB-Q341 à DEB-Q345, DEB-Q350) ; seuil 2 mesuré ; HP2 (code) à livrer ; plan-v4 §7 |
+| HP — tours hors périmètre répétés (V4) | HP0 à HP2 | **ouvert le 18/12/2026** (DEB-Q341 à DEB-Q345, DEB-Q350) ; seuil 2 mesuré ; HP2 (code) livré, à mesurer ; plan-v4 §7 |
 
 Dernière mesure (`Compter-Tests`, HEAD `0a478a3`) : Domain 648, Application 256, Infrastructure 558, Web 430,
 Architecture 57, **total 1949**, 0 échec ; couverture 4213/4213, 1833/1833 (`ea26cc3`) ; Vitest **836**.
@@ -121,7 +121,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 | DEB-Q321, DEB-Q322, DEB-Q324 | (12/12/2026 ; plan-v3 §4) Parcours U : fait faux ou inventé non conforme ; 2 passes par 24 h ; plafond = référence + 3. |
 | DEB-Q320 | (16/12/2026 ; plan-v3 §4) `Hebergement:FichierSecrets` est un chemin : exception `masquage` commentée dans `securite-exceptions.txt` (racine de lot) ; clé et adresse absentes de l'historique, rien à changer. |
 | DEB-Q315 à DEB-Q318 | (12/12/2026, « recommandations ok » ; plan-v3 §4, §10) Chantier Z (révise DEB-Q256) : durée = `fin − debut` des échanges stockés, PURE, aucun schéma changé ; `dureeMs` en dernier de `EchangeVue`, `TourVue` ; « Réponse en 4,2 s » dans la bulle. |
-| DEB-Q319 | (12/12/2026, déclaration du développeur ; plan-v3 §3.13, §9.7) W et Y clos sur le serveur sans sortie relevée ; DEB-A23, DEB-A24 closes ; URL des secrets et de la base, `PUT`, version servie non mesurés (sonde recommandée). |
+| DEB-Q319 | (12/12/2026 ; plan-v3 §3.13, §9.7) W et Y clos sur le serveur sans sortie relevée ; DEB-A23, DEB-A24 closes. |
 | DEB-Q313, DEB-Q314 | (08/12/2026) SDK 10.0.404 (celui de l'agent) au poste aussi, `rollForward: disable` (révise DEB-Q47) ; Node 24 ou 26 acceptés (révise DEB-D7). |
 | DEB-Q310, DEB-Q311 | (07/12/2026, W3j ; plan-v3 §4) Déploiement sur le serveur de développement par pipelines Azure DevOps (`ExpressionBesoin/pipelines/`), conduits par le développeur (serveur, proxy) ; remote `azure` ; aucune valeur du serveur versionnée ; couverture au poste ; révise DEB-Q309 (moyen) et DEB-Q300. Base du serveur : `Fiches:Base` dans `appsettings.Development.json` (révise DEB-Q248, chemin seul). |
 | DEB-Q298 | (06/12/2026 ; plan-v3 §8.11) Badge « Priorité » masqué (`PRIORITE_AFFICHEE = false`) ; priorité calculée, stockée, rendue par l'API. |
@@ -162,7 +162,7 @@ ExpressionBesoin/
   .config/dotnet-tools.json  coverage-baseline.json  coverage-dette.txt
   src/ExpressionBesoin.Domain/          Resultat, ListeImmuable ; Fiches/ Catalogue, FicheBesoin, Fiche, Completude, Triage,
                                         GrilleObligatoires, Dialogue, Cycle, Numerotation, ReponseIA, ContenuDocument, Transitions,
-                                        Qualification, ChecklistIncident, Incidents (U2)
+                                        Qualification, ChecklistIncident, Incidents (U2), ToursHorsPerimetre (HP2)
   src/ExpressionBesoin.Application/     Fiches/ Ports, Modeles, DecisionsFiches (pures), ServiceFiches (coquille), Menage, Cas ;
                                         Dictee/ ITranscripteur, DecisionsDictee, ServiceDictee
   src/ExpressionBesoin.Infrastructure/  Fiches/ CodecFiche, SchemaFiches, DepotFichesSqlite, RessourcesTriage ; Sqlite/ ;
@@ -189,7 +189,7 @@ ExpressionBesoin/
 | `GET api/quota` | `{ etat, requetes, tokens, alerte }`, `etat` `ok` / `indisponible` / `sansQuota`, axe `{ limite, reste }` (K5) | `PointsQuotaTests`, `quota.test.ts`, `quota-reference.json`, `panne-quota-reference.json` |
 | JSON de l'API | `Web/Api/Vues.cs`, camelCase ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement, qualification` (U3) ; `cycle` en dernier de la consultation ; échange : `auteur, texte, le, dureeMs` ; tour : `message, horsPerimetre, ecartees, fiche, dureeMs` (Z1) ; résumé de la liste : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement, creePar` (Y1) | `FicheVueTests`, `DureeVueTests`, `contrats.test.ts`, `duree.test.ts`, `qualification.test.ts`, `liste-reference.json` |
 | Pages | `GET /` (liste), `GET /Home/Dialogue/{id}` ; identité Windows exigée, `Home/Error` et API anonymes ; thème posé dans le `<head>` | `PointsFichesTests`, `AuthentificationTests`, `ThemeTests`, `themeInitial.test.ts` |
-| Message d'un tour | message de l'IA sans ses « ? », puis « Libellé : » et la question (candidate sous garde-fous ou question type) ou relance fixe ; phrase `Triage.ClassementManquant` en tête si le classement a manqué | `DialogueTests`, `DecisionsFichesTests` |
+| Message d'un tour | message de l'IA sans ses « ? », puis « Libellé : » et la question (candidate sous garde-fous ou question type) ou relance fixe ; phrase `Triage.ClassementManquant` en tête si le classement a manqué ; hors périmètre : marque `Dialogue.HorsPerimetre` en tête (HP2) ; réponse fixe `ToursHorsPerimetre.ReponseFixe` après deux tours hors périmètre de suite | `DialogueTests`, `DecisionsFichesTests` |
 | IA réelle | `POST {Point}/chat/completions`, `json_schema` strict (`reponse_fiche`, `reponse_fiche_incident` depuis U3, `triage_demande` avec `nature`) ; transport unique, proxy par environnement (G1) | `PromptFicheTests`, `AssistantIAAlbertTests`, `CompositionIATests`, `CompositionReseauTests`, `ConfigurationEnvironnementsTests` |
 | Dictée | `POST api/dictee`, WAV canonique (16 kHz, mono, ≤ 4 000 044 octets) → `{ texte }` ; refus `dictee.*` (422), panne 503 | `DecisionsDicteeTests`, `PointsDicteeTests`, `wav.test.ts` |
 | Document .docx | modèle FEB embarqué ; DEB-Q35 à DEB-Q37 (octets stables) | `GabaritFebTests`, `GenerateurDocumentFebTests` |
@@ -216,8 +216,8 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Acquis : V3 close ; V4 ouverte, K clos ; HP ouvert, seuil 2 mesuré (HP1, plan-v4 §7.6). Plan : HP2 (code), puis
-HP3 (navigateur, clôture). Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
+Acquis : V3 close ; V4 ouverte, K clos ; HP : seuil 2 mesuré (HP1), code livré (HP2, plan-v4 §7.7). Plan : mesures
+de HP2 (couverture, mutations), puis HP3 (navigateur, clôture). Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
 Leçons : `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT ; le `TargetPath` d'un projet de tests est
 une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot` compile en Release ; un script de plusieurs lignes se livre en
 fichier `.ps1` ; `Lancer-TestsUnitaires` ne compile pas (`dotnet build -c Release` avant) ; aucun VPN au poste pendant

@@ -103,10 +103,12 @@ public sealed class ServiceFiches(
             return refus!;
         }
 
-        var essai = classifieur is not null && DecisionsFiches.AClasser(prepare)
+        // Tours hors périmètre répétés (chantier HP, DEB-Q343) : réponse fixe décidée avant tout appel, ni classifieur ni IA.
+        var disjonction = DecisionsFiches.Disjoncter(prepare);
+        var essai = disjonction is null && classifieur is not null && DecisionsFiches.AClasser(prepare)
             ? new EssaiClassement(await Classer(classifieur, DecisionsFiches.DemandeInitiale(prepare), annulation))
             : null;
-        var (tour, arret, manquant) = DecisionsFiches.Trier(prepare, essai);
+        var (tour, arret, manquant) = disjonction ?? DecisionsFiches.Trier(prepare, essai);
         var (issue, refusIA) = arret is null
             ? DecisionsFiches.ConclureTour(tour, await assistant.Repondre(tour.Contexte, annulation), debut, horloge.GetUtcNow()).Ouvrir()
             : (DecisionsFiches.Arreter(tour, arret, debut, horloge.GetUtcNow()), null);

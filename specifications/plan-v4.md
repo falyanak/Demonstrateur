@@ -1,5 +1,7 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.6 du 19/12/2026 (lot HP2 : code du chantier HP, marque, réponse fixe, disjoncteur au seuil 2 ;
+> commentaires de K6b renumérotés, DEB-Q346).
 > Version 4.5 du 18/12/2026 (lot HP1 : mesures des sondes HP0 et HP0b, **seuil 2** ; DEB-Q346 à DEB-Q350,
 > « recommandations ok » ; lot K6b inscrit, DEB-A25 et DEB-A26 closes, DEB-A27 ouverte).
 > Version 4.4 du 18/12/2026 (lot HP0 : ouverture du chantier HP, tours hors périmètre répétés ; DEB-Q341 à DEB-Q345,
@@ -31,7 +33,7 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
 | 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327 ; K6b : DEB-Q347 à DEB-Q349) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) ; K7 (documents) : **clos le 18/12/2026** ; §3, §3.8 |
-| 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 (code) à livrer ; §7 |
+| 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 (code) livré le 19/12/2026, à mesurer (§7.7) ; §7 |
 
 ## 3. Chantier K repris — quota et saturation d'Albert
 
@@ -296,7 +298,7 @@ Estimation : 30 appels par passe sans les légitimes, 55 avec. Les fiches créé
 | --- | --- | --- |
 | HP0 | Documents : ce chapitre, DEB-Q341 à DEB-Q345 ; sonde HP0 livrée hors dépôt | `Appliquer-Lot HP0` vert, commité, publié, sauvegardé |
 | HP1 | Documents : mesures (sondes HP0, HP0b), seuil inscrit ; K6b inscrit (DEB-Q346 à DEB-Q349) | critère 1 : **tenu** (§7.6) |
-| HP2 | Domaine et Application : marque, réponse fixe, disjoncteur au seuil 2 ; tests, mutations ; commentaires de K6b renumérotés (DEB-Q346) | critères 2 et 3 ; couverture 100 / 100 |
+| HP2 | Domaine et Application : marque, réponse fixe, disjoncteur au seuil 2 ; tests, mutations ; commentaires de K6b renumérotés (DEB-Q346) | critères 2 et 3 ; couverture 100 / 100 ; livré le 19/12/2026 (§7.7) |
 | HP3 | Documents : mesures au navigateur, clôture de HP | critères 4 et 5 |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
@@ -324,3 +326,16 @@ l'entreprise, VPN coupé.
 Seuil **2** (DEB-Q350) : au troisième message d'une suite de deux tours hors périmètre, réponse fixe sans appel à Albert
 (disjoncteur, DEB-Q343). Marge mesurée : aucun tour légitime signalé sur 47 ; échantillon de 5 parcours de 4 messages,
 proches de la frontière. Les 10 pannes (DEB-A27) ne changent pas le verdict : parcours interrompus, non jugés.
+
+### 7.7 Lot HP2 (code), livré le 19/12/2026
+
+| Élément | Contenu |
+| --- | --- |
+| Domaine (PUR) | `ToursHorsPerimetre` (nouveau) : `NoteTour` (`Autre`, `HorsPerimetre`, `ReponseFixe`) ; `Noter(message)` (phrase de la réponse fixe en tête → F ; `Dialogue.HorsPerimetre` en tête, aussi derrière `Triage.ClassementManquant` + séparateur → H ; sinon O ; ordinal, sans blanc retiré) ; `Disjoncter(notes du plus récent, seuil)` (lecture arrêtée dès que la décision est connue ; seuil < 1 refusé) ; `Seuil` = 2, `PhraseReponseFixe`, `ReponseFixe` (DEB-Q345). `Dialogue.MarquerHorsPerimetre` (marque seule si vide ; texte gardé s'il commence déjà par elle ; sinon marque, séparateur, texte) appelée par `Dialogue.Composer` hors périmètre (demande et incident) |
+| Application | `DecisionsFiches.Disjoncter(tour)` → arrêt (fiche inchangée, `ReponseFixe`, hors périmètre) ou `null` ; `NotesDuPlusRecent(historique)` (messages de l'application, à rebours, à la demande) ; `ServiceFiches.EnvoyerMessage` : disjoncteur décidé AVANT le classifieur et l'IA, écrit comme un arrêt du triage |
+| Inchangés | schéma SQLite 4, JSON de la fiche, contrats de l'API (`TourVue.horsPerimetre` vrai pour la réponse fixe), prompts, front |
+| Comportement changé | message rendu et enregistré d'un tour que l'IA dit hors périmètre : marque en tête (DEB-Q342) ; tests mis à jour : `DialogueTests` (composition), `DecisionsFichesTests`, `IncidentTourTests` ; oubliés par HP2 (2 échecs à `Appliquer-Lot HP2`, Domain 700 sur 702), corrigés par **HP2b** : `GrilleFicheTests.Composer_relance_selon_la_grille`, `IncidentsTourTests.Hors_perimetre_message_du_dialogue_aucun_fait_demande` |
+| Tests | Domain : `ToursHorsPerimetreTests` (+49), `DialogueTests` (+5) ; Application : `DisjoncteurTests` (+13 : décision sur l'historique écrit ; deux parcours joués par le service, appels du classifieur et de l'IA COMPTÉS : aucun au tour de la réponse fixe, un au tour suivant ; agent qui insiste : un appel pour deux messages) ; total ESTIMÉ 1949 → 2016 ; attendus par réplique Python (`replique_hp2.py`, hors dépôt, balayage en avant contre la lecture à rebours du code) |
+| K6b (DEB-Q346) | commentaires de `QuotaAlbert`, `LimitesAlbert` et de leurs tests : DEB-Q339, DEB-Q340, DEB-Q341 → DEB-Q347, DEB-Q348, DEB-Q349 (15 citations, octets autrement inchangés) |
+| Mutations | `Mutations-HP2.ps1` (hors dépôt, `C:\Dev\Sondes\Demonstrateur\HP2\`) : M95 à M105, copie jetable (`git worktree`), témoin vert d'abord, Domain et Application compilés en Release et lancés par leur exécutable ; aperçu essayé chez l'assistant (11 textes trouvés une fois, cas fautif refusé, copie retirée) |
+| Non vérifié chez l'assistant | compilation C#, tests xUnit, couverture, mutations jouées (aucun SDK .NET ; hôte de téléchargement refusé) ; syntaxe C# contrôlée par tree-sitter (contrôle mis en échec une fois) ; Windows PowerShell 5.1 |

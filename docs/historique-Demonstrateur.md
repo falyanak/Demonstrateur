@@ -2574,3 +2574,30 @@
 - Lot HP1 (documents seuls) : plan-v4 v4.5 (§2, §3.9 K6b, §4 DEB-Q346 à DEB-Q350, §5 DEB-A25 à DEB-A27, §7.3, §7.4,
   §7.5, §7.6 mesures), prompt de reprise (30 302 octets ; ligne DEB-Q279 à DEB-Q284 condensée), cette entrée ; CRLF sans
   BOM. Numéros pris : DEB-Q346 à DEB-Q350, DEB-A27 ; mutations MH9 à MH16.
+
+## 19/12/2026 — Session d'ouverture de HP2, HP1 appliqué, lot HP2 (code du chantier HP)
+
+- Session `20261218-234418` ouverte AVEC `-AvecHarnais` (11 pièces, suites Pester 4 et 3 du harnais : 1580 tests
+  chacune, durée jugée « très longue ») ; pièces conformes (tailles et SHA-256 de `PIECES.txt`, 332 entrées d'archive) ;
+  HEAD `5e5c684` (HP0) : HP1 non encore appliqué. Rappel : sans `-AvecHarnais` (DEB-Q339) ; HAR-Q48 en attente au harnais.
+- `Appliquer-Lot HP1` : 3 fichiers, commit `0d3ee7a` ; `Publier-Branche -Confirmer` (`0a478a3..0d3ee7a`) ;
+  `Sauvegarder-Depots -Depot Demonstrateur` : HEAD `0d3ee7a` sauvegardé.
+- Lot HP2 (plan-v4 §7.7) : `ToursHorsPerimetre` (Domaine, nouveau), `Dialogue.MarquerHorsPerimetre`,
+  `DecisionsFiches.Disjoncter` et `NotesDuPlusRecent`, disjoncteur branché dans `ServiceFiches.EnvoyerMessage` avant le
+  classifieur ; tests `ToursHorsPerimetreTests`, `DisjoncteurTests` (nouveaux), `DialogueTests`, `DecisionsFichesTests`,
+  `IncidentTourTests` (attendus du message hors périmètre marqué) ; commentaires de K6b renumérotés (DEB-Q346).
+  Vérifié chez l'assistant : syntaxe C# (tree-sitter, contrôle mis en échec une fois), attendus par `replique_hp2.py`,
+  octets CRLF sans BOM comme les originaux ; `Mutations-HP2.ps1` en aperçu sur une copie git (11 textes trouvés une fois,
+  cas fautif refusé, copie retirée). NON vérifié : compilation, tests, couverture, mutations jouées (aucun SDK .NET).
+  Comptes ESTIMÉS : Domain 648 → 702, Application 256 → 269, total 2016. Numéros pris : mutations M95 à M105.
+
+## 19/12/2026 — HP2 appliqué sans commit (2 échecs), lot HP2b
+
+- `Appliquer-Lot HP2` : 16 fichiers écrits, compilation Release VERTE ; tests : Domain 702 dont **2 échecs**
+  (`GrilleFicheTests.Composer_relance_selon_la_grille`, `IncidentsTourTests.Hors_perimetre_message_du_dialogue_aucun_fait_demande`),
+  Application 269, Infrastructure 558, Web 430, Architecture 57 (2016 tests, égal à l'estimation) ; aucun commit (ligne
+  enchaînée arrêtée). Cause : deux tests qui figeaient le message hors périmètre NON marqué, appelant `Composer` avec
+  `true` en argument positionnel, manqués par la recherche de l'assistant (motif « horsPerimetre » seul) ; recherche
+  refaite sur tous les appels de `Composer` des tests : ces deux-là seulement.
+- Lot HP2b (correctif, ne corrige que l'écart) : les deux attendus marqués ; plan-v4 §7.7 et cette entrée. Appliqué
+  par-dessus HP2 non commité ; un seul commit pour HP2 et HP2b.

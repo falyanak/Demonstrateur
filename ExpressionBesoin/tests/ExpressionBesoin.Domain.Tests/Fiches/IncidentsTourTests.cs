@@ -127,7 +127,8 @@ public sealed class IncidentsTourTests
         var (message, apres) = Incidents.Composer(
             "Cela ne relève pas du service informatique.", true, fiche, ListeImmuable<QuestionCandidate>.Vide, GrilleT1, ChecklistU, Fait.Impact, Candidate);
 
-        Assert.Equal("Cela ne relève pas du service informatique.", message);
+        // Lot HP2b (DEB-Q342) : message hors périmètre marqué (avant HP2 : le texte de l'IA seul).
+        Assert.Equal("Cette demande ne relève pas du service informatique.\n\nCela ne relève pas du service informatique.", message);
         Assert.Same(fiche, apres);
     }
 

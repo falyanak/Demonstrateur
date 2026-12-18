@@ -14,8 +14,8 @@ internal sealed class HorlogeReglable(DateTimeOffset maintenant) : TimeProvider
 
 /// <summary>
 /// Source du reste du jour (lot K5, DEB-Q329) éprouvée SANS réseau : requête au contrat de <c>GET /v1/limits</c>, cache
-/// d'une minute pour un quota lu et de 10 s pour un échec (lot K6b, DEB-Q340), panne ou corps illisible → « indisponible »
-/// journalisée (DEB-Q341), délai du profil (DEB-Q339), annulation de la requête rendue telle quelle. Une requête de trop
+/// d'une minute pour un quota lu et de 10 s pour un échec (lot K6b, DEB-Q348), panne ou corps illisible → « indisponible »
+/// journalisée (DEB-Q349), délai du profil (DEB-Q347), annulation de la requête rendue telle quelle. Une requête de trop
 /// fait échouer le test (faux fournisseur).
 /// </summary>
 public sealed class QuotaAlbertTests
@@ -67,7 +67,7 @@ public sealed class QuotaAlbertTests
     }
 
     /// <summary>
-    /// Un échec est gardé 10 s, pas une minute (DEB-Q340, révise DEB-Q335) : la connexion froide qui a coupé une lecture
+    /// Un échec est gardé 10 s, pas une minute (DEB-Q348, révise DEB-Q335) : la connexion froide qui a coupé une lecture
     /// (DEB-A25) ne laisse plus « indisponible » à l'écran ; la lecture suivante, réussie, n'écrit rien au journal.
     /// </summary>
     [Fact]
@@ -88,7 +88,7 @@ public sealed class QuotaAlbertTests
         Assert.Equal((LogLevel.Warning, QuotaAlbertReel.MessagePanne), Assert.Single(_journal.Ecritures));
     }
 
-    /// <summary>Corps illisible (DEB-Q341) : avertissement avec le statut et la longueur, jamais le contenu du corps.</summary>
+    /// <summary>Corps illisible (DEB-Q349) : avertissement avec le statut et la longueur, jamais le contenu du corps.</summary>
     [Fact]
     public async Task Corps_illisible_indisponible_journalise_sans_le_contenu()
     {
@@ -162,7 +162,7 @@ public sealed class QuotaAlbertTests
     public void Adresse_sous_le_point_du_profil(string point) =>
         Assert.Equal(new Uri("https://albert.test/v1/limits"), QuotaAlbertReel.Adresse(new Uri(point)));
 
-    /// <summary>Délai du profil, celui des tours (DEB-Q339) : jamais plus court que la connexion du transport (DEB-A25).</summary>
+    /// <summary>Délai du profil, celui des tours (DEB-Q347) : jamais plus court que la connexion du transport (DEB-A25).</summary>
     [Fact]
     public void Delai_du_profil()
     {
