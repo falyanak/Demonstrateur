@@ -2624,3 +2624,22 @@
 - Lot HP3 (documents seuls) : plan-v4 v4.7 (§2, §4 DEB-Q351 et DEB-Q352, §5, §6, §7.5, §7.8 mesures et verdicts :
   **HP clos**) ; prompt de reprise (lignes de la V3 DEB-Q298 à DEB-Q324 condensées) ; cette entrée ; CRLF sans BOM.
   Numéros pris : DEB-Q351, DEB-Q352 (posée : chantier TC, recommandation oui).
+
+## 19/12/2026 — Session du chantier TC, lot TC0 (ouverture de TC)
+
+- Session `20261219-171905` (sans `-AvecHarnais`) : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 335 entrées
+  d'archive égales à « Totaux » de `MASQUAGE.txt`, commit `8df02f1`, HP3) ; `Compter-Tests` : 2016, 0 échec.
+- Développeur : DEB-Q352 « recommandation ok » : chantier **TC** (temps cumulé des réponses de l'assistant dans la
+  liste) ajouté à la V4, dernier de la liste. Question du développeur : pourquoi le prompt de reprise reste sous 30 Ko
+  (règles §15 : relu en entier à chaque session ; réponse donnée en séance).
+- Constat (code de `8df02f1`) : `DureesTour` pure sert déjà bulles et historique ; la liste ne lit que `Fiches` ;
+  `Echanges` rangée par `(FicheId, Rang)`, `WITHOUT ROWID` ; aucun volume ni temps de `GET api/fiches` relevé.
+- Lot TC0 (documents seuls) : plan-v4 v4.8 (§2, §4 DEB-Q352 tranchée, DEB-Q353 à DEB-Q357 POSÉES, §6, §8 nouveau :
+  constat, principe, sonde, critère de fin, lots) ; prompt de reprise (bloc ÉTAT ; lignes DEB-Q299 à DEB-Q340
+  condensées ; 29 143 octets en CRLF, sous 30 720) ; cette entrée ; CRLF sans BOM comme les originaux.
+- Sonde TC0 livrée HORS DÉPÔT (`sonde-TC0.zip` → `C:\Dev\Sondes\Demonstrateur\TC0\`) : lecture seule, aucun appel à
+  Albert ; relevé AVANT tout code (volume, médiane de `GET api/fiches`, oracle du temps cumulé par fiche), comparaison et
+  budget après TC. NON vérifié chez l'assistant : Pester et exécution de la sonde (PowerShell absent de son
+  environnement, installation refusée) ; vérifié : octets (BOM des `.ps1`/`.psm1`, CRLF), attendus des tests par
+  réplique Python.
+- Numéros pris : DEB-Q353 à DEB-Q357 (posées) ; lettres TC (lots TC0 à TC3 prévus).

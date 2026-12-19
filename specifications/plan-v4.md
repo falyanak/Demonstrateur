@@ -1,5 +1,7 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.8 du 19/12/2026 (lot TC0 : DEB-Q352 « recommandation ok », **chantier TC ouvert** ; constat, sonde TC0
+> hors dépôt, critère de fin ; DEB-Q353 à DEB-Q357 POSÉES).
 > Version 4.7 du 19/12/2026 (lot HP3 : mesures de HP2, **HP clos** ; DEB-Q351 « recommandations ok », DEB-Q352
 > posée ; DEB-A27 au reliquat).
 > Version 4.6 du 19/12/2026 (lot HP2 : code du chantier HP, marque, réponse fixe, disjoncteur au seuil 2 ;
@@ -36,9 +38,10 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 | --- | --- | --- | --- |
 | 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327 ; K6b : DEB-Q347 à DEB-Q349) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) ; K7 (documents) : **clos le 18/12/2026** ; §3, §3.8 |
 | 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 et HP2b (code, `18e87d4`) ; HP3 (documents) : **clos le 19/12/2026** ; §7.8 |
+| 3 | **TC** — temps cumulé des réponses de l'assistant dans la liste (DEB-Q351, DEB-Q352) | Par fiche, somme des durées de tour déjà rendues dans les bulles (`DureesTour`, DEB-Q315) ; colonne de la page Liste, triable, filtre par seuil ; aucun schéma changé | ouvert le 19/12/2026 par TC0 (documents ; sonde TC0 hors dépôt) ; §8 |
 
-Évolution inscrite par HP3 (DEB-Q351) : temps cumulé des réponses de l'assistant dans la liste des demandes, hors de
-cette liste tant que le développeur ne l'y ajoute pas (DEB-Q352, posée).
+Ajout du chantier TC par décision du développeur (DEB-Q352, « recommandation ok », 19/12/2026) : il est le dernier de
+la liste ; la V4 se clôt après lui (§6).
 
 ## 3. Chantier K repris — quota et saturation d'Albert
 
@@ -197,7 +200,12 @@ chantier.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
-| DEB-Q352 | (19/12/2026, POSÉE par HP3 ; recommandation : oui) Ajouter à la V4, après HP, le chantier de l'évolution de DEB-Q351, lettres **TC** (temps cumulé ; les 26 lettres simples prises ou écartées, DEB-Q341) ; ouvert par un lot de documents (constat, mesure du coût de la liste AVANT tout code, critère de fin). Non : contrôle de clôture de la V4 (§6), l'évolution reste au reliquat |
+| DEB-Q357 | (19/12/2026, POSÉE par TC0 ; recommandation : oui) Budget de la liste : médiane de `GET api/fiches` mesurée par la sonde TC0 (20 appels chauds, même site, même base) APRÈS la livraison de TC ≤ médiane AVANT + max(5 ms ; 20 %) ; même règle pour l'appel froid (premier appel après le redémarrage du site). Dépassement → nouvelle question (DEB-Q354, option colonne), jamais un budget relevé après coup |
+| DEB-Q356 | (19/12/2026, POSÉE par TC0 ; recommandation : oui) Filtre par seuil : champ « au moins N s » (entier ≥ 0, vide = aucun filtre ; saisie non entière ignorée, comme vide) ; fiche sans temps exclue quand le filtre est actif ; état gardé pour l'onglet avec les autres filtres (DEB-Q277), un état enregistré AVANT TC relu sans erreur (seuil vide) ; « Réinitialiser » le vide |
+| DEB-Q355 | (19/12/2026, POSÉE par TC0 ; recommandation : oui) Contrat : `tempsCumuleMs` en DERNIER du résumé de la liste (après `creePar`), entier ≥ 0 ou `null` ; `liste-reference.json` étendu, mêmes octets relus par xUnit et Vitest ; colonne « Temps de l'assistant » après « Login Windows » ; texte mis en forme par une fonction PURE du front (présentation, pas une règle métier, DEB-Q50) : sous 60 s comme la bulle (« 4,2 s ») ; au-delà « 2 min 05 s » ; tri sur la valeur reçue, absents en fin (DEB-Q273) |
+| DEB-Q354 | (19/12/2026, POSÉE par TC0 ; recommandation : option a) Calcul : (a) le dépôt lit `FicheId, Auteur, Le` de TOUS les échanges en UNE requête rangée par la clé primaire (aucun texte transféré), l'Application replie chaque fiche par une fonction PURE fondée sur `DureesTour.Entre` (une seule règle, testée par table de vérité), jointe aux résumés par `Id` ; coût linéaire en nombre d'échanges, mesuré par le budget (DEB-Q357). Écartées : (b) somme en SQL par fonction de fenêtre (`LAG`), plus rapide mais la règle de `DureesTour` RECOPIÉE en SQL (deux sources) ; (c) colonne `TempsCumule` dénormalisée (schéma 5, migration, état tenu à chaque tour), gardée en repli si le budget n'est pas tenu |
+| DEB-Q353 | (19/12/2026, POSÉE par TC0 ; recommandation : oui) Définition : temps cumulé d'une fiche = SOMME des durées de tour de `DureesTour.DesEchanges` (millisecondes tronquées PAR TOUR, puis additionnées : la colonne égale la somme des bulles) ; durées nulles (réponse orpheline, écart négatif) ignorées ; aucune durée → `null` (absent), jamais 0. Comptés comme dans les bulles : réponses de l'IA, arrêts du triage, réponse fixe de HP (quelques ms) ; un tour en panne n'écrit rien (brouillon intact), donc ne compte pas. Temps de la dictée non compté (aucun échange) |
+| DEB-Q352 | (19/12/2026, « recommandation ok » ; posée par HP3) Ajouter à la V4, après HP, le chantier de l'évolution de DEB-Q351, lettres **TC** (temps cumulé ; les 26 lettres simples prises ou écartées, DEB-Q341) ; ouvert par un lot de documents (constat, mesure du coût de la liste AVANT tout code, critère de fin). Non : contrôle de clôture de la V4 (§6), l'évolution reste au reliquat |
 | DEB-Q351 | (19/12/2026, « recommandations ok ») Demande du développeur : temps cumulé des réponses de l'assistant dans la liste des demandes, pour le tri et les filtres. Évolution inscrite au reliquat (règles §2, « Converger ») ; son ajout à la V4 comme chantier propre se décide par le développeur (DEB-Q325, comme DEB-Q304 en V3), avant le contrôle de clôture. Pistes notées, non décidées : durée d'un tour déjà déduite des échanges (`DureesTour`, DEB-Q315, aucun schéma changé) ; coût de la liste à mesurer (lecture des échanges de toutes les fiches ou agrégat SQL) ; tri dans `grille.ts`, absents en fin (DEB-Q273) ; filtre par seuil, type nouveau. Écartée : une V5 pour elle seule |
 | DEB-Q350 | (18/12/2026, « recommandations ok » ; révise DEB-Q344 sur la règle) Seuil = plus petit N de {2, 3} qu'AUCUN parcours légitime complet n'atteint, à chaque passe ; la part des parcours hors périmètre complets qui l'atteignent est relevée, jamais exigée. Coûts asymétriques : un déclenchement manqué coûte un appel d'Albert de plus ; une coupure à tort prive un agent légitime d'une réponse. Mesure (§7.6) : **seuil 2** |
 | DEB-Q349 | (18/12/2026, inscrite par HP1 ; lot K6b, citée DEB-Q341 dans le code) Corps de `GET /v1/limits` illisible (reçu, hors forme, modèle absent) : avertissement au journal avec le statut et la longueur du corps, jamais son contenu ; état « indisponible » ; traite DEB-A26 |
@@ -245,8 +253,8 @@ DEB-A27 (18/12/2026, ouverte par HP1, relevée par les sondes HP0 et HP0b) : **1
 Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v3 §6 : chantiers clos, dernier lot appliqué, publié et
 sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close, ce plan figé.
 
-État au 19/12/2026 (HP3) : K et HP clos, liste du §2 épuisée. Selon DEB-Q352 : chantier TC ajouté à la liste (la
-clôture attend la sienne), ou contrôle de clôture à la session suivante.
+État au 19/12/2026 (TC0) : K et HP clos ; TC ajouté à la liste (DEB-Q352), dernier chantier de la V4 : la clôture
+attend la sienne (§8).
 
 ## 7. Chantier HP — tours hors périmètre répétés (DEB-Q328, DEB-Q341 à DEB-Q345)
 
@@ -388,3 +396,62 @@ Onglet Réseau : tout en 200 (`fiches` 201), aucun 404 ; console : « Aucun prob
 | 5 | `Appliquer-Lot` vert, 100 / 100, `npm test` vert, publié et sauvegardé | tenu au commit `18e87d4` (`npm test` : front inchangé) ; HP3 publié et sauvegardé à son tour |
 
 **HP clos le 19/12/2026.** Suite : DEB-Q352 (chantier TC ou clôture de la V4, §6).
+
+## 8. Chantier TC — temps cumulé des réponses de l'assistant dans la liste (DEB-Q351, DEB-Q352)
+
+Ouvert le 19/12/2026 par le lot TC0 (documents), dernier chantier de la V4. Lettres **TC** (temps cumulé), les 26
+lettres simples étant prises ou écartées (DEB-Q341).
+
+### 8.1 Constat à l'ouverture (code de `8df02f1`, HP3)
+
+| Point | Aujourd'hui |
+| --- | --- |
+| Durée d'un tour | `DureesTour` (Application, PURE, Z1, DEB-Q315) : `Entre(debut, fin)` en ms TRONQUÉES, `null` si négatif ; `De(echanges, rang)` : réponse de l'IA qui suit immédiatement un échange de l'agent, sinon `null` ; `DesEchanges` en une passe. Servie par `EchangeVue` (consultation) et `TourVue` (tour joué) : « Réponse en 4,2 s » |
+| Liste | `GET api/fiches` → `ServiceFiches.Lister` → `IDepotFiches.Lister` : UNE requête sur `Fiches` seule (`SchemaFiches.Liste`, colonnes dénormalisées, sans désérialiser `Contenu`), rangée `CreeeLe DESC, rowid DESC` ; aucun accès à `Echanges` |
+| Échanges | table `Echanges (FicheId, Rang, Auteur, Texte, Le)`, `WITHOUT ROWID`, clé primaire `(FicheId, Rang)` : rangée par fiche puis rang, une plage par fiche ; `Le` en ticks UTC ; textes dans la même B-arbre (un balayage complet lit leurs pages, sans les transférer si la requête ne les nomme pas) |
+| Résumé | `ResumeFiche` (Application) et `ResumeVue` (Web) : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement, creePar` ; contrat `liste-reference.json` (xUnit et Vitest) |
+| Grille du front | `features/liste/grille.ts` (PUR, X2) : clés calculées une fois par chargement (`indexer`), tri d'une colonne, absents en fin (DEB-Q273), filtres texte « contient » (casse et accents ignorés), listes Statut et Catégorie ; état `{ tri, filtres }` gardé pour l'onglet (`sessionStorage`, DEB-Q277), « Réinitialiser » ; aucun filtre numérique aujourd'hui |
+| Coût mesuré | aucun : volume des bases (fiches, échanges) et temps de `GET api/fiches` jamais relevés |
+
+### 8.2 Principe (DEB-Q353 à DEB-Q356, POSÉES)
+
+- **Définition** (DEB-Q353) : somme, par fiche, des durées de `DureesTour.DesEchanges` ; aucune durée → `null`.
+- **Calcul** (DEB-Q354, option a) : une requête de plus dans `Lister`, `SELECT FicheId, Auteur, Le FROM Echanges ORDER
+  BY FicheId, Rang` (balayage de la clé primaire, aucun texte transféré, aucun tri ajouté) ; repli PUR de l'Application
+  (fiche par fiche, en une passe, sans liste intermédiaire), fondé sur `DureesTour.Entre` ; résumés complétés par
+  `Id`. Domaine, schéma SQLite 4, JSON de la fiche, prompts : inchangés.
+- **Contrat** (DEB-Q355) : `tempsCumuleMs` en dernier du résumé ; colonne « Temps de l'assistant », texte mis en forme
+  par le front (présentation) ; tri sur la valeur reçue.
+- **Filtre** (DEB-Q356) : « au moins N s », entier, état gardé pour l'onglet, ancien état relu sans erreur.
+
+### 8.3 Mesure avant tout code (DEB-Q357) : sonde TC0, hors dépôt
+
+`C:\Dev\Sondes\Demonstrateur\TC0\` : `Sonder-TempsCumule.ps1` (coquille), `Sonde-TC0.psm1` (fonctions pures),
+`Sonde-TC0.Tests.ps1` (Pester 3.4 et 4), `LISEZMOI-TC0.md`. LECTURE SEULE, aucun appel à Albert, aucun quota consommé :
+`GET api/fiches` une fois pour chauffer, puis 20 fois chronométré (médiane, minimum, maximum ; premier appel noté à
+part) ; puis `GET api/fiches/{id}` pour chaque fiche : nombre d'échanges, de tours mesurés, ORACLE du temps cumulé
+(somme des `dureeMs` de l'historique, règle de DEB-Q353) ; rapport JSON horodaté. Si la liste porte déjà
+`tempsCumuleMs` (après TC), compare chaque fiche à son oracle (écarts comptés) ; avec `-Reference <rapport d'avant>`,
+juge le budget de DEB-Q357. Jouée sur l'IIS local (Release, critère 4) et sur 5080 (base du poste, fiches des sondes).
+
+### 8.4 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | Relevé AVANT tout code | sonde TC0 jouée sur l'IIS local et sur 5080 (rapports gardés), volumes et médianes inscrits ici par le premier lot de code (TC1) |
+| 2 | Temps cumulé PUR | table de vérité (vide, agent seul, IA orpheline, écart négatif, réponse fixe, plusieurs fiches à la suite, troncature par tour et non sur la somme) ; attendus par réplique indépendante ; mutations détectées |
+| 3 | API : `tempsCumuleMs` dans la liste, schéma 4 inchangé | test d'intégration du dépôt (base en mémoire, schéma de production) ; contrat `liste-reference.json` lu par xUnit et Vitest ; mutations détectées |
+| 4 | Front : colonne, tri, filtre par seuil, état gardé | Vitest, attendus par réplique, mutations ; banc Chromium (tri, filtre, retour arrière, actualisation, ancien état), témoin d'avant le lot en échec ; `package.json` et lock inchangés |
+| 5 | Sur l'IIS local après `Livrer-Executable` | sonde TC0 rejouée : **0 écart** entre `tempsCumuleMs` et l'oracle pour chaque fiche ; budget de DEB-Q357 tenu ; Edge : tri et filtre, aucun 404, console sans erreur |
+| 6 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
+
+### 8.5 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| TC0 | Documents : ce chapitre, DEB-Q352 tranchée, DEB-Q353 à DEB-Q357 posées ; sonde TC0 livrée hors dépôt | `Appliquer-Lot TC0` vert, commité, publié, sauvegardé ; Pester de la sonde vert sous 3.4 et 4 ; sonde jouée (critère 1) |
+| TC1 | Serveur : repli pur, requête du dépôt, contrat ; mesures de TC0 inscrites ; tests, mutations | critères 1 à 3 ; couverture 100 / 100 |
+| TC2 | Front : colonne, tri, filtre, état ; Vitest, mutations, banc ; livraison sur l'IIS local | critère 4 |
+| TC3 | Documents : sonde rejouée, mesures au navigateur, clôture de TC, puis contrôle de clôture de la V4 (§6) | critères 5 et 6 |
+
+Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
