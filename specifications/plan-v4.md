@@ -1,5 +1,7 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.12 du 19/12/2026 (lot GR0 : **chantier GR ouvert**, §9 ; DEB-Q360 à DEB-Q368, « recommandations ok » ; sonde
+> GR0 hors dépôt, relevé à faire avant tout code).
 > Version 4.11 du 19/12/2026 (lot TC3 : mesures de TC2, critères 4 à 6 **tenus**, **TC clos** ; DEB-Q359 « recommandation
 > ok » ; prochain chantier : GR).
 > Version 4.10 du 19/12/2026 (lot TC2 : mesures de TC1 inscrites, critères 2 et 3 **tenus** ; DEB-Q358 « recommandations
@@ -45,7 +47,7 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 | 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327 ; K6b : DEB-Q347 à DEB-Q349) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) ; K7 (documents) : **clos le 18/12/2026** ; §3, §3.8 |
 | 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 et HP2b (code, `18e87d4`) ; HP3 (documents) : **clos le 19/12/2026** ; §7.8 |
 | 3 | **TC** — temps cumulé des réponses de l'assistant dans la liste (DEB-Q351, DEB-Q352) | Par fiche, somme des durées de tour déjà rendues dans les bulles (`DureesTour`, DEB-Q315) ; colonne de la page Liste, triable, filtre par seuil ; aucun schéma changé | ouvert le 19/12/2026 par TC0 (documents, `75dd16b` ; sonde TC0 hors dépôt, relevé fait) ; TC1 à TC1c (serveur, `7a58a59`) ; TC2 (front, `792c83f`) ; TC3 (documents) : **clos le 19/12/2026** ; §8.10 |
-| 4 | **GR** — graphiques de la page Liste (DEB-Q358) | Bouton « Graphiques » : nombre de demandes par catégorie, brouillons, terminées, temps moyen des demandes validées ; comptes calculés par le serveur (DEB-Q50) | à ouvrir après la clôture de TC par un lot de documents GR0 (définitions, rendu, critère de fin, avant tout code) |
+| 4 | **GR** — graphiques de la page Liste (DEB-Q358, DEB-Q360 à DEB-Q368) | Bouton « Graphiques » : panneau repliable, chiffres (total, brouillons, terminées), répartition par statut et par catégorie, temps moyen de l'assistant pour les validées ; comptes calculés par le serveur (DEB-Q50), barres HTML et CSS sans dépendance | ouvert le 19/12/2026 par GR0 (documents ; sonde GR0 hors dépôt, relevé à faire avant tout code) ; §9 |
 
 Ajout du chantier TC par décision du développeur (DEB-Q352, « recommandation ok », 19/12/2026), puis du chantier GR
 (DEB-Q358, « recommandations ok », 19/12/2026 ; évolution demandée pendant TC, hors de TC, règles §2 « Converger ») :
@@ -208,6 +210,15 @@ chantier.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q368 | (19/12/2026, « recommandations ok » ; posée en session, inscrite par GR0) Budget de `GET api/fiches/statistiques` : médiane de 20 appels chauds ≤ médiane de `GET api/fiches` de la MÊME passe de la sonde GR0 + max(5 ms ; 20 %) (les deux points font les mêmes lectures) ; dépassement → nouvelle question, jamais un budget relevé après coup (comme DEB-Q357) |
+| DEB-Q367 | (19/12/2026, « recommandations ok » ; posée en session, inscrite par GR0) Affichage : bouton « Graphiques » de la page Liste qui ouvre un PANNEAU repliable au-dessus du tableau (`aria-expanded`, `aria-controls`) ; module chargé à la première ouverture (`import()`), `api/fiches/statistiques` relu à CHAQUE ouverture ; panneau fermé à chaque chargement de la page (état non gardé pour l'onglet) ; échec de l'appel (réseau, statut, contrat) → « Statistiques indisponibles », jamais une erreur ni une liste bloquée (comme DEB-Q338). Écartés : fenêtre modale (gestion du focus), page distincte (route et vue de plus), état gardé (`sessionStorage`) |
+| DEB-Q366 | (19/12/2026, « recommandations ok » ; posée en session, inscrite par GR0) Rendu SANS dépendance : chaque graphique est un vrai tableau HTML (`figure`, `figcaption`, en-têtes) dont chaque ligne porte le libellé, une barre CSS (largeur posée par le CSSOM, jamais `innerHTML`) et le nombre en texte ; couleurs du thème (contrastes déjà mesurés), thème sombre compris ; `package.json` et lock inchangés. Écarté : Chart.js 4 (canevas à doubler par un tableau pour le RGAA, environ 200 Ko dans `node_modules` versionné, décision de paquet), comme X a écarté AG Grid (DEB-Q272) |
+| DEB-Q365 | (19/12/2026, « recommandations ok » : option a ; posée en session, inscrite par GR0) Calcul : (a) repli PUR de l'Application (`StatistiquesListe.De`, une passe) sur les `LigneListe` de `ServiceFiches.Lister`, aucune requête nouvelle, une seule règle du temps (celle de TC). Écartées : (b) `GROUP BY` en SQL (règle du temps recopiée en SQL, comme l'option b de DEB-Q354) ; (c) agrégats joints à `GET api/fiches` (coût payé à chaque chargement de la liste) |
+| DEB-Q364 | (19/12/2026, « recommandations ok » ; posée en session, inscrite par GR0) Périmètre : TOUTES les fiches de la base, indépendamment des filtres de la grille, total affiché en tête. Écarté : suivre la liste filtrée (le front recompterait, contraire à DEB-Q50, ou le serveur recevrait les filtres) |
+| DEB-Q363 | (19/12/2026, « recommandations ok » ; posée en session, inscrite par GR0) « Demandes » de DEB-Q358 = toutes les FICHES, incidents compris (vocabulaire de DEB-Q89 et de la liste). Écarté : séparer incidents et demandes (`Classement.Nature` au JSON seul, colonne au schéma 5) : évolution au reliquat |
+| DEB-Q362 | (19/12/2026, « recommandations ok » ; posée en session, inscrite par GR0) Temps moyen : temps de l'ASSISTANT (`tempsCumuleMs` de TC, DEB-Q353), moyenne des fiches `Validee` dont le temps n'est pas nul ; un temps de 0 compte (0 réel) ; somme sans débordement, arrondi à l'entier, moitié vers le haut (`(2 × somme + n) / (2 n)` entier) ; aucune validée mesurée → `null` (« — ») ; nombre de validées mesurées rendu (`valideesMesurees`), affiché avec le nombre de validées (« 6 validées mesurées sur 7 », lu dans `parStatut`) ; texte par `dureeCumulee` (DEB-Q359). Écartés : délai entre création et validation (non demandé) ; médiane (évolution « statistique de l'échange ») |
+| DEB-Q361 | (19/12/2026, « recommandations ok » ; posée en session, inscrite par GR0 ; libellés précisés à la rédaction) Contenu et contrat de `GET api/fiches/statistiques`, champs toujours présents, dans cet ordre : `total`, `brouillons` (statut `Brouillon` seul ; `ACompleter` compté à part), `terminees` (DEB-Q360), `parStatut` (5 entrées `{ statut, nombre }` dans l'ordre du cycle, codes de la liste), `parCategorie` (7 entrées `{ categorie, libelle, nombre }` dans l'ordre du catalogue, zéros compris, classement net ou non, puis `{ null, null, n }` sans classement), `tempsMoyenValideesMs`, `valideesMesurees` (DEB-Q362). Libellé de chaque catégorie rendu par le SERVEUR (le front n'a pas de liste des catégories : il lit `classement.libelle` ou `api/categories`) ; statuts mis en mots par le front (`core/statuts.ts`), « Sans catégorie » par `core/categorie.ts`. Aucun pourcentage (aucun arrondi dans le front) ; figé par `statistiques-reference.json` (mêmes octets pour xUnit et Vitest) |
+| DEB-Q360 | (19/12/2026, « recommandations ok » ; posée en session, inscrite par GR0 ; précise DEB-Q358) Fiche « terminée » = statut `Validee` OU `Refusee` : les deux seuls statuts sans transition sortante (`Cycle`) ; `ACompleter` retourne à `Brouillon`, donc en cours. Écarté : `Validee` seule (une fiche refusée n'est plus en cours) |
 | DEB-Q359 | (19/12/2026, « recommandation ok » ; posée par TC2 ; précise DEB-Q355, DEB-Q356) Mise en forme du temps cumulé : une seule règle d'arrondi pour la bulle et la colonne (`core/duree.ts`, entiers, moitié vers le haut ; `noteDuree` s'en sert, texte inchangé) ; sous une minute « 4,2 s » ; frontière jugée sur la valeur ARRONDIE au dixième (59 950 ms → « 1 min 00 s », jamais « 60,0 s ») ; au-delà, seconde la plus proche, « N min SS s » sans heures (« 62 min 05 s ») ; `null` → « — », 0 → « 0,0 s » (un 0 réel, DEB-Q353). Champ du seuil : texte à clavier numérique (`inputmode`), saisie gardée telle quelle pour l'onglet, jugée à chaque filtrage : chiffres ASCII seuls après retrait des espaces autour (« 007 » = 7 s) ; signe, décimale, exposant, lettre → aucun filtre. Écartés : « 125 s » au-delà d'une minute (moins lisible) ; champ `type=number` (valeur vide pour une saisie invalide, flèches de pas) |
 | DEB-Q358 | (19/12/2026, « recommandations ok » ; posée par TC1) Demande du développeur : bouton « Graphiques » sur la page Liste, quelques statistiques (nombre de demandes par catégorie, brouillons, terminées, temps moyen des demandes validées). Ajout à la V4 comme chantier **GR** (graphiques ; lettre G prise, DEB-Q341), APRÈS TC (le temps moyen repose sur le temps cumulé de TC), ouvert par un lot de documents GR0 qui fixera, avant tout code : la définition de « terminée » (validée seule, ou validée et refusée) ; les comptes calculés par le SERVEUR par une fonction pure, le front n'en recalcule aucun (DEB-Q50) ; le rendu (barres en HTML et CSS sans dépendance, comme X a écarté AG Grid sur mesure, ou une bibliothèque, alors `package.json` changé et décision propre) ; le critère de fin. Remplace l'évolution « tableau de bord » du reliquat pour ce périmètre. Non : évolution au reliquat, contrôle de clôture de la V4 après TC |
 | DEB-Q357 | (19/12/2026, « recommandations ok » ; posée par TC0) Budget de la liste : médiane de `GET api/fiches` mesurée par la sonde TC0 (20 appels chauds, même site, même base) APRÈS la livraison de TC ≤ médiane AVANT + max(5 ms ; 20 %) ; même règle pour l'appel froid (premier appel après le redémarrage du site). Dépassement → nouvelle question (DEB-Q354, option colonne), jamais un budget relevé après coup |
@@ -263,7 +274,7 @@ DEB-A27 (18/12/2026, ouverte par HP1, relevée par les sondes HP0 et HP0b) : **1
 Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v3 §6 : chantiers clos, dernier lot appliqué, publié et
 sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close, ce plan figé.
 
-État au 19/12/2026 (TC3) : K, HP et TC clos ; reste GR (DEB-Q358), dernier chantier de la V4, à ouvrir par GR0 : la
+État au 19/12/2026 (GR0) : K, HP et TC clos ; GR (DEB-Q358), dernier chantier de la V4, ouvert par GR0 (§9) : la
 clôture attend la sienne.
 
 ## 7. Chantier HP — tours hors périmètre répétés (DEB-Q328, DEB-Q341 à DEB-Q345)
@@ -553,3 +564,80 @@ marge ; un échec de peu au critère 5 ouvre une question (DEB-Q357), jamais un 
 | 6 | `Appliquer-Lot` vert, 100 / 100, `npm test` vert, publié et sauvegardé | tenu au commit `792c83f` ; TC3 publié et sauvegardé à son tour |
 
 **TC clos le 19/12/2026.** Prochain chantier de la liste (§2) : GR (DEB-Q358), ouvert par le lot de documents GR0.
+
+## 9. Chantier GR — graphiques de la page Liste (DEB-Q358, DEB-Q360 à DEB-Q368)
+
+Ouvert le 19/12/2026 par le lot GR0 (documents), dernier chantier de la V4 (§2). Lettres **GR** (graphiques), la
+lettre G étant prise (DEB-Q341).
+
+### 9.1 Constat à l'ouverture (code de `8ae9fd5`, TC3)
+
+| Point | Aujourd'hui |
+| --- | --- |
+| Liste | `GET api/fiches` → `ServiceFiches.Lister` → `LigneListe (Resume, TempsCumuleMs)` : deux lectures (`SchemaFiches.Liste` sur `Fiches` seule, `InstantsEchanges` sans texte), repli PUR `TempsCumule` (TC1) ; chaque ligne porte statut, classement et temps de l'assistant |
+| Statuts | `Cycle` : `Brouillon` → `Soumise` → `Validee`, `ACompleter` ou `Refusee` ; `ACompleter` → `Brouillon` ; `Validee` et `Refusee` sans transition sortante ; badges du front `core/statuts.ts` |
+| Catégories | 7 (`Categories.Toutes`, code et libellé) ; `classement` nul sans classement ; colonnes `Categorie`, `CategorieNette` dénormalisées (X1) ; au front, libellés reçus du serveur (`classement.libelle`, `api/categories`), « Sans catégorie » dans `core/categorie.ts` |
+| Nature | `Classement.Nature` (`incident`, `demande`, U) au JSON de la fiche seul, dans aucune colonne de liste |
+| Statistiques | aucune : ni point, ni compte, ni graphique ; `GET api/fiches/statistiques` → 404 (groupe `/api/fiches` : route `/{id:guid}` seule ; aucun contrôleur MVC `api`) |
+| Front | `package.json` : Bootstrap et Popper seuls (aucune bibliothèque de graphiques) ; `node_modules` versionné (DEB-D6) ; page Liste : `PageListe.ts` (coquille), `grille.ts`, `vue.ts` (purs) |
+| Coût mesuré | médiane de `GET api/fiches` sur l'IIS local : 17,9 ms (16 fiches, §8.10) ; répartition par statut et par catégorie jamais relevée |
+
+### 9.2 Principe (DEB-Q360 à DEB-Q368)
+
+- **Définitions** : terminée = `Validee` ou `Refusee` (DEB-Q360) ; brouillons = `Brouillon` seul ; toutes les fiches,
+  incidents compris (DEB-Q363), de toute la base, filtres ignorés (DEB-Q364) ; temps moyen = moyenne des
+  `tempsCumuleMs` non nuls des validées, moitié vers le haut, `null` sans validée mesurée (DEB-Q362).
+- **Calcul** (DEB-Q365, Application, PUR) : `StatistiquesListe.De(lignes)` en une passe sur les `LigneListe` de
+  `Lister` (aucune requête nouvelle) ; comptes par statut et par catégorie dans des tableaux indexés par l'ordinal ;
+  somme des temps sans débordement. Coquille du Web : `GET api/fiches/statistiques` (lire, `De`, rendre), anonyme comme
+  le reste de l'API.
+- **Contrat** (DEB-Q361), champs toujours présents, dans cet ordre :
+
+      { "total": 16, "brouillons": 5, "terminees": 7,
+        "parStatut":    [{ "statut": "Brouillon", "nombre": 5 }, … 5 entrées, ordre du cycle],
+        "parCategorie": [{ "categorie": "assistancePoste", "libelle": "Assistance au poste", "nombre": 3 }, … 7 entrées,
+                         { "categorie": null, "libelle": null, "nombre": 2 }],
+        "tempsMoyenValideesMs": 41250, "valideesMesurees": 6 }
+
+  figé à l'octet par `ClientApp/tests/contrats/statistiques-reference.json` (xUnit et Vitest).
+- **Front** : `core/contrats.ts` (`StatistiquesVue`, `lireStatistiques` STRICT : champs exacts, 5 statuts dans l'ordre,
+  8 catégories, entiers positifs ou nuls, `null` où le contrat l'admet) ; `core/api.ts` (`statistiques()` par
+  `Url.resolve`) ; `features/liste/graphiques.ts` (PUR : tuiles et barres ; largeur = nombre × 100 / maximum du
+  graphique, maximum nul → 0 ; temps par `dureeCumulee`, « — » si nul) ; `features/liste/PanneauGraphiques.ts`
+  (coquille, `import()` à la première ouverture) ; `PageListe.ts` : bouton « Graphiques » (DEB-Q367). Rendu en tableaux
+  HTML et barres CSS (DEB-Q366).
+- **Budget** (DEB-Q368) : médiane des statistiques ≤ médiane de la liste de la même passe + max(5 ms ; 20 %).
+- **Inchangés** : Domaine, schéma SQLite 4, JSON de la fiche, `GET api/fiches` et `liste-reference.json`, prompts,
+  `package.json` et `package-lock.json`.
+
+### 9.3 Mesure avant tout code : sonde GR0, hors dépôt
+
+`C:\Dev\Sondes\Demonstrateur\GR0\` : `Sonder-Statistiques.ps1` (coquille), `Sonde-GR0.psm1` (fonctions pures),
+`Sonde-GR0.Tests.ps1` (Pester 3.4 et 4, 45 tests), `LISEZMOI-GR0.md`. LECTURE SEULE, aucun appel à Albert, aucun quota
+consommé : `GET api/fiches` une fois (noté à part), puis 20 fois chronométré ; ORACLE des statistiques calculé sur la
+liste seule (statut, `classement.categorie`, `tempsCumuleMs`), libellés recopiés du catalogue comme attendus ; puis
+`GET api/fiches/statistiques` : 404 → verdict « RELEVÉ » (avant GR1) ; sinon même mesure, réponse comparée champ par
+champ à l'oracle (noms, ordre, valeurs) et budget jugé (DEB-Q368) : « CONFORME » ou « NON CONFORME » (code de sortie
+1). Rapport JSON horodaté. Mutations MG1 à MG18 détectées (18 sur 18). Jouée sur l'IIS local (Release) et sur 5080.
+
+### 9.4 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | Relevé AVANT tout code | sonde GR0 jouée sur l'IIS local et sur 5080 (« RELEVÉ », rapports gardés), répartition et médianes inscrites ici par le premier lot de code (GR1) |
+| 2 | Statistiques PURES | table de vérité (base vide, un cas par statut, aucune validée, validées sans temps, temps de 0, temps des autres statuts ignorés, arrondi moitié vers le haut, somme au-delà d'un `long`, catégories absentes à zéro, sans classement) ; attendus par réplique indépendante ; mutations détectées |
+| 3 | API : `GET api/fiches/statistiques`, contrat exact | test d'intégration (base en mémoire, schéma de production) ; `statistiques-reference.json` lu par xUnit et Vitest ; mutations détectées |
+| 4 | Front : bouton, panneau, chiffres, deux graphiques, temps moyen, panne | Vitest, attendus par réplique, mutations ; banc Chromium (ouverture, fermeture, relecture à chaque ouverture, panne de l'API, retour arrière et actualisation : panneau fermé, liste intacte), témoin d'avant le lot en échec ; `package.json` et lock inchangés |
+| 5 | Sur l'IIS local après `Livrer-Executable` | sonde GR0 rejouée : « CONFORME » (0 écart, budget tenu) ; Edge : panneau, aucun 404, console sans erreur |
+| 6 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
+
+### 9.5 Lots
+
+| Lot | Contenu | Critère de fin |
+| --- | --- | --- |
+| GR0 | Documents : ce chapitre, DEB-Q360 à DEB-Q368 ; sonde GR0 livrée hors dépôt | `Appliquer-Lot GR0` vert, commité, publié, sauvegardé ; Pester de la sonde vert sous 3.4 et 4 sur le poste ; sonde jouée sur l'IIS local et sur 5080 (critère 1) |
+| GR1 | Serveur : `StatistiquesListe`, point, contrat ; relevé de GR0 inscrit ; tests, mutations | critères 1 à 3 ; couverture 100 / 100 |
+| GR2 | Front : contrat, vue pure, panneau, bouton ; Vitest, mutations, banc ; livraison sur l'IIS local | critère 4 |
+| GR3 | Documents : sonde rejouée, mesures au navigateur, clôture de GR ; puis contrôle de clôture de la V4 (§6) | critères 5 et 6 |
+
+Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).

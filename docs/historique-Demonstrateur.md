@@ -2721,3 +2721,24 @@
   adresse par défaut `https://localhost/Demonstrateur`.
 - Lot TC3 (documents seuls) : plan-v4 v4.11 (§2, §4, §6, §8.5, §8.10), prompt de reprise, cette entrée ; CRLF sans BOM.
   **TC clos le 19/12/2026** ; prochain chantier : GR (GR0). Aucun numéro pris.
+
+## 19/12/2026 — Session du 19/12/2026 (19:33) : plan de GR, lot GR0 (ouverture du chantier GR)
+
+- `Ouvrir-Session` : « ÉTAT : conforme », HEAD `8ae9fd5` (TC3), 8 pièces contrôlées (tailles et SHA-256 égaux à
+  `PIECES.txt`, 339 entrées comme `MASQUAGE.txt`) ; `Compter-Tests` : 2041, 0 échec.
+- Plan de GR proposé en session d'après le code de HEAD (liste, cycle, catalogue, front de la liste), DEB-Q360 à
+  DEB-Q368 posées avec recommandation : « recommandations ok ». Précision à la rédaction de DEB-Q361 : libellé de chaque
+  catégorie dans le contrat (le front n'a pas de liste des catégories ; il lit `classement.libelle` ou `api/categories`).
+- Lot GR0 (documents seuls) : plan-v4 v4.12 (§2, §4, §6, §9 nouveau), prompt de reprise, cette entrée ; CRLF sans BOM
+  comme les originaux. Sonde GR0 livrée hors dépôt (`C:\Dev\Sondes\Demonstrateur\GR0\`, zip `Sonde-GR0`) :
+  `Sonder-Statistiques.ps1`, `Sonde-GR0.psm1`, `Sonde-GR0.Tests.ps1`, `LISEZMOI-GR0.md` (UTF-8 avec BOM et CRLF pour les
+  scripts).
+- Vérifié chez l'assistant (PowerShell 7.4.6 sous Linux) : Pester 45 sur 45 sous 3.4.0 et sous 4.10.1 ; attendus par
+  `replique_gr0.py` (hors dépôt) ; mutations MG1 à MG18 sur copie jetable, témoin vert d'abord, 18 détectées sur 18
+  (première forme de MG16 ÉQUIVALENTE : `[long] + [decimal]` rend un `[decimal]`, remplacée par une somme en `long`,
+  test durci par des valeurs proches de 2^62) ; faiblesse trouvée par un test et corrigée avant livraison : un texte
+  `"null"` comparé égal au `null` JSON (textes désormais cités) ; coquille jouée contre un faux site : point absent →
+  RELEVÉ (code 0), réponse juste → CONFORME, valeur fausse → NON CONFORME (code 1) ; `-UseDefaultCredentials` refusé par
+  PowerShell 7 en HTTP (5080), retiré (API anonyme). NON vérifié : Windows PowerShell 5.1, HTTPS de l'IIS local, site
+  réel.
+- Numéros pris : DEB-Q360 à DEB-Q368 ; mutations MG1 à MG18 (sonde GR0, hors dépôt).
