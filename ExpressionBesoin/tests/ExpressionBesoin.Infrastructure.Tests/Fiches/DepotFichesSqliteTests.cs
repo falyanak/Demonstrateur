@@ -18,6 +18,7 @@ public sealed class DepotFichesSqliteTests
         Assert.Empty(await essai.Depot.LireHistorique(IdReference, Annulation));
         Assert.Empty(await essai.Depot.LireTransitions(IdReference, Annulation));
         Assert.Empty(await essai.Depot.Lister(Annulation));
+        Assert.Empty(await essai.Depot.InstantsEchanges(Annulation));
         Assert.Null(await essai.Depot.DernierNumero(Annulation));
     }
 
@@ -99,6 +100,35 @@ public sealed class DepotFichesSqliteTests
 
         Assert.Equal(Echanges(EchangeAgent("a1", T0), EchangeIA("a2", T0)), await essai.Depot.LireHistorique(a.Id, Annulation));
         Assert.Equal(Echanges(EchangeAgent("b1", T0)), await essai.Depot.LireHistorique(b.Id, Annulation));
+    }
+
+    /// <summary>
+    /// Chantier TC (DEB-Q354) : instants de tous les échanges, relus depuis une autre instance, rangés par fiche puis par
+    /// rang (fiche 2 écrite d'abord, fiche 1 rendue d'abord : ordre de la clé, pas de l'insertion), auteur et instant
+    /// intacts, tours de deux écritures à la suite.
+    /// </summary>
+    [Fact]
+    public async Task InstantsEchanges_rend_les_echanges_de_chaque_fiche_contigus_et_dans_l_ordre()
+    {
+        using var essai = new BaseTemporaire();
+        var a = Brouillon(1, T0);
+        var b = Brouillon(2, T0);
+
+        await essai.Depot.Enregistrer(b, Echanges(EchangeAgent("b1", T0), EchangeIA("b2", T0.AddSeconds(7))), null, Annulation);
+        await essai.Depot.Enregistrer(a, Echanges(EchangeAgent("a1", T0.AddMinutes(1))), null, Annulation);
+        await essai.Depot.Enregistrer(a, Echanges(EchangeIA("a2", T0.AddMinutes(1).AddMilliseconds(4200))), null, Annulation);
+
+        var instants = await new DepotFichesSqlite(essai.Options).InstantsEchanges(Annulation);
+
+        Assert.Equal(
+            new[]
+            {
+                new InstantEchange(a.Id, AuteurEchange.Agent, T0.AddMinutes(1)),
+                new InstantEchange(a.Id, AuteurEchange.IA, T0.AddMinutes(1).AddMilliseconds(4200)),
+                new InstantEchange(b.Id, AuteurEchange.Agent, T0),
+                new InstantEchange(b.Id, AuteurEchange.IA, T0.AddSeconds(7)),
+            },
+            instants.ToArray());
     }
 
     // --- Cycle de vie (DEB-Q74, DEB-Q75) ---
@@ -397,6 +427,7 @@ public sealed class DepotFichesSqliteTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.LireTransitions(fiche.Id, source.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.Enregistrer(fiche, Echanges(), null, source.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.Lister(source.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.InstantsEchanges(source.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.DernierNumero(source.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await essai.Depot.ToutSupprimer(source.Token));
         Assert.Equal(0L, essai.Scalaire("SELECT COUNT(*) FROM Fiches;"));

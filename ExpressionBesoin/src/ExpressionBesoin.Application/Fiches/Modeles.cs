@@ -17,6 +17,18 @@ public enum AuteurEchange : byte
 public sealed record Echange(AuteurEchange Auteur, string Texte, DateTimeOffset Le);
 
 /// <summary>
+/// Échange réduit à ce que demande le temps cumulé (chantier TC, DEB-Q354) : fiche, auteur, instant ; le texte n'est ni
+/// lu ni transféré.
+/// </summary>
+public sealed record InstantEchange(Guid FicheId, AuteurEchange Auteur, DateTimeOffset Le);
+
+/// <summary>
+/// Ligne de la liste rendue par <see cref="ServiceFiches.Lister"/> (chantier TC, DEB-Q355) : le résumé du dépôt, inchangé,
+/// et le temps cumulé des réponses de l'assistant (<see cref="TempsCumule"/>), <c>null</c> sans aucune durée de tour.
+/// </summary>
+public sealed record LigneListe(ResumeFiche Resume, long? TempsCumuleMs);
+
+/// <summary>
 /// Ligne de la page Liste (plan §6) ; colonnes dénormalisées du dépôt (plan §4, performance). <c>Classement</c> en
 /// dernier (lot X1, DEB-Q274) : <c>null</c> pour une fiche sans classement ; sans valeur par défaut, pour qu'un appel qui
 /// l'oublie ne compile pas. <c>CreePar</c> en dernier (lot Y1, DEB-Q306) : login Windows du créateur, <c>null</c> pour

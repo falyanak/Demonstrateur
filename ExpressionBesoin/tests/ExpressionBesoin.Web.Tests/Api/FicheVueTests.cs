@@ -77,16 +77,17 @@ public sealed class FicheVueTests
     /// Liste de référence (F3) : le résumé de la fiche de référence, classée « comptes et accès » sans netteté (lot X1,
     /// DEB-Q274 : libellé accentué, booléen faux), puis un brouillon sans numéro, intitulé ni classement, créé à 23 h 30 UTC
     /// (le lendemain à Paris : la date affichée est vérifiée par Vitest). Login du créateur (lot Y1, DEB-Q306) : celui de
-    /// la première, barre oblique inverse échappée en JSON ; aucun pour la seconde (fiche antérieure à Y).
+    /// la première, barre oblique inverse échappée en JSON ; aucun pour la seconde (fiche antérieure à Y). Temps cumulé
+    /// (chantier TC, DEB-Q355) : 5400 ms pour la première, aucun pour la seconde (<c>null</c> écrit, jamais omis).
     /// </summary>
     internal static ResumeVue[] ListeReference() =>
     [
-        ResumeVue.De(ResumeFiche.De(Reference() with
+        ResumeVue.De(new LigneListe(ResumeFiche.De(Reference() with
         {
             Classement = new Classement(Categorie.ComptesAcces, false),
             EnTete = Reference().EnTete with { CreePar = @"ESSAI\camille.martin" },
-        })),
-        ResumeVue.De(new ResumeFiche(
+        }), 5400)),
+        ResumeVue.De(new LigneListe(new ResumeFiche(
             new Guid("6f1c2b3a-0000-4000-8000-0000000000c2"),
             null,
             null,
@@ -95,7 +96,7 @@ public sealed class FicheVueTests
             new DateTimeOffset(2026, 11, 20, 23, 30, 0, TimeSpan.Zero),
             null,
             null,
-            null)),
+            null), null)),
     ];
 
     /// <summary>Fichier de référence, trouvé en remontant jusqu'à la solution (jamais « le premier trouvé »).</summary>
@@ -187,11 +188,11 @@ public sealed class FicheVueTests
         Assert.Equal(new[] { new EcartVue(1, "inconnue", "RubriqueInconnue") }, tour.Ecartees.ToArray());
 
         Assert.Equal(
-            new ResumeVue(fiche.Id, "EB-2026-0007", "Contrôle des plates-formes e-commerce", "Camille Martin", "ACompleter", Creation, fiche.ConfirmeeLe, null, null),
-            ResumeVue.De(ResumeFiche.De(fiche)));
+            new ResumeVue(fiche.Id, "EB-2026-0007", "Contrôle des plates-formes e-commerce", "Camille Martin", "ACompleter", Creation, fiche.ConfirmeeLe, null, null, 0L),
+            ResumeVue.De(new LigneListe(ResumeFiche.De(fiche), 0L)));
         Assert.Equal(
             new ClassementVue("materiel", "Matériel numérique", true),
-            ResumeVue.De(ResumeFiche.De(fiche with { Classement = new Classement(Categorie.Materiel, true) })).Classement);
+            ResumeVue.De(new LigneListe(ResumeFiche.De(fiche with { Classement = new Classement(Categorie.Materiel, true) }), null)).Classement);
         Assert.Equal(new AgentVue("a", "N", "B", "V"), AgentVue.De(new Agent("a", "N", "B", "V")));
     }
 

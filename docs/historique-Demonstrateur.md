@@ -2643,3 +2643,43 @@
   environnement, installation refusée) ; vérifié : octets (BOM des `.ps1`/`.psm1`, CRLF), attendus des tests par
   réplique Python.
 - Numéros pris : DEB-Q353 à DEB-Q357 (posées) ; lettres TC (lots TC0 à TC3 prévus).
+
+## 19/12/2026 — TC0 commité, relevé de la sonde TC0, lot TC1 (serveur du chantier TC)
+
+- `Appliquer-Lot TC0` : 3 fichiers écrits et relus, commit `75dd16b` ; `Publier-Branche -Confirmer` : `8df02f1..75dd16b` ;
+  `Sauvegarder-Depots` : HEAD `75dd16b`. Pester de la sonde TC0 : 35 sur 35 sous 4.10.1, puis sous 3.4.0.
+- Sonde TC0 (lecture seule) : IIS local 16 fiches, 106 échanges, 53 tours, médiane de `GET api/fiches` 40,1 ms ; 5080
+  48 fiches, 334 échanges, 167 tours, 46,9 ms (plan-v4 §8.6). Commande demandée pour lancer 5080 :
+  `dotnet run -c Release --launch-profile Localhost` dans `ExpressionBesoin.Web` (et `npm run dev` pour les pages).
+- Développeur : « recommandations ok » pour DEB-Q353 à DEB-Q357 ; demande d'un bouton « Graphiques » sur la page
+  Liste (par catégorie, brouillons, terminées, temps moyen des validées) : hors de TC (règles §2), inscrit en évolution,
+  DEB-Q358 POSÉE (chantier GR après TC, recommandation oui).
+- Lot TC1 : `TempsCumule` (Application, pur), `InstantEchange`, `LigneListe`, port `InstantsEchanges`,
+  `ServiceFiches.Lister` ; `SchemaFiches.InstantsEchanges`, `DepotFichesSqlite.InstantsEchanges` ; `ResumeVue`
+  (`tempsCumuleMs` en dernier) ; `liste-reference.json` ; tests `TempsCumuleTests` (nouveau), `ServiceFichesTests`,
+  `DepotFichesSqliteTests`, `SchemaFichesTests`, `FicheVueTests`, `ParcoursFicheTests` ; plan-v4 v4.9 (§2, §4, §6,
+  §8.6, §8.7) ; prompt de reprise ; cette entrée ; CRLF sans BOM comme les originaux. Vérifié chez l'assistant :
+  syntaxe C# (tree-sitter, contrôle mis en échec une fois), attendus par `replique_tc1.py` (contrôle mis en échec une
+  fois), plan de requête sous sqlite3 avec et sans M113, textes des mutations uniques. NON vérifié : compilation,
+  tests, couverture, mutations jouées, `npm test`. Comptes ESTIMÉS : Application 269 → 292, Infrastructure 558 → 560,
+  total 2040. Numéros pris : DEB-Q358 ; mutations M106 à M116 (`Mutations-TC1.ps1`, hors dépôt).
+
+## 19/12/2026 — TC1 appliqué sans commit (compilation en échec), lot TC1b
+
+- `Appliquer-Lot TC1` : 18 fichiers écrits et relus ; compilation Release en ÉCHEC : CS1061 aux lignes 427 et 428 de
+  `ServiceFichesTests.cs` (`Numero`, `Statut` lus sur le résultat de `ServiceFiches.Lister`, désormais `LigneListe`) ;
+  aucun commit (ligne enchaînée arrêtée). Cause : un troisième appel du service dans le parcours complet du fichier,
+  manqué par l'assistant ; recherche refaite sur tous les appels `.Lister(` de `src` et `tests` : seul celui-là lisait le
+  résultat du service (ceux de `SchemaFichesTests` visent le dépôt, inchangé).
+- Lot TC1b (correctif, ne corrige que l'écart) : `.Resume` sur ce résultat ; plan-v4 §8.7 ; cette entrée. Appliqué
+  par-dessus TC1 non commité ; un seul commit pour TC1 et TC1b.
+
+## 19/12/2026 — TC1b appliqué sans commit (1 échec), lot TC1c
+
+- `Appliquer-Lot TC1b` : compilation Release VERTE ; tests : Domain 702, Application 292, Infrastructure 560 (égaux à
+  l'estimation), Web 430 dont **1 échec** (`PointsCreateurTests.Creation_consigne_le_login_de_l_identite_rendu_par_la_liste_seule`),
+  Architecture 57 ; aucun commit. Cause : ce test figeait `creePar` en dernier champ du résumé (Y1, DEB-Q306) ; DEB-Q355
+  place `tempsCumuleMs` après lui ; manqué par l'assistant (recherche limitée aux appels de `Lister` et aux contrats) ;
+  recherche refaite sur toutes les assertions d'ordre des champs (`EnumerateObject`) : celle-là seule vise le résumé.
+- Lot TC1c (correctif, ne corrige que l'écart) : le test attend `creePar` puis `tempsCumuleMs`, nul sans dialogue ;
+  plan-v4 §8.7 ; cette entrée. Appliqué par-dessus TC1 et TC1b non commités ; un seul commit.

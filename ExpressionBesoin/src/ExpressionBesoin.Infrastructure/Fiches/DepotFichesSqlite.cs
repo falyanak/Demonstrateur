@@ -220,6 +220,36 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         }
     }
 
+    public ValueTask<ImmutableArray<InstantEchange>> InstantsEchanges(CancellationToken annulation)
+    {
+        annulation.ThrowIfCancellationRequested();
+        var connexion = _connexions.Ouvrir();
+        try
+        {
+            var commande = connexion.CreateCommand();
+            commande.CommandText = SchemaFiches.InstantsEchanges;
+            var instants = ImmutableArray.CreateBuilder<InstantEchange>();
+            var lecteur = commande.ExecuteReader();
+            try
+            {
+                while (lecteur.Read())
+                {
+                    instants.Add(new InstantEchange(lecteur.GetGuid(0), (AuteurEchange)lecteur.GetInt32(1), Instant(lecteur.GetInt64(2))));
+                }
+            }
+            finally
+            {
+                lecteur.Dispose();
+            }
+
+            return new(instants.ToImmutable());
+        }
+        finally
+        {
+            connexion.Dispose();
+        }
+    }
+
     public ValueTask<string?> DernierNumero(CancellationToken annulation)
     {
         annulation.ThrowIfCancellationRequested();

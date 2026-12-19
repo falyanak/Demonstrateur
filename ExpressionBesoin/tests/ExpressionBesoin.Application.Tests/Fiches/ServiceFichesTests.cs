@@ -55,15 +55,27 @@ public sealed class ServiceFichesTests
         Assert.Equal("Chef Fictif", agent.Valideur);
     }
 
-    [Fact]
-    public async Task Lister_rend_les_resumes_du_depot()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Lister_rend_les_resumes_du_depot_et_le_temps_cumule_de_chaque_fiche(bool differe)
     {
-        var banc = Monter();
-        banc.Depot.Placer(Validee());
+        var banc = Monter(differe);
+        var avecDialogue = Validee();
+        var sansDialogue = Validee() with { Id = IdAbsent };
+        banc.Depot.Placer(avecDialogue, ListeImmuable<Echange>.De([
+            new Echange(AuteurEchange.Agent, "a", Maintenant),
+            new Echange(AuteurEchange.IA, "b", Maintenant.AddMilliseconds(4200)),
+            new Echange(AuteurEchange.Agent, "c", Maintenant.AddSeconds(10)),
+            new Echange(AuteurEchange.IA, "d", Maintenant.AddSeconds(10).AddMilliseconds(1200)),
+        ]));
+        banc.Depot.Placer(sansDialogue);
 
-        var resume = Assert.Single(await banc.Service.Lister(Annulation));
+        var lignes = await banc.Service.Lister(Annulation);
 
-        Assert.Equal(ResumeFiche.De(Validee()), resume);
+        Assert.Equal(
+            new[] { new LigneListe(ResumeFiche.De(avecDialogue), 5400L), new LigneListe(ResumeFiche.De(sansDialogue), null) },
+            lignes.OrderBy(ligne => ligne.TempsCumuleMs is null).ToArray());
     }
 
     // --- Création, consultation ---
@@ -78,7 +90,7 @@ public sealed class ServiceFichesTests
         Assert.Equal(Id, fiche.Id);
         Assert.Equal(Maintenant, fiche.EnTete.CreeeLe);
         Assert.Equal(@"ESSAI\testeur", fiche.EnTete.CreePar);
-        Assert.Equal(@"ESSAI\testeur", Assert.Single(await banc.Service.Lister(Annulation)).CreePar);
+        Assert.Equal(@"ESSAI\testeur", Assert.Single(await banc.Service.Lister(Annulation)).Resume.CreePar);
         Assert.Equal(1, banc.Depot.Enregistrements);
         Assert.Equal(fiche, banc.Depot.FicheDe(Id));
         Assert.Empty(banc.Depot.HistoriqueDe(Id));
@@ -411,7 +423,7 @@ public sealed class ServiceFichesTests
         Assert.Equal(Statut.Validee, Valeur(await service.Decider(Id, TypeDecision.Valider, null, Annulation)).Statut);
 
         Assert.Equal("EB-2026-0001.docx", Valeur(await service.Telecharger(Id, Annulation)).NomFichier);
-        var resume = Assert.Single(await service.Lister(Annulation));
+        var resume = Assert.Single(await service.Lister(Annulation)).Resume;
         Assert.Equal("EB-2026-0001", resume.Numero);
         Assert.Equal(Statut.Validee, resume.Statut);
         var consultee = Valeur(await service.Consulter(Id, Annulation));

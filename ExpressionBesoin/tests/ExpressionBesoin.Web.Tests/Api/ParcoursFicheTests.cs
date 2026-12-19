@@ -59,6 +59,8 @@ public sealed class ParcoursFicheTests(UsineWeb usine) : IClassFixture<UsineWeb>
         Assert.Equal(HttpStatusCode.OK, liste);
         var resume = Assert.Single(resumes.EnumerateArray());
         Assert.Equal(("EB-2026-0001", "Validee", "Valeur de intitule", "Camille Martin"), (resume.GetProperty("numero").GetString(), resume.GetProperty("statut").GetString(), resume.GetProperty("intitule").GetString(), resume.GetProperty("demandeur").GetString()));
+        // Chantier TC (DEB-Q353, DEB-Q355) : aucun dialogue dans ce parcours, donc aucun temps : null écrit, jamais omis ni 0.
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, resume.GetProperty("tempsCumuleMs").ValueKind);
 
         var (consultee, consultation) = await Appeler(client, HttpMethod.Get, url);
         Assert.Equal(HttpStatusCode.OK, consultee);

@@ -33,6 +33,12 @@ public interface IDepotFiches
     ValueTask<ImmutableArray<ResumeFiche>> Lister(CancellationToken annulation);
 
     /// <summary>
+    /// Instants de TOUS les échanges, sans leur texte (chantier TC, DEB-Q354) : ceux d'une même fiche CONTIGUS et dans
+    /// l'ordre de son historique (précondition de <see cref="TempsCumule.Des"/>) ; l'ordre des fiches entre elles est libre.
+    /// </summary>
+    ValueTask<ImmutableArray<InstantEchange>> InstantsEchanges(CancellationToken annulation);
+
+    /// <summary>
     /// Plus grand numéro attribué (ordre ordinal, toutes années confondues), <c>null</c> si aucun : l'entrée
     /// <c>dernier</c> de <see cref="Numerotation.Suivant"/>.
     /// </summary>

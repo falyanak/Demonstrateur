@@ -316,6 +316,17 @@ public sealed class SchemaFichesTests
         Assert.DoesNotContain(plan, etape => etape.Contains("TEMP B-TREE", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Les_instants_des_echanges_se_lisent_par_un_balayage_de_la_cle_primaire_sans_tri()
+    {
+        using var essai = new BaseTemporaire();
+
+        var plan = Plan(essai, SchemaFiches.InstantsEchanges);
+
+        Assert.Contains(plan, etape => etape.StartsWith("SCAN Echanges", StringComparison.Ordinal));
+        Assert.DoesNotContain(plan, etape => etape.Contains("TEMP B-TREE", StringComparison.Ordinal));
+    }
+
     private static List<string> Plan(BaseTemporaire essai, string requete)
     {
         using var connexion = essai.Brute();

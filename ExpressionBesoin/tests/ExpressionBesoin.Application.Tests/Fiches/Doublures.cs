@@ -85,6 +85,13 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
         return [.. _fiches.Values.OrderByDescending(fiche => fiche.EnTete.CreeeLe).Select(fiche => ResumeFiche.De(fiche))];
     }
 
+    /// <summary>Instants des historiques placés ou écrits, fiche par fiche (contigus, dans l'ordre : contrat du port).</summary>
+    public async ValueTask<ImmutableArray<InstantEchange>> InstantsEchanges(CancellationToken annulation)
+    {
+        await Attendre();
+        return [.. _historiques.SelectMany(paire => paire.Value.Select(echange => new InstantEchange(paire.Key, echange.Auteur, echange.Le)))];
+    }
+
     public async ValueTask<string?> DernierNumero(CancellationToken annulation)
     {
         await Attendre();

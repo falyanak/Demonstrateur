@@ -176,6 +176,13 @@ internal static class SchemaFiches
         FROM Fiches ORDER BY CreeeLe DESC, rowid DESC;
         """;
 
+    /// <summary>
+    /// Instants de tous les échanges, sans le texte (chantier TC, DEB-Q354) : balayage de la clé primaire
+    /// <c>(FicheId, Rang)</c>, déjà rangée ainsi (table <c>WITHOUT ROWID</c>) : aucun tri ajouté, échanges d'une fiche
+    /// contigus et dans l'ordre (précondition de <c>TempsCumule.Des</c>).
+    /// </summary>
+    public const string InstantsEchanges = "SELECT FicheId, Auteur, Le FROM Echanges ORDER BY FicheId, Rang;";
+
     /// <summary>MAX en collation BINARY : ordre ordinal, comme l'exige <c>IDepotFiches.DernierNumero</c>.</summary>
     public const string DernierNumero = "SELECT MAX(Numero) FROM Fiches;";
 

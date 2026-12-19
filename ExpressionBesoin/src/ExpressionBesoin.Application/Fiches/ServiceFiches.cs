@@ -61,7 +61,18 @@ public sealed class ServiceFiches(
 
     public ValueTask<ImmutableArray<Agent>> ListerAgents(CancellationToken annulation) => referentiel.ListerAgents(annulation);
 
-    public ValueTask<ImmutableArray<ResumeFiche>> Lister(CancellationToken annulation) => depot.Lister(annulation);
+    /// <summary>
+    /// Liste des fiches (lire → décider → rendre) : résumés, puis instants des échanges, joints par une décision PURE
+    /// (<see cref="TempsCumule"/>, chantier TC, DEB-Q353, DEB-Q354). Deux lectures successives, sans transaction commune :
+    /// un tour écrit entre les deux compte déjà (durée réelle, jamais fausse) ; une fiche créée entre les deux n'apparaît
+    /// qu'au chargement suivant.
+    /// </summary>
+    public async ValueTask<ImmutableArray<LigneListe>> Lister(CancellationToken annulation)
+    {
+        var resumes = await depot.Lister(annulation);
+        var instants = await depot.InstantsEchanges(annulation);
+        return TempsCumule.Joindre(resumes, TempsCumule.Des(instants));
+    }
 
     /// <summary>
     /// Création d'un brouillon pour l'agent fictif <paramref name="identifiantAgent"/> ; <paramref name="login"/> : login
