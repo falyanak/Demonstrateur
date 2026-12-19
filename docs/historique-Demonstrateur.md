@@ -2683,3 +2683,28 @@
   recherche refaite sur toutes les assertions d'ordre des champs (`EnumerateObject`) : celle-là seule vise le résumé.
 - Lot TC1c (correctif, ne corrige que l'écart) : le test attend `creePar` puis `tempsCumuleMs`, nul sans dialogue ;
   plan-v4 §8.7 ; cette entrée. Appliqué par-dessus TC1 et TC1b non commités ; un seul commit.
+
+## 19/12/2026 — Session du 19/12/2026 (18:37) : mesures de TC1, DEB-Q358 tranchée
+
+- `Ouvrir-Session` : « ÉTAT : conforme », HEAD `7a58a59` (TC1, TC1b, TC1c en un commit), 8 pièces contrôlées (tailles et
+  SHA-256 égaux à `PIECES.txt`, 337 entrées comme `MASQUAGE.txt`). `Compter-Tests` : Domain 702, Application 292,
+  Infrastructure 560, Web 430, Architecture 57, **2041** MESURÉS, 0 échec ; l'estimation de 2040 était une erreur
+  d'addition de l'assistant (2016 + 23 + 2), retirée.
+- `Mutations-TC1.ps1` (poste) : M106 à M116, 11 détectées sur 11 ; critères 2 et 3 de TC tenus (plan-v4 §8.8).
+- DEB-Q358 (chantier GR, graphiques de la liste, après TC) : « recommandations ok ».
+
+## 19/12/2026 — Lot TC2 (front du chantier TC)
+
+- `core/duree.ts` (nouveau, pur) : `secondesDixiemes` (règle de la bulle, reprise par `noteDuree`, texte inchangé),
+  `dureeCumulee` ; `core/contrats.ts` : `ResumeVue.tempsCumuleMs` exigé, en dernier ; `features/liste/vue.ts` :
+  `LigneListe.temps` ; `features/liste/grille.ts` : colonne `tempsCumule`, filtre `seuil`, `seuilMs`, état gardé (ancien
+  état relu, seuil vide) ; `PageListe.ts` : cellule et champ « au moins (s) ». Tests : `tempsCumule.test.ts` (nouveau),
+  `grille.test.ts`, `listeVue.test.ts`, `contrats.test.ts` ; plan-v4 v4.10 (§2, §4, §6, §8.5, §8.8, §8.9) ; prompt de
+  reprise ; cette entrée ; CRLF sans BOM comme les originaux.
+- Vérifié chez l'assistant (réplique de ClientApp, Node 22, `engines` contourné dans la réplique seulement) : `tsc -b`
+  vert ; Vitest **902** verts (836 avant) ; attendus par `replique_tc2.py` ; mutations MF144 à MF158 15 sur 15
+  (`mutations_tc2.py`, témoin vert d'abord ; première forme de MF152 équivalente, remplacée) ; banc Chromium 6 sur 6,
+  témoin d'avant le lot 0 sur 6 (`banc_tc2.py` ; un premier échec venait du banc lui-même : page Dialogue imitée sans
+  icône déclarée, `/favicon.ico` en 404, corrigé dans le banc). NON vérifié : `Appliquer-Lot`, compilation C#,
+  `npm test` sous Node 26, Edge, IIS local.
+- Numéros pris : DEB-Q359 (POSÉE : mise en forme du temps cumulé) ; mutations MF144 à MF158 (hors dépôt).

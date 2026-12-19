@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 19/12/2026 par le lot TC1 (serveur du chantier TC). Règles génériques : harnais central,
+> Mis à jour le 19/12/2026 par le lot TC2 (front du chantier TC). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,27 +8,29 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (cadrage, novembre 2026) ; sonde K4 et son rapport
 > (`C:\Dev\Sondes\Demonstrateur\K4\`, plan-v4 §3.2) ; sonde HP0 et ses rapports (`…\HP0\`, plan-v4 §7.3). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 19/12/2026 (V4 OUVERTE ; TC EN COURS : TC1 LIVRÉ) — À LIRE D'ABORD
+## ▶ ÉTAT AU 19/12/2026 (V4 OUVERTE ; TC EN COURS : TC2 LIVRÉ) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (TC1) : la session qui le reçoit trouve TC1 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (TC2) : la session qui le reçoit trouve TC2 à HEAD.
 
-**Où on en est** : V1 à V3 closes ; V4 ouverte (`specifications/plan-v4.md` v4.9) ; K et HP clos. **TC** (temps
-cumulé des réponses de l'assistant dans la liste, plan-v4 §8) : TC0 `75dd16b` ; relevé de la sonde TC0 fait (IIS
-local : 16 fiches, médiane de la liste 40,1 ms ; 5080 : 48 fiches, 46,9 ms ; §8.6) ; DEB-Q353 à DEB-Q357 acceptées ;
-TC1 (serveur : `TempsCumule` pur, `InstantsEchanges`, `tempsCumuleMs` dans la liste) : tests ESTIMÉS 2040.
-**Prochaine action** : mesures de TC1 (`Compter-Tests`, couverture, `npm test`, `Mutations-TC1.ps1` M106 à M116) ;
-trancher DEB-Q358 (chantier GR, graphiques de la liste, après TC) ; puis TC2 (front : colonne, tri, filtre, banc).
+**Où on en est** : V1 à V3 closes ; V4 ouverte (`specifications/plan-v4.md` v4.10) ; K et HP clos. **TC** (temps
+cumulé dans la liste, plan-v4 §8) : TC0 `75dd16b` ; TC1 `7a58a59`, critères 1 à 3 tenus (2041 tests MESURÉS, mutations
+M106 à M116 11 sur 11, §8.8) ; TC2 (front : colonne « Temps de l'assistant », tri, filtre « au moins N s », état gardé) :
+Vitest 902 MESURÉS chez l'assistant, MF144 à MF158 15 sur 15, banc 6 sur 6 (témoin 0 sur 6) ; DEB-Q359 POSÉE.
+**GR** (graphiques de la liste) ajouté à la V4 après TC (DEB-Q358), dernier chantier.
+**Prochaine action** : `npm test` (902 attendus) ; trancher DEB-Q359 (mise en forme du temps cumulé, recommandation :
+oui) ; publier, `Livrer-Executable -Confirmer` ; sonde TC0 rejouée sur l'IIS local avec `-Reference` (0 écart, budget de
+DEB-Q357) et Edge (tri, filtre) ; puis TC3 (documents, clôture de TC), puis GR0.
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces 8
-    # pièces et la sortie de `Mutations-TC1.ps1` ; donner ces comptes.
+    # pièces, la sortie de `npm test`, de `Livrer-Executable` et le rapport de la sonde TC0 rejouée ; donner ces comptes.
 
-**Décisions récentes** : DEB-Q353 à DEB-Q357 (TC) ; DEB-Q352 (TC dans la V4) ; DEB-Q341 à DEB-Q350 (HP, K6b) ;
+**Décisions récentes** : DEB-Q358 (GR dans la V4) ; DEB-Q351 à DEB-Q357 (TC) ; DEB-Q341 à DEB-Q350 (HP, K6b) ;
 DEB-Q325 à DEB-Q340 (V4, K) ; harnais : HAR-Q47.
 **Anomalies ouvertes** : reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27. Hygiène : DEB-HY3 (§6).
-**Questions ouvertes** : DEB-Q358 (chantier GR après TC ; recommandation : oui) ; DEB-Q312 ; DEB-Q128 ; DEB-Q109,
-DEB-Q111.
+**Questions ouvertes** : DEB-Q359 (mise en forme du temps cumulé ; recommandation : oui) ; DEB-Q312 ; DEB-Q128 ;
+DEB-Q109, DEB-Q111.
 
 ## §0. Protocole (propre au projet)
 
@@ -44,7 +46,7 @@ DEB-Q111.
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q358, DEB-A1 à DEB-A27 (ouvertes : A7, A13, A15, A27), DEB-HY1 à DEB-HY3 ; mutations M1 à M116, MF1 à MF143, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b) ; M95 à M105 (HP2), M106 à M116 (TC1) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0, TC1 ; DEB-Q352) ; GR proposée (DEB-Q358) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q359, DEB-A1 à DEB-A27 (ouvertes : A7, A13, A15, A27), DEB-HY1 à DEB-HY3 ; mutations M1 à M116, MF1 à MF158 (MF144 à MF158 : TC2), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b) ; M95 à M105 (HP2), M106 à M116 (TC1) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC2, TC1b, TC1c ; DEB-Q352) ; GR (DEB-Q358, à ouvrir par GR0) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -72,7 +74,7 @@ Démonstrateur d'un assistant conversationnel qui aide un agent à rédiger la f
 demande adressée au service informatique (DEB-Q89), au clavier ou dictée (S1) ; décision du chef de service simulée ;
 fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur statut. Plans : V1
 `specifications/plan-demonstrateur.md` (v1.35, figé) ; V2 `specifications/plan-v2.md` (v2.40, figé) ; V3
-`specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.9, TC1).
+`specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.10, TC2).
 
 | Chantier | Lots | État |
 | --- | --- | --- |
@@ -81,10 +83,12 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V3 : W, X, Y, Z, U | W0 à W3f, X0 à X2b, Y0 à Y2, Z0 à Z2, U0 à U6d | **V3 close** le 17/12/2026 (contrôle de clôture, HEAD `7cfd486`, 1747 tests) ; plan-v3 §2 à §10 |
 | K repris — quota et saturation d'Albert (V4) | K4 à K7 | **clos le 18/12/2026** (DEB-Q325 à DEB-Q340) ; K5 à K5c (serveur), K6 (front, `ea26cc3`), K6b (`3df719c`), K7 (documents) ; 1949 tests, Vitest 836, 100 / 100 ; plan-v4 §3.8 |
 | HP — tours hors périmètre répétés (V4) | HP0 à HP3 | **clos le 19/12/2026** (DEB-Q341 à DEB-Q345, DEB-Q350) ; seuil 2 ; HP2 et HP2b (`18e87d4`) ; 2016 tests, 100 / 100, mutations 11 sur 11, navigateur ; plan-v4 §7.8 |
-| TC — temps cumulé dans la liste (V4, dernier) | TC0, TC1 | **ouvert le 19/12/2026** (DEB-Q352 à DEB-Q357) ; TC0 `75dd16b`, relevé fait ; TC1 serveur ; plan-v4 §8 |
+| TC — temps cumulé dans la liste (V4) | TC0 à TC2 | **ouvert le 19/12/2026** (DEB-Q352 à DEB-Q357, DEB-Q359) ; TC0 `75dd16b` ; TC1 `7a58a59` (critères 1 à 3 tenus) ; TC2 front ; plan-v4 §8 |
+| GR — graphiques de la liste (V4, dernier) | GR0… | **ajouté le 19/12/2026** (DEB-Q358), ouvert après TC par GR0 (documents) |
 
-Dernière mesure (`Compter-Tests`, HEAD `18e87d4`) : Domain 702, Application 269, Infrastructure 558, Web 430,
-Architecture 57, **total 2016**, 0 échec ; couverture 4263/4263, 1863/1863 (`18e87d4`) ; Vitest **836** (K6).
+Dernière mesure (`Compter-Tests`, HEAD `7a58a59`) : Domain 702, Application 292, Infrastructure 560, Web 430,
+Architecture 57, **total 2041**, 0 échec ; couverture 100 / 100 (4263/4263, 1863/1863 relevés à `18e87d4` ; conforme
+à `7a58a59`, comptes à relever) ; Vitest **836** au poste (K6), **902** chez l'assistant (TC2).
 
 ## §2. Points ouverts
 
@@ -110,6 +114,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q358 | (19/12/2026 ; plan-v4 §2, §4) Chantier **GR** (bouton « Graphiques » de la liste : par catégorie, brouillons, terminées, temps moyen des validées) ajouté à la V4 après TC, dernier ; GR0 (documents) fixe avant tout code « terminée », comptes PURS du serveur (DEB-Q50), rendu, critère de fin. |
 | DEB-Q353 à DEB-Q357 | (19/12/2026 ; plan-v4 §4, §8) TC : temps cumulé = somme des durées des bulles (tronquées par tour), aucune → `null` ; repli PUR (`TempsCumule`) sur les instants des échanges lus sans texte, dans l'ordre de la clé ; `tempsCumuleMs` en dernier du résumé ; filtre « au moins N s » gardé pour l'onglet ; budget : médiane de la liste ≤ avant + max(5 ms ; 20 %). |
 | DEB-Q351, DEB-Q352 | (19/12/2026 ; plan-v4 §4, §8) Temps cumulé des réponses de l'assistant dans la liste (tri, filtres) : chantier **TC**, ajouté à la V4 par le développeur, dernier de la liste ; ouvert par TC0 (documents, mesure avant tout code). |
 | DEB-Q346 à DEB-Q350 | (18/12/2026 ; plan-v4 §3.9, §4) K6b inscrit : DEB-Q347 délai de `/v1/limits` = délai du profil ; DEB-Q348 échec relu après 10 s ; DEB-Q349 corps illisible journalisé (statut, longueur) ; DEB-Q350 seuil = plus petit N qu'aucun légitime n'atteint (révise DEB-Q344) : 2. |
@@ -198,10 +203,10 @@ HP0 et HP0b, cause à lire au journal ; plus tard, 19/12/2026 ; plan-v4 §5). Cl
 (fournisseur `EventLog`) ; correction envisagée : le retirer dans `UsineWeb`. **Pour W3** : clés Data
 Protection en mémoire seulement sous l'identité du pool (avertissement au démarrage, sans effet tant qu'aucun jeton
 anti-falsification ni cookie d'authentification n'existe) ; adresse et clé jamais écrites dans un document (DEB-Q245, DEB-Q299).
-**Évolutions** (hors de la liste de la V4 ; chantier seulement par décision du développeur) : bouton « Graphiques » de la liste (par catégorie, brouillons, terminées, temps moyen des validées ; DEB-Q358 : chantier GR) ; temps d'Albert SEUL par appel (option a de DEB-Q316, colonne au schéma) ; statistique de l'échange (tours, temps cumulé, médiane, min, max, tours hors périmètre ; tokens si `usage` est stocké) ; deux catégories par demande (union des grilles) ;
+**Évolutions** (hors de la liste de la V4 ; chantier seulement par décision du développeur) : temps d'Albert SEUL par appel (option a de DEB-Q316, colonne au schéma) ; statistique de l'échange (tours, temps cumulé, médiane, min, max, tours hors périmètre ; tokens si `usage` est stocké) ; deux catégories par demande (union des grilles) ;
 déploiement (synthèse n° 2, hors W par DEB-Q263) : `modulepreload` des imports du manifeste, cache immuable de
 `dist/assets`, compression ; relance groupée (DEB-Q111) ; ponctuation d'une dictée au curseur (DEB-A7) ; courriel au
-chef de service, habilitations, instruction XA / SICCRF, rapprochement de demandes, tableau de bord, synthèse CODIR /
+chef de service, habilitations, instruction XA / SICCRF, rapprochement de demandes, tableau de bord (hors du périmètre de GR), synthèse CODIR /
 COPIL, export PDF ; renommage d'`AssistantIAAlbert`, adaptateur natif Claude (DEB-Q106) ; version optimiste des fiches
 (DEB-Q26), journal Serilog (DEB-Q73, DEB-Q303) ; secrets en base chiffrés par AES (place de la clé AES) (DEB-Q300) ; commentaires de la sonde K3 (DEB-Q247) ; marge du délai de classement (25,4 s
 pour 30 s) ; quota d'Albert en production (DEB-Q230) ; priorité d'un incident dans la grille
@@ -209,9 +214,10 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Acquis : V3 close ; V4 ouverte, K et HP clos ; TC0 et TC1 (plan-v4 §8). Plan : mesures de TC1 ; DEB-Q358 ; TC2
-(front) ; TC3 (sonde rejouée, clôture de TC) ; GR si DEB-Q358 l'ajoute ; contrôle de clôture de la V4.
-Pièces : celles d'`Ouvrir-Session` (8) et la sortie de `Mutations-TC1.ps1`, avec leur compte.
+Acquis : V3 close ; V4 ouverte, K et HP clos ; TC0 à TC2 (plan-v4 §8) ; GR ajouté (DEB-Q358). Plan : `npm test` ;
+DEB-Q359 ; publication, livraison, sonde TC0 rejouée, Edge ; TC3 (clôture de TC) ; GR0 ; contrôle de clôture de la V4.
+Pièces : celles d'`Ouvrir-Session` (8), les sorties de `npm test` et de `Livrer-Executable`, le rapport de la sonde TC0
+rejouée, avec leur compte.
 Leçons : un script de sonde téléchargé se lance après `Unblock-File` (HP2) ; `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT ; le `TargetPath` d'un projet de tests est
 une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot` compile en Release ; un script de plusieurs lignes se livre en
 fichier `.ps1` ; `Lancer-TestsUnitaires` ne compile pas (`dotnet build -c Release` avant) ; aucun VPN au poste pendant

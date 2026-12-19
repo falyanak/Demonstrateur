@@ -25,6 +25,7 @@ describe("lignes", () => {
     confirmeeLe: null,
     classement: null,
     creePar: null,
+    tempsCumuleMs: null,
     ...autres,
   });
 
@@ -36,6 +37,7 @@ describe("lignes", () => {
         intitule: "Contrôle des plates-formes e-commerce",
         demandeur: "Camille Martin",
         creePar: "ESSAI\\camille.martin",
+        temps: "5,4 s",
         creeeLe: "20/11/2026",
         badge: { texte: "À compléter", couleur: "warning" },
         categorie: { texte: "Comptes et accès · à confirmer", couleur: "warning" },
@@ -48,6 +50,7 @@ describe("lignes", () => {
         intitule: "(sans intitulé)",
         demandeur: "Claude Petit-Lefèvre",
         creePar: "—",
+        temps: "—",
         creeeLe: "21/11/2026",
         badge: { texte: "Brouillon", couleur: "secondary" },
         categorie: { texte: "Sans catégorie", couleur: "secondary" },
@@ -80,6 +83,15 @@ describe("lignes", () => {
     [null, "—"],
   ])("login Windows (lot Y2, DEB-Q307) : %j affiché « %s » (valeur complète, telle que reçue)", (creePar, attendu) => {
     expect(lignes([resume("Soumise", { creePar })], FUSEAU)[0]?.creePar).toBe(attendu);
+  });
+
+  it.each<[number | null, string]>([
+    [0, "0,0 s"],
+    [5400, "5,4 s"],
+    [125049, "2 min 05 s"],
+    [null, "—"],
+  ])("temps de l'assistant (lot TC2, DEB-Q355) : %j affiché « %s » (0 réel distinct de l'absence)", (tempsCumuleMs, attendu) => {
+    expect(lignes([resume("Soumise", { tempsCumuleMs })], FUSEAU)[0]?.temps).toBe(attendu);
   });
 
   it("« Ouvrir » pour tous les statuts : chemin de la page Dialogue, identifiant encodé (DEB-Q60)", () => {

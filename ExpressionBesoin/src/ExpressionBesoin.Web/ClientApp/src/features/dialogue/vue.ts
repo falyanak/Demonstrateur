@@ -1,6 +1,7 @@
 import type { CategorieVue, Etape, FicheVue, Priorite, RubriqueVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
 import { badgeClassement, SANS_CATEGORIE } from "../../core/categorie.ts";
 import { dateHeure } from "../../core/dates.ts";
+import { secondesDixiemes } from "../../core/duree.ts";
 import { badgeStatut, type Badge } from "../../core/statuts.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
 import type { EtatDialogue, LigneDialogue } from "./etat.ts";
@@ -173,12 +174,11 @@ export function noteEcartees(ecartees: number): string | null {
 /**
  * Note sous une réponse de l'IA (lot Z1, DEB-Q318) : « Réponse en 4,2 s », secondes à une décimale, virgule française,
  * arrondi au dixième le plus proche (moitié vers le haut), sans séparateur de milliers ; `null` sans durée. La durée vient
- * du serveur (DEB-Q50) : ici, seulement sa mise en forme, en entiers (aucun arrondi de flottant). Pure.
+ * du serveur (DEB-Q50) : ici, seulement sa mise en forme, en entiers (aucun arrondi de flottant), règle commune avec la
+ * colonne de la page Liste (core/duree.ts, lot TC2). Pure.
  */
 export function noteDuree(dureeMs: number | null): string | null {
-  if (dureeMs === null) return null;
-  const dixiemes = Math.floor(dureeMs / 100) + (dureeMs % 100 >= 50 ? 1 : 0);
-  return `Réponse en ${Math.floor(dixiemes / 10)},${dixiemes % 10} s`;
+  return dureeMs === null ? null : `Réponse en ${secondesDixiemes(dureeMs)}`;
 }
 
 /** Une ligne du panneau « Cycle de vie » (L2, DEB-Q81). */

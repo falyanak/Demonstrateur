@@ -106,6 +106,11 @@ export interface ResumeVue {
   readonly classement: ClassementVue | null;
   /** Login Windows du créateur, `DOMAINE\nom` (lot Y1, DEB-Q306) ; `null` pour une fiche antérieure à Y ; champ exigé. */
   readonly creePar: string | null;
+  /**
+   * Temps cumulé des réponses de l'assistant, en ms (lot TC1, DEB-Q353, DEB-Q355) : somme des durées des bulles, calculée
+   * par le serveur ; `null` sans aucun tour mesuré (jamais 0 à sa place) ; champ exigé, en dernier.
+   */
+  readonly tempsCumuleMs: number | null;
 }
 
 export interface ErreurVue { readonly code: string; readonly message: string }
@@ -354,6 +359,7 @@ export function lireResumes(valeur: unknown): ResumeVue[] {
       confirmeeLe: texteOuNul(o, "confirmeeLe", c),
       classement: lireClassement(o["classement"], `${c}.classement`),
       creePar: texteOuNul(o, "creePar", c),
+      tempsCumuleMs: dureeOuNul(o, "tempsCumuleMs", c),
     };
   });
 }

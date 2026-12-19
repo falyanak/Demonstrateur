@@ -207,6 +207,7 @@ describe("lireResumes sur la référence de la liste partagée avec xUnit (F3)",
         confirmeeLe: "2026-11-20T10:00:00+00:00",
         classement: { categorie: "comptesAcces", libelle: "Comptes et accès", nette: false },
         creePar: "ESSAI\\camille.martin",
+        tempsCumuleMs: 5400,
       },
       {
         id: "6f1c2b3a-0000-4000-8000-0000000000c2",
@@ -218,6 +219,7 @@ describe("lireResumes sur la référence de la liste partagée avec xUnit (F3)",
         confirmeeLe: null,
         classement: null,
         creePar: null,
+        tempsCumuleMs: null,
       },
     ]);
   });

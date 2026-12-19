@@ -2,6 +2,7 @@ import { badgeClassement } from "../../core/categorie.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
 import type { ResumeVue } from "../../core/contrats.ts";
 import { dateCourte } from "../../core/dates.ts";
+import { dureeCumulee } from "../../core/duree.ts";
 import { badgeStatut, type Badge } from "../../core/statuts.ts";
 
 // Modèle d'affichage de la page Liste (F3, DEB-Q59 à DEB-Q63) : fonctions PURES, sans DOM. Aucune règle métier : le
@@ -19,6 +20,11 @@ export interface LigneListe {
   readonly demandeur: string;
   /** Login Windows du créateur (lot Y2, DEB-Q307), `DOMAINE\nom` tel que reçu ; « — » pour une fiche antérieure à Y. */
   readonly creePar: string;
+  /**
+   * Temps de l'assistant (lot TC2, DEB-Q355) : temps cumulé reçu du serveur, mis en forme (core/duree.ts) ; « — » sans
+   * aucun tour mesuré (`null`), distinct d'un « 0,0 s » réel.
+   */
+  readonly temps: string;
   /** Date de création, jj/mm/aaaa dans le fuseau. */
   readonly creeeLe: string;
   readonly badge: Badge;
@@ -40,6 +46,7 @@ export function lignes(resumes: readonly ResumeVue[], fuseau: string): LigneList
     intitule: resume.intitule ?? "(sans intitulé)",
     demandeur: resume.demandeur,
     creePar: resume.creePar ?? "—",
+    temps: resume.tempsCumuleMs === null ? "—" : dureeCumulee(resume.tempsCumuleMs),
     creeeLe: dateCourte(resume.creeeLe, fuseau),
     badge: badgeStatut(resume.statut),
     categorie: badgeClassement(resume.classement),

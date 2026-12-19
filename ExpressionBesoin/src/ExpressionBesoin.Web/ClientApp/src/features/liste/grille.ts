@@ -8,8 +8,10 @@ import { badgeStatut } from "../../core/statuts.ts";
 // (`indexer`) ; chaque frappe ou clic ne fait que filtrer puis trier des clés déjà prêtes (`appliquer`).
 // Colonne « Login Windows » (lot Y2, DEB-Q307) : login du créateur reçu du serveur (`creePar`, DEB-Q306), affiché tel
 // quel, trié et filtré comme N°, Intitulé et Demandeur ; absent (fiche antérieure à Y) : toujours en fin.
+// Colonne « Temps de l'assistant » (lot TC2, DEB-Q355, DEB-Q356) : temps cumulé reçu du serveur (`tempsCumuleMs`), trié
+// sur la valeur reçue (jamais sur son texte), absent en fin ; filtre « au moins N s » : entier saisi, comparé en ms.
 
-export type Colonne = "numero" | "intitule" | "demandeur" | "creePar" | "creeeLe" | "statut" | "categorie";
+export type Colonne = "numero" | "intitule" | "demandeur" | "creePar" | "tempsCumule" | "creeeLe" | "statut" | "categorie";
 export type Sens = "croissant" | "decroissant";
 export interface Tri { readonly colonne: Colonne; readonly sens: Sens }
 
@@ -26,6 +28,11 @@ export interface Filtres {
   readonly intitule: string;
   readonly demandeur: string;
   readonly creePar: string;
+  /**
+   * Seuil « au moins N s » de la colonne Temps de l'assistant (DEB-Q356), texte TEL QUE SAISI : vide, ou toute saisie qui
+   * n'est pas un entier ≥ 0, ne filtre rien (`seuilMs`).
+   */
+  readonly seuil: string;
   /** `TOUS` ou un statut du contrat. */
   readonly statut: Statut | typeof TOUS;
   /** `TOUS`, `CATEGORIE_ABSENTE` ou un code de catégorie présent dans la liste chargée. */
@@ -44,12 +51,13 @@ export interface EtatGrille {
 
 export const GRILLE_INITIALE: EtatGrille = {
   tri: null,
-  filtres: { numero: "", intitule: "", demandeur: "", creePar: "", statut: TOUS, categorie: TOUS },
+  filtres: { numero: "", intitule: "", demandeur: "", creePar: "", seuil: "", statut: TOUS, categorie: TOUS },
 };
 
 export type EvenementGrille =
   | { readonly type: "trier"; readonly colonne: Colonne }
   | { readonly type: "texte"; readonly champ: ChampTexte; readonly valeur: string }
+  | { readonly type: "seuil"; readonly valeur: string }
   | { readonly type: "statut"; readonly valeur: string }
   | { readonly type: "categorie"; readonly valeur: string }
   | { readonly type: "reinitialiser" };
@@ -60,14 +68,16 @@ export const COLONNES: readonly { readonly colonne: Colonne; readonly titre: str
   { colonne: "intitule", titre: "Intitulé" },
   { colonne: "demandeur", titre: "Demandeur" },
   { colonne: "creePar", titre: "Login Windows" },
+  { colonne: "tempsCumule", titre: "Temps de l'assistant" },
   { colonne: "creeeLe", titre: "Créée le" },
   { colonne: "statut", titre: "Statut" },
   { colonne: "categorie", titre: "Catégorie" },
 ];
 
-/** Filtre d'une colonne : « contient » sur un champ, liste Statut, liste Catégorie, ou aucun. */
+/** Filtre d'une colonne : « contient » sur un champ, seuil « au moins N s », liste Statut, liste Catégorie, ou aucun. */
 export type FiltreColonne =
   | { readonly type: "texte"; readonly champ: ChampTexte }
+  | { readonly type: "seuil" }
   | { readonly type: "statut" }
   | { readonly type: "categorie" }
   | null;
@@ -78,6 +88,7 @@ export const FILTRES: Readonly<Record<Colonne, FiltreColonne>> = {
   intitule: { type: "texte", champ: "intitule" },
   demandeur: { type: "texte", champ: "demandeur" },
   creePar: { type: "texte", champ: "creePar" },
+  tempsCumule: { type: "seuil" },
   creeeLe: null,
   statut: { type: "statut" },
   categorie: { type: "categorie" },
@@ -109,6 +120,8 @@ export function reduireGrille(etat: EtatGrille, evenement: EvenementGrille): Eta
       return { ...etat, tri: triSuivant(etat.tri, evenement.colonne) };
     case "texte":
       return { ...etat, filtres: { ...etat.filtres, [evenement.champ]: evenement.valeur } };
+    case "seuil":
+      return { ...etat, filtres: { ...etat.filtres, seuil: evenement.valeur } };
     case "statut":
       return { ...etat, filtres: { ...etat.filtres, statut: estStatut(evenement.valeur) ? evenement.valeur : TOUS } };
     case "categorie":
@@ -134,6 +147,8 @@ interface Entree {
   readonly cherche: Readonly<Record<ChampTexte, string | null>>;
   readonly statut: Statut;
   readonly categorie: string | null;
+  /** Temps cumulé reçu (ms), comparé au seuil ; `null` : sans temps, exclu dès qu'un seuil est actif (DEB-Q356). */
+  readonly temps: number | null;
 }
 
 export interface OptionGrille { readonly valeur: string; readonly libelle: string }
@@ -158,6 +173,7 @@ export function indexer(resumes: readonly ResumeVue[]): IndexGrille {
       intitule: resume.intitule,
       demandeur: resume.demandeur,
       creePar: resume.creePar,
+      tempsCumule: resume.tempsCumuleMs,
       creeeLe: instant(resume.creeeLe),
       statut: badgeStatut(resume.statut).texte,
       categorie: resume.classement?.libelle ?? null,
@@ -170,6 +186,7 @@ export function indexer(resumes: readonly ResumeVue[]): IndexGrille {
     },
     statut: resume.statut,
     categorie: resume.classement?.categorie ?? null,
+    temps: resume.tempsCumuleMs,
   }));
   const presentes = new Map<string, string>();
   let absente = false;
@@ -204,6 +221,15 @@ export function ajuster(etat: EtatGrille, index: IndexGrille): EtatGrille {
   return { ...etat, filtres: { ...etat.filtres, categorie: TOUS } };
 }
 
+/**
+ * Seuil en ms d'une saisie « au moins N s » (DEB-Q356) : chiffres seuls, espaces autour ignorés (N × 1000) ; vide ou
+ * toute autre saisie (signe, décimale, lettre) : `null`, aucun filtre. Pure.
+ */
+export function seuilMs(saisie: string): number | null {
+  const texteSeuil = saisie.trim();
+  return /^[0-9]+$/.test(texteSeuil) ? Number(texteSeuil) * 1000 : null;
+}
+
 function contient(cible: string | null, requete: string): boolean {
   return requete === "" || (cible !== null && cible.includes(requete));
 }
@@ -224,11 +250,13 @@ export function appliquer(index: IndexGrille, etat: EtatGrille): number[] {
     demandeur: normaliser(filtres.demandeur.trim()),
     creePar: normaliser(filtres.creePar.trim()),
   };
+  const seuil = seuilMs(filtres.seuil);
   const retenues = index.entrees.filter((entree) =>
     contient(entree.cherche.numero, requetes.numero)
     && contient(entree.cherche.intitule, requetes.intitule)
     && contient(entree.cherche.demandeur, requetes.demandeur)
     && contient(entree.cherche.creePar, requetes.creePar)
+    && (seuil === null || (entree.temps !== null && entree.temps >= seuil))
     && (filtres.statut === TOUS || entree.statut === filtres.statut)
     && (filtres.categorie === TOUS || (entree.categorie ?? CATEGORIE_ABSENTE) === filtres.categorie));
   if (tri === null) return retenues.map((entree) => entree.rang);
@@ -270,7 +298,8 @@ export function versStockage(etat: EtatGrille): string {
 
 /**
  * Grille relue du stockage de session (`null` : rien de stocké) : texte illisible, ou toute partie absente ou
- * illisible, reprend sa valeur initiale, jamais d'exception ; la catégorie est contrôlée ensuite par `ajuster`. Pure.
+ * illisible, reprend sa valeur initiale, jamais d'exception ; la catégorie est contrôlée ensuite par `ajuster`. Un état
+ * écrit avant TC2 (sans seuil) se relit avec un seuil vide (DEB-Q356). Pure.
  */
 export function depuisStockage(stocke: string | null): EtatGrille {
   let grille: unknown;
@@ -292,6 +321,7 @@ export function depuisStockage(stocke: string | null): EtatGrille {
       intitule: texte(filtres["intitule"]),
       demandeur: texte(filtres["demandeur"]),
       creePar: texte(filtres["creePar"]),
+      seuil: texte(filtres["seuil"]),
       statut: estStatut(statut) ? statut : TOUS,
       categorie: texte(filtres["categorie"]),
     },
@@ -303,6 +333,8 @@ export function valeurDuFiltre(filtre: NonNullable<FiltreColonne>, filtres: Filt
   switch (filtre.type) {
     case "texte":
       return filtres[filtre.champ];
+    case "seuil":
+      return filtres.seuil;
     case "statut":
       return filtres.statut;
     case "categorie":

@@ -18,6 +18,8 @@ import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 // « Réinitialiser » le remet à zéro. Les lignes du tableau sont créées une fois par chargement, puis seulement
 // réordonnées : en-têtes et champs de filtre restent en place (le focus aussi), leurs valeurs resynchronisées.
 // Colonne « Login Windows » (lot Y2, DEB-Q307) : après Demandeur ; en-tête, filtre et tri viennent de COLONNES.
+// Colonne « Temps de l'assistant » (lot TC2, DEB-Q355, DEB-Q356) : après Login Windows, texte de vue.ts aligné à droite ;
+// champ « au moins N s » (texte, clavier numérique) dont la saisie est gardée telle quelle, jugée par grille.ts.
 
 function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -57,6 +59,7 @@ function ligneTableau(ligne: LigneListe, adresse: (chemin: string) => string, do
     el("td", "", ligne.intitule),
     el("td", "", ligne.demandeur),
     el("td", "text-nowrap", ligne.creePar),
+    el("td", "text-nowrap text-end", ligne.temps),
     el("td", "text-nowrap", ligne.creeeLe),
     el("td", "", undefined, [el("span", `badge text-bg-${ligne.badge.couleur}`, ligne.badge.texte)]),
     el("td", "", undefined, [el("span", `badge text-bg-${ligne.categorie.couleur} border`, ligne.categorie.texte)]),
@@ -81,12 +84,25 @@ function champ(nom: ChampTexte, titre: string, valeur: string, envoyer: (eveneme
   return saisie;
 }
 
+function champSeuil(valeur: string, envoyer: (evenement: EvenementGrille) => void): HTMLInputElement {
+  const saisie = el("input", "form-control form-control-sm");
+  saisie.type = "text";
+  saisie.inputMode = "numeric";
+  saisie.placeholder = "au moins (s)";
+  saisie.value = valeur;
+  saisie.setAttribute("aria-label", "Filtrer la colonne Temps de l'assistant (au moins N secondes)");
+  saisie.addEventListener("input", () => envoyer({ type: "seuil", valeur: saisie.value }));
+  return saisie;
+}
+
 function filtre(colonne: Colonne, titre: string, etat: EtatGrille, index: IndexGrille, envoyer: (evenement: EvenementGrille) => void): HTMLInputElement | HTMLSelectElement | null {
   const filtreColonne = FILTRES[colonne];
   if (filtreColonne === null) return null;
   switch (filtreColonne.type) {
     case "texte":
       return champ(filtreColonne.champ, titre, etat.filtres[filtreColonne.champ], envoyer);
+    case "seuil":
+      return champSeuil(etat.filtres.seuil, envoyer);
     case "statut":
       return choix(OPTIONS_STATUT, etat.filtres.statut, "Filtrer la colonne Statut", (valeur) => envoyer({ type: "statut", valeur }));
     case "categorie":
