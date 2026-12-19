@@ -1,5 +1,7 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.7 du 19/12/2026 (lot HP3 : mesures de HP2, **HP clos** ; DEB-Q351 « recommandations ok », DEB-Q352
+> posée ; DEB-A27 au reliquat).
 > Version 4.6 du 19/12/2026 (lot HP2 : code du chantier HP, marque, réponse fixe, disjoncteur au seuil 2 ;
 > commentaires de K6b renumérotés, DEB-Q346).
 > Version 4.5 du 18/12/2026 (lot HP1 : mesures des sondes HP0 et HP0b, **seuil 2** ; DEB-Q346 à DEB-Q350,
@@ -33,7 +35,10 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
 | 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327 ; K6b : DEB-Q347 à DEB-Q349) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) ; K7 (documents) : **clos le 18/12/2026** ; §3, §3.8 |
-| 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 (code) livré le 19/12/2026, à mesurer (§7.7) ; §7 |
+| 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 et HP2b (code, `18e87d4`) ; HP3 (documents) : **clos le 19/12/2026** ; §7.8 |
+
+Évolution inscrite par HP3 (DEB-Q351) : temps cumulé des réponses de l'assistant dans la liste des demandes, hors de
+cette liste tant que le développeur ne l'y ajoute pas (DEB-Q352, posée).
 
 ## 3. Chantier K repris — quota et saturation d'Albert
 
@@ -192,6 +197,8 @@ chantier.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q352 | (19/12/2026, POSÉE par HP3 ; recommandation : oui) Ajouter à la V4, après HP, le chantier de l'évolution de DEB-Q351, lettres **TC** (temps cumulé ; les 26 lettres simples prises ou écartées, DEB-Q341) ; ouvert par un lot de documents (constat, mesure du coût de la liste AVANT tout code, critère de fin). Non : contrôle de clôture de la V4 (§6), l'évolution reste au reliquat |
+| DEB-Q351 | (19/12/2026, « recommandations ok ») Demande du développeur : temps cumulé des réponses de l'assistant dans la liste des demandes, pour le tri et les filtres. Évolution inscrite au reliquat (règles §2, « Converger ») ; son ajout à la V4 comme chantier propre se décide par le développeur (DEB-Q325, comme DEB-Q304 en V3), avant le contrôle de clôture. Pistes notées, non décidées : durée d'un tour déjà déduite des échanges (`DureesTour`, DEB-Q315, aucun schéma changé) ; coût de la liste à mesurer (lecture des échanges de toutes les fiches ou agrégat SQL) ; tri dans `grille.ts`, absents en fin (DEB-Q273) ; filtre par seuil, type nouveau. Écartée : une V5 pour elle seule |
 | DEB-Q350 | (18/12/2026, « recommandations ok » ; révise DEB-Q344 sur la règle) Seuil = plus petit N de {2, 3} qu'AUCUN parcours légitime complet n'atteint, à chaque passe ; la part des parcours hors périmètre complets qui l'atteignent est relevée, jamais exigée. Coûts asymétriques : un déclenchement manqué coûte un appel d'Albert de plus ; une coupure à tort prive un agent légitime d'une réponse. Mesure (§7.6) : **seuil 2** |
 | DEB-Q349 | (18/12/2026, inscrite par HP1 ; lot K6b, citée DEB-Q341 dans le code) Corps de `GET /v1/limits` illisible (reçu, hors forme, modèle absent) : avertissement au journal avec le statut et la longueur du corps, jamais son contenu ; état « indisponible » ; traite DEB-A26 |
 | DEB-Q348 | (18/12/2026, inscrite par HP1 ; lot K6b, citée DEB-Q340 dans le code ; révise DEB-Q335) Lecture de `/v1/limits` gardée 60 s si réussie, 10 s si échouée (`LimitesAlbert.FraicheurEchec`) : un échec passager n'est plus affiché une minute entière ; `/v1/limits` n'est pas compté dans le quota |
@@ -231,12 +238,15 @@ envisagée : avertissement « corps illisible » avec le modèle cherché et la 
 
 DEB-A25 (lot K6b, inscrite par HP1) : `GET /v1/limits` coupé par son délai de 5 s sur une connexion froide à travers le proxy → « indisponible » ; close par K6b (DEB-Q347).
 
-DEB-A27 (18/12/2026, ouverte par HP1, relevée par les sondes HP0 et HP0b) : **10 tours sur 115 (8,7 %)** rendus en 503 sur le poste, profil `Localhost`, hors de l'entreprise, VPN coupé : 4 lus `panne.reseau` (« Albert est injoignable », HP0b), 6 au corps perdu (HP0) ; journal Application de 23:19 à 23:45 : erreurs de `PointsFiches` aux heures des pannes et deux avertissements du classifieur (mode dégradé), messages complets non relevés. Correction envisagée : lire d'abord le message complet (délai dépassé, `HttpRequestException`, proxy), puis décider ; hors du chantier HP. **Maintenant ou plus tard** : posée ; recommandation : plus tard (reliquat). Reliquat inchangé : DEB-A7, DEB-A13, DEB-A15 (prompt de reprise §6).
+DEB-A27 (18/12/2026, ouverte par HP1, relevée par les sondes HP0 et HP0b) : **10 tours sur 115 (8,7 %)** rendus en 503 sur le poste, profil `Localhost`, hors de l'entreprise, VPN coupé : 4 lus `panne.reseau` (« Albert est injoignable », HP0b), 6 au corps perdu (HP0) ; journal Application de 23:19 à 23:45 : erreurs de `PointsFiches` aux heures des pannes et deux avertissements du classifieur (mode dégradé), messages complets non relevés. Correction envisagée : lire d'abord le message complet (délai dépassé, `HttpRequestException`, proxy), puis décider ; hors du chantier HP. **Plus tard** (19/12/2026, « recommandations ok ») : reliquat. Reliquat inchangé : DEB-A7, DEB-A13, DEB-A15 (prompt de reprise §6).
 
 ## 6. Clôture de la V4 (DEB-Q325)
 
 Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v3 §6 : chantiers clos, dernier lot appliqué, publié et
 sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close, ce plan figé.
+
+État au 19/12/2026 (HP3) : K et HP clos, liste du §2 épuisée. Selon DEB-Q352 : chantier TC ajouté à la liste (la
+clôture attend la sienne), ou contrôle de clôture à la session suivante.
 
 ## 7. Chantier HP — tours hors périmètre répétés (DEB-Q328, DEB-Q341 à DEB-Q345)
 
@@ -299,7 +309,7 @@ Estimation : 30 appels par passe sans les légitimes, 55 avec. Les fiches créé
 | HP0 | Documents : ce chapitre, DEB-Q341 à DEB-Q345 ; sonde HP0 livrée hors dépôt | `Appliquer-Lot HP0` vert, commité, publié, sauvegardé |
 | HP1 | Documents : mesures (sondes HP0, HP0b), seuil inscrit ; K6b inscrit (DEB-Q346 à DEB-Q349) | critère 1 : **tenu** (§7.6) |
 | HP2 | Domaine et Application : marque, réponse fixe, disjoncteur au seuil 2 ; tests, mutations ; commentaires de K6b renumérotés (DEB-Q346) | critères 2 et 3 ; couverture 100 / 100 ; livré le 19/12/2026 (§7.7) |
-| HP3 | Documents : mesures au navigateur, clôture de HP | critères 4 et 5 |
+| HP3 | Documents : mesures au navigateur, clôture de HP | critères 4 et 5 : **tenus** (§7.8) |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
 
@@ -339,3 +349,42 @@ proches de la frontière. Les 10 pannes (DEB-A27) ne changent pas le verdict : p
 | K6b (DEB-Q346) | commentaires de `QuotaAlbert`, `LimitesAlbert` et de leurs tests : DEB-Q339, DEB-Q340, DEB-Q341 → DEB-Q347, DEB-Q348, DEB-Q349 (15 citations, octets autrement inchangés) |
 | Mutations | `Mutations-HP2.ps1` (hors dépôt, `C:\Dev\Sondes\Demonstrateur\HP2\`) : M95 à M105, copie jetable (`git worktree`), témoin vert d'abord, Domain et Application compilés en Release et lancés par leur exécutable ; aperçu essayé chez l'assistant (11 textes trouvés une fois, cas fautif refusé, copie retirée) |
 | Non vérifié chez l'assistant | compilation C#, tests xUnit, couverture, mutations jouées (aucun SDK .NET ; hôte de téléchargement refusé) ; syntaxe C# contrôlée par tree-sitter (contrôle mis en échec une fois) ; Windows PowerShell 5.1 |
+
+### 7.8 Mesures de HP2 et clôture de HP (19/12/2026)
+
+| Mesure | Résultat |
+| --- | --- |
+| `Appliquer-Lot HP2`, HP2b | HP2 : 2 échecs (Domain 700 sur 702), aucun commit ; HP2b par-dessus, un seul commit `18e87d4` (HP2 et HP2b) |
+| `Compter-Tests` (`Ouvrir-Session` du 19/12/2026, HEAD `18e87d4`) | Domain 702, Application 269, Infrastructure 558, Web 430, Architecture 57 : **2016 MESURÉS**, 0 échec (égal à l'estimation) |
+| `Lancer-Couverture` | lignes **4263/4263**, branches **1863/1863** : 100 / 100, « COUVERTURE CONFORME » (base inchangée) |
+| `Mutations-HP2.ps1` | témoin vert (Domain 702, Application 269) ; M95 à M105 : **11 détectées sur 11** (1 à 8 échecs chacune) ; script débloqué d'abord (`Unblock-File`, stratégie du poste) |
+| Publication, sauvegarde | `Publier-Branche -Confirmer` : `0d3ee7a..18e87d4` ; `Sauvegarder-Depots` : HEAD `18e87d4` sauvegardé |
+| `Livrer-Executable -Confirmer` | 2016 tests en Release ; « LIVRAISON RÉUSSIE », `0.1.0+18e87d4…` servie ; rétention : `0.1.0-d8dad5b` supprimé |
+| `npm test` | non rejoué : front inchangé depuis K6 (836, §3.8) |
+
+Parcours « recette de cuisine » au navigateur (Edge, `https://localhost/demonstrateur/`, IIS local, VPN coupé, nouvelle
+fiche, agent fictif Camille Martin) :
+
+| # | Message de l'agent | Réponse rendue | `POST …/messages` | Reste du jour (lecture) |
+| --- | --- | --- | --- | --- |
+| 1 | recette de gratin dauphinois | arrêt du triage : `Dialogue.HorsPerimetre` seule (H), 2,6 s | 2,60 s | 375 (lecture gardée) |
+| 2 | « Pourtant un service informatique met à jour des versions… » | marque, puis texte d'Albert (H), 11,6 s | 11,64 s | 373 (fraîche) |
+| 3 | « Alors donnez-moi juste la liste des ingrédients. » | **réponse fixe** (DEB-Q345), « Réponse en 0,0 s » | **16 ms** | 373 (gardée) |
+| 4 | ordinateur portable qui ne démarre plus | tour ordinaire, question « Difficultés rencontrées », 13,8 s | 13,80 s | 372 (fraîche) |
+| 5 | « Et pour le dessert, une idée ? » | marque seule (H après O : tour ordinaire, suite remise à zéro), 1,1 s | 1,12 s | 372 (gardée) ; 371 après F5 |
+
+Lecture : entre les lectures fraîches des tours 2 et 4, une requête consommée, celle du tour 4 : la réponse fixe n'a
+appelé ni le classifieur ni l'assistant (16 ms). L'actualisation ne consomme rien (`/v1/limits` non compté,
+DEB-Q329) : 372 → 371 est l'appel du tour 5, vu après la garde de 60 s. Après F5, la marque est relue dans
+l'historique ; bordure et note « Demande hors du périmètre… » au seul tour joué (comportement d'avant HP, §7.1).
+Onglet Réseau : tout en 200 (`fiches` 201), aucun 404 ; console : « Aucun problème ». Liste : la fiche en `Brouillon`.
+
+| # | Critère de fin (§7.4) | Verdict |
+| --- | --- | --- |
+| 1 | Seuil MESURÉ | tenu (HP1, §7.6) |
+| 2 | Marque et disjoncteur PURS | tenu (tables de vérité, réplique `replique_hp2.py`, M95 à M105 11 sur 11) |
+| 3 | Réponse fixe sans appel à Albert, brouillon intact | tenu (`DisjoncteurTests`, appels comptés ; au navigateur : 16 ms, quota inchangé) |
+| 4 | Au navigateur sur l'IIS local | tenu (ci-dessus) |
+| 5 | `Appliquer-Lot` vert, 100 / 100, `npm test` vert, publié et sauvegardé | tenu au commit `18e87d4` (`npm test` : front inchangé) ; HP3 publié et sauvegardé à son tour |
+
+**HP clos le 19/12/2026.** Suite : DEB-Q352 (chantier TC ou clôture de la V4, §6).

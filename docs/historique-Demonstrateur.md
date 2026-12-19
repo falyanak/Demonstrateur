@@ -2601,3 +2601,26 @@
   refaite sur tous les appels de `Composer` des tests : ces deux-là seulement.
 - Lot HP2b (correctif, ne corrige que l'écart) : les deux attendus marqués ; plan-v4 §7.7 et cette entrée. Appliqué
   par-dessus HP2 non commité ; un seul commit pour HP2 et HP2b.
+
+## 19/12/2026 — HP2 et HP2b commités, mesures de HP2, lot HP3 (clôture de HP)
+
+- Session `20261219-002601` (sans `-AvecHarnais`) : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 335 entrées
+  d'archive égales à « Totaux » de `MASQUAGE.txt`, commit `18e87d4`) ; une pièce en plus, la note de passation du
+  17/12/2026, déjà inscrite par K4, non utilisée. HEAD `18e87d4` : HP2 et HP2b en un commit ; `Compter-Tests` : 2016
+  MESURÉS, 0 échec (égal à l'estimation).
+- `Publier-Branche -Confirmer` : `0d3ee7a..18e87d4` ; `Sauvegarder-Depots -Depot Demonstrateur` : HEAD `18e87d4`.
+- `Mutations-HP2.ps1` : refusé d'abord (script non signé, stratégie du poste), lancé après `Unblock-File` (commande de
+  l'assistant sans ce déblocage, contraire aux règles §11) ; témoin vert ; M95 à M105 : 11 détectées sur 11.
+- `Livrer-Executable -Confirmer` : 2016 tests en Release, « LIVRAISON RÉUSSIE », `0.1.0+18e87d4…` servie, rétention :
+  `0.1.0-d8dad5b` supprimé. `Lancer-Couverture` : 4263/4263, 1863/1863, « COUVERTURE CONFORME ».
+- Parcours « recette de cuisine » au navigateur (Edge, IIS local) : tours 1 et 2 hors périmètre (2,6 s ; 11,6 s) ;
+  tour 3 réponse fixe en 16 ms, « Réponse en 0,0 s » ; tour 4 dans le sujet lu par Albert (13,8 s) ; tour 5 hors
+  périmètre après un tour ordinaire : tour ordinaire (1,1 s). Reste du jour : 375, 373 (après le tour 2), 372 (après le
+  tour 4), 371 après F5 (appel du tour 5, garde de 60 s) : une seule requête pour les tours 3 et 4. Remarque du
+  développeur : l'actualisation ne consomme pas de requête (confirmé, DEB-Q329). Aucun 404, console sans erreur.
+- Développeur : temps cumulé des réponses de l'assistant dans la liste, pour le tri et les filtres. Hors chantier :
+  évolution. « Recommandations ok » : DEB-Q351 (au reliquat, ajout à la V4 par décision du développeur), DEB-A27
+  plus tard.
+- Lot HP3 (documents seuls) : plan-v4 v4.7 (§2, §4 DEB-Q351 et DEB-Q352, §5, §6, §7.5, §7.8 mesures et verdicts :
+  **HP clos**) ; prompt de reprise (lignes de la V3 DEB-Q298 à DEB-Q324 condensées) ; cette entrée ; CRLF sans BOM.
+  Numéros pris : DEB-Q351, DEB-Q352 (posée : chantier TC, recommandation oui).
