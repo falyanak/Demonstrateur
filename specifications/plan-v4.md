@@ -1,5 +1,7 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.13 du 19/12/2026 (lot GR1 : relevé de la sonde GR0 inscrit, critère 1 **tenu** ; serveur du chantier GR,
+> `GET api/fiches/statistiques`).
 > Version 4.12 du 19/12/2026 (lot GR0 : **chantier GR ouvert**, §9 ; DEB-Q360 à DEB-Q368, « recommandations ok » ; sonde
 > GR0 hors dépôt, relevé à faire avant tout code).
 > Version 4.11 du 19/12/2026 (lot TC3 : mesures de TC2, critères 4 à 6 **tenus**, **TC clos** ; DEB-Q359 « recommandation
@@ -47,7 +49,7 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 | 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327 ; K6b : DEB-Q347 à DEB-Q349) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) ; K7 (documents) : **clos le 18/12/2026** ; §3, §3.8 |
 | 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 et HP2b (code, `18e87d4`) ; HP3 (documents) : **clos le 19/12/2026** ; §7.8 |
 | 3 | **TC** — temps cumulé des réponses de l'assistant dans la liste (DEB-Q351, DEB-Q352) | Par fiche, somme des durées de tour déjà rendues dans les bulles (`DureesTour`, DEB-Q315) ; colonne de la page Liste, triable, filtre par seuil ; aucun schéma changé | ouvert le 19/12/2026 par TC0 (documents, `75dd16b` ; sonde TC0 hors dépôt, relevé fait) ; TC1 à TC1c (serveur, `7a58a59`) ; TC2 (front, `792c83f`) ; TC3 (documents) : **clos le 19/12/2026** ; §8.10 |
-| 4 | **GR** — graphiques de la page Liste (DEB-Q358, DEB-Q360 à DEB-Q368) | Bouton « Graphiques » : panneau repliable, chiffres (total, brouillons, terminées), répartition par statut et par catégorie, temps moyen de l'assistant pour les validées ; comptes calculés par le serveur (DEB-Q50), barres HTML et CSS sans dépendance | ouvert le 19/12/2026 par GR0 (documents ; sonde GR0 hors dépôt, relevé à faire avant tout code) ; §9 |
+| 4 | **GR** — graphiques de la page Liste (DEB-Q358, DEB-Q360 à DEB-Q368) | Bouton « Graphiques » : panneau repliable, chiffres (total, brouillons, terminées), répartition par statut et par catégorie, temps moyen de l'assistant pour les validées ; comptes calculés par le serveur (DEB-Q50), barres HTML et CSS sans dépendance | ouvert le 19/12/2026 par GR0 (documents, `ec54227` ; sonde GR0 hors dépôt, relevé fait) ; GR1 (serveur) ; §9 |
 
 Ajout du chantier TC par décision du développeur (DEB-Q352, « recommandation ok », 19/12/2026), puis du chantier GR
 (DEB-Q358, « recommandations ok », 19/12/2026 ; évolution demandée pendant TC, hors de TC, règles §2 « Converger ») :
@@ -274,8 +276,8 @@ DEB-A27 (18/12/2026, ouverte par HP1, relevée par les sondes HP0 et HP0b) : **1
 Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v3 §6 : chantiers clos, dernier lot appliqué, publié et
 sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close, ce plan figé.
 
-État au 19/12/2026 (GR0) : K, HP et TC clos ; GR (DEB-Q358), dernier chantier de la V4, ouvert par GR0 (§9) : la
-clôture attend la sienne.
+État au 19/12/2026 (GR1) : K, HP et TC clos ; GR (DEB-Q358), dernier chantier de la V4, ouvert par GR0, serveur livré
+par GR1 (§9.7) : la clôture attend la sienne.
 
 ## 7. Chantier HP — tours hors périmètre répétés (DEB-Q328, DEB-Q341 à DEB-Q345)
 
@@ -624,7 +626,7 @@ champ à l'oracle (noms, ordre, valeurs) et budget jugé (DEB-Q368) : « CONFORM
 
 | # | Critère | Preuve sur le poste |
 | --- | --- | --- |
-| 1 | Relevé AVANT tout code | sonde GR0 jouée sur l'IIS local et sur 5080 (« RELEVÉ », rapports gardés), répartition et médianes inscrites ici par le premier lot de code (GR1) |
+| 1 | Relevé AVANT tout code | sonde GR0 jouée sur l'IIS local et sur 5080 (« RELEVÉ », rapports gardés), répartition et médianes inscrites ici par le premier lot de code (GR1) : **tenu** (§9.6) |
 | 2 | Statistiques PURES | table de vérité (base vide, un cas par statut, aucune validée, validées sans temps, temps de 0, temps des autres statuts ignorés, arrondi moitié vers le haut, somme au-delà d'un `long`, catégories absentes à zéro, sans classement) ; attendus par réplique indépendante ; mutations détectées |
 | 3 | API : `GET api/fiches/statistiques`, contrat exact | test d'intégration (base en mémoire, schéma de production) ; `statistiques-reference.json` lu par xUnit et Vitest ; mutations détectées |
 | 4 | Front : bouton, panneau, chiffres, deux graphiques, temps moyen, panne | Vitest, attendus par réplique, mutations ; banc Chromium (ouverture, fermeture, relecture à chaque ouverture, panne de l'API, retour arrière et actualisation : panneau fermé, liste intacte), témoin d'avant le lot en échec ; `package.json` et lock inchangés |
@@ -635,9 +637,46 @@ champ à l'oracle (noms, ordre, valeurs) et budget jugé (DEB-Q368) : « CONFORM
 
 | Lot | Contenu | Critère de fin |
 | --- | --- | --- |
-| GR0 | Documents : ce chapitre, DEB-Q360 à DEB-Q368 ; sonde GR0 livrée hors dépôt | `Appliquer-Lot GR0` vert, commité, publié, sauvegardé ; Pester de la sonde vert sous 3.4 et 4 sur le poste ; sonde jouée sur l'IIS local et sur 5080 (critère 1) |
-| GR1 | Serveur : `StatistiquesListe`, point, contrat ; relevé de GR0 inscrit ; tests, mutations | critères 1 à 3 ; couverture 100 / 100 |
+| GR0 | Documents : ce chapitre, DEB-Q360 à DEB-Q368 ; sonde GR0 livrée hors dépôt | `Appliquer-Lot GR0` vert, commité, publié, sauvegardé ; Pester de la sonde vert sous 3.4 et 4 sur le poste ; sonde jouée sur l'IIS local et sur 5080 (critère 1) : **tenu** (`ec54227`, §9.6) |
+| GR1 | Serveur : `StatistiquesListe`, point, contrat ; relevé de GR0 inscrit ; tests, mutations | critères 1 à 3 ; couverture 100 / 100 ; livré le 19/12/2026 (§9.7) |
 | GR2 | Front : contrat, vue pure, panneau, bouton ; Vitest, mutations, banc ; livraison sur l'IIS local | critère 4 |
 | GR3 | Documents : sonde rejouée, mesures au navigateur, clôture de GR ; puis contrôle de clôture de la V4 (§6) | critères 5 et 6 |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
+
+### 9.6 Relevé de la sonde GR0, avant tout code (19/12/2026)
+
+Poste, hors de l'entreprise ; `HEAD` `ec54227` (GR0) ; Windows PowerShell 5.1. Pester de la sonde : 44 sur 45 au premier
+passage (le test « champ absent » emballait sous 5.1 le tableau rendu par `ConvertFrom-Json`, piège de l'annexe des
+règles ; défaut du TEST, pas de la sonde), corrigé par `Sonde-GR0b.zip` (le seul fichier de tests) ; repassage non joint à
+la session. Rapports `sonde-gr0-20261219-200341.json` (IIS local) et `sonde-gr0-20261219-200647.json` (5080, `dotnet run
+-c Release --launch-profile Localhost`), hors dépôt (`C:\Dev\Sondes\Demonstrateur\GR0\Rapports\`) ; verdict « RELEVÉ »
+sur les deux (`api/fiches/statistiques` en 404).
+
+| Mesure | IIS local (Release, `0.1.0+792c83f`) | Poste 5080 (profil `Localhost`) |
+| --- | --- | --- |
+| Fiches | 16 | 48 |
+| Par statut (Brouillon, Soumise, Validée, À compléter, Refusée) | 9, 0, 7, 0, 0 | 41, 0, 7, 0, 0 |
+| Brouillons, terminées | 9, 7 | 41, 7 |
+| Par catégorie (ordre du catalogue) ; sans classement | 6, 2, 1, 0, 0, 0, 0 ; 7 | 6, 3, 6, 2, 3, 0, 1 ; 27 |
+| Temps moyen des validées (mesurées) | **48 818 ms** (7 sur 7) | **36 642 ms** (7 sur 7) |
+| `GET api/fiches` : premier appel | 76,2 ms | 362 ms |
+| Médiane de 20 appels (minimum, maximum) | **18,5 ms** (16,3 ; 22,7) | **27,4 ms** (26,1 ; 34,1) |
+
+Lecture : aucune fiche `Soumise`, `ACompleter` ni `Refusee` sur les deux bases : trois barres vides au graphique des
+statuts, et « terminées » égale « validées » en données réelles ; la règle de DEB-Q360 (Refusée comptée) n'est prouvée
+que par les tests et le banc. Catégorie `exploitation` à zéro sur les deux bases (barre vide, DEB-Q361). Part des fiches
+sans classement : 7 sur 16 et 27 sur 48 (fiches antérieures à T3, mode dégradé, brouillons jamais dialogués). Budget de
+DEB-Q368 : jugé à GR3 sur les deux médianes de la MÊME passe, pas sur ces chiffres.
+
+### 9.7 Lot GR1 (serveur), livré le 19/12/2026
+
+| Élément | Contenu |
+| --- | --- |
+| Application (PUR) | `StatistiquesListe` (nouveau) : `De(lignes)` → `StatistiquesFiches` en UNE passe (comptes par ordinal de `Statut` et de `Categorie`, sans classement à part ; brouillons = `Brouillon` ; terminées = `Validee` + `Refusee` ; temps des seules validées non nulles, somme en `Int128`) ; `Moyenne(somme, n)` (interne) : `(2 × somme + n) / (2 n)` entier, `null` pour n nul. `StatistiquesFiches` : record, listes `ListeImmuable<int>` (égalité structurelle). `ServiceFiches.Statistiques` : `De(Lister())`, aucune lecture de plus |
+| Web | `GET api/fiches/statistiques` (`PointsFiches`, anonyme comme la liste) ; `StatistiquesVue`, `CompteStatutVue`, `CompteCategorieVue` (`Vues.cs`) : statuts par `Enum.GetValues<Statut>()`, catégories par `Categories.Toutes` (code, libellé) puis `{ null, null, n }` |
+| Contrat | `ClientApp/tests/contrats/statistiques-reference.json` (824 octets, écrit par Python ; 16 fiches, comptes distincts, une catégorie à zéro, 2 sans classement, 41 250 ms) : mêmes octets relus par xUnit (Vitest en GR2) ; oracle de la sonde GR0 comparé à ce fichier sur 16 lignes construites : 0 écart (contrôle mis en échec une fois sur un libellé altéré) |
+| Inchangés | Domaine, Infrastructure, schéma SQLite 4, JSON de la fiche, `GET api/fiches` et `liste-reference.json`, front, `package.json` |
+| Tests | Application : `StatistiquesListeTests` (nouveau, +22 : comptes, arrondi moitié vers le haut dont 2,5 → 3, validées sans temps, 0 qui compte, autres statuts ignorés, somme au-delà d'un `long`, forme, égalité de record, une seule énumération, `Moyenne`) ; `ServiceFichesTests` (+2, direct et différé) ; Web : `FicheVueTests` (+2 : octets du contrat, projection), `AuthentificationTests` (+1 : point anonyme), `ParcoursFicheTests` (statistiques lues en fin de parcours, champs dans l'ordre) ; total ESTIMÉ 2041 → 2068 (Application 292 → 316, Web 430 → 433) ; attendus par réplique Python (`replique_gr1.py`, hors dépôt, fractions exactes) |
+| Mutations | `Mutations-GR1.ps1` (hors dépôt, `C:\Dev\Sondes\Demonstrateur\GR1\`) : M117 à M128, copie jetable (`git worktree`), témoin vert d'abord, projet de tests compilé en Release et lancé par son exécutable ; rejoué chez l'assistant sur un dépôt de démonstration avec un faux `dotnet` (aperçu : 12 textes trouvés une fois ; déroulé complet 12 sur 12 ; refus vérifiés : témoin rouge → arrêt, tests qui ne mordent pas → 0 sur 12, code 1) ; mutation de l'ordre des statuts écrite avec `OrderByDescending` (`Reverse()` se lie à `Span.Reverse`, annexe) |
+| Non vérifié chez l'assistant | compilation C#, tests xUnit, couverture, mutations jouées (aucun SDK .NET : hôtes de téléchargement refusés) ; syntaxe C# contrôlée par tree-sitter (contrôle mis en échec une fois) ; Windows PowerShell 5.1 |

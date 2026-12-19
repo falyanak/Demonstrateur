@@ -232,6 +232,45 @@ public sealed record ResumeVue(
     }
 }
 
+/// <summary>Nombre de fiches d'un statut (<c>GET api/fiches/statistiques</c>, chantier GR) : nom exact du statut.</summary>
+public sealed record CompteStatutVue(string Statut, int Nombre);
+
+/// <summary>
+/// Nombre de fiches d'une catégorie (chantier GR, DEB-Q361) : code et libellé du catalogue (le front n'a pas de liste des
+/// catégories) ; <c>null</c> et <c>null</c> pour les fiches sans classement.
+/// </summary>
+public sealed record CompteCategorieVue(string? Categorie, string? Libelle, int Nombre);
+
+/// <summary>
+/// Statistiques de la page Liste (<c>GET api/fiches/statistiques</c>, chantier GR, DEB-Q361) : champs toujours présents,
+/// dans cet ordre ; les 5 statuts dans l'ordre du cycle, les 7 catégories dans l'ordre du catalogue puis les fiches sans
+/// classement, zéros compris ; aucun pourcentage. Figé à l'octet par <c>tests/contrats/statistiques-reference.json</c>
+/// (xUnit et Vitest).
+/// </summary>
+public sealed record StatistiquesVue(
+    int Total,
+    int Brouillons,
+    int Terminees,
+    ImmutableArray<CompteStatutVue> ParStatut,
+    ImmutableArray<CompteCategorieVue> ParCategorie,
+    long? TempsMoyenValideesMs,
+    int ValideesMesurees)
+{
+    public static StatistiquesVue De(StatistiquesFiches statistiques) =>
+        new(
+            statistiques.Total,
+            statistiques.Brouillons,
+            statistiques.Terminees,
+            [.. Enum.GetValues<Statut>().Select(statut => new CompteStatutVue(statut.ToString(), statistiques.ParStatut[(int)statut]))],
+            [
+                .. Categories.Toutes.Select(definition =>
+                    new CompteCategorieVue(definition.Code, definition.Libelle, statistiques.ParCategorie[(int)definition.Categorie])),
+                new CompteCategorieVue(null, null, statistiques.SansCategorie),
+            ],
+            statistiques.TempsMoyenValideesMs,
+            statistiques.ValideesMesurees);
+}
+
 /// <summary>Agent du sélecteur de l'en-tête (<c>GET api/agents</c>, DEB-Q6).</summary>
 public sealed record AgentVue(string Identifiant, string Nom, string Bureau, string Valideur)
 {

@@ -62,6 +62,21 @@ public sealed class ParcoursFicheTests(UsineWeb usine) : IClassFixture<UsineWeb>
         // Chantier TC (DEB-Q353, DEB-Q355) : aucun dialogue dans ce parcours, donc aucun temps : null écrit, jamais omis ni 0.
         Assert.Equal(System.Text.Json.JsonValueKind.Null, resume.GetProperty("tempsCumuleMs").ValueKind);
 
+        // Chantier GR (DEB-Q361) : une fiche validée, sans classement ni dialogue ; champs exacts et dans l'ordre.
+        var (lus, statistiques) = await Appeler(client, HttpMethod.Get, "/api/fiches/statistiques");
+        Assert.Equal(HttpStatusCode.OK, lus);
+        Assert.Equal(
+            new[] { "total", "brouillons", "terminees", "parStatut", "parCategorie", "tempsMoyenValideesMs", "valideesMesurees" },
+            statistiques.EnumerateObject().Select(champ => champ.Name).ToArray());
+        Assert.Equal((1, 0, 1, 0), (statistiques.GetProperty("total").GetInt32(), statistiques.GetProperty("brouillons").GetInt32(), statistiques.GetProperty("terminees").GetInt32(), statistiques.GetProperty("valideesMesurees").GetInt32()));
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, statistiques.GetProperty("tempsMoyenValideesMs").ValueKind);
+        Assert.Equal(
+            new[] { "Brouillon:0", "Soumise:0", "Validee:1", "ACompleter:0", "Refusee:0" },
+            statistiques.GetProperty("parStatut").EnumerateArray().Select(compte => $"{compte.GetProperty("statut").GetString()}:{compte.GetProperty("nombre").GetInt32()}").ToArray());
+        Assert.Equal(
+            new[] { "assistancePoste:0", "comptesAcces:0", "materiel:0", "applications:0", "reseauTelephonie:0", "exploitation:0", "developpement:0", "-:1" },
+            statistiques.GetProperty("parCategorie").EnumerateArray().Select(compte => $"{compte.GetProperty("categorie").GetString() ?? "-"}:{compte.GetProperty("nombre").GetInt32()}").ToArray());
+
         var (consultee, consultation) = await Appeler(client, HttpMethod.Get, url);
         Assert.Equal(HttpStatusCode.OK, consultee);
         var cycle = consultation.GetProperty("cycle").EnumerateArray().ToArray();

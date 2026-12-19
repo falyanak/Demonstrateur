@@ -75,6 +75,13 @@ public sealed class ServiceFiches(
     }
 
     /// <summary>
+    /// Statistiques de la page Liste (chantier GR, DEB-Q365) : les lignes de <see cref="Lister"/> (mêmes deux lectures,
+    /// aucune de plus), repliées par la décision PURE <see cref="StatistiquesListe.De"/>.
+    /// </summary>
+    public async ValueTask<StatistiquesFiches> Statistiques(CancellationToken annulation) =>
+        StatistiquesListe.De(await Lister(annulation));
+
+    /// <summary>
     /// Création d'un brouillon pour l'agent fictif <paramref name="identifiantAgent"/> ; <paramref name="login"/> : login
     /// Windows de la personne authentifiée (chantier Y, DEB-Q305, DEB-Q306), consigné tel quel, jamais journalisé.
     /// </summary>

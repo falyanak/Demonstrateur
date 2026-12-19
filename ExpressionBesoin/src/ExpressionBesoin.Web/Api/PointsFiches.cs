@@ -68,6 +68,9 @@ public static class PointsFiches
         var fiches = api.MapGroup("/fiches");
         fiches.MapGet("", async (ServiceFiches service, CancellationToken annulation) =>
             Results.Json((await service.Lister(annulation)).Select(ResumeVue.De), ContratJson.Options));
+        // Statistiques de la page Liste (chantier GR, DEB-Q361, DEB-Q365) : toutes les fiches, anonyme comme la liste.
+        fiches.MapGet("/statistiques", async (ServiceFiches service, CancellationToken annulation) =>
+            Results.Json(StatistiquesVue.De(await service.Statistiques(annulation)), ContratJson.Options));
         fiches.MapPost("", async ([FromHeader(Name = EnTeteAgent)] string? agent, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
             Repondre(await service.CreerBrouillon(agent ?? "", LoginDe(utilisateur), annulation), fiche => FicheVue.De(fiche, grille), StatusCodes.Status201Created))
             .RequireAuthorization();

@@ -78,6 +78,25 @@ public sealed class ServiceFichesTests
             lignes.OrderBy(ligne => ligne.TempsCumuleMs is null).ToArray());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Statistiques_replient_les_lignes_de_la_liste(bool differe)
+    {
+        // Chantier GR (DEB-Q365) : mêmes lectures que Lister ; deux validées, une mesurée (5,4 s), une sans dialogue.
+        var banc = Monter(differe);
+        banc.Depot.Placer(Validee(), ListeImmuable<Echange>.De([
+            new Echange(AuteurEchange.Agent, "a", Maintenant),
+            new Echange(AuteurEchange.IA, "b", Maintenant.AddMilliseconds(5400)),
+        ]));
+        banc.Depot.Placer(Validee() with { Id = IdAbsent });
+
+        var statistiques = await banc.Service.Statistiques(Annulation);
+
+        Assert.Equal(StatistiquesListe.De(await banc.Service.Lister(Annulation)), statistiques);
+        Assert.Equal((2, 2, (long?)5400, 1), (statistiques.Total, statistiques.Terminees, statistiques.TempsMoyenValideesMs, statistiques.ValideesMesurees));
+    }
+
     // --- Création, consultation ---
 
     [Fact]

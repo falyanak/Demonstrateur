@@ -2742,3 +2742,29 @@
   PowerShell 7 en HTTP (5080), retiré (API anonyme). NON vérifié : Windows PowerShell 5.1, HTTPS de l'IIS local, site
   réel.
 - Numéros pris : DEB-Q360 à DEB-Q368 ; mutations MG1 à MG18 (sonde GR0, hors dépôt).
+
+## 19/12/2026 — Session du 19/12/2026 (20:12) : relevé de la sonde GR0, lot GR1 (serveur du chantier GR)
+
+- `Ouvrir-Session` : « ÉTAT : conforme », HEAD `ec54227` (GR0, publié et sauvegardé), 8 pièces contrôlées (tailles et
+  SHA-256 égaux à `PIECES.txt`, 339 entrées comme `MASQUAGE.txt` ; documents de GR0 identiques à l'octet au lot livré) ;
+  `Compter-Tests` : 2041, 0 échec. Rapports de la sonde GR0 joints (IIS local, 5080), verdict « RELEVÉ » sur les deux ;
+  relevé inscrit au plan-v4 §9.6 (critère 1 de GR tenu).
+- Sonde GR0 au poste : Pester 44 sur 45 au premier passage (sous Windows PowerShell 5.1, le test « champ absent » emballait
+  dans `@(…)` le tableau émis comme UN objet par `ConvertFrom-Json`, piège déjà à l'annexe des règles ; défaut du TEST, la
+  coquille affecte d'abord et n'est pas touchée). Reproduit chez l'assistant en imitant 5.1 (`ConvertFrom-Json
+  -NoEnumerate`), corrigé (affecter d'abord), relivré seul sous un nouveau nom (`Sonde-GR0b.zip`) : 45 sur 45 sous Pester
+  3.4.0 et 4.10.1, avec et sans imitation ; mutations MG1 à MG18 toujours 18 sur 18 ; repassage au poste non joint.
+  Leçon de l'assistant : imiter 5.1 (`-NoEnumerate`) à chaque essai d'un code qui lit du JSON, tests compris.
+- Commande de lancement de 5080 pour une sonde, demandée par le développeur (« donne la cli à chaque fois ») : `dotnet
+  run -c Release --launch-profile Localhost` dans `ExpressionBesoin.Web`, arrêt par Ctrl+C ; inscrite au §0 du prompt.
+- Lot GR1 (serveur) : `StatistiquesListe` (nouveau, Application, pur), `ServiceFiches.Statistiques`, `GET
+  api/fiches/statistiques` (`PointsFiches`), `StatistiquesVue`, `CompteStatutVue`, `CompteCategorieVue` (`Vues.cs`),
+  `statistiques-reference.json` (nouveau) ; tests `StatistiquesListeTests` (nouveau), `ServiceFichesTests`,
+  `FicheVueTests`, `AuthentificationTests`, `ParcoursFicheTests` ; plan-v4 v4.13 (§2, §6, §9.4 à §9.7) ; prompt de
+  reprise ; cette entrée ; CRLF sans BOM comme les originaux. Script `Mutations-GR1.ps1` hors dépôt (M117 à M128).
+- Vérifié chez l'assistant : syntaxe C# (tree-sitter, contrôle mis en échec une fois) ; attendus par `replique_gr1.py` ;
+  contrat : oracle de la sonde GR0 contre `statistiques-reference.json`, 0 écart (mis en échec une fois) ; script de
+  mutations rejoué sur un dépôt de démonstration avec un faux `dotnet` (aperçu, déroulé 12 sur 12, témoin rouge → arrêt,
+  tests qui ne mordent pas → code 1). NON vérifié : compilation, tests xUnit, couverture, mutations jouées. Comptes
+  ESTIMÉS : Application 292 → 316, Web 430 → 433, total 2068.
+- Numéros pris : mutations M117 à M128 (hors dépôt). Aucune décision ni anomalie nouvelle.

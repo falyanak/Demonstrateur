@@ -9,7 +9,7 @@ using ExpressionBesoin.Web.Hebergement;
 namespace ExpressionBesoin.Web.Tests.Api;
 
 /// <summary>
-/// Contrat JSON de la fiche (DEB-Q43), de la consultation et du tour (DEB-Q52), de la liste (F3) : la sérialisation de l'API est comparée
+/// Contrat JSON de la fiche (DEB-Q43), de la consultation et du tour (DEB-Q52), de la liste (F3), des statistiques (GR) : la sérialisation de l'API est comparée
 /// À L'OCTET aux fichiers de référence du ClientApp, produits par une réplique Python et lus aussi par Vitest
 /// (tests/contrats.test.ts) : un écart d'un côté casse les deux.
 /// </summary>
@@ -99,6 +99,21 @@ public sealed class FicheVueTests
             null), null)),
     ];
 
+    /// <summary>
+    /// Statistiques de référence (chantier GR, DEB-Q361) : 16 fiches, comptes distincts d'un statut et d'une catégorie à
+    /// l'autre, une catégorie à zéro, deux fiches sans classement, un temps moyen non nul.
+    /// </summary>
+    internal static StatistiquesVue StatistiquesReference() =>
+        StatistiquesVue.De(new StatistiquesFiches(
+            16,
+            5,
+            7,
+            ListeImmuable<int>.De([5, 2, 6, 2, 1]),
+            ListeImmuable<int>.De([3, 1, 4, 0, 2, 1, 3]),
+            2,
+            41250,
+            6));
+
     /// <summary>Fichier de référence, trouvé en remontant jusqu'à la solution (jamais « le premier trouvé »).</summary>
     internal static string CheminReference(string nom = "fiche-reference.json")
     {
@@ -135,6 +150,29 @@ public sealed class FicheVueTests
         Assert.Equal(
             File.ReadAllBytes(CheminReference("liste-reference.json")),
             JsonSerializer.SerializeToUtf8Bytes(ListeReference(), ContratJson.Options));
+
+    [Fact]
+    public void Statistiques_de_reference_serialisees_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
+        Assert.Equal(
+            File.ReadAllBytes(CheminReference("statistiques-reference.json")),
+            JsonSerializer.SerializeToUtf8Bytes(StatistiquesReference(), ContratJson.Options));
+
+    [Fact]
+    public void Statistiques_projetees_statuts_du_cycle_puis_categories_du_catalogue_puis_sans_classement()
+    {
+        var vue = StatistiquesReference();
+
+        Assert.Equal(
+            new[] { "Brouillon:5", "Soumise:2", "Validee:6", "ACompleter:2", "Refusee:1" },
+            vue.ParStatut.Select(compte => $"{compte.Statut}:{compte.Nombre}").ToArray());
+        Assert.Equal(
+            new[] { "assistancePoste:3", "comptesAcces:1", "materiel:4", "applications:0", "reseauTelephonie:2", "exploitation:1", "developpement:3", "-:2" },
+            vue.ParCategorie.Select(compte => $"{compte.Categorie ?? "-"}:{compte.Nombre}").ToArray());
+        Assert.Equal(
+            new[] { "Assistance au poste", "Comptes et accès", "Matériel numérique", "Applications", "Réseau et téléphonie", "Exploitation", "Développement", null },
+            vue.ParCategorie.Select(compte => compte.Libelle).ToArray());
+        Assert.Equal((16, 5, 7, (long?)41250, 6), (vue.Total, vue.Brouillons, vue.Terminees, vue.TempsMoyenValideesMs, vue.ValideesMesurees));
+    }
 
     [Fact]
     public void Fiche_complete_et_sans_question_restante()

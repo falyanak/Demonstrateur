@@ -55,6 +55,7 @@ public sealed class AuthentificationTests(UsineWeb usine, UsineAnonyme anonyme, 
     [Theory]
     [InlineData("/api/sante")]
     [InlineData("/api/fiches")]
+    [InlineData("/api/fiches/statistiques")]
     [InlineData("/api/agents")]
     public async Task Api_anonyme_200_sans_identite(string chemin)
     {
