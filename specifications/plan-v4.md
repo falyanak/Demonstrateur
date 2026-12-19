@@ -1,5 +1,7 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.11 du 19/12/2026 (lot TC3 : mesures de TC2, critères 4 à 6 **tenus**, **TC clos** ; DEB-Q359 « recommandation
+> ok » ; prochain chantier : GR).
 > Version 4.10 du 19/12/2026 (lot TC2 : mesures de TC1 inscrites, critères 2 et 3 **tenus** ; DEB-Q358 « recommandations
 > ok », **chantier GR ajouté** après TC ; front du chantier TC ; DEB-Q359 POSÉE, mise en forme du temps cumulé).
 > Version 4.9 du 19/12/2026 (lot TC1 : relevé de la sonde TC0 inscrit, critère 1 **tenu** ; DEB-Q353 à DEB-Q357
@@ -42,7 +44,7 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 | --- | --- | --- | --- |
 | 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327 ; K6b : DEB-Q347 à DEB-Q349) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) ; K7 (documents) : **clos le 18/12/2026** ; §3, §3.8 |
 | 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 et HP2b (code, `18e87d4`) ; HP3 (documents) : **clos le 19/12/2026** ; §7.8 |
-| 3 | **TC** — temps cumulé des réponses de l'assistant dans la liste (DEB-Q351, DEB-Q352) | Par fiche, somme des durées de tour déjà rendues dans les bulles (`DureesTour`, DEB-Q315) ; colonne de la page Liste, triable, filtre par seuil ; aucun schéma changé | ouvert le 19/12/2026 par TC0 (documents, `75dd16b` ; sonde TC0 hors dépôt, relevé fait) ; TC1 à TC1c (serveur, `7a58a59`, critères 1 à 3 tenus) ; TC2 (front) ; §8 |
+| 3 | **TC** — temps cumulé des réponses de l'assistant dans la liste (DEB-Q351, DEB-Q352) | Par fiche, somme des durées de tour déjà rendues dans les bulles (`DureesTour`, DEB-Q315) ; colonne de la page Liste, triable, filtre par seuil ; aucun schéma changé | ouvert le 19/12/2026 par TC0 (documents, `75dd16b` ; sonde TC0 hors dépôt, relevé fait) ; TC1 à TC1c (serveur, `7a58a59`) ; TC2 (front, `792c83f`) ; TC3 (documents) : **clos le 19/12/2026** ; §8.10 |
 | 4 | **GR** — graphiques de la page Liste (DEB-Q358) | Bouton « Graphiques » : nombre de demandes par catégorie, brouillons, terminées, temps moyen des demandes validées ; comptes calculés par le serveur (DEB-Q50) | à ouvrir après la clôture de TC par un lot de documents GR0 (définitions, rendu, critère de fin, avant tout code) |
 
 Ajout du chantier TC par décision du développeur (DEB-Q352, « recommandation ok », 19/12/2026), puis du chantier GR
@@ -206,7 +208,7 @@ chantier.
 
 | N° | Arbitrage ou décision |
 | --- | --- |
-| DEB-Q359 | (19/12/2026, POSÉE par TC2 ; recommandation : oui ; précise DEB-Q355, DEB-Q356) Mise en forme du temps cumulé : une seule règle d'arrondi pour la bulle et la colonne (`core/duree.ts`, entiers, moitié vers le haut ; `noteDuree` s'en sert, texte inchangé) ; sous une minute « 4,2 s » ; frontière jugée sur la valeur ARRONDIE au dixième (59 950 ms → « 1 min 00 s », jamais « 60,0 s ») ; au-delà, seconde la plus proche, « N min SS s » sans heures (« 62 min 05 s ») ; `null` → « — », 0 → « 0,0 s » (un 0 réel, DEB-Q353). Champ du seuil : texte à clavier numérique (`inputmode`), saisie gardée telle quelle pour l'onglet, jugée à chaque filtrage : chiffres ASCII seuls après retrait des espaces autour (« 007 » = 7 s) ; signe, décimale, exposant, lettre → aucun filtre. Écartés : « 125 s » au-delà d'une minute (moins lisible) ; champ `type=number` (valeur vide pour une saisie invalide, flèches de pas) |
+| DEB-Q359 | (19/12/2026, « recommandation ok » ; posée par TC2 ; précise DEB-Q355, DEB-Q356) Mise en forme du temps cumulé : une seule règle d'arrondi pour la bulle et la colonne (`core/duree.ts`, entiers, moitié vers le haut ; `noteDuree` s'en sert, texte inchangé) ; sous une minute « 4,2 s » ; frontière jugée sur la valeur ARRONDIE au dixième (59 950 ms → « 1 min 00 s », jamais « 60,0 s ») ; au-delà, seconde la plus proche, « N min SS s » sans heures (« 62 min 05 s ») ; `null` → « — », 0 → « 0,0 s » (un 0 réel, DEB-Q353). Champ du seuil : texte à clavier numérique (`inputmode`), saisie gardée telle quelle pour l'onglet, jugée à chaque filtrage : chiffres ASCII seuls après retrait des espaces autour (« 007 » = 7 s) ; signe, décimale, exposant, lettre → aucun filtre. Écartés : « 125 s » au-delà d'une minute (moins lisible) ; champ `type=number` (valeur vide pour une saisie invalide, flèches de pas) |
 | DEB-Q358 | (19/12/2026, « recommandations ok » ; posée par TC1) Demande du développeur : bouton « Graphiques » sur la page Liste, quelques statistiques (nombre de demandes par catégorie, brouillons, terminées, temps moyen des demandes validées). Ajout à la V4 comme chantier **GR** (graphiques ; lettre G prise, DEB-Q341), APRÈS TC (le temps moyen repose sur le temps cumulé de TC), ouvert par un lot de documents GR0 qui fixera, avant tout code : la définition de « terminée » (validée seule, ou validée et refusée) ; les comptes calculés par le SERVEUR par une fonction pure, le front n'en recalcule aucun (DEB-Q50) ; le rendu (barres en HTML et CSS sans dépendance, comme X a écarté AG Grid sur mesure, ou une bibliothèque, alors `package.json` changé et décision propre) ; le critère de fin. Remplace l'évolution « tableau de bord » du reliquat pour ce périmètre. Non : évolution au reliquat, contrôle de clôture de la V4 après TC |
 | DEB-Q357 | (19/12/2026, « recommandations ok » ; posée par TC0) Budget de la liste : médiane de `GET api/fiches` mesurée par la sonde TC0 (20 appels chauds, même site, même base) APRÈS la livraison de TC ≤ médiane AVANT + max(5 ms ; 20 %) ; même règle pour l'appel froid (premier appel après le redémarrage du site). Dépassement → nouvelle question (DEB-Q354, option colonne), jamais un budget relevé après coup |
 | DEB-Q356 | (19/12/2026, « recommandations ok » ; posée par TC0) Filtre par seuil : champ « au moins N s » (entier ≥ 0, vide = aucun filtre ; saisie non entière ignorée, comme vide) ; fiche sans temps exclue quand le filtre est actif ; état gardé pour l'onglet avec les autres filtres (DEB-Q277), un état enregistré AVANT TC relu sans erreur (seuil vide) ; « Réinitialiser » le vide |
@@ -261,8 +263,8 @@ DEB-A27 (18/12/2026, ouverte par HP1, relevée par les sondes HP0 et HP0b) : **1
 Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v3 §6 : chantiers clos, dernier lot appliqué, publié et
 sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close, ce plan figé.
 
-État au 19/12/2026 (TC2) : K et HP clos ; TC en cours (§8) ; GR ajouté à la liste (DEB-Q358), dernier chantier de la
-V4 : la clôture attend la sienne.
+État au 19/12/2026 (TC3) : K, HP et TC clos ; reste GR (DEB-Q358), dernier chantier de la V4, à ouvrir par GR0 : la
+clôture attend la sienne.
 
 ## 7. Chantier HP — tours hors périmètre répétés (DEB-Q328, DEB-Q341 à DEB-Q345)
 
@@ -459,8 +461,8 @@ juge le budget de DEB-Q357. Jouée sur l'IIS local (Release, critère 4) et sur 
 | --- | --- | --- |
 | TC0 | Documents : ce chapitre, DEB-Q352 tranchée, DEB-Q353 à DEB-Q357 posées ; sonde TC0 livrée hors dépôt | `Appliquer-Lot TC0` vert, commité, publié, sauvegardé ; Pester de la sonde vert sous 3.4 et 4 ; sonde jouée (critère 1) : **tenu** (`75dd16b`, §8.6) |
 | TC1 | Serveur : repli pur, requête du dépôt, contrat ; mesures de TC0 inscrites ; tests, mutations | critères 1 à 3 ; couverture 100 / 100 ; livré le 19/12/2026 (§8.7), **tenus** (§8.8) |
-| TC2 | Front : colonne, tri, filtre, état ; Vitest, mutations, banc ; mesures de TC1 inscrites, DEB-Q358 ; livraison sur l'IIS local | critère 4 ; livré le 19/12/2026 (§8.9) |
-| TC3 | Documents : sonde rejouée, mesures au navigateur, clôture de TC, puis contrôle de clôture de la V4 (§6) | critères 5 et 6 |
+| TC2 | Front : colonne, tri, filtre, état ; Vitest, mutations, banc ; mesures de TC1 inscrites, DEB-Q358 ; livraison sur l'IIS local | critère 4 ; livré le 19/12/2026 (§8.9), **tenu** (§8.10) |
+| TC3 | Documents : sonde rejouée, mesures au navigateur, clôture de TC ; le contrôle de clôture de la V4 (§6) attend GR (DEB-Q358) | critères 5 et 6 : **tenus** (§8.10) |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
 
@@ -528,3 +530,26 @@ marge ; un échec de peu au critère 5 ouvre une question (DEB-Q357), jamais un 
 | Banc | Chromium sans tête, build du lot servi sous `/Demonstrateur/`, API imitée (`banc_tc2.py`, hors dépôt) : **6 cas sur 6** (colonne et textes ; tri croissant, décroissant, retour à l'ordre du serveur, `aria-sort` ; seuil 60, 126, saisie non entière gardée ; retour arrière depuis « Ouvrir » et actualisation : tri et seuil gardés ; état d'avant TC2 relu ; « Réinitialiser ») ; console sans erreur, aucun 404 ; témoin : build d'avant le lot, **0 sur 6** |
 | Inchangés | serveur, contrats JSON, `package.json`, `package-lock.json` ; xUnit 2041 attendus inchangés |
 | Non vérifié chez l'assistant | `Appliquer-Lot` (compilation C#, cibles `ViteBuild`), `npm test` sous Node 26 (Node 22 chez l'assistant, `engines` contourné dans la réplique seulement), Edge et l'IIS local (critère 5, TC3) |
+
+### 8.10 Mesures de TC2 et clôture de TC (19/12/2026)
+
+| Mesure | Résultat |
+| --- | --- |
+| `Appliquer-Lot TC2` | 13 fichiers écrits et relus ; compilation Release (`ViteBuild` : `tsc -b`, `vite build`) ; 2041 tests, 0 échec |
+| `Lancer-Couverture` | lignes **4320/4320**, branches **1885/1885** : 100 / 100, « COUVERTURE CONFORME » ; commit `792c83f` |
+| `npm test` (poste, Node 26) | 24 fichiers, **902** tests verts (égal à la mesure chez l'assistant) |
+| Publication, livraison | `Publier-Branche -Confirmer` : `7a58a59..792c83f` (un premier `Livrer-Executable` refusé avant la publication, HAR-Q39, rien fait) ; `Livrer-Executable -Confirmer` : 2041 tests en Release, « LIVRAISON RÉUSSIE », `0.1.0+792c83f…` servie ; rétention : `0.1.0-ea26cc3` supprimé |
+| Sonde TC0 rejouée (IIS local, `-Reference` `sonde-tc0-20261219-173952.json`, rapport `sonde-tc0-20261219-190706.json`) | 16 fiches, 106 échanges, 53 tours ; **0 écart** sur 16 fiches comparées ; médiane **17,9 ms** (14,2 ; 23,2) pour une limite de 48,1 ms : **TENU** ; premier appel 109,1 ms pour une limite de 117,1 ms (97,6 + 20 %) : tenu, après l'appel de contrôle de la livraison (pas strictement froid). La baisse de la médiane (40,1 → 17,9 ms) n'est PAS attribuée au lot : version servie changée et bruit du relevé (§8.6) |
+| Edge (`https://localhost/demonstrateur/`, page Liste) | tri croissant puis décroissant, absents en fin ; seuil ; retour arrière et actualisation, état gardé ; « Réinitialiser » ; aucun 404, console sans erreur : « tous contrôles ok » (développeur, chiffres non relevés) |
+| Sauvegarde | `Sauvegarder-Depots` : HEAD `792c83fb0dac` sauvegardé (4 dépôts, `C:\Dev\Sauvegardes`, encore « provisoire ») |
+
+| # | Critère de fin (§8.4) | Verdict |
+| --- | --- | --- |
+| 1 | Relevé AVANT tout code | tenu (§8.6) |
+| 2 | Temps cumulé PUR | tenu (§8.8) |
+| 3 | API : `tempsCumuleMs` dans la liste, schéma 4 inchangé | tenu (§8.8) |
+| 4 | Front : colonne, tri, filtre, état gardé | tenu (Vitest 902 au poste, MF144 à MF158 15 sur 15, banc 6 sur 6 avec témoin 0 sur 6, `package.json` et lock inchangés, §8.9) |
+| 5 | Sur l'IIS local après `Livrer-Executable` | tenu (0 écart, budget tenu, Edge) |
+| 6 | `Appliquer-Lot` vert, 100 / 100, `npm test` vert, publié et sauvegardé | tenu au commit `792c83f` ; TC3 publié et sauvegardé à son tour |
+
+**TC clos le 19/12/2026.** Prochain chantier de la liste (§2) : GR (DEB-Q358), ouvert par le lot de documents GR0.

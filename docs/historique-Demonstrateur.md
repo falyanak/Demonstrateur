@@ -2708,3 +2708,16 @@
   icône déclarée, `/favicon.ico` en 404, corrigé dans le banc). NON vérifié : `Appliquer-Lot`, compilation C#,
   `npm test` sous Node 26, Edge, IIS local.
 - Numéros pris : DEB-Q359 (POSÉE : mise en forme du temps cumulé) ; mutations MF144 à MF158 (hors dépôt).
+
+## 19/12/2026 — Mesures de TC2, lot TC3 (clôture de TC)
+
+- `Appliquer-Lot TC2` : 13 fichiers, 2041 tests, 0 échec ; `Lancer-Couverture` : 4320/4320, 1885/1885, conforme ;
+  commit `792c83f`. `npm test` (Node 26) : 902 verts. Un premier `Livrer-Executable -Confirmer` refusé (commit à
+  publier, HAR-Q39, rien fait) ; `Publier-Branche -Confirmer` : `7a58a59..792c83f` ; `Livrer-Executable -Confirmer` :
+  « LIVRAISON RÉUSSIE », `0.1.0+792c83f…`. Sonde TC0 rejouée sur l'IIS local (`sonde-tc0-20261219-190706.json`) :
+  0 écart sur 16 fiches, médiane 17,9 ms (limite 48,1), premier appel 109,1 ms (limite 117,1) : conforme. Edge : « tous
+  contrôles ok ». `Sauvegarder-Depots` : HEAD `792c83f` sauvegardé. DEB-Q359 : « recommandation ok ».
+- Paramètres de la sonde TC0 relevés par `Get-Help` : `-Base`, `-Repetitions`, `-Reference`, `-DossierRapports` ;
+  adresse par défaut `https://localhost/Demonstrateur`.
+- Lot TC3 (documents seuls) : plan-v4 v4.11 (§2, §4, §6, §8.5, §8.10), prompt de reprise, cette entrée ; CRLF sans BOM.
+  **TC clos le 19/12/2026** ; prochain chantier : GR (GR0). Aucun numéro pris.
