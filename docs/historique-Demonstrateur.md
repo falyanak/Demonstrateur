@@ -2811,3 +2811,14 @@
 - Lot GR3 (documents seuls) : plan-v4 v4.15 (§2, §6, §9.5, §9.10 nouveau), prompt de reprise (DEB-Q351 à DEB-Q359 en une
   ligne pour la marge des 30 Ko), cette entrée ; CRLF sans BOM comme les originaux. Tous les chantiers de la V4 sont
   clos ; contrôle de clôture à la session suivante, lot GR4. Aucun numéro pris.
+
+## 20/12/2026 — Session 20261220-152231 : contrôle de clôture de la V4, V4 close ; lot GR4
+
+- Contrôle de clôture de la V4 (plan-v4 §6) : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 345 entrées
+  d'archive égales aux totaux de `MASQUAGE.txt`, une valeur masquée) ; documents de HEAD identiques à l'octet au lot
+  GR3 ; « ÉTAT : conforme », HEAD `18023a9ac8f0` (GR3), 0 commit à publier, sauvegarde du jour sur HEAD ;
+  `Compter-Tests` : 2068, 0 échec. Critères 1 à 4 tenus : **V4 close**, plan-v4 figé (v4.16). Développeur : « cela me
+  convient ».
+- Lot GR4 : plan-v4 (§6, §9.5, version figée), prompt de reprise (état après la V4 ; lignes K, HP, TC, GR du §1
+  réunies en une), cette entrée. Documents seuls, octets CRLF sans BOM comme les originaux. Aucune V5 décidée ; aucun
+  numéro pris.

@@ -1,5 +1,6 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.16 du 20/12/2026, FIGÉE (lot GR4 : contrôle de clôture, **V4 close**, §6, §9.5).
 > Version 4.15 du 20/12/2026 (lot GR3 : mesures de GR2, critères 4 à 6 **tenus**, **GR clos** ; tous les chantiers de la
 > V4 clos, contrôle de clôture à la session suivante, lot GR4, §6).
 > Version 4.14 du 20/12/2026 (lot GR2 : mesures de GR1, critères 2 et 3 **tenus** ; front du chantier GR, panneau
@@ -284,6 +285,21 @@ sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close,
 (19/12, §8.10), GR (20/12, §9.10). Le contrôle (critères 2 à 4 : GR3 appliqué, publié, sauvegardé ; `Ouvrir-Session`
 conforme sur son HEAD ; tests comptés sans échec) se fait à l'ouverture de la session suivante et s'inscrit par le lot
 **GR4** (documents seuls), qui fige ce plan, sur le modèle d'U6d (plan-v3 §6).
+
+Contrôle de clôture du 20/12/2026, session `20261220-152231` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ;
+345 entrées d'archive, égales aux totaux de `MASQUAGE.txt`, une valeur masquée dans `appsettings.Development.json`) ;
+documents de HEAD identiques à l'octet au lot GR3.
+
+| # | Critère | Preuve |
+| --- | --- | --- |
+| 1 | Chantiers clos | K (18/12, §3.8) ; HP (19/12, §7.8) ; TC (19/12, §8.10) ; GR (20/12, §9.10) |
+| 2 | Dernier lot appliqué, publié, sauvegardé | GR3 : commit `18023a9` ; 0 commit à publier ; sauvegarde du jour sur `18023a9ac8f0` |
+| 3 | `Ouvrir-Session` conforme | « ÉTAT : conforme » : HEAD `18023a9ac8f0`, arbre propre, 0 commit à publier, sauvegarde sur HEAD, harnais v1.16.0 (`ed1a5677904e`) |
+| 4 | Tests comptés sans échec | `Compter-Tests` (Debug) : Domain 702, Application 316, Infrastructure 560, Web 433, Architecture 57 : **2068**, 0 échec ; Vitest 980, couverture 4393/4393 et 1901/1901 (§9.10) |
+
+**V4 close le 20/12/2026** ; ce plan est FIGÉ (v4.16), comme ceux des V1 à V3, et reste la référence des décisions
+DEB-Q325 à DEB-Q368. Suite : reliquat et évolutions du prompt de reprise §6, une V5 seulement par décision du
+développeur (DEB-D4, comme DEB-Q325).
 
 ## 7. Chantier HP — tours hors périmètre répétés (DEB-Q328, DEB-Q341 à DEB-Q345)
 
@@ -647,7 +663,7 @@ champ à l'oracle (noms, ordre, valeurs) et budget jugé (DEB-Q368) : « CONFORM
 | GR1 | Serveur : `StatistiquesListe`, point, contrat ; relevé de GR0 inscrit ; tests, mutations | critères 1 à 3 ; couverture 100 / 100 ; livré le 19/12/2026 (§9.7), **tenus** (§9.8) |
 | GR2 | Front : contrat, vue pure, panneau, bouton ; Vitest, mutations, banc ; mesures de GR1 inscrites ; livraison sur l'IIS local | critère 4 ; livré le 20/12/2026 (§9.9), **tenu** (§9.10) |
 | GR3 | Documents : sonde rejouée, mesures au navigateur, clôture de GR | critères 5 et 6 : **tenus** (§9.10) |
-| GR4 | Documents : contrôle de clôture de la V4 (§6) ; plan figé ; prompt de reprise, historique | `Appliquer-Lot GR4` vert, commité, publié, sauvegardé |
+| GR4 | Documents : contrôle de clôture de la V4 (§6) ; plan figé ; prompt de reprise, historique | `Appliquer-Lot GR4` vert, commité, publié, sauvegardé ; contrôle de clôture tenu (§6) |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
 
