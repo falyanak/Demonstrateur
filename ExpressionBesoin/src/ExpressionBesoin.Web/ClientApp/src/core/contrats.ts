@@ -430,6 +430,106 @@ export function lireQuota(valeur: unknown): QuotaVue {
   return { etat, requetes, tokens, alerte };
 }
 
+/** Nombre de fiches d'un statut (`GET api/fiches/statistiques`, lot GR1, DEB-Q361). */
+export interface CompteStatutVue { readonly statut: Statut; readonly nombre: number }
+
+/**
+ * Nombre de fiches d'une catégorie, libellé rendu par le SERVEUR (DEB-Q361) ; `categorie` et `libelle` nuls pour la
+ * dernière entrée seule : les fiches sans classement.
+ */
+export interface CompteCategorieVue { readonly categorie: string | null; readonly libelle: string | null; readonly nombre: number }
+
+/**
+ * `GET api/fiches/statistiques` (lot GR1, DEB-Q360 à DEB-Q362) : comptes de TOUTES les fiches, calculés par le serveur
+ * (DEB-Q50, DEB-Q365), jamais recalculés ici. Mêmes octets que `FicheVueTests` (`tests/contrats/statistiques-reference.json`).
+ */
+export interface StatistiquesVue {
+  readonly total: number;
+  readonly brouillons: number;
+  readonly terminees: number;
+  /** Cinq entrées, dans l'ordre du cycle. */
+  readonly parStatut: readonly CompteStatutVue[];
+  /** Sept entrées dans l'ordre du catalogue, puis les fiches sans classement. */
+  readonly parCategorie: readonly CompteCategorieVue[];
+  /** Temps moyen de l'assistant des validées mesurées, en ms ; `null` si aucune n'est mesurée (DEB-Q362). */
+  readonly tempsMoyenValideesMs: number | null;
+  readonly valideesMesurees: number;
+}
+
+const CHAMPS_STATISTIQUES: readonly string[] = ["total", "brouillons", "terminees", "parStatut", "parCategorie", "tempsMoyenValideesMs", "valideesMesurees"];
+const CHAMPS_COMPTE_STATUT: readonly string[] = ["statut", "nombre"];
+const CHAMPS_COMPTE_CATEGORIE: readonly string[] = ["categorie", "libelle", "nombre"];
+
+/** Catégories du catalogue (7, DEB-Q361) suivies des fiches sans classement. */
+export const ENTREES_CATEGORIE = 8;
+
+/** Champs EXACTEMENT ceux attendus, dans cet ordre : le contrat est figé à l'octet (DEB-Q361). */
+function champsExacts(o: Objet, chemin: string, attendus: readonly string[]): void {
+  const cles = Object.keys(o);
+  if (cles.length !== attendus.length || cles.some((cle, i) => cle !== attendus[i])) throw new ContratInvalide(chemin, `de champs ${attendus.join(", ")}, dans cet ordre`);
+}
+
+/** Entier positif ou nul, jamais nul ni absent. */
+function naturel(o: Objet, cle: string, chemin: string): number {
+  const v = entier(o, cle, chemin);
+  if (v < 0) throw new ContratInvalide(`${chemin}.${cle}`, "un entier positif ou nul");
+  return v;
+}
+
+/** Tableau d'exactement `longueur` éléments, chacun lu avec son rang. */
+function serie<T>(o: Objet, cle: string, chemin: string, longueur: number, lire: (v: unknown, c: string, rang: number) => T): T[] {
+  const v = o[cle];
+  if (!Array.isArray(v) || v.length !== longueur) throw new ContratInvalide(`${chemin}.${cle}`, `un tableau de ${longueur} entrées`);
+  return v.map((element, rang) => lire(element, `${chemin}.${cle}[${rang}]`, rang));
+}
+
+function lireCompteStatut(v: unknown, c: string, rang: number): CompteStatutVue {
+  const o = objet(v, c);
+  champsExacts(o, c, CHAMPS_COMPTE_STATUT);
+  const attendu = STATUTS[rang];
+  if (o["statut"] !== attendu) throw new ContratInvalide(`${c}.statut`, String(attendu));
+  return { statut: o["statut"] as Statut, nombre: naturel(o, "nombre", c) };
+}
+
+/** Texte non vide. */
+function nomme(o: Objet, cle: string, chemin: string): string {
+  const v = texte(o, cle, chemin);
+  if (v === "") throw new ContratInvalide(`${chemin}.${cle}`, "un texte non vide");
+  return v;
+}
+
+function lireCompteCategorie(v: unknown, c: string, rang: number): CompteCategorieVue {
+  const o = objet(v, c);
+  champsExacts(o, c, CHAMPS_COMPTE_CATEGORIE);
+  const nombre = naturel(o, "nombre", c);
+  if (rang < ENTREES_CATEGORIE - 1) return { categorie: nomme(o, "categorie", c), libelle: nomme(o, "libelle", c), nombre };
+  if (o["categorie"] !== null || o["libelle"] !== null) throw new ContratInvalide(c, "sans catégorie ni libellé (fiches sans classement)");
+  return { categorie: null, libelle: null, nombre };
+}
+
+/**
+ * Statistiques de la liste (lot GR2, DEB-Q361, DEB-Q362) : champs exacts et dans l'ordre, cinq statuts dans l'ordre du
+ * cycle, huit entrées de catégorie (la dernière sans classement), entiers positifs ou nuls ; temps moyen nul si et
+ * seulement si aucune validée n'est mesurée, validées mesurées jamais plus nombreuses que les validées. Tout écart lève,
+ * jamais deviné (comme `lireQuota`). Pure.
+ */
+export function lireStatistiques(valeur: unknown): StatistiquesVue {
+  const c = "statistiques";
+  const o = objet(valeur, c);
+  champsExacts(o, c, CHAMPS_STATISTIQUES);
+  const total = naturel(o, "total", c);
+  const brouillons = naturel(o, "brouillons", c);
+  const terminees = naturel(o, "terminees", c);
+  const parStatut = serie(o, "parStatut", c, STATUTS.length, lireCompteStatut);
+  const parCategorie = serie(o, "parCategorie", c, ENTREES_CATEGORIE, lireCompteCategorie);
+  const tempsMoyenValideesMs = dureeOuNul(o, "tempsMoyenValideesMs", c);
+  const valideesMesurees = naturel(o, "valideesMesurees", c);
+  if ((tempsMoyenValideesMs === null) !== (valideesMesurees === 0)) throw new ContratInvalide(`${c}.tempsMoyenValideesMs`, "nul si et seulement si aucune validée n'est mesurée");
+  const validees = parStatut.reduce((nombre, compte) => (compte.statut === "Validee" ? compte.nombre : nombre), 0);
+  if (valideesMesurees > validees) throw new ContratInvalide(`${c}.valideesMesurees`, "au plus le nombre de validées");
+  return { total, brouillons, terminees, parStatut, parCategorie, tempsMoyenValideesMs, valideesMesurees };
+}
+
 /** Corps d'un refus ou d'une panne (`{ code, message }`) ; `null` si le corps n'a pas cette forme. Pure. */
 export function lireErreur(valeur: unknown): ErreurVue | null {
   if (typeof valeur !== "object" || valeur === null) return null;

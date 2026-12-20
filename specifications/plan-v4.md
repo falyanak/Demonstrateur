@@ -1,5 +1,7 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.14 du 20/12/2026 (lot GR2 : mesures de GR1, critères 2 et 3 **tenus** ; front du chantier GR, panneau
+> « Graphiques »).
 > Version 4.13 du 19/12/2026 (lot GR1 : relevé de la sonde GR0 inscrit, critère 1 **tenu** ; serveur du chantier GR,
 > `GET api/fiches/statistiques`).
 > Version 4.12 du 19/12/2026 (lot GR0 : **chantier GR ouvert**, §9 ; DEB-Q360 à DEB-Q368, « recommandations ok » ; sonde
@@ -49,7 +51,7 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 | 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327 ; K6b : DEB-Q347 à DEB-Q349) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) ; K7 (documents) : **clos le 18/12/2026** ; §3, §3.8 |
 | 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 et HP2b (code, `18e87d4`) ; HP3 (documents) : **clos le 19/12/2026** ; §7.8 |
 | 3 | **TC** — temps cumulé des réponses de l'assistant dans la liste (DEB-Q351, DEB-Q352) | Par fiche, somme des durées de tour déjà rendues dans les bulles (`DureesTour`, DEB-Q315) ; colonne de la page Liste, triable, filtre par seuil ; aucun schéma changé | ouvert le 19/12/2026 par TC0 (documents, `75dd16b` ; sonde TC0 hors dépôt, relevé fait) ; TC1 à TC1c (serveur, `7a58a59`) ; TC2 (front, `792c83f`) ; TC3 (documents) : **clos le 19/12/2026** ; §8.10 |
-| 4 | **GR** — graphiques de la page Liste (DEB-Q358, DEB-Q360 à DEB-Q368) | Bouton « Graphiques » : panneau repliable, chiffres (total, brouillons, terminées), répartition par statut et par catégorie, temps moyen de l'assistant pour les validées ; comptes calculés par le serveur (DEB-Q50), barres HTML et CSS sans dépendance | ouvert le 19/12/2026 par GR0 (documents, `ec54227` ; sonde GR0 hors dépôt, relevé fait) ; GR1 (serveur) ; §9 |
+| 4 | **GR** — graphiques de la page Liste (DEB-Q358, DEB-Q360 à DEB-Q368) | Bouton « Graphiques » : panneau repliable, chiffres (total, brouillons, terminées), répartition par statut et par catégorie, temps moyen de l'assistant pour les validées ; comptes calculés par le serveur (DEB-Q50), barres HTML et CSS sans dépendance | ouvert le 19/12/2026 par GR0 (documents, `ec54227` ; sonde GR0 hors dépôt, relevé fait) ; GR1 (serveur, `0af35e6`) ; GR2 (front) ; §9 |
 
 Ajout du chantier TC par décision du développeur (DEB-Q352, « recommandation ok », 19/12/2026), puis du chantier GR
 (DEB-Q358, « recommandations ok », 19/12/2026 ; évolution demandée pendant TC, hors de TC, règles §2 « Converger ») :
@@ -276,8 +278,8 @@ DEB-A27 (18/12/2026, ouverte par HP1, relevée par les sondes HP0 et HP0b) : **1
 Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v3 §6 : chantiers clos, dernier lot appliqué, publié et
 sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close, ce plan figé.
 
-État au 19/12/2026 (GR1) : K, HP et TC clos ; GR (DEB-Q358), dernier chantier de la V4, ouvert par GR0, serveur livré
-par GR1 (§9.7) : la clôture attend la sienne.
+État au 20/12/2026 (GR2) : K, HP et TC clos ; GR (DEB-Q358), dernier chantier de la V4, ouvert par GR0, serveur livré
+par GR1 (§9.7, mesuré §9.8), front par GR2 (§9.9) : la clôture attend la sienne (GR3).
 
 ## 7. Chantier HP — tours hors périmètre répétés (DEB-Q328, DEB-Q341 à DEB-Q345)
 
@@ -638,8 +640,8 @@ champ à l'oracle (noms, ordre, valeurs) et budget jugé (DEB-Q368) : « CONFORM
 | Lot | Contenu | Critère de fin |
 | --- | --- | --- |
 | GR0 | Documents : ce chapitre, DEB-Q360 à DEB-Q368 ; sonde GR0 livrée hors dépôt | `Appliquer-Lot GR0` vert, commité, publié, sauvegardé ; Pester de la sonde vert sous 3.4 et 4 sur le poste ; sonde jouée sur l'IIS local et sur 5080 (critère 1) : **tenu** (`ec54227`, §9.6) |
-| GR1 | Serveur : `StatistiquesListe`, point, contrat ; relevé de GR0 inscrit ; tests, mutations | critères 1 à 3 ; couverture 100 / 100 ; livré le 19/12/2026 (§9.7) |
-| GR2 | Front : contrat, vue pure, panneau, bouton ; Vitest, mutations, banc ; livraison sur l'IIS local | critère 4 |
+| GR1 | Serveur : `StatistiquesListe`, point, contrat ; relevé de GR0 inscrit ; tests, mutations | critères 1 à 3 ; couverture 100 / 100 ; livré le 19/12/2026 (§9.7), **tenus** (§9.8) |
+| GR2 | Front : contrat, vue pure, panneau, bouton ; Vitest, mutations, banc ; mesures de GR1 inscrites ; livraison sur l'IIS local | critère 4 ; livré le 20/12/2026 (§9.9) |
 | GR3 | Documents : sonde rejouée, mesures au navigateur, clôture de GR ; puis contrôle de clôture de la V4 (§6) | critères 5 et 6 |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
@@ -680,3 +682,33 @@ DEB-Q368 : jugé à GR3 sur les deux médianes de la MÊME passe, pas sur ces ch
 | Tests | Application : `StatistiquesListeTests` (nouveau, +22 : comptes, arrondi moitié vers le haut dont 2,5 → 3, validées sans temps, 0 qui compte, autres statuts ignorés, somme au-delà d'un `long`, forme, égalité de record, une seule énumération, `Moyenne`) ; `ServiceFichesTests` (+2, direct et différé) ; Web : `FicheVueTests` (+2 : octets du contrat, projection), `AuthentificationTests` (+1 : point anonyme), `ParcoursFicheTests` (statistiques lues en fin de parcours, champs dans l'ordre) ; total ESTIMÉ 2041 → 2068 (Application 292 → 316, Web 430 → 433) ; attendus par réplique Python (`replique_gr1.py`, hors dépôt, fractions exactes) |
 | Mutations | `Mutations-GR1.ps1` (hors dépôt, `C:\Dev\Sondes\Demonstrateur\GR1\`) : M117 à M128, copie jetable (`git worktree`), témoin vert d'abord, projet de tests compilé en Release et lancé par son exécutable ; rejoué chez l'assistant sur un dépôt de démonstration avec un faux `dotnet` (aperçu : 12 textes trouvés une fois ; déroulé complet 12 sur 12 ; refus vérifiés : témoin rouge → arrêt, tests qui ne mordent pas → 0 sur 12, code 1) ; mutation de l'ordre des statuts écrite avec `OrderByDescending` (`Reverse()` se lie à `Span.Reverse`, annexe) |
 | Non vérifié chez l'assistant | compilation C#, tests xUnit, couverture, mutations jouées (aucun SDK .NET : hôtes de téléchargement refusés) ; syntaxe C# contrôlée par tree-sitter (contrôle mis en échec une fois) ; Windows PowerShell 5.1 |
+
+### 9.8 Mesures de GR1 (19/12/2026)
+
+| Mesure | Résultat |
+| --- | --- |
+| `Appliquer-Lot GR1` | commit `0af35e6` par la ligne enchaînée (couverture mesurée avant le commit, DEB-Q125) ; sortie non jointe à la session |
+| `Compter-Tests` (`Ouvrir-Session` du 19/12/2026, 22:43, HEAD `0af35e6`) | Domain 702, Application 316, Infrastructure 560, Web 433, Architecture 57 : **2068 MESURÉS**, 0 échec (égal à l'estimation) |
+| `Lancer-Couverture` | conforme au commit ; comptes non joints : à relever au critère 6 (GR3) |
+| `Mutations-GR1.ps1` | 12 textes trouvés une fois ; témoin vert (Application.Tests, Web.Tests) ; M117 à M128 : **12 détectées sur 12** (1 à 6 échecs chacune) |
+| Publication, sauvegarde | `Etat-Depot` de la session : aucun commit à publier ; sauvegarde à HEAD `0af35e6` |
+
+| # | Critère de fin (§9.4) | Verdict |
+| --- | --- | --- |
+| 1 | Relevé AVANT tout code | tenu (§9.6) |
+| 2 | Statistiques PURES | tenu (`StatistiquesListeTests`, réplique `replique_gr1.py`, M117 à M123) |
+| 3 | API : `GET api/fiches/statistiques`, contrat exact | tenu (tests d'intégration, `statistiques-reference.json` lu par xUnit ; M124 à M128) |
+
+### 9.9 Lot GR2 (front), livré le 20/12/2026
+
+| Élément | Contenu |
+| --- | --- |
+| Contrat | `core/contrats.ts` : `StatistiquesVue`, `CompteStatutVue`, `CompteCategorieVue`, `lireStatistiques` (STRICT : champs exacts et dans l'ordre à chaque niveau ; 5 statuts dans l'ordre du cycle ; 8 entrées de catégorie, 7 nommées par des textes non vides puis la dernière à `categorie` et `libelle` nuls ; entiers positifs ou nuls ; temps moyen nul si et seulement si aucune validée mesurée ; validées mesurées au plus égales aux validées ; tout écart lève, jamais deviné) ; `core/api.ts` : `statistiques()` (`GET api/fiches/statistiques` par `Url.resolve`) ; `statistiques-reference.json` inchangé, lu par Vitest (824 octets, mêmes que xUnit) |
+| Pur | `features/liste/graphiques.ts` (nouveau) : `largeurBarre` (nombre × 100 / maximum du graphique, au dixième, moitié vers le haut, en entiers ; maximum nul → « 0.0% ») ; `precisionTemps` (« 6 validées mesurées sur 7 », singulier pour 0 et 1, « aucune fiche validée ») ; `vueGraphiques` (tuiles Fiches, Brouillons, Terminées « validées ou refusées », Temps moyen de l'assistant par `dureeCumulee` ou « — » ; graphiques par statut, libellés de `core/statuts.ts`, et par catégorie, libellés du serveur puis « Sans catégorie » ; validées LUES dans `parStatut`, jamais recomptées, DEB-Q50 ; `milliers` repris de `features/dialogue/quota.ts`) ; `vueDe` (échec → `null`) ; textes « Statistiques indisponibles », « Chargement des statistiques… » |
+| Coquilles | `features/liste/PanneauGraphiques.ts` (nouveau, `remplir` : `dl` de tuiles ; par graphique `figure`, `figcaption`, tableau à en-têtes de colonnes et de lignes, barre `aria-hidden` dont la largeur est posée par le CSSOM, nombre en texte ; jamais `innerHTML`), exclu de la couverture Vitest PAR SON NOM (`vitest.config.ts`, comme les `Page*.ts`, DEB-Q49) ; `PageListe.ts` : bouton « Graphiques » après « Nouvelle fiche » (`aria-expanded`, `aria-controls`), panneau `section#graphiques` au-dessus du tableau, fermé au chargement et au retour arrière restitué (`pageshow`) ; module chargé par `import()` à la première ouverture, EN PARALLÈLE de la lecture ; statistiques relues à chaque ouverture, la plus récente seule affichée ; module en échec oublié, retenté à l'ouverture suivante ; tout échec (module, réseau, statut, contrat) → « Statistiques indisponibles » (`role="status"`), liste intacte ; `styles/main.scss` : tuiles en grille, barres `var(--bs-primary)` |
+| Build | `PanneauGraphiques` en fichier à part (1,19 Ko) ; entrée et page Liste inchangées par ailleurs |
+| Tests | Vitest 902 → **980** (MESURÉS chez l'assistant, Node 22 ; 25 fichiers) : `graphiques.test.ts` (nouveau, +76 : octets du contrat, 32 refus, client, largeurs, précisions, vues, `vueDe`), `contrastes.test.ts` (+2 : barre sur la page ≥ 3:1, thèmes clair et sombre) ; attendus par réplique Python (`replique_gr2.py`, hors dépôt, fractions exactes) ; couverture : lignes 100 %, branches 100 % des modules touchés (deux `??` inatteignables réécrits sans branche morte) ; seule branche partielle : celle de `grille.ts`, antérieure (95,57 %, comme TC2) |
+| Mutations | MF159 à MF185 (`mutations_gr2.py`, hors dépôt, copie jetable, témoin vert d'abord ; textes vérifiés uniques, contrôle mis en échec une fois) : 21 jugées par Vitest, 6 de la coquille par le banc ; **27 détectées sur 27**. Premier passage : MF182 (réponse ancienne affichée) SURVIVANTE, défaut du BANC : Chromium met en file deux GET identiques tant que les en-têtes de la première ne sont pas reçus, la réponse lente arrivait donc toujours la première ; banc corrigé (en-têtes `no-store` aussitôt, corps retardé), MF180 à MF185 rejouées : 6 sur 6 |
+| Banc | Chromium sans tête, build du lot servi sous `/Demonstrateur/` par un serveur HTTP local, API imitée (`banc_gr2.py`, hors dépôt) : **8 sur 8** (ouverture : tuiles, 5 + 8 barres, largeurs, module chargé à la première ouverture seulement ; fermeture et relecture ; réponse lente ignorée ; 500, 503 et hors contrat → indisponible, liste intacte, rétabli à l'ouverture suivante ; module refusé puis retenté ; retour arrière restitué par le cache du navigateur et actualisation → fermé ; thème sombre ; aucun 404 sous `/Demonstrateur/`) ; témoin : build d'avant le lot, **0 sur 7** cas fonctionnels |
+| Inchangés | serveur, vues Razor, contrats JSON, `package.json`, `package-lock.json` ; xUnit 2068 attendus inchangés |
+| Non vérifié chez l'assistant | `Appliquer-Lot` (compilation C#, cibles `ViteBuild`), `npm test` sous Node 26 (Node 22 chez l'assistant, `engines` contourné dans la réplique seulement), Edge et l'IIS local (critère 5, GR3) |

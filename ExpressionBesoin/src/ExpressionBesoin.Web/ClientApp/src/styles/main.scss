@@ -289,6 +289,37 @@ $zone-dialogue-fond: var(--bs-secondary-bg);
   min-width: 7.5rem;
 }
 
+// Panneau « Graphiques » de la page Liste (lot GR2, DEB-Q366) : sans bibliothèque. Chiffres en grille de tuiles ; barres
+// en CSS, de la couleur primaire du thème (contraste mesuré par contrastes.test.ts, thème sombre compris), largeur posée
+// par le CSSOM ; le nombre reste écrit en texte à côté de chaque barre.
+.graphiques-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.graphiques-tuile {
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  padding: 0.5rem 0.75rem;
+
+  dd {
+    margin-bottom: 0;
+  }
+}
+
+.graphique-piste {
+  width: 50%;
+  min-width: 6rem;
+}
+
+.graphique-barre {
+  height: 0.75rem;
+  background-color: var(--bs-primary);
+  border-radius: var(--bs-border-radius-sm);
+}
+
 @include media-breakpoint-down(lg) {
   // Petit écran : colonnes empilées, dans l'ordre fil, zone de message, fiche (DEB-Q152) ; seuls la barre et l'en-tête
   // de la fiche restent à l'écran.

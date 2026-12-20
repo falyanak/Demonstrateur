@@ -2768,3 +2768,28 @@
   tests qui ne mordent pas → code 1). NON vérifié : compilation, tests xUnit, couverture, mutations jouées. Comptes
   ESTIMÉS : Application 292 → 316, Web 430 → 433, total 2068.
 - Numéros pris : mutations M117 à M128 (hors dépôt). Aucune décision ni anomalie nouvelle.
+
+## 20/12/2026 — Session du 19/12/2026 (22:43) : mesures de GR1, lot GR2 (front du chantier GR)
+
+- Ouverture : HEAD `0af35e6` (GR1, publié et sauvegardé), 8 pièces contrôlées (tailles et SHA-256 égaux à `PIECES.txt`,
+  342 entrées comme `MASQUAGE.txt`) ; `Compter-Tests` : **2068**, 0 échec (égal à l'estimation de GR1).
+- `Mutations-GR1.ps1` au poste (après `Unblock-File`) : 12 textes trouvés une fois, témoin vert, M117 à M128 **12 sur 12**.
+  Comptes de couverture non joints (conforme au commit par la ligne enchaînée) : relevés au critère 6 (GR3), comme TC1.
+  Critères 2 et 3 de GR tenus (plan-v4 §9.8).
+- Lot GR2 (front) : `core/contrats.ts` (`StatistiquesVue`, `lireStatistiques` strict), `core/api.ts` (`statistiques()`),
+  `features/liste/graphiques.ts` (nouveau, pur), `features/liste/PanneauGraphiques.ts` (nouveau, coquille chargée par
+  `import()`), `features/liste/PageListe.ts` (bouton, panneau), `styles/main.scss`, `vitest.config.ts` (exclusion de
+  `PanneauGraphiques.ts` par son nom), tests `graphiques.test.ts` (nouveau), `contrastes.test.ts` ; plan-v4 v4.14 (§2, §6,
+  §9.5, §9.8, §9.9) ; prompt de reprise (DEB-Q310 à DEB-Q318 condensées en une ligne pour garder la marge des 30 Ko) ;
+  cette entrée ; CRLF sans BOM comme les originaux.
+- Vérifié chez l'assistant (réplique du ClientApp, Node 22, `node_modules` installé par `npm ci` depuis le lock) :
+  `tsc -b`, `vite build` (`PanneauGraphiques` à part, 1,19 Ko), Vitest **980** (902 avant, mesuré sur la réplique de
+  HEAD) ; attendus par `replique_gr2.py` ; couverture des modules touchés 100 / 100 ; mutations MF159 à MF185 **27 sur
+  27** (`mutations_gr2.py`, contrôle d'unicité mis en échec une fois) ; banc Chromium **8 sur 8** (`banc_gr2.py`), témoin
+  d'avant le lot 0 sur 7. NON vérifié : `Appliquer-Lot` (compilation C#, `ViteBuild`), Node 26, Edge, IIS local.
+- Erreur de l'assistant, corrigée avant livraison : premier passage des mutations 26 sur 27, MF182 (réponse ancienne
+  affichée) SURVIVANTE. Cause : le banc, pas le code. Chromium met en file deux GET identiques tant que les en-têtes du
+  premier ne sont pas reçus ; l'API imitée attendait AVANT ses en-têtes, la réponse lente arrivait donc toujours la
+  première et le garde de la coquille n'était pas éprouvé. Banc corrigé (en-têtes `no-store` aussitôt, corps retardé) ;
+  MF180 à MF185 rejouées : 6 sur 6 ; témoin rejoué : 0 sur 7. Leçon (o) au §2 du prompt, à verser au harnais.
+- Numéros pris : mutations MF159 à MF185 (hors dépôt). Aucune décision ni anomalie nouvelle.

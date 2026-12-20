@@ -2,6 +2,7 @@ import type { ContextePage, Page } from "../../core/aiguillage.ts";
 import { erreurException } from "../../core/api.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
 import { casExportables, depotOffert, focusMenage, MENAGE_INITIAL, messageDepot, reduireMenage, vueCas, vueMenage, type AvisMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
+import { CHARGEMENT_STATISTIQUES, STATISTIQUES_INDISPONIBLES, vueDe } from "./graphiques.ts";
 import { ajuster, appliquer, ariaSort, AUCUNE_CORRESPONDANCE, CLE_STOCKAGE, COLONNES, compteur, depuisStockage, FILTRES, indexer, indicateurTri, OPTIONS_STATUT, optionsCategorie, reduireGrille, valeurDuFiltre, versStockage, type ChampTexte, type Colonne, type EtatGrille, type EvenementGrille, type IndexGrille, type OptionGrille } from "./grille.ts";
 import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 
@@ -20,6 +21,10 @@ import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 // Colonne « Login Windows » (lot Y2, DEB-Q307) : après Demandeur ; en-tête, filtre et tri viennent de COLONNES.
 // Colonne « Temps de l'assistant » (lot TC2, DEB-Q355, DEB-Q356) : après Login Windows, texte de vue.ts aligné à droite ;
 // champ « au moins N s » (texte, clavier numérique) dont la saisie est gardée telle quelle, jugée par grille.ts.
+// Bouton « Graphiques » (lot GR2, DEB-Q367) : panneau repliable au-dessus du tableau, fermé à chaque chargement de la
+// page (retour arrière compris) ; son module (PanneauGraphiques.ts) chargé à la première ouverture, les statistiques
+// relues à CHAQUE ouverture, la dernière seule affichée ; tout échec (module, réseau, statut, contrat) → « Statistiques
+// indisponibles », la liste n'en est pas touchée.
 
 function el<K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte?: string, enfants: readonly Node[] = []): HTMLElementTagNameMap[K] {
   const element = document.createElement(balise);
@@ -192,6 +197,55 @@ export const page: Page = {
     const zone = racine.querySelector<HTMLElement>("#liste");
     if (bouton === null || message === null || zone === null) return;
 
+    // Panneau « Graphiques » (lot GR2, DEB-Q367) : `ouverture` numérote les ouvertures, une fermeture l'avance aussi.
+    const boutonGraphiques = el("button", "btn btn-outline-secondary ms-2", "Graphiques");
+    boutonGraphiques.type = "button";
+    boutonGraphiques.setAttribute("aria-expanded", "false");
+    boutonGraphiques.setAttribute("aria-controls", "graphiques");
+    const panneau = el("section", "graphiques-panneau mt-3");
+    panneau.id = "graphiques";
+    panneau.hidden = true;
+    panneau.setAttribute("aria-label", "Graphiques de la liste");
+    bouton.after(boutonGraphiques);
+    zone.before(panneau);
+    let modulePanneau: Promise<typeof import("./PanneauGraphiques.ts")> | null = null;
+    let ouverture = 0;
+    const annonce = (texte: string): HTMLParagraphElement => {
+      const p = el("p", "text-body-secondary mb-0", texte);
+      p.setAttribute("role", "status");
+      return p;
+    };
+    const fermerGraphiques = (): void => {
+      ouverture++;
+      panneau.hidden = true;
+      panneau.replaceChildren();
+      boutonGraphiques.setAttribute("aria-expanded", "false");
+    };
+    const ouvrirGraphiques = async (): Promise<void> => {
+      const numero = ++ouverture;
+      panneau.hidden = false;
+      boutonGraphiques.setAttribute("aria-expanded", "true");
+      panneau.replaceChildren(annonce(CHARGEMENT_STATISTIQUES));
+      // Module introuvable (réseau, version remplacée) : oublié, retenté à la prochaine ouverture.
+      modulePanneau ??= import("./PanneauGraphiques.ts").catch((erreur: unknown) => {
+        modulePanneau = null;
+        throw erreur;
+      });
+      try {
+        const [module, issue] = await Promise.all([modulePanneau, client.statistiques()]);
+        if (numero !== ouverture) return;
+        const vue = vueDe(issue);
+        if (vue === null) panneau.replaceChildren(annonce(STATISTIQUES_INDISPONIBLES));
+        else module.remplir(panneau, vue);
+      } catch {
+        if (numero === ouverture) panneau.replaceChildren(annonce(STATISTIQUES_INDISPONIBLES));
+      }
+    };
+    boutonGraphiques.addEventListener("click", () => {
+      if (panneau.hidden) void ouvrirGraphiques();
+      else fermerGraphiques();
+    });
+
     // Ménage (lot E3) : `fiches` = nombre de la liste affichée, `cas` = ses fiches validées (E3e), null tant qu'elle
     // n'est pas chargée.
     const zoneMenage = racine.querySelector<HTMLElement>("#menage");
@@ -311,7 +365,10 @@ export const page: Page = {
 
     // Page restituée par le cache du navigateur (retour arrière) : la liste peut avoir changé depuis.
     globalThis.addEventListener("pageshow", (evenement) => {
-      if (evenement.persisted) void charger();
+      if (evenement.persisted) {
+        fermerGraphiques();
+        void charger();
+      }
     });
     void charger();
 

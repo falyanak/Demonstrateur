@@ -200,6 +200,12 @@ describe.each(THEMES)("thème %s", (theme) => {
     expect(contraste(theme, texteBouton(selecteurs), opaque(theme, fond))).toBeGreaterThanOrEqual(TEXTE);
   });
 
+  it("barre des graphiques de la page Liste (lot GR2, DEB-Q366) sur la page ≥ 3:1", () => {
+    const couleur = regle(tous, ".graphique-barre").get("background-color") ?? "";
+    expect(couleur).toBe("var(--bs-primary)");
+    expect(contraste(theme, couleur, opaque(theme, "--bs-body-bg"))).toBeGreaterThanOrEqual(COMPOSANT);
+  });
+
   it("texte d'erreur (.text-danger) sur la page ≥ 4,5:1", () => {
     const selecteurs = theme === "sombre" ? ["[data-bs-theme=dark] .text-danger", ".text-danger"] : [".text-danger"];
     const couleur = selecteurs.map((s) => regle(tous, s).get("color")).find((c) => c !== undefined) ?? "";

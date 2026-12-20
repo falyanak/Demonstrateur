@@ -9,8 +9,9 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      // Coquilles DOM des pages et du micro (S1) seules exclues (DEB-Q49) : leurs décisions vivent dans des modules purs, mesurés.
-      exclude: ["src/main.ts", "src/**/*.d.ts", "src/features/**/Page*.ts", "src/core/micro.ts"],
+      // Coquilles DOM des pages, du micro (S1) et du panneau « Graphiques » (GR2, nommée en entier) seules exclues (DEB-Q49) :
+      // leurs décisions vivent dans des modules purs, mesurés.
+      exclude: ["src/main.ts", "src/**/*.d.ts", "src/features/**/Page*.ts", "src/core/micro.ts", "src/features/liste/PanneauGraphiques.ts"],
       reporter: ["text", "html"],
     },
   },

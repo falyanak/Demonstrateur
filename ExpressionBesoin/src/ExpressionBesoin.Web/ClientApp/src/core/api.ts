@@ -10,6 +10,7 @@ import {
   lireMenage,
   lireQuota,
   lireResumes,
+  lireStatistiques,
   lireTour,
   type AgentVue,
   type CategorieVue,
@@ -21,6 +22,7 @@ import {
   type MenageVue,
   type QuotaVue,
   type ResumeVue,
+  type StatistiquesVue,
   type TourVue,
   type TypeDecision,
 } from "./contrats.ts";
@@ -89,6 +91,8 @@ export interface ClientApi {
   dicter(audio: Uint8Array<ArrayBuffer>): Promise<Issue<DicteeVue>>;
   /** Reste du jour d'Albert (lot K6, DEB-Q329) : jamais en panne côté serveur (état `indisponible`, `sansQuota`). */
   quota(): Promise<Issue<QuotaVue>>;
+  /** Statistiques de toutes les fiches (lot GR2, DEB-Q361), relues à chaque ouverture du panneau « Graphiques » (DEB-Q367). */
+  statistiques(): Promise<Issue<StatistiquesVue>>;
   /** Adresse du .docx (lien de téléchargement, aucun appel). */
   urlDocument(id: string): string;
   /** Adresse du fichier des cas de sonde (lot E3b : fiches validées et leur dialogue ; lien, aucun appel). */
@@ -125,6 +129,7 @@ export function creerClient(recuperer: Recuperer, resoudre: (chemin: string) => 
     changerCategorie: (id, categorie) => appeler(`${fiche(id)}/categorie`, { ...envoyer({ categorie }), method: "PUT" }, lire),
     dicter: (audio) => appeler("api/dictee", { method: "POST", headers: { ...json, "Content-Type": "audio/wav" }, body: audio }, lireDictee),
     quota: () => appeler("api/quota", { headers: json }, lireQuota),
+    statistiques: () => appeler("api/fiches/statistiques", { headers: json }, lireStatistiques),
     urlDocument: (id) => resoudre(`${fiche(id)}/document`),
     urlCas: () => resoudre("api/fiches/cas"),
   };
