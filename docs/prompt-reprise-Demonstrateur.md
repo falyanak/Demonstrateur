@@ -1,30 +1,30 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 20/12/2026 par le lot GR4 (clôture de la V4). Règles génériques : harnais central,
+> Mis à jour le 20/12/2026 par le lot PJ0 (ouverture de la V5, chantier PJ). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
 > prompt (DEB-D2, tenu par le développeur, joint aux sessions qui en ont besoin) : cahier des charges
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (cadrage, novembre 2026) ; sonde K4 et son rapport
-> (`C:\Dev\Sondes\Demonstrateur\K4\`, plan-v4 §3.2) ; sonde HP0 et ses rapports (`…\HP0\`, plan-v4 §7.3) ; sonde GR0 (`…\GR0\`, plan-v4 §9.3). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
+> (`C:\Dev\Sondes\Demonstrateur\K4\`, plan-v4 §3.2) ; sonde HP0 et ses rapports (`…\HP0\`, plan-v4 §7.3) ; sonde GR0 (`…\GR0\`, plan-v4 §9.3) ; sonde PJ0 et son corpus fictif (`…\PJ0\`, plan-v5 §3.4). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 20/12/2026 (V4 CLOSE, GR4 ; AUCUNE VERSION OUVERTE) — À LIRE D'ABORD
+## ▶ ÉTAT AU 20/12/2026 (V5 OUVERTE PAR PJ0 ; CHANTIER PJ) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (GR4) : la session qui le reçoit trouve GR4 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (PJ0) : la session qui le reçoit trouve PJ0 à HEAD.
 
-**Où on en est** : V1 à V4 closes ; plan-v4 FIGÉ (v4.16, §6 : contrôle de clôture du 20/12/2026, HEAD `18023a9`, 2068
-tests, Vitest 980, 100 / 100). Aucun chantier ouvert.
-**Prochaine action** : GR4 publié et sauvegardé (`Publier-Branche -Confirmer; if ($?) { Sauvegarder-Depots }`). Ensuite,
-rien sans décision du développeur (DEB-D4) : une V5 s'ouvre par un lot de documents (plan `specifications/plan-v5.md`,
-`Session.Documents`, comme K4 pour la V4), avec sa liste de chantiers prise au reliquat (§6) ou demandée.
+**Où on en est** : V1 à V4 closes (V4 : HEAD `18023a9`, 2068 tests) ; **V5 ouverte** (`specifications/plan-v5.md` v5.0,
+DEB-Q369) avec un seul chantier, **PJ** : 1 à 3 documents (txt, md, docx, PDF à couche texte) joints avant le premier
+message, lus UNE fois par l'IA, qui propose des rubriques ; limites dans les réglages `Documents` (1 Mo par envoi,
+6 000 caractères soit 2 pages, Ko par format, DEB-Q378 à DEB-Q381).
+**Prochaine action** : PJ0 publié et sauvegardé (`Publier-Branche -Confirmer; if ($?) { Sauvegarder-Depots }`) ; sonde
+PJ0 livrée hors dépôt et jouée (corpus fictif, tokens de 6 000 caractères, modèles d'Albert), AVANT PJ1 (plan-v5 §3.4).
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces 8
     # pièces ; donner ce compte.
 
-**Décisions récentes** : DEB-Q360 à DEB-Q368 (GR, plan-v4 §4) ; DEB-Q358 (GR dans la V4) ; DEB-Q351 à DEB-Q357, DEB-Q359 (TC) ; DEB-Q341 à DEB-Q350 (HP, K6b) ;
-DEB-Q325 à DEB-Q340 (V4, K) ; harnais : HAR-Q47.
+**Décisions récentes** : DEB-Q369 à DEB-Q381 (V5, PJ, plan-v5 §4) ; DEB-Q325 à DEB-Q368 (V4, plan-v4 §4) ; harnais : HAR-Q47.
 **Anomalies ouvertes** : reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27. Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q312 ; DEB-Q128 ; DEB-Q109, DEB-Q111.
 
@@ -33,7 +33,7 @@ DEB-Q325 à DEB-Q340 (V4, K) ; harnais : HAR-Q47.
 | Emplacement | Valeur |
 | --- | --- |
 | Racine | `C:\Dev\Demonstrateur` ; solution `ExpressionBesoin/ExpressionBesoin.slnx` |
-| Configuration | `harnais.config.psd1` (dépôt « Demonstrateur », type `Projet`, `HarnaisMinimal` 1.10.0, section `Livraison` depuis W2) ; `Session.Documents` : ce prompt et plan-v4 (DEB-Q325 ; plans V1 à V3 figés, lus dans l'archive) |
+| Configuration | `harnais.config.psd1` (dépôt « Demonstrateur », type `Projet`, `HarnaisMinimal` 1.10.0, section `Livraison` depuis W2) ; `Session.Documents` : ce prompt et plan-v5 (DEB-Q369 ; plans V1 à V4 figés, lus dans l'archive) |
 | Projets de tests | `ExpressionBesoin/tests/ExpressionBesoin.{Domain,Application,Infrastructure,Web,Architecture}.Tests` (tous dans `Lot.TestsUnitaires`) |
 | Couverture | `ExpressionBesoin/coverage-baseline.json` (100 / 100 depuis `a73cb7e`), `coverage-dette.txt` (vide) ; mesurés : Domain, Application, Infrastructure, Web |
 | Outils | SDK 10.0.404 bloqué par `global.json` à la racine (`rollForward: disable`, DEB-Q47, DEB-A2 ; version : DEB-Q313) ; garde `VerifierSdk` ; .NET 11 installé, non utilisé ; dotnet-coverage 18.12.0, ReportGenerator 5.6.0 |
@@ -42,7 +42,7 @@ DEB-Q325 à DEB-Q340 (V4, K) ; harnais : HAR-Q47.
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q368, DEB-A1 à DEB-A27 (ouvertes : A7, A13, A15, A27), DEB-HY1 à DEB-HY3 ; mutations M1 à M128, MF1 à MF185 (MF159 à MF185 : GR2), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0) ; M95 à M105 (HP2), M106 à M116 (TC1), M117 à M128 (GR1) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC3, TC1b, TC1c ; clos ; DEB-Q352) ; GR (GR0 à GR4, clos ; GR4 : clôture de la V4 ; DEB-Q358) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q381, DEB-A1 à DEB-A27 (ouvertes : A7, A13, A15, A27), DEB-HY1 à DEB-HY3 ; mutations M1 à M128, MF1 à MF185 (MF159 à MF185 : GR2), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0) ; M95 à M105 (HP2), M106 à M116 (TC1), M117 à M128 (GR1) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC3, TC1b, TC1c ; clos ; DEB-Q352) ; GR (GR0 à GR4, clos ; GR4 : clôture de la V4 ; DEB-Q358) ; V5 : PJ (PJ0… ; DEB-Q369) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -73,7 +73,8 @@ Démonstrateur d'un assistant conversationnel qui aide un agent à rédiger la f
 demande adressée au service informatique (DEB-Q89), au clavier ou dictée (S1) ; décision du chef de service simulée ;
 fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur statut. Plans : V1
 `specifications/plan-demonstrateur.md` (v1.35, figé) ; V2 `specifications/plan-v2.md` (v2.40, figé) ; V3
-`specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.16, figé).
+`specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.16, figé) ; V5
+`specifications/plan-v5.md` (v5.0, PJ0).
 
 | Chantier | Lots | État |
 | --- | --- | --- |
@@ -82,6 +83,7 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V3 : W, X, Y, Z, U | W0 à W3f, X0 à X2b, Y0 à Y2, Z0 à Z2, U0 à U6d | **V3 close** le 17/12/2026 (contrôle de clôture, HEAD `7cfd486`, 1747 tests) ; plan-v3 §2 à §10 |
 | V4 : K (repris), HP, TC, GR | K4 à K7, HP0 à HP3, TC0 à TC3, GR0 à GR4 | **V4 close** le 20/12/2026 (contrôle de clôture, HEAD `18023a9`, 2068 tests) ; K : quota et saturation d'Albert ; HP : tours hors périmètre répétés (seuil 2) ; TC : temps cumulé dans la liste ; GR : graphiques de la liste ; plan-v4 §2, §6 |
 
+| V5 : PJ | PJ0… | **ouverte le 20/12/2026** (DEB-Q369 à DEB-Q381) ; PJ : documents joints à l'ouverture d'une fiche ; plan-v5 §3 |
 Dernière mesure (contrôle de clôture du 20/12/2026, HEAD `18023a9`) : Domain 702, Application 316, Infrastructure 560, Web 433,
 Architecture 57, **total 2068**, 0 échec ; couverture 4393/4393 et 1901/1901 ; Vitest **980** au poste.
 
@@ -110,11 +112,8 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q360 à DEB-Q368 | (19/12/2026 ; plan-v4 §4, §9) GR : terminée = `Validee` ou `Refusee` ; brouillons = `Brouillon` ; toutes les fiches, filtres ignorés ; temps moyen de l'assistant des validées mesurées (moitié vers le haut, `null` sinon) ; repli PUR sur `Lister` ; `GET api/fiches/statistiques` (statuts, catégories avec libellé du serveur) ; tableaux HTML et barres CSS sans dépendance ; panneau repliable relu à chaque ouverture ; budget : liste + max(5 ms ; 20 %). |
-| DEB-Q351 à DEB-Q359 | (19/12/2026 ; plan-v4 §4, §8) TC : somme des durées des bulles, `null` sans durée, repli PUR `TempsCumule`, `tempsCumuleMs` en dernier du résumé, filtre « au moins N s » (chiffres ASCII), arrondi commun avec la bulle (`core/duree.ts`) ; budget liste + max(5 ms ; 20 %) ; GR ajouté à la V4 après TC (Q358). |
-| DEB-Q346 à DEB-Q350 | (18/12/2026 ; plan-v4 §3.9, §4) K6b inscrit : DEB-Q347 délai de `/v1/limits` = délai du profil ; DEB-Q348 échec relu après 10 s ; DEB-Q349 corps illisible journalisé (statut, longueur) ; DEB-Q350 seuil = plus petit N qu'aucun légitime n'atteint (révise DEB-Q344) : 2. |
-| DEB-Q341 à DEB-Q345 | (18/12/2026 ; plan-v4 §4, §7) Chantier HP : lettre HP ; tour hors périmètre marqué par `Dialogue.HorsPerimetre` en tête du message ENREGISTRÉ (aucun schéma changé) ; disjoncteur PUR (réponse fixe sans Albert si la suite finale de H atteint le seuil ou suit une réponse fixe ; le message après une réponse fixe toujours lu) ; seuil MESURÉ (rapports de U, sonde HP0) ; texte fixe du Domaine. |
-| DEB-Q325 à DEB-Q340 | (17 et 18/12/2026 ; plan-v4 §4, §3) V4 et chantier K : échec d'appel à Albert classé par une fonction PURE (quota minute ou jour, saturé, réseau, autre) dans `GestionnaireLimiteDebit` ; 503 `{ code, message, delaiSecondes, remiseAZero }` à code par classe, brouillon intact ; reste du JOUR par `GET api/quota` (`/v1/limits` non compté, 1 par 60 s), alerte sous 10 %, échec → « indisponible » ; une session par dépôt (DEB-Q339) ; contournement d'Albert dans les secrets du poste hors de l'entreprise (DEB-Q340). |
+| DEB-Q369 à DEB-Q381 | (20/12/2026 ; plan-v5 §4, §3) V5, chantier PJ : document = SOURCE lue une fois par l'IA (propositions), jamais dans l'historique ; avant le premier message, 1 à 3 fichiers ; txt, md, docx, PDF à couche texte (PdfPig), reconnus par les premiers octets, PDF scanné refusé ; réglages `Documents` lus strictement : 1 Mo par envoi, 6 000 caractères (une page = 3 000) et 3 fichiers par envoi, 16 / 16 / 128 / 256 Ko par fichier ; dépassement → refus avec le compte, jamais de troncature ; fichier et texte jamais conservés, métadonnées au JSON ; classement sur le texte extrait ; pas de maquette 3 ; aucune valeur inventée. |
+| DEB-Q325 à DEB-Q368 | (17 au 20/12/2026 ; plan-v4 §4) V4. K : échec d'appel à Albert classé par une fonction PURE dans `GestionnaireLimiteDebit`, 503 `{ code, message, delaiSecondes, remiseAZero }` à code par classe, reste du JOUR par `GET api/quota` (alerte sous 10 %) ; une session par dépôt (Q339) ; contournement d'Albert dans les secrets du poste (Q340). HP : marque `Dialogue.HorsPerimetre` dans le message enregistré, disjoncteur PUR, seuil 2 mesuré. TC : somme des durées des bulles, `tempsCumuleMs` en dernier du résumé, filtre « au moins N s ». GR : terminée = `Validee` ou `Refusee`, `GET api/fiches/statistiques`, tableaux HTML et barres CSS sans dépendance, panneau relu à chaque ouverture. |
 | DEB-Q298 à DEB-Q324 (V3, extraits) | (plan-v3 §4) Badge « Priorité » masqué, priorité calculée (Q298) ; W et Y clos sur le serveur (Q319) ; `Hebergement:FichierSecrets` exception `masquage` commentée (Q320) ; parcours U : fait faux non conforme, 2 passes par 24 h, plafond référence + 3 (Q321, Q322, Q324) ; réponse incertaine → fait INCONNU (Q323). |
 | DEB-Q310 à DEB-Q318 | (07 au 12/12/2026 ; plan-v3 §4, §10) Serveur de développement déployé par pipelines Azure DevOps (`ExpressionBesoin/pipelines/`, remote `azure`) conduits par le développeur, aucune valeur du serveur versionnée, base par `Fiches:Base` de `appsettings.Development.json` ; SDK 10.0.404 au poste, `rollForward: disable` ; Node 24 ou 26 ; chantier Z : durée d'un tour = `fin − debut` des échanges stockés, PURE, `dureeMs` en dernier de `EchangeVue`, `TourVue` (révisent DEB-Q256, DEB-Q47, DEB-D7). |
 | DEB-Q295 à DEB-Q297 | (06/12/2026 ; plan-v3 §4, §8.9) Tour d'un incident : faits annoncés à l'IA, schéma `reponse_fiche_incident`, prompt d'une demande inchangé ; `qualification` facultative au JSON de la fiche, en dernier de `FicheVue` (`null` pour une demande). |
@@ -148,7 +147,7 @@ par l'exécutable (xUnit 4, MTP v2), jamais par `dotnet test`.
 ```
 harnais.config.psd1  README.md  .gitignore  .gitattributes  global.json (SDK 10.0.404)
 docs/            prompt-reprise-Demonstrateur.md  historique-Demonstrateur.md  exploitation-fichier-secrets.md (W3e)
-specifications/  plan-demonstrateur.md (V1)  recette-R1.md  plan-v2.md (V2)  plan-v3.md (V3)  plan-v4.md (V4, K4)  triage/ (consignes-T1, consignes-U-classement, consignes-U-releve, grille-T1, checklist-U)
+specifications/  plan-demonstrateur.md (V1)  recette-R1.md  plan-v2.md (V2)  plan-v3.md (V3)  plan-v4.md (V4, K4)  plan-v5.md (V5, PJ0)  triage/ (consignes-T1, consignes-U-classement, consignes-U-releve, grille-T1, checklist-U)
 ExpressionBesoin/
   ExpressionBesoin.slnx  nuget.config  Directory.Build.props (garde VerifierSdk)  Directory.Packages.props
   .config/dotnet-tools.json  coverage-baseline.json  coverage-dette.txt
@@ -197,7 +196,7 @@ HP0 et HP0b, cause à lire au journal ; plus tard, 19/12/2026 ; plan-v4 §5). Cl
 (fournisseur `EventLog`) ; correction envisagée : le retirer dans `UsineWeb`. **Pour W3** : clés Data
 Protection en mémoire seulement sous l'identité du pool (avertissement au démarrage, sans effet tant qu'aucun jeton
 anti-falsification ni cookie d'authentification n'existe) ; adresse et clé jamais écrites dans un document (DEB-Q245, DEB-Q299).
-**Évolutions** (candidates d'une V5 ; incidents et demandes séparés dans les graphiques, DEB-Q363 ; chantier seulement par décision du développeur) : temps d'Albert SEUL par appel (option a de DEB-Q316, colonne au schéma) ; statistique de l'échange (tours, temps cumulé, médiane, min, max, tours hors périmètre ; tokens si `usage` est stocké) ; deux catégories par demande (union des grilles) ;
+**Évolutions** (hors de la liste de la V5 ; quota de requêtes par testeur et par jour, identité `creePar` (DEB-Q378) ; maquette « document et fiche côte à côte » (DEB-Q376) ; OCR des PDF scannés par Albert, après sonde (DEB-Q372) ; incidents et demandes séparés dans les graphiques, DEB-Q363 ; chantier seulement par décision du développeur) : temps d'Albert SEUL par appel (option a de DEB-Q316, colonne au schéma) ; statistique de l'échange (tours, temps cumulé, médiane, min, max, tours hors périmètre ; tokens si `usage` est stocké) ; deux catégories par demande (union des grilles) ;
 déploiement (synthèse n° 2, hors W par DEB-Q263) : `modulepreload` des imports du manifeste, cache immuable de
 `dist/assets`, compression ; relance groupée (DEB-Q111) ; ponctuation d'une dictée au curseur (DEB-A7) ; courriel au
 chef de service, habilitations, instruction XA / SICCRF, rapprochement de demandes, tableau de bord (hors du périmètre de GR), synthèse CODIR /
@@ -208,9 +207,9 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Acquis : V1 à V4 closes (plan-v4 §6). Plan : aucun chantier ouvert ; une V5 seulement par décision du développeur,
-ouverte par un lot de documents (plan-v5, critère de fin de la version, liste des chantiers).
-Pièces : celles d'`Ouvrir-Session` (8), avec leur compte.
+Acquis : V1 à V4 closes ; V5 ouverte par PJ0 (plan-v5). Plan : sonde PJ0 jouée (plan-v5 §3.4), puis PJ1 (extraction et
+limites, pures ; relevé de la sonde inscrit).
+Pièces : celles d'`Ouvrir-Session` (8, dont `plan-v5.md`), avec leur compte, et le rapport de la sonde PJ0.
 Leçons : un script de sonde téléchargé se lance après `Unblock-File` (HP2) ; `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT ; le `TargetPath` d'un projet de tests est
 une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot` compile en Release ; un script de plusieurs lignes se livre en
 fichier `.ps1` ; `Lancer-TestsUnitaires` ne compile pas (`dotnet build -c Release` avant) ; aucun VPN au poste pendant

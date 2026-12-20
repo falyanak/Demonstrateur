@@ -2822,3 +2822,20 @@
 - Lot GR4 : plan-v4 (§6, §9.5, version figée), prompt de reprise (état après la V4 ; lignes K, HP, TC, GR du §1
   réunies en une), cette entrée. Documents seuls, octets CRLF sans BOM comme les originaux. Aucune V5 décidée ; aucun
   numéro pris.
+
+## 20/12/2026 — GR4 appliqué, V4 close ; ouverture de la V5, chantier PJ ; lot PJ0
+
+- `Appliquer-Lot GR4` : 3 fichiers écrits et relus, « LOT GR4 APPLIQUÉ », commit `c230f27` ; `Publier-Branche
+  -Confirmer` : `18023a9..c230f27` ; `Sauvegarder-Depots` : 4 dépôts `ok`, Demonstrateur à `c230f276b078`.
+- Demande du développeur : initialiser l'échange par des fichiers (pdf, docx, md, txt), complétés par le dialogue ;
+  « 3ème maquette ? ». Plan des conséquences en session (le document renvoyé à chaque tour si on en faisait un message :
+  `PromptFiche.Messages` renvoie tout l'historique ; extraction par format ; prompt dédié ; sécurité ; RGPD ; une
+  maquette n'est qu'une disposition du front). DEB-Q369 à DEB-Q377 : « recommandations ok ».
+- Volumétrie : « 1 Mo, l'équivalent de 2 pages de texte maximum », dans les réglages. Signalé par l'assistant : 1 Mo vaut
+  50 à plus de 300 fois 2 pages selon le format ; deux limites distinctes (octets, caractères). Mesures chez l'assistant
+  sur un texte fictif de 6 000 caractères (plan-v5 §3.3) : txt 6,2 Ko, UTF-16 12 Ko, docx 37 Ko (61 Ko avec logo), PDF
+  22 Ko (35 Ko) ; limites retenues 16, 16, 128, 256 Ko, 1 Mo par envoi, 6 000 caractères, 3 fichiers. DEB-Q378 à
+  DEB-Q381 : « OK ». Quota de requêtes par testeur : évolution au reliquat.
+- Lot PJ0 (documents seuls) : `specifications/plan-v5.md` (v5.0, créé), `harnais.config.psd1` (`Session.Documents` :
+  plan-v5 ; BOM gardé), prompt de reprise (décisions de la V4 réunies en une ligne), cette entrée ; CRLF comme les
+  originaux. Sonde PJ0 décrite (plan-v5 §3.4), livrée après ce lot. Numéros pris : DEB-Q369 à DEB-Q381.
