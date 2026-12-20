@@ -1,5 +1,7 @@
 # Plan de la V4 du démonstrateur « Expression de besoin »
 
+> Version 4.15 du 20/12/2026 (lot GR3 : mesures de GR2, critères 4 à 6 **tenus**, **GR clos** ; tous les chantiers de la
+> V4 clos, contrôle de clôture à la session suivante, lot GR4, §6).
 > Version 4.14 du 20/12/2026 (lot GR2 : mesures de GR1, critères 2 et 3 **tenus** ; front du chantier GR, panneau
 > « Graphiques »).
 > Version 4.13 du 19/12/2026 (lot GR1 : relevé de la sonde GR0 inscrit, critère 1 **tenu** ; serveur du chantier GR,
@@ -51,7 +53,7 @@ figé. Toute idée nouvelle rejoint le reliquat (prompt de reprise §6).
 | 1 | **K** repris — quota et saturation d'Albert (DEB-Q326, DEB-Q327 ; K6b : DEB-Q347 à DEB-Q349) | Chaque échec d'un appel à Albert classé par une fonction PURE (quota de la minute, quota du jour, modèle saturé, réseau ou proxy, autre) ; message juste à l'agent, brouillon intact ; reste du quota du jour affiché sur la page Dialogue, avec alerte (DEB-Q329 à DEB-Q332) | ouvert le 17/12/2026 ; sonde K4 (hors dépôt, §3.2) ; K4 (documents) ; K5 à K5c (serveur) ; K6 (front) ; K7 (documents) : **clos le 18/12/2026** ; §3, §3.8 |
 | 2 | **HP** — tours hors périmètre répétés (DEB-Q328, DEB-Q341) | Au-delà d'un seuil de tours hors périmètre CONSÉCUTIFS, réponse fixe de l'application sans appel à Albert ; tour hors périmètre marqué dans le message enregistré, règle du disjoncteur (DEB-Q342, DEB-Q343) | ouvert le 18/12/2026 ; HP0 (documents) ; sondes HP0 et HP0b hors dépôt ; HP1 (documents) : **seuil 2** mesuré (DEB-Q350) ; HP2 et HP2b (code, `18e87d4`) ; HP3 (documents) : **clos le 19/12/2026** ; §7.8 |
 | 3 | **TC** — temps cumulé des réponses de l'assistant dans la liste (DEB-Q351, DEB-Q352) | Par fiche, somme des durées de tour déjà rendues dans les bulles (`DureesTour`, DEB-Q315) ; colonne de la page Liste, triable, filtre par seuil ; aucun schéma changé | ouvert le 19/12/2026 par TC0 (documents, `75dd16b` ; sonde TC0 hors dépôt, relevé fait) ; TC1 à TC1c (serveur, `7a58a59`) ; TC2 (front, `792c83f`) ; TC3 (documents) : **clos le 19/12/2026** ; §8.10 |
-| 4 | **GR** — graphiques de la page Liste (DEB-Q358, DEB-Q360 à DEB-Q368) | Bouton « Graphiques » : panneau repliable, chiffres (total, brouillons, terminées), répartition par statut et par catégorie, temps moyen de l'assistant pour les validées ; comptes calculés par le serveur (DEB-Q50), barres HTML et CSS sans dépendance | ouvert le 19/12/2026 par GR0 (documents, `ec54227` ; sonde GR0 hors dépôt, relevé fait) ; GR1 (serveur, `0af35e6`) ; GR2 (front) ; §9 |
+| 4 | **GR** — graphiques de la page Liste (DEB-Q358, DEB-Q360 à DEB-Q368) | Bouton « Graphiques » : panneau repliable, chiffres (total, brouillons, terminées), répartition par statut et par catégorie, temps moyen de l'assistant pour les validées ; comptes calculés par le serveur (DEB-Q50), barres HTML et CSS sans dépendance | ouvert le 19/12/2026 par GR0 (documents, `ec54227` ; sonde GR0 hors dépôt, relevé fait) ; GR1 (serveur, `0af35e6`) ; GR2 (front, `bdc060e`) ; GR3 (documents) : **clos le 20/12/2026** ; §9.10 |
 
 Ajout du chantier TC par décision du développeur (DEB-Q352, « recommandation ok », 19/12/2026), puis du chantier GR
 (DEB-Q358, « recommandations ok », 19/12/2026 ; évolution demandée pendant TC, hors de TC, règles §2 « Converger ») :
@@ -278,8 +280,10 @@ DEB-A27 (18/12/2026, ouverte par HP1, relevée par les sondes HP0 et HP0b) : **1
 Écrite à l'ouverture du dernier chantier, sur le modèle du plan-v3 §6 : chantiers clos, dernier lot appliqué, publié et
 sauvegardé, `Ouvrir-Session` conforme, tests comptés sans échec → V4 close, ce plan figé.
 
-État au 20/12/2026 (GR2) : K, HP et TC clos ; GR (DEB-Q358), dernier chantier de la V4, ouvert par GR0, serveur livré
-par GR1 (§9.7, mesuré §9.8), front par GR2 (§9.9) : la clôture attend la sienne (GR3).
+État au 20/12/2026 (GR3) : les quatre chantiers de la liste (§2) sont clos : K (18/12, §3.8), HP (19/12, §7.8), TC
+(19/12, §8.10), GR (20/12, §9.10). Le contrôle (critères 2 à 4 : GR3 appliqué, publié, sauvegardé ; `Ouvrir-Session`
+conforme sur son HEAD ; tests comptés sans échec) se fait à l'ouverture de la session suivante et s'inscrit par le lot
+**GR4** (documents seuls), qui fige ce plan, sur le modèle d'U6d (plan-v3 §6).
 
 ## 7. Chantier HP — tours hors périmètre répétés (DEB-Q328, DEB-Q341 à DEB-Q345)
 
@@ -641,8 +645,9 @@ champ à l'oracle (noms, ordre, valeurs) et budget jugé (DEB-Q368) : « CONFORM
 | --- | --- | --- |
 | GR0 | Documents : ce chapitre, DEB-Q360 à DEB-Q368 ; sonde GR0 livrée hors dépôt | `Appliquer-Lot GR0` vert, commité, publié, sauvegardé ; Pester de la sonde vert sous 3.4 et 4 sur le poste ; sonde jouée sur l'IIS local et sur 5080 (critère 1) : **tenu** (`ec54227`, §9.6) |
 | GR1 | Serveur : `StatistiquesListe`, point, contrat ; relevé de GR0 inscrit ; tests, mutations | critères 1 à 3 ; couverture 100 / 100 ; livré le 19/12/2026 (§9.7), **tenus** (§9.8) |
-| GR2 | Front : contrat, vue pure, panneau, bouton ; Vitest, mutations, banc ; mesures de GR1 inscrites ; livraison sur l'IIS local | critère 4 ; livré le 20/12/2026 (§9.9) |
-| GR3 | Documents : sonde rejouée, mesures au navigateur, clôture de GR ; puis contrôle de clôture de la V4 (§6) | critères 5 et 6 |
+| GR2 | Front : contrat, vue pure, panneau, bouton ; Vitest, mutations, banc ; mesures de GR1 inscrites ; livraison sur l'IIS local | critère 4 ; livré le 20/12/2026 (§9.9), **tenu** (§9.10) |
+| GR3 | Documents : sonde rejouée, mesures au navigateur, clôture de GR | critères 5 et 6 : **tenus** (§9.10) |
+| GR4 | Documents : contrôle de clôture de la V4 (§6) ; plan figé ; prompt de reprise, historique | `Appliquer-Lot GR4` vert, commité, publié, sauvegardé |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
 
@@ -712,3 +717,38 @@ DEB-Q368 : jugé à GR3 sur les deux médianes de la MÊME passe, pas sur ces ch
 | Banc | Chromium sans tête, build du lot servi sous `/Demonstrateur/` par un serveur HTTP local, API imitée (`banc_gr2.py`, hors dépôt) : **8 sur 8** (ouverture : tuiles, 5 + 8 barres, largeurs, module chargé à la première ouverture seulement ; fermeture et relecture ; réponse lente ignorée ; 500, 503 et hors contrat → indisponible, liste intacte, rétabli à l'ouverture suivante ; module refusé puis retenté ; retour arrière restitué par le cache du navigateur et actualisation → fermé ; thème sombre ; aucun 404 sous `/Demonstrateur/`) ; témoin : build d'avant le lot, **0 sur 7** cas fonctionnels |
 | Inchangés | serveur, vues Razor, contrats JSON, `package.json`, `package-lock.json` ; xUnit 2068 attendus inchangés |
 | Non vérifié chez l'assistant | `Appliquer-Lot` (compilation C#, cibles `ViteBuild`), `npm test` sous Node 26 (Node 22 chez l'assistant, `engines` contourné dans la réplique seulement), Edge et l'IIS local (critère 5, GR3) |
+
+### 9.10 Mesures de GR2 et clôture de GR (20/12/2026)
+
+Session `20261220-150528` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 345 entrées d'archive, égales aux
+totaux de `MASQUAGE.txt`, une valeur masquée) ; HEAD `bdc060e` (GR2), arbre propre, 0 commit à publier.
+
+| Mesure | Résultat |
+| --- | --- |
+| `Appliquer-Lot GR2` | commit `bdc060e` par la ligne enchaînée (couverture mesurée avant le commit, DEB-Q125) ; sortie non jointe à la session |
+| `Compter-Tests` (`Ouvrir-Session`, HEAD `bdc060e`) | Domain 702, Application 316, Infrastructure 560, Web 433, Architecture 57 : **2068 MESURÉS**, 0 échec (serveur inchangé par GR2) |
+| `Lancer-Couverture` | lignes **4393/4393**, branches **1901/1901** : 100 / 100, « COUVERTURE CONFORME » (base inchangée) |
+| `npm test` (poste, Node 26) | 25 fichiers, **980** tests verts (égal à la mesure chez l'assistant, §9.9) |
+| Livraison | `bdc060e` déjà livré avant la session (sortie non jointe) : un nouveau `Livrer-Executable -Confirmer` est REFUSÉ, rien fait (« HEAD déjà livré : `releases\0.1.0-bdc060e` », HAR-Q40) ; `GET api/sante` sur l'IIS local : `ok`, version `0.1.0+bdc060eec40a…`, démarrage 14:04:48 UTC |
+| Publication, sauvegarde | `Etat-Depot` de la session : 0 commit à publier ; `Sauvegarder-Depots` : HEAD `bdc060eec40a` sauvegardé (4 dépôts `ok`, `C:\Dev\Sauvegardes`, encore « provisoire ») |
+| Sonde GR0 rejouée (IIS local, rapport `sonde-gr0-20261220-151047.json`) | liste : 16 fiches, premier appel 159,1 ms, médiane **12,3 ms** (11,6 ; 18,6) ; statistiques : premier appel 46,4 ms, médiane **8 ms** (5,6 ; 10,3), limite 17,3 ms (12,3 + 5, DEB-Q368) : tenu ; **0 écart** à l'oracle ; « SONDE GR0 : CONFORME » |
+| Edge (`https://localhost/demonstrateur/`, page Liste) | panneau « Graphiques », aucun 404, console sans erreur : « tout est conforme » (développeur, chiffres non relevés) |
+
+Lecture : les comptes de la sonde sont ceux du relevé d'avant tout code (§9.6 : 16 fiches, 9 brouillons, 7 validées,
+6 / 2 / 1 / 0 / 0 / 0 / 0 et 7 sans classement, 48 818 ms sur 7) : la base de l'IIS local n'a pas bougé, et le point
+rend ce que l'oracle calcule sur la liste. Les statistiques répondent plus vite que la liste qu'elles relisent :
+réponse bien plus courte à sérialiser et à transférer, hypothèse non mesurée ; le budget est tenu dans les deux cas.
+Critère 5 jugé sur une seule base réelle, sans fiche `Soumise`, `ACompleter` ni `Refusee` (§9.6) : DEB-Q360 (Refusée
+comptée comme terminée) reste prouvée par les tests et le banc seulement.
+
+| # | Critère de fin (§9.4) | Verdict |
+| --- | --- | --- |
+| 1 | Relevé AVANT tout code | tenu (§9.6) |
+| 2 | Statistiques PURES | tenu (§9.8) |
+| 3 | API : `GET api/fiches/statistiques`, contrat exact | tenu (§9.8) |
+| 4 | Front : bouton, panneau, chiffres, deux graphiques, temps moyen, panne | tenu (Vitest 980 au poste, MF159 à MF185 27 sur 27, banc 8 sur 8 avec témoin 0 sur 7, `package.json` et lock inchangés, §9.9) |
+| 5 | Sur l'IIS local après `Livrer-Executable` | tenu (sonde « CONFORME » : 0 écart, budget tenu ; Edge) |
+| 6 | `Appliquer-Lot` vert, 100 / 100, `npm test` vert, publié et sauvegardé | tenu au commit `bdc060e` ; GR3 publié et sauvegardé à son tour |
+
+**GR clos le 20/12/2026.** C'était le dernier chantier de la liste (§2) : suite, contrôle de clôture de la V4 (§6) à
+l'ouverture de la session suivante, inscrit par le lot GR4.

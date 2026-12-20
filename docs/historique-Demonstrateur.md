@@ -2793,3 +2793,21 @@
   première et le garde de la coquille n'était pas éprouvé. Banc corrigé (en-têtes `no-store` aussitôt, corps retardé) ;
   MF180 à MF185 rejouées : 6 sur 6 ; témoin rejoué : 0 sur 7. Leçon (o) au §2 du prompt, à verser au harnais.
 - Numéros pris : mutations MF159 à MF185 (hors dépôt). Aucune décision ni anomalie nouvelle.
+
+## 20/12/2026 — Session 20261220-150528 : mesures de GR2, lot GR3 (clôture de GR)
+
+- Ouverture : HEAD `bdc060e` (GR2, publié), 8 pièces contrôlées (tailles et SHA-256 égaux à `PIECES.txt`, 345 entrées
+  comme `MASQUAGE.txt`, une valeur masquée) ; `Compter-Tests` : **2068**, 0 échec ; sauvegarde en ATTENTION (HEAD
+  `0af35e6` sauvegardé, 1 commit de plus).
+- Sorties de GR2 : `Lancer-Couverture` 4393/4393, 1901/1901, conforme ; `npm test` (Node 26) 25 fichiers, **980** verts ;
+  `Livrer-Executable -Confirmer` REFUSÉ, rien fait (`bdc060e` déjà livré, HAR-Q40), donc `Sauvegarder-Depots` non lancé
+  par la ligne, relancé à part : HEAD `bdc060eec40a` sauvegardé ; `api/sante` : version `0.1.0+bdc060e…`. Sonde GR0
+  rejouée sur l'IIS local (`sonde-gr0-20261220-151047.json`) : 0 écart, médiane des statistiques 8 ms pour une limite de
+  17,3 ms, « CONFORME » ; Edge : « tout est conforme ». Critères 4 à 6 tenus : **GR clos**.
+- Erreurs de l'assistant : (1) `Livrer-Executable` demandé pour un HEAD déjà livré, sans lire `api/sante` ni le journal
+  de livraison ; leçon au §7 du prompt. (2) Ligne de la sonde donnée d'après les paramètres de TC0 (la sonde GR0 est hors
+  dépôt, ses paramètres non relevés) ; `-Base` accepté. (3) Code de sortie 0 annoncé : le script lancé dans la console ne
+  fait `exit` qu'en échec (code 1), `$LASTEXITCODE` reste vide quand il réussit.
+- Lot GR3 (documents seuls) : plan-v4 v4.15 (§2, §6, §9.5, §9.10 nouveau), prompt de reprise (DEB-Q351 à DEB-Q359 en une
+  ligne pour la marge des 30 Ko), cette entrée ; CRLF sans BOM comme les originaux. Tous les chantiers de la V4 sont
+  clos ; contrôle de clôture à la session suivante, lot GR4. Aucun numéro pris.
