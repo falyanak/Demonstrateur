@@ -18,7 +18,9 @@ namespace ExpressionBesoin.Infrastructure.Fiches;
 /// d'un incident (lot U3, DEB-Q296) facultative, après le classement : faits connus par leur code et leur valeur des
 /// consignes de relevé, faits demandés par leur code ; absente pour une demande, et pour toute fiche antérieure à U3, lue
 /// sans migration. Login du créateur (lot Y1, DEB-Q306) facultatif, en dernier de l'en-tête (<c>enTete.creePar</c>) :
-/// absent pour toute fiche antérieure à Y, lue sans lui, sans migration du contenu. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
+/// absent pour toute fiche antérieure à Y, lue sans lui, sans migration du contenu. Documents joints (lot PJ2, DEB-Q373,
+/// DEB-Q396) facultatifs, en dernier : métadonnées seules (<c>nom</c>, <c>format</c>, <c>octets</c>, <c>sha256</c>,
+/// <c>caracteres</c>), jamais le texte ; absents pour toute fiche ouverte par un message ou antérieure à PJ2. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
 /// <see cref="JsonDocument"/>) : ni réflexion, ni code généré à couvrir.
 /// </summary>
 public static class CodecFiche
@@ -135,7 +137,30 @@ public static class CodecFiche
             EcrireQualification(ecrivain, qualification);
         }
 
+        if (fiche.Documents is { } documents)
+        {
+            EcrireDocuments(ecrivain, documents);
+        }
+
         ecrivain.WriteEndObject();
+    }
+
+    /// <summary>Documents joints (lot PJ2, DEB-Q396) : métadonnées dans l'ordre de l'envoi, toutes écrites.</summary>
+    private static void EcrireDocuments(Utf8JsonWriter ecrivain, ListeImmuable<DocumentJoint> documents)
+    {
+        ecrivain.WriteStartArray("documents");
+        foreach (var document in documents)
+        {
+            ecrivain.WriteStartObject();
+            ecrivain.WriteString("nom", document.Nom);
+            ecrivain.WriteString("format", document.Format);
+            ecrivain.WriteNumber("octets", document.Octets);
+            ecrivain.WriteString("sha256", document.Sha256);
+            ecrivain.WriteNumber("caracteres", document.Caracteres);
+            ecrivain.WriteEndObject();
+        }
+
+        ecrivain.WriteEndArray();
     }
 
     /// <summary>
@@ -245,7 +270,28 @@ public static class CodecFiche
         {
             Classement = racine.TryGetProperty("classement", out var classement) ? LireClassement(classement) : null,
             Qualification = racine.TryGetProperty("qualification", out var qualification) ? LireQualification(qualification) : null,
+            Documents = racine.TryGetProperty("documents", out var documents) ? LireDocuments(documents) : null,
         };
+    }
+
+    /// <summary>
+    /// Documents joints (lot PJ2, DEB-Q396) : tableau d'objets aux cinq propriétés, toutes exigées ; tout écart lève (panne
+    /// du stockage), comme le classement.
+    /// </summary>
+    internal static ListeImmuable<DocumentJoint> LireDocuments(JsonElement element)
+    {
+        var documents = new List<DocumentJoint>();
+        foreach (var document in element.EnumerateArray())
+        {
+            documents.Add(new DocumentJoint(
+                Texte(document, "nom"),
+                Texte(document, "format"),
+                document.GetProperty("octets").GetInt64(),
+                Texte(document, "sha256"),
+                document.GetProperty("caracteres").GetInt32()));
+        }
+
+        return ListeImmuable<DocumentJoint>.De(documents);
     }
 
     /// <summary>

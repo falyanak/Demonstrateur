@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using ExpressionBesoin.Application.Documents;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
 
@@ -10,10 +11,15 @@ public static class StatutHttp
     /// <summary>Code de la panne d'un port (DEB-Q22) : 503, jamais un refus métier.</summary>
     public const string Panne = "panne.technique";
 
-    /// <summary><c>*.introuvable</c> → 404 ; <c>document.nonValidee</c> → 409 ; tout autre refus → 422.</summary>
+    /// <summary>
+    /// <c>*.introuvable</c> → 404 ; <c>document.nonValidee</c> → 409 ; documents joints (lot PJ2, DEB-Q397) : envoi au-delà
+    /// du plafond de la requête → 413, format non reconnu → 415 ; tout autre refus → 422.
+    /// </summary>
     public static int De(string code) =>
         code.EndsWith(".introuvable", StringComparison.Ordinal) ? StatusCodes.Status404NotFound
         : code == "document.nonValidee" ? StatusCodes.Status409Conflict
+        : code == DecisionsDocuments.CodeEnvoiTropLourd ? StatusCodes.Status413PayloadTooLarge
+        : code == DecisionsDocuments.CodeFormatNonReconnu ? StatusCodes.Status415UnsupportedMediaType
         : StatusCodes.Status422UnprocessableEntity;
 
     // Noms seuls, casse ignorée : ni valeur numérique (« 2 ») ni combinaison (« Valider,Refuser ») qu'accepterait Enum.Parse.

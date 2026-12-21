@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using ExpressionBesoin.Application.Dictee;
+using ExpressionBesoin.Application.Documents;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
@@ -28,9 +29,9 @@ public sealed record CategorieRequete(string? Categorie);
 /// Routes des fiches (plan §5) : adaptateur mince, un appel de <see cref="ServiceFiches"/> par route, puis projection
 /// (projections de <c>Vues.cs</c>, selon la grille des rubriques obligatoires, lot T3) ; refus → <see cref="StatutHttp.De"/> et corps <c>{ code, message }</c> ; panne d'un port
 /// (exception) → 503 <c>panne.technique</c> (DEB-Q22), ou le code de l'échec d'Albert (lot K5, DEB-Q327). L'agent courant arrive par l'en-tête <c>X-Agent</c>, jamais pris
-/// pour une autorisation. Seule la création (<c>POST api/fiches</c>, lot Y1, DEB-Q305) exige l'identité Windows : sans
-/// elle, 401 et rien de créé ; son login est consigné (DEB-Q306), jamais journalisé (DEB-Q308). Toutes les autres routes
-/// restent anonymes (DEB-Q166).
+/// pour une autorisation. Seules la création (<c>POST api/fiches</c>, lot Y1, DEB-Q305) et l'envoi de documents (lot PJ2,
+/// plan-v5 §3.2) exigent l'identité Windows : sans elle, 401 et rien d'écrit ; le login du créateur est consigné
+/// (DEB-Q306), jamais journalisé (DEB-Q308). Toutes les autres routes restent anonymes (DEB-Q166).
 /// </summary>
 public static class PointsFiches
 {
@@ -64,6 +65,9 @@ public static class PointsFiches
                     await LireCorps(requete.Body, requete.ContentLength, DecisionsDictee.OctetsMax + 1, annulation),
                     annulation),
                 DicteeVue.De));
+
+        // Limites des documents joints (lot PJ2, DEB-Q399) : celles des réglages, pour l'affichage ; le serveur seul juge.
+        api.MapGet("/documents/limites", (LimitesDocuments limites) => Results.Json(LimitesDocumentsVue.De(limites), ContratJson.Options));
 
         var fiches = api.MapGroup("/fiches");
         fiches.MapGet("", async (ServiceFiches service, CancellationToken annulation) =>
@@ -101,6 +105,13 @@ public static class PointsFiches
             Repondre(await service.Consulter(id, annulation), consultee => ConsultationVue.De(consultee, grille)));
         fiches.MapPost("/{id:guid}/messages", async (Guid id, MessageRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
             Repondre(await service.EnvoyerMessage(id, requete.Message, annulation), tour => TourVue.De(tour, grille)));
+        // Documents joints à l'ouverture (lot PJ2, DEB-Q391, DEB-Q397, DEB-Q398) : envoi multipart lu sous le plafond de la
+        // requête, puis le tour habituel ; même réponse qu'un message. Texte jamais conservé ni journalisé (DEB-Q373).
+        fiches.MapPost("/{id:guid}/documents", async (Guid id, HttpRequest requete, ServiceFiches service, LimitesDocuments limites, GrilleObligatoires grille, CancellationToken annulation) =>
+            await (await EnvoiDocuments.Lire(requete, limites, annulation)).Match(
+                async fichiers => Repondre(await service.JoindreDocuments(id, fichiers, annulation), tour => TourVue.De(tour, grille)),
+                refus => Task.FromResult(Erreur(refus))))
+            .RequireAuthorization();
         fiches.MapPut("/{id:guid}/champs/{rubrique}", async (Guid id, string rubrique, ChampRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
             Repondre(await service.ModifierChamp(id, rubrique, requete.Valeur, annulation), fiche => FicheVue.De(fiche, grille)));
         fiches.MapPost("/{id:guid}/propositions/{rubrique}/accepter", async (Guid id, string rubrique, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>

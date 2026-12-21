@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using ExpressionBesoin.Application.Documents;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
 
@@ -18,6 +19,8 @@ namespace ExpressionBesoin.Application.Fiches;
 /// rubriques du catalogue).
 /// Qualification d'incident (lot U3) : <paramref name="checklist"/> des faits ; <c>null</c> : chantier U inactif (ni nature
 /// posée, ni fait demandé, prompt d'avant U).
+/// Documents joints (chantier PJ, lot PJ2) : <paramref name="lecture"/> des envois ; <c>null</c> : aucun envoi possible
+/// (<see cref="JoindreDocuments"/> lève, erreur de composition).
 /// </summary>
 public sealed class ServiceFiches(
     IDepotFiches depot,
@@ -29,8 +32,25 @@ public sealed class ServiceFiches(
     Func<Guid> nouvelIdentifiant,
     IClassifieurDemande? classifieur,
     GrilleObligatoires grille,
-    ChecklistIncident? checklist)
+    ChecklistIncident? checklist,
+    LectureDocuments? lecture)
 {
+    /// <summary>Sans lecture des documents : comportement d'avant PJ2 (constructions existantes inchangées).</summary>
+    public ServiceFiches(
+        IDepotFiches depot,
+        IAssistantIA assistant,
+        IGenerateurDocument generateur,
+        IReferentielOrganisation referentiel,
+        TimeProvider horloge,
+        TimeZoneInfo fuseau,
+        Func<Guid> nouvelIdentifiant,
+        IClassifieurDemande? classifieur,
+        GrilleObligatoires grille,
+        ChecklistIncident? checklist)
+        : this(depot, assistant, generateur, referentiel, horloge, fuseau, nouvelIdentifiant, classifieur, grille, checklist, null)
+    {
+    }
+
     /// <summary>Sans checklist : comportement d'avant U (lot U3), constructions existantes inchangées.</summary>
     public ServiceFiches(
         IDepotFiches depot,
@@ -121,23 +141,50 @@ public sealed class ServiceFiches(
             return refus!;
         }
 
-        // Tours hors périmètre répétés (chantier HP, DEB-Q343) : réponse fixe décidée avant tout appel, ni classifieur ni IA.
-        var disjonction = DecisionsFiches.Disjoncter(prepare);
-        var essai = disjonction is null && classifieur is not null && DecisionsFiches.AClasser(prepare)
-            ? new EssaiClassement(await Classer(classifieur, DecisionsFiches.DemandeInitiale(prepare), annulation))
-            : null;
-        var (tour, arret, manquant) = disjonction ?? DecisionsFiches.Trier(prepare, essai);
-        var (issue, refusIA) = arret is null
-            ? DecisionsFiches.ConclureTour(tour, await assistant.Repondre(tour.Contexte, annulation), debut, horloge.GetUtcNow()).Ouvrir()
-            : (DecisionsFiches.Arreter(tour, arret, debut, horloge.GetUtcNow()), null);
+        var (issue, refusIA) = (await Derouler(prepare, debut, annulation)).Ouvrir();
         if (issue is null)
         {
             return refusIA!;
         }
 
-        var ecrite = manquant ? DecisionsFiches.Signaler(issue) : issue;
-
         // Un tour ne change jamais le statut (fusion du Domaine sur une fiche Brouillon) : aucune transition.
+        await depot.Enregistrer(issue.Fiche, issue.Echanges, null, annulation);
+        return Resultat.Succes(issue.Tour);
+    }
+
+    /// <summary>
+    /// Ouverture d'une fiche par des documents joints (chantier PJ, DEB-Q370, DEB-Q391) : lire la fiche et son historique,
+    /// juger l'envoi recevable (fiche existante, modifiable, sans échange : rien n'est extrait sinon), lire l'envoi
+    /// (<see cref="LectureDocuments"/> : limites, formats, extraction, sans troncature), puis le tour habituel dont le
+    /// message enregistré est la mention de l'envoi et dont les textes ne sont lus par l'IA qu'une fois ; métadonnées
+    /// posées sur la fiche (<see cref="DecisionsFiches.Joindre"/>). Fiche et échanges écrits ensemble ; tout refus ou toute
+    /// panne n'écrit rien (fiche intacte).
+    /// </summary>
+    public async ValueTask<Resultat<TourDialogue>> JoindreDocuments(Guid id, IReadOnlyList<FichierRecu> fichiers, CancellationToken annulation)
+    {
+        var lecteur = lecture ?? throw new InvalidOperationException("Lecture des documents non composée (ServiceFiches sans LectureDocuments).");
+        var fiche = await depot.Lire(id, annulation);
+        var historique = await depot.LireHistorique(id, annulation);
+        var debut = horloge.GetUtcNow();
+        var (recevable, refus) = DecisionsFiches.Recevable(fiche, historique, id).Ouvrir();
+        if (recevable is null)
+        {
+            return refus!;
+        }
+
+        var (envoi, refusEnvoi) = lecteur.Lire(fichiers).Ouvrir();
+        if (envoi is null)
+        {
+            return refusEnvoi!;
+        }
+
+        var (issue, refusIA) = (await Derouler(DecisionsFiches.PreparerDocuments(recevable, envoi, grille, checklist), debut, annulation)).Ouvrir();
+        if (issue is null)
+        {
+            return refusIA!;
+        }
+
+        var ecrite = DecisionsFiches.Joindre(issue, envoi);
         await depot.Enregistrer(ecrite.Fiche, ecrite.Echanges, null, annulation);
         return Resultat.Succes(ecrite.Tour);
     }
@@ -193,6 +240,24 @@ public sealed class ServiceFiches(
 
         var octets = await generateur.Generer(ContenuDocument.Construire(fiche, fuseau), annulation);
         return Resultat.Succes(new DocumentFiche(DecisionsFiches.NomDocument(fiche), octets));
+    }
+
+    /// <summary>
+    /// Déroulé d'un tour préparé, commun au message et à l'envoi de documents (DEB-Q391) : disjoncteur des tours hors
+    /// périmètre (chantier HP, DEB-Q343 : réponse fixe décidée avant tout appel, ni classifieur ni IA), classement s'il y a
+    /// lieu, triage (pur), appel de l'IA ou arrêt, conclusion (pure), classement manquant signalé. Rien n'est écrit ici.
+    /// </summary>
+    private async ValueTask<Resultat<IssueTour>> Derouler(TourPrepare prepare, DateTimeOffset debut, CancellationToken annulation)
+    {
+        var disjonction = DecisionsFiches.Disjoncter(prepare);
+        var essai = disjonction is null && classifieur is not null && DecisionsFiches.AClasser(prepare)
+            ? new EssaiClassement(await Classer(classifieur, DecisionsFiches.DemandeInitiale(prepare), annulation))
+            : null;
+        var (tour, arret, manquant) = disjonction ?? DecisionsFiches.Trier(prepare, essai);
+        var conclusion = arret is null
+            ? DecisionsFiches.ConclureTour(tour, await assistant.Repondre(tour.Contexte, annulation), debut, horloge.GetUtcNow())
+            : Resultat.Succes(DecisionsFiches.Arreter(tour, arret, debut, horloge.GetUtcNow()));
+        return manquant ? conclusion.Map(issue => DecisionsFiches.Signaler(issue)) : conclusion;
     }
 
     /// <summary>

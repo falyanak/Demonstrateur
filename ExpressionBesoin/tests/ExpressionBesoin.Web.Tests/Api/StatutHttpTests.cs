@@ -17,6 +17,13 @@ public sealed class StatutHttpTests
     [InlineData("message.vide", 422)]
     [InlineData("soumission.incomplete", 422)]
     [InlineData("decision.inconnue", 422)]
+    [InlineData("document.envoiTropLourd", 413)]
+    [InlineData("document.formatNonReconnu", 415)]
+    [InlineData("document.tropLourd", 422)]
+    [InlineData("document.tropLong", 422)]
+    [InlineData("document.ficheDialoguee", 422)]
+    [InlineData("document.envoiInvalide", 422)]
+    [InlineData("document.encodageInconnu", 422)]
     public void Refus_vers_statut(string code, int attendu) => Assert.Equal(attendu, StatutHttp.De(code));
 
     [Theory]

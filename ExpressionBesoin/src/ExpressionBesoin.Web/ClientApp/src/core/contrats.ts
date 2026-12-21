@@ -41,6 +41,12 @@ export interface FaitsVue {
 /** Qualification d'un incident (lot U3, DEB-Q297) : priorité et faits ; `null` pour une demande. */
 export interface QualificationVue { readonly priorite: Priorite; readonly faits: FaitsVue }
 
+/** Format d'un document joint (lot PJ2, DEB-Q371, DEB-Q390 : PDF refusé pour l'instant). */
+export type FormatDocument = "txt" | "md" | "docx";
+
+/** Document joint à l'ouverture (lot PJ2, DEB-Q396) : nom affiché, format, octets reçus, caractères comptés par le serveur. */
+export interface DocumentJointVue { readonly nom: string; readonly format: FormatDocument; readonly octets: number; readonly caracteres: number }
+
 /** Une catégorie de la liste fermée (`GET api/categories`, lot T3, DEB-Q213), dans l'ordre du catalogue. */
 export interface CategorieVue { readonly code: string; readonly libelle: string }
 
@@ -59,8 +65,10 @@ export interface FicheVue {
   readonly decisions: readonly DecisionVue[];
   /** `null` sans classement (mode dégradé, fiche antérieure à T3) ; champ exigé (DEB-Q216). */
   readonly classement: ClassementVue | null;
-  /** `null` pour une demande (lot U3, DEB-Q297) ; champ exigé, en dernier. */
+  /** `null` pour une demande (lot U3, DEB-Q297) ; champ exigé. */
   readonly qualification: QualificationVue | null;
+  /** Documents joints à l'ouverture (lot PJ2, DEB-Q396), dans l'ordre de l'envoi ; `null` sans envoi ; champ exigé, en dernier. */
+  readonly documents: readonly DocumentJointVue[] | null;
 }
 
 export type AuteurEchange = "Agent" | "IA";
@@ -124,6 +132,17 @@ export interface MenageVue { readonly supprimees: number }
 /** `POST api/fiches/cas/depot` : nombre de cas de sonde déposés et nom du fichier écrit (lot E8, DEB-Q185). */
 export interface DepotCasVue { readonly cas: number; readonly fichier: string }
 
+/**
+ * `GET api/documents/limites` (lot PJ2, DEB-Q378, DEB-Q399) : limites des réglages, pour l'affichage et une vérification de
+ * confort ; le serveur seul juge (DEB-Q50). Mêmes octets que `FicheVueTests` (`tests/contrats/limites-documents-reference.json`).
+ */
+export interface LimitesDocumentsVue {
+  readonly octetsMaxEnvoi: number;
+  readonly caracteresMax: number;
+  readonly fichiersMax: number;
+  readonly octetsMaxParFormat: { readonly txt: number; readonly md: number; readonly docx: number };
+}
+
 type Objet = Readonly<Record<string, unknown>>;
 
 const STATUTS: readonly string[] = ["Brouillon", "Soumise", "Validee", "ACompleter", "Refusee"];
@@ -134,6 +153,7 @@ const ETAPES: readonly string[] = ["Creation", "Soumission", "Validation", "Dema
 const PRIORITES: readonly string[] = ["P1", "P2", "P3", "P4", "aQualifier"];
 const IMPACTS: readonly string[] = ["personne", "service", "tous"];
 const OUI_NON: readonly string[] = ["oui", "non"];
+const FORMATS: readonly string[] = ["txt", "md", "docx"];
 
 export class ContratInvalide extends Error {
   constructor(chemin: string, attendu: string) {
@@ -247,6 +267,28 @@ function lireQualification(v: unknown, c: string): QualificationVue | null {
   };
 }
 
+/** Entier strictement positif (limites, tailles) ; champ absent → `ContratInvalide`. */
+function positif(o: Objet, cle: string, chemin: string): number {
+  const v = entier(o, cle, chemin);
+  if (v <= 0) throw new ContratInvalide(`${chemin}.${cle}`, "un entier strictement positif");
+  return v;
+}
+
+function lireDocumentJoint(v: unknown, c: string): DocumentJointVue {
+  const o = objet(v, c);
+  return {
+    nom: texte(o, "nom", c),
+    format: parmi<FormatDocument>(o, "format", c, FORMATS),
+    octets: positif(o, "octets", c),
+    caracteres: positif(o, "caracteres", c),
+  };
+}
+
+/** Documents d'une fiche : `null`, ou tableau complet ; champ absent → `ContratInvalide` (lot PJ2, comme la qualification). */
+function lireDocuments(o: Objet, cle: string, chemin: string): DocumentJointVue[] | null {
+  return o[cle] === null ? null : tableau(o, cle, chemin, lireDocumentJoint);
+}
+
 /** Fiche reçue de l'API, vérifiée champ par champ. Pure. */
 export function lireFiche(valeur: unknown, chemin = "fiche"): FicheVue {
   const o = objet(valeur, chemin);
@@ -272,6 +314,7 @@ export function lireFiche(valeur: unknown, chemin = "fiche"): FicheVue {
     decisions: tableau(o, "decisions", chemin, lireDecision),
     classement: lireClassement(o["classement"], `${chemin}.classement`),
     qualification: lireQualification(o["qualification"], `${chemin}.qualification`),
+    documents: lireDocuments(o, "documents", chemin),
   };
 }
 
@@ -374,6 +417,20 @@ export function lireMenage(valeur: unknown): MenageVue {
   const supprimees = entier(objet(valeur, "menage"), "supprimees", "menage");
   if (supprimees < 0) throw new ContratInvalide("menage.supprimees", "un entier positif ou nul");
   return { supprimees };
+}
+
+/** Limites des documents joints (GET api/documents/limites, lot PJ2) : entiers strictement positifs, jamais devinés. Pure. */
+export function lireLimitesDocuments(valeur: unknown): LimitesDocumentsVue {
+  const c = "limitesDocuments";
+  const o = objet(valeur, c);
+  const cf = `${c}.octetsMaxParFormat`;
+  const f = objet(o["octetsMaxParFormat"], cf);
+  return {
+    octetsMaxEnvoi: positif(o, "octetsMaxEnvoi", c),
+    caracteresMax: positif(o, "caracteresMax", c),
+    fichiersMax: positif(o, "fichiersMax", c),
+    octetsMaxParFormat: { txt: positif(f, "txt", cf), md: positif(f, "md", cf), docx: positif(f, "docx", cf) },
+  };
 }
 
 /** Issue du dépôt des cas de sonde (lot E8) : entier positif ou nul, nom de fichier non vide, jamais devinés. Pure. */

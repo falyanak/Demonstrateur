@@ -2874,3 +2874,53 @@
   mutations réelles. Comptes ESTIMÉS : Application 316 → 402, Infrastructure 560 → 573, Web 433 → 464, total 2068 → 2198.
 - Numéros pris : DEB-Q382 à DEB-Q390 (DEB-Q388 et DEB-Q389 sans objet par DEB-Q390) ; mutations M129 à M141 ; MP1 à MP10
   (sonde PJ0, hors dépôt, inscrits ici).
+
+## 21/12/2026 — PJ1b clos ; lot PJ2 (documents joints : point d'API, lecture par l'IA, métadonnées)
+
+- Session 20261221-194251 : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 357 entrées d'archive égales aux
+  totaux de `MASQUAGE.txt`), HEAD `96888e9` (PJ1b) publié et sauvegardé. Comptes de PJ1b MESURÉS : Domain 702,
+  Application 402, Infrastructure 573, Web 464, Architecture 57, total 2198, 0 échec (les estimations de PJ1b étaient
+  justes). Mutations M129 à M141 (`Mutations-PJ1b.ps1`) : 13 détectées sur 13, témoin vert ; PJ1b clos.
+- Plan de PJ2 et DEB-Q391 à DEB-Q400 : « recommandations ok ». Question du développeur sur les tests qui citent encore le
+  PDF : réponse, ils vérifient le refus de DEB-Q390 (reconnu par `%PDF-`, refusé avant lecture), aucune extraction.
+  Durée du script de mutations (une extraction et une compilation à froid par essai) : DEB-Q401, « recommandation ok ».
+- Écart à la proposition, signalé : DEB-Q397 citait « 404 et 409 comme les autres points » ; une fiche non modifiable rend
+  422 (`fiche.nonModifiable`) sur tous les points (`StatutHttp`) : plan-v5 écrit 422.
+- Lot PJ2 : Domain `DocumentJoint`, `FicheBesoin.Documents` ; Application `DecisionsDocuments` (mention, métadonnées, texte
+  du classifieur, refus `envoiTropLourd`, `envoiInvalide`, `ficheDialoguee`), `ContexteTour.Documents`,
+  `DecisionsFiches` (`Recevable`, `PreparerDocuments`, `Joindre`, `DemandeDeLAgent`, `DemandeInitiale` et `Trier`
+  étendus), `ServiceFiches` (`JoindreDocuments`, déroulé `Derouler` partagé avec `EnvoyerMessage`, constructeur avec
+  `LectureDocuments`) ; Infrastructure `CodecFiche` (`documents`), `PromptFiche` (documents encadrés, `ConsigneDocuments`),
+  `ScenarioDialogue` (`Source`) ; Web `EnvoiDocuments`, `PointsFiches` (deux routes), `StatutHttp` (413, 415), `Vues`
+  (`DocumentJointVue`, `LimitesDocumentsVue`, `documents` en dernier de `FicheVue`), `CompositionFiches` ; front
+  `contrats.ts` (`documents`, `lireLimitesDocuments`) ; contrats : `,"documents":null` ajouté aux cinq références de
+  fiche, deux références nouvelles ; tests `EnvoiDocumentsTests` (Application et Web), `DocumentsTourTests`,
+  `ServiceFichesDocumentsTests`, `CodecDocumentsTests`, `PromptFicheDocumentsTests`, `PointsDocumentsTests`,
+  `documents.test.ts`, compléments de `FicheVueTests`, `StatutHttpTests`, `AuthentificationTests`, `categorie.test.ts`,
+  `qualification.test.ts` ; plan-v5 v5.2 ; prompt de reprise (lignes U, Y et secrets de la V3 réunies en une, pour rester
+  sous 30 Ko) ; cette entrée.
+- Vérifié chez l'assistant : syntaxe C# des 23 fichiers (tree-sitter, contrôle mis en échec une fois sur un cas fautif) ;
+  front sur une réplique de ClientApp (`npm ci`, Node 22) : `tsc -b` sans erreur, Vitest 999 sur 999 (980 avant le lot,
+  mesuré sur la même réplique), mutations MF186 à MF188 détectées (témoin vert) ; attendus par réplique Python (octets,
+  SHA-256 et caractères du texte d'essai : 43 octets, 42 caractères ; un attendu corrigé avant livraison, 41 → 42 ;
+  consigne du prompt comparée à l'octet) ; textes des 21 mutations trouvés une fois chacun. NON vérifié : compilation C#,
+  tests xUnit, couverture, mutations C# ; analyse syntaxique de `Mutations-PJ2.ps1` (PowerShell absent chez l'assistant :
+  lancer d'abord `-Apercu`). Comptes ESTIMÉS : Application 402 → 446, Infrastructure 573 → 591, Web 464 → 499, total
+  2198 → 2295.
+- Numéros pris : DEB-Q391 à DEB-Q401 ; mutations M142 à M159, MF186 à MF188 (script hors dépôt, inscrits ici).
+- PJ2 au poste : 37 fichiers écrits, compilation Release en échec, deux erreurs : `Vues.cs` sans `using
+  ExpressionBesoin.Domain` (CS0246, `ListeImmuable<>`) ; `ServiceFichesDocumentsTests.cs` : expression de collection vers
+  `ReadOnlyMemory<byte>` (CS9174). Aucun commit ; arbre remis à HEAD. Lot PJ2b : PJ2 complet, les deux corrections
+  (`using` ajouté ; `new byte[] { … }`). Leçon : un type cible non constructible (`ReadOnlyMemory<T>`) refuse une
+  expression de collection, l'analyse syntaxique ne le voit pas.
+- PJ2b au poste : compilation verte, tests Domain 702, Application 446, Infrastructure 591, Web 499 (1 échec),
+  Architecture 57 : comptes égaux aux estimations. Échec : `PointsDocumentsTests.Envoi_sans_taille_annoncee_arrete_au_plafond_413`,
+  relancé seul (`dotnet <dll> -method "*…"`, lanceur natif de xUnit ; `--filter-method` refusé) : message « envoi de
+  1 048 586 octets pour 1 048 576 au plus, refusé avant lecture » : le client de l'hôte de test ANNONCE la taille d'un
+  flux non déplaçable ; le code est juste, le test ne jouait pas le cas qu'il nomme. Aucun commit ; arbre remis à HEAD.
+- Lot PJ2c : PJ2b complet ; les deux tests « sans taille annoncée » de `PointsDocumentsTests` retirés, remplacés dans
+  `EnvoiDocumentsTests` (Web) par quatre tests sans hôte de `EnvoiDocuments.Lire` (`DefaultHttpContext`, taille annoncée
+  ou non, au-delà ou en deçà du plafond ; corps non lu à la taille annoncée). Comptes ESTIMÉS : Web 499 → 501, total 2297.
+- DEB-A28 (ouverte, « maintenant ou plus tard ? ») : `PointsDicteeTests.Envoi_sans_longueur_annoncee_lu_en_entier` utilise
+  le même flux et n'exerce donc pas l'envoi sans taille annoncée de la dictée (`LireCorps`, longueur nulle) ; correction
+  envisagée : le même test sans hôte que PJ2c. Non corrigée en passant (règles §10).

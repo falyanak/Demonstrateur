@@ -82,12 +82,13 @@ public static class CompositionFiches
             Guid.CreateVersion7,
             fournisseur.GetRequiredService<IClassifieurDemande>(),
             fournisseur.GetRequiredService<GrilleObligatoires>(),
-            fournisseur.GetRequiredService<ChecklistIncident>()));
+            fournisseur.GetRequiredService<ChecklistIncident>(),
+            fournisseur.GetRequiredService<LectureDocuments>()));
         services.AddSingleton(fournisseur => new ServiceMenage(
             fournisseur.GetRequiredService<IDepotFiches>(),
             MenagePermis(fournisseur.GetRequiredService<IConfiguration>()[CleMenage])));
         services.AddSingleton(fournisseur => new DepotCas(DossierCas(fournisseur.GetRequiredService<IConfiguration>()[CleDossierCas])));
-        // Documents joints (lot PJ1b, DEB-Q378) : limites lues strictement au démarrage ; lecture d'un envoi (point d'API : PJ2).
+        // Documents joints (lot PJ1b, DEB-Q378) : limites lues strictement au démarrage ; lecture d'un envoi, par le service (PJ2).
         services.AddSingleton(fournisseur => CompositionDocuments.Limites(fournisseur.GetRequiredService<IConfiguration>()));
         services.AddSingleton<IExtracteurTexte, ExtracteurTexte>();
         services.AddSingleton(fournisseur => new LectureDocuments(

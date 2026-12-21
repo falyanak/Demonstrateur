@@ -29,6 +29,13 @@ public enum TypeDecision : byte
 /// <summary>Valeur proposée par l'IA, avec sa justification.</summary>
 public sealed record Proposition(string Valeur, string Justification);
 
+/// <summary>
+/// Métadonnées d'un document joint à l'ouverture de la fiche (chantier PJ, DEB-Q373, DEB-Q396) : nom affiché, format
+/// (<c>txt</c>, <c>md</c>, <c>docx</c>), octets reçus, empreinte SHA-256 en hexadécimal majuscule, caractères comptés.
+/// Ni le fichier ni son texte ne sont conservés.
+/// </summary>
+public sealed record DocumentJoint(string Nom, string Format, long Octets, string Sha256, int Caracteres);
+
 /// <summary>Champ d'une rubrique : valeur retenue, son origine, au plus une proposition en attente.</summary>
 public sealed record Champ(string? Valeur, Origine Origine, Proposition? PropositionEnAttente)
 {
@@ -79,6 +86,12 @@ public sealed record FicheBesoin(
     /// catégorie (DEB-Q292). Propriété <c>init</c> hors du constructeur, comme <see cref="Classement"/>.
     /// </summary>
     public Qualification? Qualification { get; init; }
+
+    /// <summary>
+    /// Documents joints à l'ouverture (chantier PJ, DEB-Q396), dans l'ordre de l'envoi ; <c>null</c> : aucun (fiche ouverte
+    /// par un message, ou antérieure à PJ2). Propriété <c>init</c> hors du constructeur, comme <see cref="Classement"/>.
+    /// </summary>
+    public ListeImmuable<DocumentJoint>? Documents { get; init; }
 
     /// <summary>Nature de la fiche (DEB-Q280) : incident si elle porte une qualification ; un état incohérent est impossible.</summary>
     public Nature Nature => Qualification is null ? Nature.Demande : Nature.Incident;

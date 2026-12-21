@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ExpressionBesoin.Application.Documents;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
@@ -326,5 +327,49 @@ public sealed class FicheVueTests
         Assert.Equal(
             new[] { "application", "intitule", "resume", "situationActuelle", "difficultes", "resultatRecherche", "utilisateursConcernes" },
             vue.Rubriques.Where(rubrique => rubrique.Obligatoire).Select(rubrique => rubrique.Code).ToArray());
+    }
+
+    // --- Documents joints (lot PJ2, DEB-Q396, DEB-Q399) ---
+
+    /// <summary>
+    /// Fiche de référence ouverte par deux documents : métadonnées en dernier, dans l'ordre de l'envoi, sans l'empreinte ;
+    /// le reste identique à la référence. Fichier écrit par une réplique Python, partagé avec Vitest (documents.test.ts).
+    /// </summary>
+    [Fact]
+    public void Fiche_avec_documents_serialisee_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
+        Assert.Equal(
+            File.ReadAllBytes(CheminReference("fiche-documents-reference.json")),
+            JsonSerializer.SerializeToUtf8Bytes(
+                FicheVue.De(
+                    Reference() with
+                    {
+                        Documents = ListeImmuable<DocumentJoint>.De([
+                            new DocumentJoint("compte-rendu réunion.docx", "docx", 37008, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 5822),
+                            new DocumentJoint("notes.txt", "txt", 6205, "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", 1203),
+                        ]),
+                    },
+                    Grille),
+                ContratJson.Options));
+
+    [Fact]
+    public void Documents_projetes_champ_par_champ_nuls_sans_envoi()
+    {
+        var vue = DocumentJointVue.De(ListeImmuable<DocumentJoint>.De([new DocumentJoint("a.md", "md", 12, "C", 9)]));
+
+        Assert.NotNull(vue);
+        var seul = Assert.Single(vue.Value);
+        Assert.Equal(("a.md", "md", 12L, 9), (seul.Nom, seul.Format, seul.Octets, seul.Caracteres));
+        Assert.Null(DocumentJointVue.De(null));
+        Assert.Null(FicheVue.De(Reference(), Grille).Documents);
+    }
+
+    /// <summary>Limites des réglages de DEB-Q378, au contrat partagé avec Vitest (DEB-Q399).</summary>
+    [Fact]
+    public void Limites_serialisees_a_l_octet_comme_le_fichier_partage_avec_Vitest()
+    {
+        var vue = LimitesDocumentsVue.De(new LimitesDocuments(1_048_576, 6_000, 3, 16_384, 16_384, 131_072));
+
+        Assert.Equal(File.ReadAllBytes(CheminReference("limites-documents-reference.json")), JsonSerializer.SerializeToUtf8Bytes(vue, ContratJson.Options));
+        Assert.Equal((16_384L, 16_384L, 131_072L), (vue.OctetsMaxParFormat.Txt, vue.OctetsMaxParFormat.Md, vue.OctetsMaxParFormat.Docx));
     }
 }

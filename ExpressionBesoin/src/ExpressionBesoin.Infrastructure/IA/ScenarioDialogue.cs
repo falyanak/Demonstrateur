@@ -58,7 +58,7 @@ public static class ScenarioDialogue
 
         if (contexte.Historique.Count == 0 && cible != CodeIntitule && EstLibre(contexte, CodeIntitule))
         {
-            return Json(MessageIntitule, [(CodeIntitule, contexte.Message, JustificationReprise)]);
+            return Json(MessageIntitule, [(CodeIntitule, Source(contexte), JustificationReprise)]);
         }
 
         if (cible == CodeResume)
@@ -69,8 +69,15 @@ public static class ScenarioDialogue
                 : Json(MessageResume, [(CodeResume, synthese, JustificationResume)]);
         }
 
-        return Json(MessageReprise, [(cible, contexte.Message, JustificationReprise)]);
+        return Json(MessageReprise, [(cible, Source(contexte), JustificationReprise)]);
     }
+
+    /// <summary>
+    /// Mots repris de l'agent : son message ; pour un tour de documents (lot PJ2), la première ligne du premier document,
+    /// jamais la mention de l'envoi (texte normalisé : première ligne non vide).
+    /// </summary>
+    internal static string Source(ContexteTour contexte) =>
+        contexte.Documents is { } documents ? documents[0].Texte.Split('\n')[0] : contexte.Message;
 
     internal static string Synthese(ContexteTour contexte) =>
         string.Join("\n", contexte.Rubriques

@@ -1,7 +1,9 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
+using ExpressionBesoin.Application.Documents;
 using ExpressionBesoin.Application.Fiches;
+using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
 
 namespace ExpressionBesoin.Web.Api;
@@ -68,6 +70,37 @@ public sealed record QualificationVue(string Priorite, FaitsVue Faits)
     public static string Nom(Priorite priorite) => priorite == Domain.Fiches.Priorite.AQualifier ? AQualifier : priorite.ToString();
 }
 
+/// <summary>
+/// Document joint à l'ouverture (lot PJ2, DEB-Q396) : nom affiché, format (<c>txt</c>, <c>md</c>, <c>docx</c>), octets
+/// reçus, caractères comptés ; l'empreinte reste au stockage.
+/// </summary>
+public sealed record DocumentJointVue(string Nom, string Format, long Octets, int Caracteres)
+{
+    /// <summary>Documents d'une fiche, dans l'ordre de l'envoi ; <c>null</c> sans envoi.</summary>
+    public static ImmutableArray<DocumentJointVue>? De(ListeImmuable<DocumentJoint>? documents) =>
+        documents is null
+            ? null
+            : ImmutableArray.CreateRange(documents.Select(document => new DocumentJointVue(document.Nom, document.Format, document.Octets, document.Caracteres)));
+}
+
+/// <summary>
+/// Limites des documents joints (<c>GET api/documents/limites</c>, lot PJ2, DEB-Q399) : celles des réglages, rendues au
+/// front pour l'affichage et une vérification de confort ; le serveur seul juge (DEB-Q50). Figé à l'octet par
+/// <c>tests/contrats/limites-documents-reference.json</c> (xUnit et Vitest).
+/// </summary>
+public sealed record LimitesDocumentsVue(long OctetsMaxEnvoi, int CaracteresMax, int FichiersMax, OctetsParFormatVue OctetsMaxParFormat)
+{
+    public static LimitesDocumentsVue De(LimitesDocuments limites) =>
+        new(
+            limites.OctetsMaxEnvoi,
+            limites.CaracteresMax,
+            limites.FichiersMax,
+            new OctetsParFormatVue(limites.OctetsMaxTxt, limites.OctetsMaxMd, limites.OctetsMaxDocx));
+}
+
+/// <summary>Plafond d'un fichier par format (DEB-Q378), clés de la section <c>Documents:OctetsMaxParFormat</c>.</summary>
+public sealed record OctetsParFormatVue(long Txt, long Md, long Docx);
+
 /// <summary>Catégorie de la liste fermée (<c>GET api/categories</c>, lot T3, DEB-Q213), dans l'ordre du catalogue.</summary>
 public sealed record CategorieVue(string Code, string Libelle)
 {
@@ -78,8 +111,8 @@ public sealed record CategorieVue(string Code, string Libelle)
 /// Fiche affichée : rubriques dans l'ordre du modèle ; <c>Obligatoires</c>, <c>Remplies</c> (obligatoires avec une
 /// valeur retenue), <c>Complete</c>, <c>Modifiable</c> et <c>ProchaineRubrique</c> calculés par le Domaine, jamais par
 /// le front, selon la grille des rubriques obligatoires et le classement de la fiche (lot T3, DEB-Q212 ; sans classement
-/// net, les dix rubriques du catalogue) ; <c>Classement</c>, puis <c>Qualification</c> (lot U3, DEB-Q297), en dernier
-/// (le début du contrat est inchangé).
+/// net, les dix rubriques du catalogue) ; <c>Classement</c>, puis <c>Qualification</c> (lot U3, DEB-Q297), puis
+/// <c>Documents</c> (lot PJ2, DEB-Q396 : <c>null</c> sans envoi), en dernier (le début du contrat est inchangé).
 /// </summary>
 public sealed record FicheVue(
     Guid Id,
@@ -95,7 +128,8 @@ public sealed record FicheVue(
     DateTimeOffset? ConfirmeeLe,
     ImmutableArray<DecisionVue> Decisions,
     ClassementVue? Classement,
-    QualificationVue? Qualification)
+    QualificationVue? Qualification,
+    ImmutableArray<DocumentJointVue>? Documents)
 {
     /// <summary>
     /// Projection selon <paramref name="grille"/> : une seule signature, sans grille par défaut, pour qu'un appel qui
@@ -121,7 +155,8 @@ public sealed record FicheVue(
             [.. fiche.Decisions.Select(decision =>
                 new DecisionVue(decision.Type.ToString(), decision.Auteur, decision.Le, decision.Commentaire))],
             ClassementVue.De(fiche.Classement),
-            QualificationVue.De(fiche.Qualification));
+            QualificationVue.De(fiche.Qualification),
+            DocumentJointVue.De(fiche.Documents));
     }
 
     private static RubriqueVue VueRubrique(DefinitionRubrique definition, Champ champ, bool obligatoire) =>

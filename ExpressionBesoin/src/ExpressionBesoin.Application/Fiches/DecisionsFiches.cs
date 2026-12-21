@@ -1,3 +1,4 @@
+using ExpressionBesoin.Application.Documents;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
 
@@ -112,7 +113,40 @@ internal static class DecisionsFiches
         string texte = nettoye;
         return Existante(fiche, id)
             .Bind(trouvee => Fiche.AppliquerPropositions(trouvee, ListeImmuable<PropositionRubrique>.Vide))
-            .Map(modifiable => Preparer(modifiable, texte, historique, grille, checklist));
+            .Map(modifiable => Preparer(modifiable, texte, historique, grille, checklist, null));
+    }
+
+    /// <summary>
+    /// Avant toute lecture d'un envoi de documents (chantier PJ, DEB-Q374, DEB-Q397) : fiche existante, modifiable (même
+    /// contrôle du Domaine que <see cref="PreparerTour(FicheBesoin?, ListeImmuable{Echange}, Guid, string?, GrilleObligatoires, ChecklistIncident?)"/>),
+    /// sans aucun échange (<see cref="DecisionsDocuments.FicheDialoguee"/>). Un envoi refusé ici n'est jamais extrait.
+    /// </summary>
+    public static Resultat<FicheBesoin> Recevable(FicheBesoin? fiche, ListeImmuable<Echange> historique, Guid id) =>
+        Existante(fiche, id)
+            .Bind(trouvee => Fiche.AppliquerPropositions(trouvee, ListeImmuable<PropositionRubrique>.Vide))
+            .Bind(modifiable => historique.Count == 0 ? Resultat.Succes(modifiable) : Resultat<FicheBesoin>.Echec(DecisionsDocuments.FicheDialoguee()));
+
+    /// <summary>
+    /// Tour d'un envoi de documents (DEB-Q391) : préparé comme un premier message dont le message enregistré est la
+    /// mention de l'envoi (<see cref="DecisionsDocuments.Mention"/>, DEB-Q395), les textes lus par l'IA à ce tour seulement
+    /// (<see cref="ContexteTour.Documents"/>, DEB-Q370). <paramref name="fiche"/> : la fiche jugée
+    /// <see cref="Recevable"/>.
+    /// </summary>
+    public static TourPrepare PreparerDocuments(
+        FicheBesoin fiche,
+        EnvoiLu envoi,
+        GrilleObligatoires grille,
+        ChecklistIncident? checklist) =>
+        Preparer(fiche, DecisionsDocuments.Mention(envoi), ListeImmuable<Echange>.Vide, grille, checklist, envoi.Documents);
+
+    /// <summary>
+    /// Issue d'un tour de documents à écrire (DEB-Q373, DEB-Q396) : métadonnées de l'envoi posées sur la fiche écrite et
+    /// sur celle du tour rendu, quelle que soit l'issue (lecture, arrêt hors périmètre).
+    /// </summary>
+    public static IssueTour Joindre(IssueTour issue, EnvoiLu envoi)
+    {
+        var fiche = issue.Fiche with { Documents = DecisionsDocuments.Metadonnees(envoi) };
+        return issue with { Fiche = fiche, Tour = issue.Tour with { Fiche = fiche } };
     }
 
     /// <summary>
@@ -135,17 +169,24 @@ internal static class DecisionsFiches
 
     /// <summary>
     /// Demande soumise au classifieur : la première demande de l'agent, relue dans l'historique (DEB-Q232) ; au premier
-    /// message, le message du tour.
+    /// message, le message du tour. Tour de documents : leurs textes (DEB-Q375). La mention d'un envoi n'est pas une
+    /// demande (DEB-Q394) : un nouvel essai après un classement manqué porte sur le premier message de l'agent qui n'en est
+    /// pas une, à défaut sur le message du tour.
     /// </summary>
     public static string DemandeInitiale(TourPrepare tour) =>
-        tour.Contexte.Historique.FirstOrDefault(echange => echange.Auteur == AuteurEchange.Agent)?.Texte ?? tour.Contexte.Message;
+        tour.Contexte.Documents is { } documents
+            ? DecisionsDocuments.TexteClassement(documents)
+            : tour.Contexte.Historique
+                .FirstOrDefault(echange => echange.Auteur == AuteurEchange.Agent && !DecisionsDocuments.EstMention(echange.Texte))?.Texte
+              ?? tour.Contexte.Message;
 
     /// <summary>
     /// Triage du tour, avant l'IA principale (DEB-Q203, DEB-Q204). Réponse de l'agent à la question fixe (dernier message
     /// de l'application, <see cref="AttendReponse"/>) : « non » → arrêt hors périmètre (<see cref="Dialogue.HorsPerimetre"/>),
     /// toute autre réponse → tour poursuivi. Sinon, sans <paramref name="essai"/> (classifieur non appelé) → tour
     /// poursuivi tel quel. Essai au premier message : « non » → arrêt hors périmètre ; « incertain » → arrêt sur la
-    /// question fixe, classement non net posé ; « oui » → classement net posé et contexte recalculé selon la grille.
+    /// question fixe, classement non net posé (tour de documents : poursuivi, classement non net posé, DEB-Q393) ; « oui »
+    /// → classement net posé et contexte recalculé selon la grille.
     /// Essai rattrapé après le premier message (chantier K, DEB-Q234) : jamais d'arrêt, classement de
     /// <see cref="Triage.ClassementRattrape"/>, contexte recalculé. Panne, réponse illisible (DEB-Q236) ou sans classement
     /// possible → tour poursuivi sans classement (mode dégradé, DEB-Q199, DEB-Q205), classement manquant signalé (DEB-Q232).
@@ -176,7 +217,10 @@ internal static class DecisionsFiches
         return lu.Perimetre switch
         {
             Perimetre.Non => new SuiteTriage(tour, HorsPerimetre(tour.Fiche)),
-            Perimetre.Incertain => new SuiteTriage(tour, new ArretTriage(Classer(tour, lu), Triage.QuestionPerimetre, false)),
+            // Documents (DEB-Q393) : jamais d'arrêt sur la question fixe, le texte ne serait plus jamais relu ; lecture
+            // faite, classement non net posé (catégorie à confirmer par l'agent).
+            Perimetre.Incertain when tour.Contexte.Documents is null =>
+                new SuiteTriage(tour, new ArretTriage(Classer(tour, lu), Triage.QuestionPerimetre, false)),
             _ => Poursuivre(tour, Triage.ClassementDe(lu), lu),
         };
     }
@@ -218,7 +262,8 @@ internal static class DecisionsFiches
     /// l'agent à <paramref name="debut"/>, l'IA à <paramref name="fin"/>. Après la fusion, la réponse de l'agent est
     /// proposée pour la rubrique questionnée restée vide (lot A8, DEB-A9, <see cref="Dialogue.ReponseALaQuestion"/>) : la
     /// même question n'est jamais reposée parce que l'IA a rangé la réponse ailleurs. Au premier message, une demande
-    /// courte est proposée comme intitulé si l'IA n'en propose pas (lot A8c, DEB-A11, <see cref="Dialogue.IntituleDeLaDemande"/>).
+    /// courte est proposée comme intitulé si l'IA n'en propose pas (lot A8c, DEB-A11, <see cref="Dialogue.IntituleDeLaDemande"/>) ;
+    /// jamais la mention d'un envoi de documents (DEB-Q391).
     /// </summary>
     public static Resultat<IssueTour> ConclureTour(TourPrepare tour, string texteIA, DateTimeOffset debut, DateTimeOffset fin) =>
         ReponseIA.Lire(texteIA).Bind(reponse =>
@@ -230,7 +275,7 @@ internal static class DecisionsFiches
                     Dialogue.ReponseALaQuestion(fusionnee, Questionnee(tour.Contexte.Historique), tour.Contexte.Message, reponse.HorsPerimetre)))
                 .Bind(completee => Fiche.AppliquerPropositions(
                     completee,
-                    Dialogue.IntituleDeLaDemande(completee, PremierMessage(tour.Contexte.Historique), tour.Contexte.Message, reponse.HorsPerimetre)))
+                    Dialogue.IntituleDeLaDemande(completee, DemandeDeLAgent(tour), tour.Contexte.Message, reponse.HorsPerimetre)))
                 .Map(fiche =>
                 {
                     var (message, finale) = Composer(tour, reponse, fiche);
@@ -371,6 +416,12 @@ internal static class DecisionsFiches
         return dernier is null ? null : Dialogue.RubriqueQuestionnee(dernier.Texte);
     }
 
+    /// <summary>
+    /// Le message du tour est-il une première demande écrite par l'agent (lot A8c) ? Faux pour un tour de documents : son
+    /// message est la mention de l'envoi (DEB-Q391).
+    /// </summary>
+    internal static bool DemandeDeLAgent(TourPrepare tour) => tour.Contexte.Documents is null && PremierMessage(tour.Contexte.Historique);
+
     /// <summary>Vrai tant que l'historique ne porte aucun message de l'agent : le message du tour est sa première demande (lot A8c).</summary>
     internal static bool PremierMessage(ListeImmuable<Echange> historique) =>
         !historique.Any(echange => echange.Auteur == AuteurEchange.Agent);
@@ -428,7 +479,8 @@ internal static class DecisionsFiches
         string message,
         ListeImmuable<Echange> historique,
         GrilleObligatoires grille,
-        ChecklistIncident? checklist) =>
+        ChecklistIncident? checklist,
+        ListeImmuable<DocumentExtrait>? documents) =>
         new(
             fiche,
             new ContexteTour(
@@ -440,6 +492,7 @@ internal static class DecisionsFiches
                 AQuestionner(fiche, grille))
             {
                 Incident = ContexteIncidentDe(fiche, historique, checklist),
+                Documents = documents,
             },
             grille,
             checklist);
@@ -494,7 +547,8 @@ internal static class DecisionsFiches
                     tour.Contexte.Message,
                     tour.Contexte.Historique,
                     tour.Grille,
-                    tour.Checklist),
+                    tour.Checklist,
+                    tour.Contexte.Documents),
                 null);
 
     /// <summary>Tour poursuivi tel quel, classement manquant signalé (DEB-Q232).</summary>

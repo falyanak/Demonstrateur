@@ -1,3 +1,4 @@
+using ExpressionBesoin.Application.Documents;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
 
@@ -82,6 +83,13 @@ public sealed record ContexteTour(
     /// constructions existantes restent inchangées.
     /// </summary>
     public ContexteIncident? Incident { get; init; }
+
+    /// <summary>
+    /// Documents joints lus par l'IA à CE tour seulement (chantier PJ, DEB-Q370, DEB-Q391) : textes normalisés, dans
+    /// l'ordre de l'envoi ; <see cref="Message"/> est alors la mention enregistrée dans l'historique, jamais le texte.
+    /// <c>null</c> pour un tour ordinaire. Propriété <c>init</c>, comme <see cref="Incident"/>.
+    /// </summary>
+    public ListeImmuable<DocumentExtrait>? Documents { get; init; }
 }
 
 /// <summary>Fait à demander au tour (lot U3) : code des consignes de relevé, libellé et question type de la checklist.</summary>

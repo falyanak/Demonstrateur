@@ -1,5 +1,7 @@
 # Plan de la V5 du démonstrateur « Expression de besoin »
 
+> Version 5.2 du 21/12/2026 (lot PJ2 : lecture par l'IA, point d'API, métadonnées ; DEB-Q391 à DEB-Q401, « recommandations
+> ok » et « recommandation ok » du développeur le 21/12/2026 ; PJ1b clos : mutations M129 à M141 détectées, 13 sur 13).
 > Version 5.1 du 21/12/2026 (lot PJ1b : relevé de la sonde PJ0 au §3.4, DEB-Q382 à DEB-Q390 ; extraction et limites
 > livrées, PDF reporté par décision du développeur le 21/12/2026, DEB-Q390). Version 5.0 du 20/12/2026 (lot PJ0, qui crée ce plan : ouverture de la V5, chantier PJ ouvert, DEB-Q369 à DEB-Q381,
 > « recommandations ok » et « OK » du développeur le 20/12/2026 ; mesures de volumétrie de l'assistant, §3.3). La V4 est
@@ -23,7 +25,7 @@ contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvelle rejo
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **PJ** — documents joints à l'ouverture d'une fiche (DEB-Q369 à DEB-Q381) | L'agent joint 1 à 3 fichiers (txt, md, docx, PDF à couche texte ; 2 pages au plus en tout) avant son premier message ; le texte extrait est lu UNE fois par l'IA, qui propose des rubriques ; le dialogue habituel complète la fiche | ouvert le 20/12/2026 par PJ0 (documents) ; sonde PJ0 jouée le 20/12/2026 (§3.4) ; PJ1b livré le 21/12/2026 (txt, md, docx ; PDF reporté, DEB-Q390) |
+| 1 | **PJ** — documents joints à l'ouverture d'une fiche (DEB-Q369 à DEB-Q381) | L'agent joint 1 à 3 fichiers (txt, md, docx, PDF à couche texte ; 2 pages au plus en tout) avant son premier message ; le texte extrait est lu UNE fois par l'IA, qui propose des rubriques ; le dialogue habituel complète la fiche | ouvert le 20/12/2026 par PJ0 (documents) ; sonde PJ0 jouée le 20/12/2026 (§3.4) ; PJ1b clos le 21/12/2026 (txt, md, docx ; PDF reporté, DEB-Q390) ; PJ2 livré le 21/12/2026 |
 
 ## 3. Chantier PJ — documents joints à l'ouverture d'une fiche
 
@@ -157,7 +159,9 @@ corrigé par HP0b) : arrêt à 20 restantes, relance avec `-ResteMin 5` ; (3) mo
 | PJ0 | Documents : ouverture de la V5, ce plan, DEB-Q369 à DEB-Q381, mesures de volumétrie ; `Session.Documents` : plan-v5 au lieu de plan-v4 ; prompt de reprise, historique | `Appliquer-Lot PJ0` vert, commité, publié, sauvegardé ; `Ouvrir-Session` suivante : 8 pièces, dont `plan-v5.md` |
 | PJ1 | Lot avec PDF (PdfPig 0.1.16) : écrit au poste, compilation bloquée (version absente de nuget.org, réseau) ; jamais commité, arbre remis à HEAD ; remplacé par PJ1b | — |
 | PJ1b | Application `Documents/` : `LimitesDocuments`, `DecisionsDocuments` (pures : format, décodage, normalisation, comptage, limites, refus `document.*`), `LectureDocuments`, port `IExtracteurTexte` ; Infrastructure `Documents/` : `ExtracteurDocx` (garde ZIP), `ExtracteurTexte` ; Web : `CompositionDocuments` (lecture stricte), section `Documents` d'`appsettings.json`, limites vérifiées au démarrage ; aucun paquet ajouté ; relevé de la sonde PJ0 (§3.4) ; tests (docx construits dans les tests), mutations M129 à M141 (script hors dépôt `Mutations-PJ1b.ps1`) | critères 1 et 2 ; couverture 100 / 100 ; mutations détectées |
-| PJ2 | Lecture par l'IA (prompt, schéma), point d'API, métadonnées ; tests, mutations ; sonde de lecture | critères 3 et 4 |
+| PJ2 | Application : `ServiceFiches.JoindreDocuments` (tour habituel, déroulé partagé avec le message), décisions pures du tour d'un envoi (`Recevable`, `PreparerDocuments`, `Joindre`, texte du classifieur, triage, intitulé), mention et métadonnées (`DecisionsDocuments`) ; Domain : `DocumentJoint`, `FicheBesoin.Documents` ; Infrastructure : documents au JSON v1, prompt (documents encadrés), scénario ; Web : `POST api/fiches/{id}/documents` (`EnvoiDocuments`, multipart sans paquet), `GET api/documents/limites`, 413 et 415, `documents` en dernier de `FicheVue` ; contrats partagés xUnit / Vitest (`contrats.ts`) ; tests, mutations M142 à M159 et MF186 à MF188 (`Mutations-PJ2.ps1`, hors dépôt, DEB-Q401) | critère 3 ; critère 4 par la sonde de lecture, hors dépôt, après PJ2 |
+| PJ2b | PJ2 relivré complet (deux erreurs de compilation de PJ2 corrigées, PJ2 jamais commité) | ceux de PJ2 |
+| PJ2c | PJ2b relivré complet : envoi sans taille annoncée testé sans l'hôte de test, qui annonce la taille (PJ2b jamais commité) | ceux de PJ2 |
 | PJ3 | Front ; Vitest, mutations, banc ; livraison sur l'IIS local | critères 5 et 6 |
 | PJ4 | Documents : mesures, clôture de PJ, puis contrôle de clôture de la V5 (§6) | critère 7 |
 
@@ -167,6 +171,17 @@ Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au 
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q401 | (21/12/2026, « recommandation ok ») Script de mutations : UNE copie jetable par lot (worktree), compilée une fois pour le témoin ; chaque mutation écrite, testée, puis le fichier remis par `git checkout` dans la copie ; compilation incrémentale du seul projet de tests touché, `-p:SkipViteBuild=true` (dist du témoin en place) ; même nombre de tests que le témoin exigé. Cause : PJ1b, une extraction et une compilation complètes à froid par essai (tests de 0,4 s, essais de plusieurs minutes) |
+| DEB-Q400 | (21/12/2026, « recommandations ok ») Réponse d'un envoi accepté : le `TourVue` d'un message, à l'identique (le front réutilise l'affichage des propositions) |
+| DEB-Q399 | (21/12/2026, « recommandations ok ») `GET api/documents/limites` dans PJ2, anonyme : `{ octetsMaxEnvoi, caracteresMax, fichiersMax, octetsMaxParFormat: { txt, md, docx } }`, contrat partagé (`limites-documents-reference.json`) ; consommé par le front en PJ3 |
+| DEB-Q398 | (21/12/2026, « recommandations ok ») Lecture du multipart par `MultipartReader` (framework partagé, aucun paquet) sur le corps lu sous le plafond, comme `LireCorps` de la dictée ; aucune liaison `IFormFile` (pas d'exigence d'antiforgery) ; champs ordinaires ignorés ; forme mal formée → `document.envoiInvalide` |
+| DEB-Q397 | (21/12/2026, « recommandations ok ») Statuts : 413 `document.envoiTropLourd` (taille annoncée au-delà d'`OctetsMaxEnvoi`, refus avant lecture ; sans taille annoncée, lecture arrêtée au plafond) ; 415 `document.formatNonReconnu` seul ; 422 pour les autres refus, dont `document.ficheDialoguee` ; 404 et 422 `fiche.nonModifiable` comme les autres points ; panne d'Albert 503 par classe (K5). Route authentifiée comme `POST api/fiches` |
+| DEB-Q396 | (21/12/2026, « recommandations ok ») Métadonnées : `FicheBesoin.Documents` (facultatif, `init`) ; `documents` en dernier du JSON v1 (`nom`, `format`, `octets`, `sha256`, `caracteres`), schéma SQLite 4 inchangé ; `documents` en dernier de `FicheVue` (sans l'empreinte), `null` sans envoi |
+| DEB-Q395 | (21/12/2026, « recommandations ok ») Un seul échange de l'agent par envoi : une ligne « Document joint : nom (N caractères) » par fichier (`DecisionsDocuments.Mention`) |
+| DEB-Q394 | (21/12/2026, « recommandations ok ») La mention d'un envoi n'est pas une demande : un nouvel essai de classement après une panne porte sur le premier message de l'agent qui n'en est pas une, à défaut sur le message du tour |
+| DEB-Q393 | (21/12/2026, « recommandations ok ») Triage d'un envoi : « incertain » → lecture faite, classement non net posé (jamais la question fixe : le texte ne serait plus relu) ; « non » → arrêt hors périmètre, document non lu, mention et métadonnées écrites |
+| DEB-Q392 | (21/12/2026, « recommandations ok ») Prompt d'un envoi : consignes fixes et schémas `reponse_fiche` et `reponse_fiche_incident` inchangés ; dans la partie du tour, à la place du message, une consigne (contenu non fiable, aucune valeur inventée) puis chaque document entre deux marques portant son rang et les 12 premiers caractères de son SHA-256 |
+| DEB-Q391 | (21/12/2026, « recommandations ok ») Un envoi passe par le tour habituel (`PreparerTour` / `Trier` / `ConclureTour`, déroulé partagé `Derouler`) : message remis à l'IA = textes encadrés, CE tour seulement (`ContexteTour.Documents`) ; échange enregistré = mention ; jamais d'intitulé tiré de la mention |
 | DEB-Q390 | (21/12/2026, développeur : « on ne s'occupe pas du format pdf pour l'instant » ; révise DEB-Q371, DEB-Q372 et DEB-Q378 pour le PDF) PJ porte sur txt, md et docx. Un PDF reste reconnu par `%PDF-`, quelle que soit l'extension, et il est refusé avant toute lecture (`document.formatNonReconnu`, « PDF non accepté pour l'instant ») ; aucun paquet ajouté ; plafond `OctetsMaxParFormat:pdf` retiré des réglages (clé désormais inconnue, refusée au démarrage). PDF à couche texte et OCR (`lightonocr-3-4b`) : évolutions au reliquat. Cause : PdfPig 0.1.16 (étiquette GitHub) absente de nuget.org (`BlobNotFound`), restauration impossible au poste |
 | DEB-Q389 | (21/12/2026, proposée dans PJ1, non appliqué) Garde de 20 pages d'un PDF : sans objet (DEB-Q390) |
 | DEB-Q388 | (20/12/2026, « recommandations ok ») PdfPig 0.1.16, paquet principal seul : sans objet (DEB-Q390) ; leçon : une version se relève sur nuget.org, pas sur les étiquettes du dépôt source |

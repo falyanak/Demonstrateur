@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Unicode;
 using ExpressionBesoin.Domain;
+using ExpressionBesoin.Domain.Fiches;
 
 namespace ExpressionBesoin.Application.Documents;
 
@@ -24,6 +25,15 @@ public static class DecisionsDocuments
     public const string CodeTropLourd = "document.tropLourd";
     public const string CodeTexteVide = "document.texteVide";
     public const string CodeTropLong = "document.tropLong";
+    public const string CodeEnvoiTropLourd = "document.envoiTropLourd";
+    public const string CodeEnvoiInvalide = "document.envoiInvalide";
+    public const string CodeFicheDialoguee = "document.ficheDialoguee";
+
+    /// <summary>
+    /// Début de la mention d'un document dans l'historique (DEB-Q395) : une ligne par fichier, « Document joint : nom
+    /// (N caractères) ». Le texte du document n'y entre jamais (DEB-Q370).
+    /// </summary>
+    public const string PrefixeMention = "Document joint : ";
 
     /// <summary>Une page = 3 000 caractères, espaces comprises (DEB-Q381) : unité citée par les messages.</summary>
     public const int CaracteresParPage = 3_000;
@@ -325,6 +335,43 @@ public static class DecisionsDocuments
                 CodeTropLong,
                 $"{Nombre(total)} caractères pour {Nombre(limites.CaracteresMax)} au plus (une page : {Nombre(CaracteresParPage)} caractères).")
             : null;
+
+    /// <summary>
+    /// Requête entière au-delà de <see cref="LimitesDocuments.OctetsMaxEnvoi"/> (DEB-Q379, DEB-Q397 : 413) :
+    /// <paramref name="octets"/> = taille annoncée, ou <c>null</c> pour un envoi sans taille annoncée arrêté au plafond.
+    /// </summary>
+    public static Refus EnvoiTropLourd(long? octets, LimitesDocuments limites) =>
+        new(
+            CodeEnvoiTropLourd,
+            octets is { } annonces
+                ? $"envoi de {Nombre(annonces)} octets pour {Nombre(limites.OctetsMaxEnvoi)} au plus, refusé avant lecture."
+                : $"envoi de plus de {Nombre(limites.OctetsMaxEnvoi)} octets, arrêté au plafond.");
+
+    /// <summary>Requête qui n'est pas un envoi de fichiers lisible (DEB-Q398) : forme multipart attendue.</summary>
+    public static Refus EnvoiInvalide(string motif) => new(CodeEnvoiInvalide, $"envoi illisible : {motif}.");
+
+    /// <summary>Documents joints seulement avant le premier message (DEB-Q374, DEB-Q397 : 422).</summary>
+    public static Refus FicheDialoguee() =>
+        new(CodeFicheDialoguee, "les documents se joignent avant le premier message ; cette fiche a déjà un dialogue.");
+
+    /// <summary>
+    /// Mention de l'envoi dans l'historique (DEB-Q395) : une ligne par document, dans l'ordre reçu,
+    /// <see cref="PrefixeMention"/> puis le nom affiché et ses caractères comptés.
+    /// </summary>
+    public static string Mention(EnvoiLu envoi) =>
+        string.Join('\n', envoi.Documents.Select(document => $"{PrefixeMention}{document.Nom} ({Nombre(document.Caracteres)} caractères)"));
+
+    /// <summary>Vrai pour un message de l'agent qui mentionne un envoi : ce n'est pas une demande à classer (DEB-Q394).</summary>
+    public static bool EstMention(string texte) => texte.StartsWith(PrefixeMention, StringComparison.Ordinal);
+
+    /// <summary>Métadonnées conservées de l'envoi (DEB-Q373, DEB-Q396) : tout sauf le texte.</summary>
+    public static ListeImmuable<DocumentJoint> Metadonnees(EnvoiLu envoi) =>
+        ListeImmuable<DocumentJoint>.De(envoi.Documents.Select(document =>
+            new DocumentJoint(document.Nom, Libelle(document.Format), document.Octets, document.Sha256, document.Caracteres)));
+
+    /// <summary>Texte soumis au classifieur (DEB-Q375) : les textes normalisés des documents, séparés par une ligne vide.</summary>
+    public static string TexteClassement(IEnumerable<DocumentExtrait> documents) =>
+        string.Join("\n\n", documents.Select(document => document.Texte));
 
     /// <summary>Refus d'un fichier illisible (extracteurs).</summary>
     public static Refus Illisible(string motif) => new(CodeIllisible, $"fichier illisible : {motif}.");
