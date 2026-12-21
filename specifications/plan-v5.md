@@ -1,6 +1,7 @@
 # Plan de la V5 du démonstrateur « Expression de besoin »
 
-> Version 5.0 du 20/12/2026 (lot PJ0, qui crée ce plan : ouverture de la V5, chantier PJ ouvert, DEB-Q369 à DEB-Q381,
+> Version 5.1 du 21/12/2026 (lot PJ1b : relevé de la sonde PJ0 au §3.4, DEB-Q382 à DEB-Q390 ; extraction et limites
+> livrées, PDF reporté par décision du développeur le 21/12/2026, DEB-Q390). Version 5.0 du 20/12/2026 (lot PJ0, qui crée ce plan : ouverture de la V5, chantier PJ ouvert, DEB-Q369 à DEB-Q381,
 > « recommandations ok » et « OK » du développeur le 20/12/2026 ; mesures de volumétrie de l'assistant, §3.3). La V4 est
 > close (contrôle de clôture du 20/12/2026, plan-v4 §6 : 2068 tests mesurés sans échec, HEAD `18023a9`) ; son plan
 > `specifications/plan-v4.md` (v4.16) est figé, comme ceux des V1 à V3 : ils restent la référence des décisions DEB-Q1
@@ -22,7 +23,7 @@ contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvelle rejo
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **PJ** — documents joints à l'ouverture d'une fiche (DEB-Q369 à DEB-Q381) | L'agent joint 1 à 3 fichiers (txt, md, docx, PDF à couche texte ; 2 pages au plus en tout) avant son premier message ; le texte extrait est lu UNE fois par l'IA, qui propose des rubriques ; le dialogue habituel complète la fiche | ouvert le 20/12/2026 par PJ0 (documents) ; sonde PJ0 hors dépôt à jouer avant tout code (§3.4) |
+| 1 | **PJ** — documents joints à l'ouverture d'une fiche (DEB-Q369 à DEB-Q381) | L'agent joint 1 à 3 fichiers (txt, md, docx, PDF à couche texte ; 2 pages au plus en tout) avant son premier message ; le texte extrait est lu UNE fois par l'IA, qui propose des rubriques ; le dialogue habituel complète la fiche | ouvert le 20/12/2026 par PJ0 (documents) ; sonde PJ0 jouée le 20/12/2026 (§3.4) ; PJ1b livré le 21/12/2026 (txt, md, docx ; PDF reporté, DEB-Q390) |
 
 ## 3. Chantier PJ — documents joints à l'ouverture d'une fiche
 
@@ -51,7 +52,7 @@ testeur puisse utiliser l'outil ». Lettres **PJ** (pièce jointe), libres (prom
   le dialogue habituel part de la fiche pré-remplie.
 - **Moment et nombre** (DEB-Q374) : seulement avant le premier message (fiche sans échange) ; 1 à 3 fichiers en un
   envoi.
-- **Formats** (DEB-Q371) : txt et md (UTF-8 strict, repli Windows-1252 décidé par une fonction pure ; UTF-16 avec BOM),
+- **Formats** (DEB-Q371 ; **PDF reporté par DEB-Q390** : reconnu par `%PDF-` et refusé, message explicite) : txt et md (UTF-8 strict, repli Windows-1252 décidé par une fonction pure ; UTF-16 avec BOM),
   docx (ZIP et `XmlReader` sur `word/document.xml`, sans dépendance), PDF à couche texte (PdfPig, DEB-Q372) ; format
   reconnu par les premiers octets, jamais par l'extension seule ; PDF sans texte (scanné) refusé, message explicite.
 - **Limites** (DEB-Q378 à DEB-Q381), dans les réglages, lues STRICTEMENT (absente, non entière, nulle ou négative →
@@ -100,8 +101,8 @@ produit et mesuré chez l'assistant (python-docx, LibreOffice, `pdftotext`) ; lo
 Lecture : marges de 2 à 7 fois la mesure (en-tête avec logo accepté ; document long ou scan refusé) ; le docx de
 python-docx porte un modèle de styles lourd, un fichier Word réel est plutôt plus léger ; le PDF garde la marge la plus
 large (outils qui incorporent les polices entières). Le quota d'Albert se compte en tokens et en requêtes : c'est
-`CaracteresMax` qui borne la part de chaque testeur (6 000 caractères : 1 500 à 2 000 tokens, ESTIMATION à mesurer par
-la sonde, §3.4), pas les Ko. Les 500 requêtes par jour de la clé restent la contrainte la plus forte : un quota par
+`CaracteresMax` qui borne la part de chaque testeur (6 000 caractères : 1 343 à 1 415 tokens MESURÉS par la sonde PJ0,
+§3.4 ; l'estimation de 1 500 à 2 000 est retirée, DEB-Q382), pas les Ko. Les 500 requêtes par jour de la clé restent la contrainte la plus forte : un quota par
 testeur est une évolution distincte (reliquat, DEB-Q378).
 
 ### 3.4 Mesure avant tout code : sonde PJ0, hors dépôt
@@ -113,6 +114,30 @@ tailles relevées ; tokens d'entrée de chaque texte du corpus mesurés sur Albe
 lecture d'image pour l'OCR de DEB-Q372, sans l'appeler). Rapport JSON horodaté. Fixe, avant PJ1 : le nombre de tokens
 de 6 000 caractères, donc la part d'un document dans le quota.
 
+**Relevé** (DEB-Q382 ; rapports `sonde-pj0-20261220-222409.json`, arrêté par la garde, et `sonde-pj0-20261220-222656.json`,
+« RELEVÉ », 7 requêtes ; Windows PowerShell 5.1 ; `gemma-4-31b-it`). Corpus : 14 fichiers conformes au manifeste
+(octets, SHA-256, caractères réduits, verdicts attendus des limites de DEB-Q378) ; texte de 2 pages = 5 822 caractères
+réduits. Tokens d'entrée, socle de 14 tokens retiré (requête d'un caractère), identiques aux deux passages :
+
+| Texte | Caractères réduits | Tokens du texte | Pour 6 000 caractères |
+| --- | --- | --- | --- |
+| txt (2 pages) | 5 822 | 1 303 | 1 343 |
+| md | 5 857 | 1 326 | 1 358 |
+| docx (texte extrait) | 5 822 | 1 303 | 1 343 |
+| PDF (texte de `pdftotext`) | 5 822 | 1 370 | 1 412 |
+| PDF de 17 622 caractères | 17 622 | 4 155 | 1 415 |
+
+Lecture : environ 4,3 caractères par token, proportionnel à la longueur. Limites lues dans les en-têtes : fenêtre de la
+MINUTE, 25 requêtes et 128 000 tokens (sonde K4 : la plus contraignante) ; un document de 2 pages ≈ 1 % des tokens de la
+minute ; la contrainte reste le nombre de requêtes. Modèles (`GET /v1/models`, 8) : `bge-m3`, `bge-reranker-v2-m3`,
+`deepseek-v4-flash-0731`, `gemma-4-31b-it`, `gpt-oss-120b`, **`lightonocr-3-4b`** (OCR, type `text-generation`),
+`ministral-3-8b-instruct-2512`, `whisper-large-v3`.
+Défauts de la sonde, hors dépôt, sans effet sur les mesures : (1) emballage de l'assistant qui convertissait aussi
+`corpus/fiche-2p.md` en CRLF (6 093 octets pour 6 040) : arrêt avant toute requête par le contrôle du manifeste, fichier
+relivré (PJ0b) ; (2) garde du quota qui lisait le reste de la fenêtre de la minute comme celui du jour (défaut déjà
+corrigé par HP0b) : arrêt à 20 restantes, relance avec `-ResteMin 5` ; (3) modèle de lecture d'image cherché par le TYPE
+(« image ») : `lightonocr-3-4b` manqué, lu dans la liste. Mutations de la sonde : MP1 à MP10, 10 détectées sur 10.
+
 ### 3.5 Critère de fin
 
 | # | Critère | Preuve sur le poste |
@@ -122,7 +147,7 @@ de 6 000 caractères, donc la part d'un document dans le quota.
 | 3 | API : `POST api/fiches/{id}/documents` | tests d'intégration (corps au-delà de `OctetsMaxEnvoi` refusé avant lecture, 413, 415, 422 avec le compte, fiche déjà dialoguée, panne d'Albert : fiche intacte) ; une seule lecture par l'IA, comptée sur un faux transport ; document absent de l'historique des tours suivants ; métadonnées au JSON ; contrat partagé xUnit / Vitest ; mutations détectées |
 | 4 | Lecture par l'IA | sonde sur Albert réel, corpus fictif : AUCUNE valeur inventée (jugée comme un fait faux, esprit de DEB-Q321) ; part des rubriques présentes dans le document et proposées relevée, non exigée (DEB-Q377) |
 | 5 | Front : joindre, limites, refus, attente, deux maquettes | Vitest, attendus par réplique, mutations ; banc Chromium (envoi accepté, refus 413, 415, 422, panne, glisser-déposer, deux maquettes), témoin d'avant le lot en échec ; `package.json` et lock inchangés |
-| 6 | Sur l'IIS local après `Livrer-Executable` | Edge : une fiche ouverte par un docx et une par un PDF du corpus, propositions puis dialogue ; un envoi refusé ; aucun 404, console sans erreur |
+| 6 | Sur l'IIS local après `Livrer-Executable` | Edge : une fiche ouverte par un docx et une par un txt du corpus, propositions puis dialogue ; un envoi refusé, dont un PDF (DEB-Q390) ; aucun 404, console sans erreur |
 | 7 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; dernier commit publié et sauvegardé | sortie du poste |
 
 ### 3.6 Lots
@@ -130,7 +155,8 @@ de 6 000 caractères, donc la part d'un document dans le quota.
 | Lot | Contenu | Critère de fin |
 | --- | --- | --- |
 | PJ0 | Documents : ouverture de la V5, ce plan, DEB-Q369 à DEB-Q381, mesures de volumétrie ; `Session.Documents` : plan-v5 au lieu de plan-v4 ; prompt de reprise, historique | `Appliquer-Lot PJ0` vert, commité, publié, sauvegardé ; `Ouvrir-Session` suivante : 8 pièces, dont `plan-v5.md` |
-| PJ1 | Infrastructure et Application : extracteurs, décisions pures, réglages stricts, paquet PdfPig ; relevé de la sonde PJ0 inscrit ; tests, mutations | critères 1 et 2 ; couverture 100 / 100 |
+| PJ1 | Lot avec PDF (PdfPig 0.1.16) : écrit au poste, compilation bloquée (version absente de nuget.org, réseau) ; jamais commité, arbre remis à HEAD ; remplacé par PJ1b | — |
+| PJ1b | Application `Documents/` : `LimitesDocuments`, `DecisionsDocuments` (pures : format, décodage, normalisation, comptage, limites, refus `document.*`), `LectureDocuments`, port `IExtracteurTexte` ; Infrastructure `Documents/` : `ExtracteurDocx` (garde ZIP), `ExtracteurTexte` ; Web : `CompositionDocuments` (lecture stricte), section `Documents` d'`appsettings.json`, limites vérifiées au démarrage ; aucun paquet ajouté ; relevé de la sonde PJ0 (§3.4) ; tests (docx construits dans les tests), mutations M129 à M141 (script hors dépôt `Mutations-PJ1b.ps1`) | critères 1 et 2 ; couverture 100 / 100 ; mutations détectées |
 | PJ2 | Lecture par l'IA (prompt, schéma), point d'API, métadonnées ; tests, mutations ; sonde de lecture | critères 3 et 4 |
 | PJ3 | Front ; Vitest, mutations, banc ; livraison sur l'IIS local | critères 5 et 6 |
 | PJ4 | Documents : mesures, clôture de PJ, puis contrôle de clôture de la V5 (§6) | critère 7 |
@@ -141,6 +167,15 @@ Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au 
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q390 | (21/12/2026, développeur : « on ne s'occupe pas du format pdf pour l'instant » ; révise DEB-Q371, DEB-Q372 et DEB-Q378 pour le PDF) PJ porte sur txt, md et docx. Un PDF reste reconnu par `%PDF-`, quelle que soit l'extension, et il est refusé avant toute lecture (`document.formatNonReconnu`, « PDF non accepté pour l'instant ») ; aucun paquet ajouté ; plafond `OctetsMaxParFormat:pdf` retiré des réglages (clé désormais inconnue, refusée au démarrage). PDF à couche texte et OCR (`lightonocr-3-4b`) : évolutions au reliquat. Cause : PdfPig 0.1.16 (étiquette GitHub) absente de nuget.org (`BlobNotFound`), restauration impossible au poste |
+| DEB-Q389 | (21/12/2026, proposée dans PJ1, non appliqué) Garde de 20 pages d'un PDF : sans objet (DEB-Q390) |
+| DEB-Q388 | (20/12/2026, « recommandations ok ») PdfPig 0.1.16, paquet principal seul : sans objet (DEB-Q390) ; leçon : une version se relève sur nuget.org, pas sur les étiquettes du dépôt source |
+| DEB-Q387 | (20/12/2026, « recommandations ok ») Format : `%PDF-` → PDF (refusé, DEB-Q390), `PK\x03\x04` → docx, quelle que soit l'extension ; sinon texte, seulement avec l'extension `.txt` ou `.md` et un décodage réussi (caractère de contrôle → contenu binaire) ; le reste → `document.formatNonReconnu` (415 en PJ2) |
+| DEB-Q386 | (20/12/2026, « recommandations ok ») Docx : `word/document.xml` seul (paragraphes et tableaux ; `w:tab` → tabulation, `w:br` et `w:cr` → saut de ligne) ; en-têtes, pieds de page, notes, commentaires, texte supprimé ignorés ; archive sans ce corps → refus ; XML sans DTD ni résolution externe |
+| DEB-Q385 | (20/12/2026, « recommandations ok ») Markdown lu comme du texte brut : balisage compté comme caractères |
+| DEB-Q384 | (20/12/2026, « recommandations ok ») Repli Windows-1252 par une table PURE (0x80 à 0x9F ; Latin-1 au-delà), pas de `CodePagesEncodingProvider` (état global du processus) ; octets non définis (0x81, 0x8D, 0x8F, 0x90, 0x9D) → `document.encodageInconnu` |
+| DEB-Q383 | (20/12/2026, « recommandations ok ») Comptage : toute suite de blancs = une espace, bords exclus (convention de la sonde, DEB-Q379) ; texte remis à l'IA : lignes gardées, blancs d'une ligne réduits, lignes vides successives réduites à une |
+| DEB-Q382 | (20/12/2026, « recommandations ok ») Relevé de la sonde PJ0 inscrit au §3.4 : 2 pages = 1 343 à 1 415 tokens d'entrée (estimation retirée) ; limites de la minute 25 requêtes et 128 000 tokens ; `lightonocr-3-4b` disponible |
 | DEB-Q381 | (20/12/2026, « OK ») Unité de la limite : une page = 3 000 caractères, espaces comprises (page A4 dense en corps 11) ; 2 pages = 6 000 caractères. Écarté : le feuillet de l'édition (1 500 signes), qui réduirait de moitié la métrique du développeur |
 | DEB-Q380 | (20/12/2026, « OK ») Dépassement d'une limite : refus 422 (413 pour la requête entière) qui donne le compte (« 8 420 caractères pour 6 000 au plus »), aucun fichier lu par l'IA, fiche intacte. Écarté : troncature (l'IA lirait un texte coupé sans le savoir, l'agent croirait sa fiche complète) |
 | DEB-Q379 | (20/12/2026, « OK ») Portée des limites : `CaracteresMax` et `FichiersMax` sur l'ENVOI entier (la métrique est la quantité d'information : 2 pages en tout) ; `OctetsMaxParFormat` par fichier ; `OctetsMaxEnvoi` sur la requête entière |

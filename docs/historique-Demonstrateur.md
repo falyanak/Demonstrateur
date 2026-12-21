@@ -2839,3 +2839,38 @@
 - Lot PJ0 (documents seuls) : `specifications/plan-v5.md` (v5.0, créé), `harnais.config.psd1` (`Session.Documents` :
   plan-v5 ; BOM gardé), prompt de reprise (décisions de la V4 réunies en une ligne), cette entrée ; CRLF comme les
   originaux. Sonde PJ0 décrite (plan-v5 §3.4), livrée après ce lot. Numéros pris : DEB-Q369 à DEB-Q381.
+
+## 20 et 21/12/2026 — Sonde PJ0 (hors dépôt) jouée ; lot PJ1 non commité ; lot PJ1b (extraction et limites, sans PDF)
+
+- Session 20261220-220458 : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 346 entrées d'archive égales aux
+  totaux de `MASQUAGE.txt`), HEAD `2a06e4e` (PJ0) publié et sauvegardé, 2068 tests sans échec.
+- Sonde PJ0 livrée hors dépôt (`sonde-PJ0.zip` → `C:\Dev\Sondes\Demonstrateur\PJ0\`) : coquille `Sonder-Documents.ps1`,
+  module pur `Sonde-PJ0.psm1`, `Sonde-PJ0.Tests.ps1` (101 tests), corpus FICTIF de 14 fichiers et `corpus.json`, textes de
+  référence, `outils-assistant\`. Chez l'assistant (PowerShell 7.4.6) : 101 sur 101 sous Pester 4.10.1 et 3.4.0,
+  mutations MP1 à MP10 détectées (témoin vert), coquille jouée contre une fausse API. Au poste : 101 sur 101 (Pester 4.10.1).
+- PJ0b (hors dépôt) : l'emballage de l'assistant convertissait tous les `.md` en CRLF, `corpus/fiche-2p.md` compris
+  (6 093 octets pour 6 040) ; le contrôle du manifeste a arrêté la sonde avant toute requête ; fichier relivré seul,
+  empreinte contrôlée au poste ; emballage corrigé. Cause : aperçu fait sur le dossier de travail, pas sur le zip (leçon (q)).
+- Sonde jouée (Windows PowerShell 5.1) : premier passage arrêté par la garde à 20 requêtes restantes, reste de la fenêtre
+  de la MINUTE lu comme celui du jour (défaut déjà corrigé par HP0b, leçon (p)) ; relance avec `-ResteMin 5` : « RELEVÉ »,
+  7 requêtes. Mesures : plan-v5 §3.4. Modèle d'OCR `lightonocr-3-4b` listé mais non signalé (critère sur le type, retiré).
+- Session 20261220-222933 : 8 pièces conformes, archive identique. Plan de PJ1 et DEB-Q382 à DEB-Q388 : « recommandations
+  ok ». nuget.org non joignable chez l'assistant : PdfPig 0.1.16 relevée sur les étiquettes du dépôt GitHub, API vérifiée
+  dans son source.
+- Lot PJ1 (avec PDF, PdfPig 0.1.16 ; DEB-Q389 proposée) : `Appliquer-Lot PJ1` a écrit 20 fichiers, compilation bloquée
+  au poste (réseau) ; restauration depuis un dossier local tentée : la version 0.1.16 n'existe pas sur nuget.org
+  (`BlobNotFound`, page de téléchargement du 21/12/2026). Aucun commit ; arbre remis à HEAD (`git restore`, `git clean`).
+  Développeur (21/12/2026) : « on ne s'occupe pas du format pdf pour l'instant » → DEB-Q390. Leçon (r).
+- Lot PJ1b (remplace PJ1, sans paquet) : Application `Documents/` (`LimitesDocuments`, `DecisionsDocuments`,
+  `LectureDocuments`, `IExtracteurTexte`), Infrastructure `Documents/` (`ExtracteurDocx`, `ExtracteurTexte`), Web
+  (`CompositionDocuments` ; `CompositionFiches` : trois services, limites vérifiées au démarrage ; `appsettings.json` :
+  section `Documents` sans `pdf`) ; tests `DecisionsDocumentsTests`, `LectureDocumentsTests`, `ExtracteurDocxTests`,
+  `CompositionDocumentsTests` ; plan-v5 v5.1, prompt de reprise (30 610 octets), cette entrée.
+- Vérifié chez l'assistant : syntaxe C# des 12 fichiers (tree-sitter, contrôle mis en échec une fois) ; attendus par
+  `replique_pj1.py` (hors dépôt) ; boucles `Normaliser` et `Compter` transcrites en Python et comparées à la réplique sur
+  20 000 textes tirés au hasard (0 écart ; témoin faussé divergent) ; un attendu corrigé avant livraison (20 octets UTF-8,
+  et non 18) ; `Mutations-PJ1b.ps1` (hors dépôt) : aperçu (13 textes trouvés une fois, cas fautif refusé), joué de bout
+  en bout sur une copie git avec un faux `dotnet` (témoin vert, 13 sur 13). NON vérifié : compilation, tests, couverture,
+  mutations réelles. Comptes ESTIMÉS : Application 316 → 402, Infrastructure 560 → 573, Web 433 → 464, total 2068 → 2198.
+- Numéros pris : DEB-Q382 à DEB-Q390 (DEB-Q388 et DEB-Q389 sans objet par DEB-Q390) ; mutations M129 à M141 ; MP1 à MP10
+  (sonde PJ0, hors dépôt, inscrits ici).

@@ -1,4 +1,5 @@
 using ExpressionBesoin.Application.Dictee;
+using ExpressionBesoin.Application.Documents;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain.Fiches;
 using ExpressionBesoin.Infrastructure.Documents;
@@ -86,6 +87,12 @@ public static class CompositionFiches
             fournisseur.GetRequiredService<IDepotFiches>(),
             MenagePermis(fournisseur.GetRequiredService<IConfiguration>()[CleMenage])));
         services.AddSingleton(fournisseur => new DepotCas(DossierCas(fournisseur.GetRequiredService<IConfiguration>()[CleDossierCas])));
+        // Documents joints (lot PJ1b, DEB-Q378) : limites lues strictement au démarrage ; lecture d'un envoi (point d'API : PJ2).
+        services.AddSingleton(fournisseur => CompositionDocuments.Limites(fournisseur.GetRequiredService<IConfiguration>()));
+        services.AddSingleton<IExtracteurTexte, ExtracteurTexte>();
+        services.AddSingleton(fournisseur => new LectureDocuments(
+            fournisseur.GetRequiredService<IExtracteurTexte>(),
+            fournisseur.GetRequiredService<LimitesDocuments>()));
         return services;
     }
 
@@ -155,6 +162,7 @@ public static class CompositionFiches
         services.GetRequiredService<GrilleObligatoires>();
         services.GetRequiredService<IClassifieurDemande>();
         services.GetRequiredService<ChecklistIncident>();
+        services.GetRequiredService<LectureDocuments>();
     }
 
     /// <summary>Chemin configuré, variables d'environnement développées ; absent ou relatif → arrêt explicite.</summary>
