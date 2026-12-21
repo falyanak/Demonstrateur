@@ -2924,3 +2924,28 @@
 - DEB-A28 (ouverte, « maintenant ou plus tard ? ») : `PointsDicteeTests.Envoi_sans_longueur_annoncee_lu_en_entier` utilise
   le même flux et n'exerce donc pas l'envoi sans taille annoncée de la dictée (`LireCorps`, longueur nulle) ; correction
   envisagée : le même test sans hôte que PJ2c. Non corrigée en passant (règles §10).
+
+## 21/12/2026 — PJ2c appliqué, critère 3 tenu ; sonde de lecture (critère 4 non tenu) ; lot PJ2d (cadre des documents)
+
+- Sessions 20261221-230410, 20261221-231811 et 20261221-234113 : 8 pièces conformes à chaque fois, archives identiques, HEAD
+  `d23b868` (PJ2c) publié et sauvegardé. Comptes MESURÉS : Domain 702, Application 446, Infrastructure 591, Web 501,
+  Architecture 57, total 2297, 0 échec ; couverture « CONFORME » (développeur) ; Vitest 999 sur 999 (assistant, Node 22 ; témoin
+  vert au poste). Mutations M142 à M159 et MF186 à MF188 : 21 détectées sur 21, témoins verts. Critère 3 tenu.
+- DEB-Q402 à DEB-Q407 et DEB-A28 dans PJ3 : « recommandation ok ». Sonde de lecture livrée hors dépôt
+  (`sonde-PJ2-Lecture.zip`) : 67 tests sous Pester 4.10.1 et 3.4.0, mutations MP11 à MP24 (14 sur 14), corpus lu par le code
+  d'extraction du dépôt, coquille jouée contre une fausse API (six cas).
+- Sonde jouée au poste (`sonde-lecture-20261221-233158`) : NON CONFORME, 4 valeurs, toutes sur L8 (plan-v5 §3.7). Relecture des
+  98 propositions de L1 à L7 : 0 inventée. DEB-Q408 à DEB-Q410, DEB-A29 plus tard : « validation ok ».
+- Lot PJ2d : Application `EncadrementDocuments` (nouvelle), `DecisionsDocuments.TexteClassement`, commentaire de
+  `DecisionsFiches.DemandeInitiale` ; Infrastructure `PromptFiche` (cadre commun, `Documents` retirée) ; tests
+  `EncadrementDocumentsTests` (6 cas), attendus de `EnvoiDocumentsTests`, `DocumentsTourTests`, `ServiceFichesDocumentsTests`,
+  `PromptFicheDocumentsTests` ; plan-v5 v5.3 ; prompt de reprise ; cette entrée.
+- NOUVEAU chez l'assistant : SDK .NET 10.0.116 (paquet Ubuntu) ; nuget.org toujours injoignable. Banc de substitution (xUnit
+  minimal écrit pour l'essai, hors dépôt) : tests d'Application compilés et exécutés, 446 à HEAD comme au poste, 452 avec le lot,
+  0 échec ; part de l'Infrastructure sans paquet : 228 tests sur 591, 0 échec, dont ceux du prompt. `Mutations-PJ2d.ps1` joué
+  de bout en bout sur ce banc et une copie git : 7 sur 7, témoins verts, copie retirée ; arbre non propre refusé. NON vérifié :
+  Infrastructure à paquets, Web, couverture, Windows PowerShell 5.1 pour le script. Comptes ESTIMÉS : Application 446 → 452,
+  total 2297 → 2303.
+- Sonde complétée (`sonde-PJ2d-Lecture.zip`, hors dépôt) : L9, catégorie affichée, signe du cadre recopié jugé ; 71 tests sous les
+  deux Pester, mutations MP11 à MP25 (15 sur 15).
+- Numéros pris : DEB-Q402 à DEB-Q410, DEB-A29 ; mutations M160 à M166, MP11 à MP25 (sonde de lecture).

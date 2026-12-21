@@ -369,9 +369,12 @@ public static class DecisionsDocuments
         ListeImmuable<DocumentJoint>.De(envoi.Documents.Select(document =>
             new DocumentJoint(document.Nom, Libelle(document.Format), document.Octets, document.Sha256, document.Caracteres)));
 
-    /// <summary>Texte soumis au classifieur (DEB-Q375) : les textes normalisés des documents, séparés par une ligne vide.</summary>
+    /// <summary>
+    /// Texte soumis au classifieur (DEB-Q375, révisée par DEB-Q409) : les documents encadrés comme pour l'assistant
+    /// (<see cref="EncadrementDocuments"/>), jamais leur texte nu, que le classifieur prendrait pour un message de l'agent.
+    /// </summary>
     public static string TexteClassement(IEnumerable<DocumentExtrait> documents) =>
-        string.Join("\n\n", documents.Select(document => document.Texte));
+        EncadrementDocuments.Encadrer(documents, EncadrementDocuments.ConsigneLecture);
 
     /// <summary>Refus d'un fichier illisible (extracteurs).</summary>
     public static Refus Illisible(string motif) => new(CodeIllisible, $"fichier illisible : {motif}.");

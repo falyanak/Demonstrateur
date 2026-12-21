@@ -64,12 +64,12 @@ public sealed class DocumentsTourTests
         Assert.Null(Valeur(DecisionsFiches.PreparerTour(Brouillon(), ListeImmuable<Echange>.Vide, Id, "Une souris", GrilleT1)).Contexte.Documents);
     }
 
-    // --- Texte du classifieur (DEB-Q375, DEB-Q394) ---
+    // --- Texte du classifieur (DEB-Q375, DEB-Q394, DEB-Q409) ---
 
     [Fact]
-    public void Demande_initiale_d_un_envoi_les_textes_des_documents()
+    public void Demande_initiale_d_un_envoi_les_documents_encadres()
     {
-        Assert.Equal("Premier texte\n\nSuite\n\nSecond texte", DecisionsFiches.DemandeInitiale(Documents(Brouillon())));
+        Assert.Equal(EnvoiDocumentsTests.TexteEncadre, DecisionsFiches.DemandeInitiale(Documents(Brouillon())));
     }
 
     [Fact]

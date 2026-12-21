@@ -169,7 +169,7 @@ internal static class DecisionsFiches
 
     /// <summary>
     /// Demande soumise au classifieur : la première demande de l'agent, relue dans l'historique (DEB-Q232) ; au premier
-    /// message, le message du tour. Tour de documents : leurs textes (DEB-Q375). La mention d'un envoi n'est pas une
+    /// message, le message du tour. Tour de documents : leurs textes encadrés (DEB-Q409). La mention d'un envoi n'est pas une
     /// demande (DEB-Q394) : un nouvel essai après un classement manqué porte sur le premier message de l'agent qui n'en est
     /// pas une, à défaut sur le message du tour.
     /// </summary>

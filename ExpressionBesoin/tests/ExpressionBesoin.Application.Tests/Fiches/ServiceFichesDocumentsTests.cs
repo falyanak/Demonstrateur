@@ -25,6 +25,13 @@ public sealed class ServiceFichesDocumentsTests
     /// <summary>SHA-256 des 43 octets UTF-8 de <see cref="TexteBesoin"/> (réplique Python, hashlib).</summary>
     private const string ShaBesoin = "4F4062C75281473724E0EE2FDB0ABCECE544B5273FF097C967C4D6B30A9CF526";
 
+    /// <summary>Texte reçu par le classifieur (DEB-Q409) : le document encadré ; cadre figé par <c>EnvoiDocumentsTests</c>.</summary>
+    private const string BesoinEncadre =
+        EncadrementDocuments.ConsigneLecture
+        + "\n\n<<<DOCUMENT 1 4F4062C75281 : besoin.txt>>>\n| Imprimante du 2e étage\n| Elle bourre souvent\n<<<FIN DOCUMENT 1 4F4062C75281>>>\n\n"
+        + EncadrementDocuments.Rappel
+        + "\n";
+
     private sealed class ExtracteurCompte : IExtracteurTexte
     {
         public int Appels { get; private set; }
@@ -79,7 +86,7 @@ public sealed class ServiceFichesDocumentsTests
 
         var tour = Valeur(await banc.Service.JoindreDocuments(Id, [Besoin], Annulation));
 
-        Assert.Equal(new[] { TexteBesoin }, banc.Classifieur.Recus.ToArray());
+        Assert.Equal(new[] { BesoinEncadre }, banc.Classifieur.Recus.ToArray());
         var contexte = Assert.Single(banc.Assistant.Recus);
         Assert.Equal(Mention, contexte.Message);
         Assert.Equal(TexteBesoin, Assert.Single(contexte.Documents!).Texte);
@@ -169,7 +176,7 @@ public sealed class ServiceFichesDocumentsTests
 
         Assert.StartsWith(Triage.ClassementManquant, tour.Message, StringComparison.Ordinal);
         Assert.Null(tour.Fiche.Classement);
-        Assert.Equal(new[] { TexteBesoin, "Une imprimante qui bourre" }, banc.Classifieur.Recus.ToArray());
+        Assert.Equal(new[] { BesoinEncadre, "Une imprimante qui bourre" }, banc.Classifieur.Recus.ToArray());
         Assert.Equal(new Classement(Categorie.Materiel, true), suivant.Fiche.Classement);
     }
 
