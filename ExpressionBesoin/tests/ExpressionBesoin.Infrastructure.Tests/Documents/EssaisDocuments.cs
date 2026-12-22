@@ -54,7 +54,7 @@ internal static class EssaisDocuments
             Essais.T0.AddHours(2));
 
     /// <summary>
-    /// Textes attendus des 55 paragraphes de word/document.xml pour <see cref="Contenu"/> (w:br rendu « \n ») :
+    /// Textes attendus des 54 paragraphes de word/document.xml pour <see cref="Contenu"/> (w:br rendu « \n ») :
     /// calculés par une réplique Python du remplissage sur le gabarit embarqué, pas recopiés de la sortie du code.
     /// </summary>
     public static readonly string[] ParagraphesAttendus =
@@ -71,7 +71,6 @@ internal static class EssaisDocuments
         "Valideur : Dominique Bernard",
         "",
         "EXPRESSION DE BESOIN",
-        "Demande d\u2019évolution du système d\u2019information",
         "Modèle de fiche destiné à être renseigné par le demandeur, notamment avec l\u2019assistance de l\u2019IA.",
         "Application ou service numérique concerné : Outil « Vigie » & <portail>",
         "Intitulé court de la demande : valeur de intitule",

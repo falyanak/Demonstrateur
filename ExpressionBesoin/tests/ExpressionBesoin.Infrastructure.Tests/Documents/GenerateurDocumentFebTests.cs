@@ -12,8 +12,8 @@ namespace ExpressionBesoin.Infrastructure.Tests.Documents;
 
 public sealed class GenerateurDocumentFebTests
 {
-    /// <summary>SHA-256 du modèle FEB nettoyé versionné (DEB-Q33), relevé hors .NET : tout remplacement du gabarit se voit.</summary>
-    private const string EmpreinteGabarit = "9A75437551ABA5F79027B89693682ABEAA9FB201BEF366046864FF21D87B77B4";
+    /// <summary>SHA-256 du modèle FEB nettoyé versionné (DEB-Q33 ; sous-titre retiré, DEB-Q415), relevé hors .NET : tout remplacement du gabarit se voit.</summary>
+    private const string EmpreinteGabarit = "FF0955714250FB66B4302089BC3B55E46135E1D9F95B50AEAF2849E6F9BC79F3";
 
     private static readonly GenerateurDocumentFeb Generateur = GenerateurDocumentFeb.DepuisRessource();
 
@@ -85,8 +85,8 @@ public sealed class GenerateurDocumentFebTests
         var document = Xml(Partie(await Generer(Contenu(confirmee: false)), GenerateurDocumentFeb.PartieDocument));
         var textes = document.Descendants(W + "p").Select(paragraphe => TexteAvecSauts(paragraphe)).ToArray();
 
-        Assert.Equal("☐ Je confirme que cette fiche reflète fidèlement le besoin que je souhaite soumettre à validation.", textes[38]);
-        Assert.Equal("Date de confirmation : Non confirmée", textes[39]);
+        Assert.Equal("☐ Je confirme que cette fiche reflète fidèlement le besoin que je souhaite soumettre à validation.", textes[37]);
+        Assert.Equal("Date de confirmation : Non confirmée", textes[38]);
     }
 
     [Fact]
@@ -181,10 +181,10 @@ public sealed class GenerateurDocumentFebTests
 
         Assert.Equal("N° de demande : EB-2026-0007", textes[5]);
         Assert.Equal("Demande exprimée par : Camille Martin", textes[6]);
-        Assert.Equal("Solution envisagée par le demandeur : Portail unique", textes[25]);
-        Assert.Equal("Exemple représentatif : Non renseigné", textes[21]);
-        Assert.Equal("Validée", textes[47]);
-        Assert.Equal("Dominique Bernard, le 20/11/2026", textes[48]);
+        Assert.Equal("Solution envisagée par le demandeur : Portail unique", textes[24]);
+        Assert.Equal("Exemple représentatif : Non renseigné", textes[20]);
+        Assert.Equal("Validée", textes[46]);
+        Assert.Equal("Dominique Bernard, le 20/11/2026", textes[47]);
     }
 
     /// <summary>

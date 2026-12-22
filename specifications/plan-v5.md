@@ -1,6 +1,7 @@
 # Plan de la V5 du démonstrateur « Expression de besoin »
 
-> Version 5.4 du 22/12/2026 (lot PJ3 : front ; PJ2d clos, critère 4 tenu, §3.7 ; DEB-Q411 à DEB-Q414, « recommandations ok » du
+> Version 5.5 du 22/12/2026 (lot I3, hors chantier PJ : sous-titre retiré du modèle FEB, demande du développeur, DEB-Q415 ; PJ3
+> appliqué, HEAD `7dc5dc5`). Version 5.4 du 22/12/2026 (lot PJ3 : front ; PJ2d clos, critère 4 tenu, §3.7 ; DEB-Q411 à DEB-Q414, « recommandations ok » du
 > développeur le 22/12/2026 ; DEB-A28 corrigée, DEB-A29 complétée). Version 5.3 du 21/12/2026 (lot PJ2d : critère 3 tenu, sonde de lecture jouée, 4 valeurs inventées sur l'envoi piège, §3.7 ;
 > cadre des documents renforcé ; DEB-Q402 à DEB-Q410, DEB-A29). Version 5.2 du 21/12/2026 (lot PJ2 : lecture par l'IA, point d'API, métadonnées ; DEB-Q391 à DEB-Q401, « recommandations
 > ok » et « recommandation ok » du développeur le 21/12/2026 ; PJ1b clos : mutations M129 à M141 détectées, 13 sur 13).
@@ -217,10 +218,16 @@ disque, changement de maquette, petit écran sombre) ; témoin (build de `b21f4c
 - **À observer sur l'IIS** : un refus 413 avant lecture peut couper la connexion ; le navigateur n'en verrait pas le message. La
   vérification de confort l'évite tant que les limites sont chargées.
 
+**Au poste le 22/12/2026** (HEAD `7dc5dc5`) : 2304 tests, 0 échec ; Vitest 1063 sur 1063 ; lignes 5022/5022, **branches 2221/2222**
+(99,95 %, dans la tolérance du cliquet, mais critère 100 / 100 non tenu) : branche à lire au rapport de couverture, à corriger
+avant PJ4 (aucun fichier C# de `src` modifié par PJ3). Edge, sur l'IIS local : txt sous 6 000 caractères accepté, PDF refusé (415
+et son message), aucun 404 ; restent le docx et le constat du txt trop gros.
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q415 | (22/12/2026, demande du développeur : « supprimer du modèle […] inadaptée pour certaines catégories de demandes ») Modèle FEB (révise DEB-Q33, « corps inchangé ») : paragraphe « Demande d’évolution du système d’information » retiré, sous « EXPRESSION DE BESOIN » ; tout le reste du modèle à l'octet. Les fiches déjà validées sont produites au nouveau modèle à leur prochain téléchargement. Lot I3, lettre du chantier du document (V1), sans rouvrir de chantier |
 | DEB-Q414 | (22/12/2026, « recommandations ok ») `GET api/documents/limites` en échec : envoi possible, sans limites affichées ni vérification de confort ; le serveur juge |
 | DEB-Q413 | (22/12/2026, « recommandations ok ») Refus ou panne d'un envoi : liste gardée, fichiers retirables, aucun renvoi automatique |
 | DEB-Q412 | (22/12/2026, « recommandations ok ») Zone des documents montrée seulement si la conversation est vide et la fiche modifiable |

@@ -2970,3 +2970,18 @@
   (nuget.org injoignable), couverture, IIS réel, Edge ; aucune mutation C# jouée sur le test de DEB-A28.
 - Comptes ESTIMÉS : Web 501 → 502, total 2303 → 2304.
 - Numéros pris : DEB-Q411 à DEB-Q414 ; mutations MF189 à MF210.
+
+## 22/12/2026 — PJ3 appliqué ; lot I3 (sous-titre du modèle FEB)
+
+- `Appliquer-Lot PJ3` : 17 fichiers écrits et relus, commit `7dc5dc5`. Comptes MESURÉS : Domain 702, Application 452, Infrastructure
+  591, Web 502, Architecture 57, total 2304, 0 échec, égaux aux estimations ; Vitest 1063 sur 1063 au poste. Couverture
+  « CONFORME », lignes 5022/5022, branches 2221/2222 (99,95 %) : une branche manque, non identifiée (rapport à lire) ; PJ3 n'a
+  modifié aucun fichier C# de `src`. Edge sur l'IIS local : txt accepté, PDF refusé (415), aucun 404.
+- DEB-Q415, demande du développeur : « Demande d’évolution du système d’information » inadaptée à certaines catégories.
+- Lot I3 : `FEB.docx` (un paragraphe retiré de `word/document.xml`, les 24 autres parties à l'octet, même ordre) ; empreinte
+  `FF095571…79F3` ; `EssaisDocuments` (54 paragraphes attendus), `GenerateurDocumentFebTests` (empreinte, rangs).
+- Vérifié chez l'assistant : tests du document (gabarit, générateur, métadonnées, plan) compilés et exécutés sur un banc de
+  substitution (xUnit minimal), 61 cas, 0 échec ; témoin (ancien modèle, nouveaux tests) : 4 échecs ; fiche produite convertie par
+  LibreOffice avant et après : 2 pages, texte remonté d'une ligne (sur cet exemple, le titre du bloc 5 finit seul en bas de la page 1). NON vérifié : Word, suite complète, couverture.
+  Compte inchangé : 2304.
+- Numéro pris : DEB-Q415.

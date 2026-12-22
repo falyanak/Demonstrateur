@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 22/12/2026 par le lot PJ3 (front des documents joints). Règles génériques : harnais central,
+> Mis à jour le 22/12/2026 par le lot I3 (modèle FEB). Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,22 +8,21 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (cadrage, novembre 2026) ; sonde K4 et son rapport
 > (`C:\Dev\Sondes\Demonstrateur\K4\`, plan-v4 §3.2) ; sonde HP0 et ses rapports (`…\HP0\`, plan-v4 §7.3) ; sonde GR0 (`…\GR0\`, plan-v4 §9.3) ; sondes PJ0 et de lecture, corpus fictifs (`…\PJ0\`, `…\PJ2\Lecture\`, `…\PJ2d\Lecture\`, plan-v5 §3.4, §3.7). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 22/12/2026 (V5, CHANTIER PJ : PJ3 LIVRÉ) — À LIRE D'ABORD
+## ▶ ÉTAT AU 22/12/2026 (V5, CHANTIER PJ : PJ3 APPLIQUÉ, I3 LIVRÉ) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (PJ3) : la session qui le reçoit trouve PJ3 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (I3) : la session qui le reçoit trouve I3 à HEAD.
 
-**Où on en est** : V1 à V4 closes ; **V5** (`specifications/plan-v5.md` v5.4), chantier **PJ**. PJ2d clos (HEAD `b21f4c0`, 2303
-tests, mutations 7 sur 7) ; critère 4 tenu (0 valeur inventée, plan-v5 §3.7). **PJ3** : front des documents joints, DEB-A28 ;
-critère 5 vérifié chez l'assistant (plan-v5 §3.8) ; comptes .NET ESTIMÉS (Web 502, total 2304).
-**Prochaine action** : appliquer PJ3 (couverture), `npm test` (1063), publier, sauvegarder, `Livrer-Executable` ; critère 6
-sur Edge (un docx, un txt, un PDF refusé) ; puis PJ4 (clôture de PJ et de la V5).
+**Où on en est** : V1 à V4 closes ; **V5** (`specifications/plan-v5.md` v5.5), chantier **PJ**. PJ3 (front) appliqué, HEAD
+`7dc5dc5` : 2304 tests, Vitest 1063, branches 2221/2222. **I3** : sous-titre retiré du modèle FEB (DEB-Q415), compte inchangé.
+**Prochaine action** : appliquer I3, publier, sauvegarder, `Livrer-Executable` ; nommer la branche non couverte (rapport) et
+la corriger ; finir le critère 6 sur Edge (docx, txt trop gros) ; puis PJ4 (clôture de PJ et de la V5).
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces 8
-    # pièces, la sortie de `npm test` et le constat du critère 6 ; donner ce compte.
+    # pièces, la classe à la branche non couverte et le constat du critère 6 ; donner ce compte.
 
-**Décisions récentes** : DEB-Q369 à DEB-Q414 (V5, PJ, plan-v5 §4) ; DEB-Q325 à DEB-Q368 (V4) ; harnais : HAR-Q47.
+**Décisions récentes** : DEB-Q369 à DEB-Q415 (V5, plan-v5 §4) ; DEB-Q325 à DEB-Q368 (V4) ; harnais : HAR-Q47.
 **Anomalies ouvertes** : reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29. Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q312 ; DEB-Q128 ; DEB-Q109, DEB-Q111.
 
@@ -41,7 +40,7 @@ sur Edge (un docx, un txt, un PDF refusé) ; puis PJ4 (clôture de PJ et de la V
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q414, DEB-A1 à DEB-A29 (ouvertes : A7, A13, A15, A27, A29), DEB-HY1 à DEB-HY3 ; mutations M1 à M166, MF1 à MF210 (PJ2 : M142 à M159, MF186 à MF188 ; PJ2d : M160 à M166 ; PJ3 : MF189 à MF210), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC3, TC1b, TC1c ; clos ; DEB-Q352) ; GR (GR0 à GR4, clos ; GR4 : clôture de la V4 ; DEB-Q358) ; V5 : PJ (PJ0, PJ0b hors dépôt, PJ1 non commité, PJ1b, PJ2… ; DEB-Q369) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q415, DEB-A1 à DEB-A29 (ouvertes : A7, A13, A15, A27, A29), DEB-HY1 à DEB-HY3 ; mutations M1 à M166, MF1 à MF210 (PJ2 : M142 à M159, MF186 à MF188 ; PJ2d : M160 à M166 ; PJ3 : MF189 à MF210), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC3, TC1b, TC1c ; clos ; DEB-Q352) ; GR (GR0 à GR4, clos ; GR4 : clôture de la V4 ; DEB-Q358) ; V5 : PJ (PJ0, PJ0b hors dépôt, PJ1 non commité, PJ1b, PJ2… ; DEB-Q369) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -73,7 +72,7 @@ demande adressée au service informatique (DEB-Q89), au clavier ou dictée (S1) 
 fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur statut. Plans : V1
 `specifications/plan-demonstrateur.md` (v1.35, figé) ; V2 `specifications/plan-v2.md` (v2.40, figé) ; V3
 `specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.16, figé) ; V5
-`specifications/plan-v5.md` (v5.4, PJ3).
+`specifications/plan-v5.md` (v5.5, I3).
 
 | Chantier | Lots | État |
 | --- | --- | --- |
@@ -83,8 +82,8 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V4 : K (repris), HP, TC, GR | K4 à K7, HP0 à HP3, TC0 à TC3, GR0 à GR4 | **V4 close** le 20/12/2026 (contrôle de clôture, HEAD `18023a9`, 2068 tests) ; K : quota et saturation d'Albert ; HP : tours hors périmètre répétés (seuil 2) ; TC : temps cumulé dans la liste ; GR : graphiques de la liste ; plan-v4 §2, §6 |
 
 | V5 : PJ | PJ0, PJ1b, PJ2… | **ouverte le 20/12/2026** (DEB-Q369 à DEB-Q414) ; PJ : documents joints à l'ouverture d'une fiche (txt, md, docx) ; sonde PJ0 relevée ; PJ1b : extraction et limites ; PJ2 : point d'API, lecture par l'IA, métadonnées ; PJ2d : cadre des documents ; PJ3 : front ; plan-v5 §3 |
-Dernière mesure (session du 22/12/2026, HEAD `b21f4c0`, PJ2d) : Domain 702, Application 452, Infrastructure 591, Web 501,
-Architecture 57, **total 2303**, 0 échec ; Vitest **1063** avec PJ3 (assistant).
+Dernière mesure (session du 22/12/2026, HEAD `7dc5dc5`, PJ3) : Domain 702, Application 452, Infrastructure 591, Web 502,
+Architecture 57, **total 2304**, 0 échec ; Vitest **1063**.
 
 ## §2. Points ouverts
 
@@ -178,7 +177,7 @@ ExpressionBesoin/
 | Message d'un tour | message de l'IA sans ses « ? », puis « Libellé : » et la question (candidate sous garde-fous ou question type) ou relance fixe ; phrase `Triage.ClassementManquant` en tête si le classement a manqué ; hors périmètre : marque `Dialogue.HorsPerimetre` en tête (HP2) ; réponse fixe `ToursHorsPerimetre.ReponseFixe` après deux tours hors périmètre de suite | `DialogueTests`, `DecisionsFichesTests` |
 | IA réelle | `POST {Point}/chat/completions`, `json_schema` strict (`reponse_fiche`, `reponse_fiche_incident` depuis U3, `triage_demande` avec `nature`) ; transport unique, proxy par environnement (G1) | `PromptFicheTests`, `AssistantIAAlbertTests`, `CompositionIATests`, `CompositionReseauTests`, `ConfigurationEnvironnementsTests` |
 | Dictée | `POST api/dictee`, WAV canonique (16 kHz, mono, ≤ 4 000 044 octets) → `{ texte }` ; refus `dictee.*` (422), panne 503 | `DecisionsDicteeTests`, `PointsDicteeTests`, `wav.test.ts` |
-| Document .docx | modèle FEB embarqué ; DEB-Q35 à DEB-Q37 (octets stables) | `GabaritFebTests`, `GenerateurDocumentFebTests` |
+| Document .docx | modèle FEB embarqué (sous-titre retiré, DEB-Q415) ; DEB-Q35 à DEB-Q37 (octets stables) | `GabaritFebTests`, `GenerateurDocumentFebTests` |
 | Documents joints (PJ1b, PJ2) | section `Documents` (DEB-Q378, sans PDF) ; refus `document.*`, nom du fichier en tête ; `documents.*` au démarrage ; `POST api/fiches/{id}/documents` (multipart, authentifié) → `TourVue` ; 413 `envoiTropLourd`, 415 `formatNonReconnu`, 422 ; `GET api/documents/limites` ; `documents` en dernier de `FicheVue` (`nom, format, octets, caracteres`) | `DecisionsDocumentsTests`, `LectureDocumentsTests`, `ServiceFichesDocumentsTests`, `CodecDocumentsTests`, `PointsDocumentsTests`, `documents.test.ts`, `documentsJoints.test.ts`, `fiche-documents-reference.json`, `mention-documents-reference.json`, `limites-documents-reference.json` |
 
 ## §6. Reliquat, hygiène, leçons
@@ -202,7 +201,7 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Acquis : V1 à V4 closes ; V5 : PJ0, PJ1b, PJ2, PJ2d clos (critères 1 à 4), PJ3 livré. Plan et pièces : bloc
+Acquis : V1 à V4 closes ; V5 : PJ0, PJ1b, PJ2, PJ2d clos (critères 1 à 4), PJ3 appliqué, I3 livré. Plan et pièces : bloc
 ÉTAT.
 Leçons : un script de sonde téléchargé se lance après `Unblock-File` (HP2) ; `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT ; le `TargetPath` d'un projet de tests est
 une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot` compile en Release ; un script de plusieurs lignes se livre en
