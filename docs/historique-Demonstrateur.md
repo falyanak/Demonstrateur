@@ -2985,3 +2985,12 @@
   LibreOffice avant et après : 2 pages, texte remonté d'une ligne (sur cet exemple, le titre du bloc 5 finit seul en bas de la page 1). NON vérifié : Word, suite complète, couverture.
   Compte inchangé : 2304.
 - Numéro pris : DEB-Q415.
+
+## 22/12/2026 — I3 en service ; lot I4 (titre du modèle FEB)
+
+- I3 appliqué et livré sur l'IIS local : sous-titre absent de la fiche téléchargée (développeur). Edge : envoi d'un docx accepté.
+- DEB-Q416 : titre « EXPRESSION DE BESOIN INFORMATIQUE ». Lot I4 : `FEB.docx` (texte d'un run de `word/document.xml`, les 24 autres
+  parties à l'octet), empreinte `27383000…4AE1` ; attendus d'`EssaisDocuments` et de `GenerateurDocumentFebTests`.
+- Vérifié chez l'assistant : 61 cas du document sur le banc de substitution, 0 échec ; témoin (modèle d'I3, nouveaux tests) :
+  2 échecs ; rendu LibreOffice, titre sur une ligne. NON vérifié : Word, suite complète, couverture. Compte inchangé : 2304.
+- Numéro pris : DEB-Q416.

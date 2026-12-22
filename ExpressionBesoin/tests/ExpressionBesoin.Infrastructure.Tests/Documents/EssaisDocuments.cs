@@ -70,7 +70,7 @@ internal static class EssaisDocuments
         "Bureau : Bureau 1A",
         "Valideur : Dominique Bernard",
         "",
-        "EXPRESSION DE BESOIN",
+        "EXPRESSION DE BESOIN INFORMATIQUE",
         "Modèle de fiche destiné à être renseigné par le demandeur, notamment avec l\u2019assistance de l\u2019IA.",
         "Application ou service numérique concerné : Outil « Vigie » & <portail>",
         "Intitulé court de la demande : valeur de intitule",
