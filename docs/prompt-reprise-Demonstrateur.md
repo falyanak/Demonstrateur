@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 22/12/2026 par le lot PJ3b. Règles génériques : harnais central,
+> Mis à jour le 22/12/2026 par le lot PJ4. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,20 +8,19 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (cadrage, novembre 2026) ; sonde K4 et son rapport
 > (`C:\Dev\Sondes\Demonstrateur\K4\`, plan-v4 §3.2) ; sonde HP0 et ses rapports (`…\HP0\`, plan-v4 §7.3) ; sonde GR0 (`…\GR0\`, plan-v4 §9.3) ; sondes PJ0 et de lecture, corpus fictifs (`…\PJ0\`, `…\PJ2\Lecture\`, `…\PJ2d\Lecture\`, plan-v5 §3.4, §3.7). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 22/12/2026 (V5, CHANTIER PJ : PJ3b LIVRÉ) — À LIRE D'ABORD
+## ▶ ÉTAT AU 22/12/2026 (V5, CHANTIER PJ CLOS) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (PJ3b) : la session qui le reçoit trouve PJ3b à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (PJ4) : la session qui le reçoit trouve PJ4 à HEAD.
 
-**Où on en est** : V1 à V4 closes ; **V5** (`specifications/plan-v5.md` v5.7), chantier **PJ**. PJ3 mesuré (`7dc5dc5`, 2304
-tests, branches 2221/2222) ; I3 en service (DEB-Q415). **PJ3b** : branche d'`ExtracteurDocx`, DEB-A30, docx nommé `.txt`
-(DEB-Q418), barre « Expression Besoin Informatique » (DEB-Q417, annule I4) ; ESTIMÉ : 2305 tests, 100 / 100.
-**Prochaine action** : appliquer PJ3b, `npm test` (1064), publier, sauvegarder, `Livrer-Executable` ; sur Edge,
-`docx-renomme.txt` accepté (fin du critère 6) ; puis PJ4 (clôture de PJ et de la V5).
+**Où on en est** : V1 à V4 closes ; **V5** (`specifications/plan-v5.md` v5.8) : **PJ clos**, sept critères tenus (§3.9).
+PJ3b (`a97e30e`) en service sur l'IIS local : 2305 tests, Vitest 1064, couverture 100 / 100.
+**Prochaine action** : contrôle de clôture de la V5 (plan-v5 §6) à l'ouverture de la session suivante, inscrit par **PJ4b**
+(documents seuls), qui fige le plan. Ensuite : reliquat (§6) ; une V6 seulement par décision du développeur (DEB-D4).
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces 8
-    # pièces, la sortie du lot et le constat d'Edge ; donner ce compte.
+    # pièces ; donner ce compte.
 
 **Décisions récentes** : DEB-Q369 à DEB-Q418 (V5, plan-v5 §4) ; DEB-Q325 à DEB-Q368 (V4) ; harnais : HAR-Q47.
 **Anomalies ouvertes** : reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29. Hygiène : DEB-HY3 (§6).
@@ -73,7 +72,7 @@ demande adressée au service informatique (DEB-Q89), au clavier ou dictée (S1) 
 fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur statut. Plans : V1
 `specifications/plan-demonstrateur.md` (v1.35, figé) ; V2 `specifications/plan-v2.md` (v2.40, figé) ; V3
 `specifications/plan-v3.md` (v3.52, figé) ; V4 `specifications/plan-v4.md` (v4.16, figé) ; V5
-`specifications/plan-v5.md` (v5.7, PJ3b).
+`specifications/plan-v5.md` (v5.8, PJ clos).
 
 | Chantier | Lots | État |
 | --- | --- | --- |
@@ -82,9 +81,9 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V3 : W, X, Y, Z, U | W0 à W3f, X0 à X2b, Y0 à Y2, Z0 à Z2, U0 à U6d | **V3 close** le 17/12/2026 (contrôle de clôture, HEAD `7cfd486`, 1747 tests) ; plan-v3 §2 à §10 |
 | V4 : K (repris), HP, TC, GR | K4 à K7, HP0 à HP3, TC0 à TC3, GR0 à GR4 | **V4 close** le 20/12/2026 (contrôle de clôture, HEAD `18023a9`, 2068 tests) ; K : quota et saturation d'Albert ; HP : tours hors périmètre répétés (seuil 2) ; TC : temps cumulé dans la liste ; GR : graphiques de la liste ; plan-v4 §2, §6 |
 
-| V5 : PJ | PJ0, PJ1b, PJ2… | **ouverte le 20/12/2026** (DEB-Q369 à DEB-Q414) ; PJ : documents joints à l'ouverture d'une fiche (txt, md, docx) ; sonde PJ0 relevée ; PJ1b : extraction et limites ; PJ2 : point d'API, lecture par l'IA, métadonnées ; PJ2d : cadre des documents ; PJ3 : front ; plan-v5 §3 |
-Dernière mesure (session du 22/12/2026, HEAD `7dc5dc5`, PJ3) : Domain 702, Application 452, Infrastructure 591, Web 502,
-Architecture 57, **total 2304**, 0 échec ; Vitest **1063**.
+| V5 : PJ | PJ0, PJ1b, PJ2… | **PJ clos le 22/12/2026**, V5 à clore par PJ4b (DEB-Q369 à DEB-Q418) ; PJ : documents joints à l'ouverture d'une fiche (txt, md, docx) ; sonde PJ0 relevée ; PJ1b : extraction et limites ; PJ2 : point d'API, lecture par l'IA, métadonnées ; PJ2d : cadre des documents ; PJ3 : front ; plan-v5 §3 |
+Dernière mesure (session du 22/12/2026, HEAD `a97e30e`, PJ3b) : Domain 702, Application 452, Infrastructure 592, Web 502,
+Architecture 57, **total 2305**, 0 échec ; Vitest **1064**.
 
 ## §2. Points ouverts
 
@@ -111,7 +110,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q369 à DEB-Q414 | (20 au 22/12/2026 ; plan-v5 §4, §3) V5, chantier PJ : document = SOURCE lue une fois par l'IA (propositions), au tour habituel, jamais dans l'historique (mention « Document joint : … ») ; « incertain » sans arrêt ; avant le premier message, 1 à 3 fichiers ; txt, md, docx, reconnus par les premiers octets (sinon extension `.txt` ou `.md`) ; PDF refusé pour l'instant (Q390) ; réglages `Documents` lus strictement : 1 Mo par envoi, 6 000 caractères (une page = 3 000) et 3 fichiers par envoi, 16 / 16 / 128 Ko par fichier ; dépassement → refus avec le compte, jamais de troncature ; Windows-1252 par table pure ; md en texte brut ; docx : `word/document.xml` seul ; comptage blancs réduits, texte remis à l'IA en lignes ; fichier et texte jamais conservés, métadonnées au JSON ; classement sur le texte extrait ; pas de maquette 3 ; aucune valeur inventée ; 413, 415, 422 ; multipart sans paquet ; une copie par script de mutations (Q401) ; cadre des documents préfixé ligne à ligne, aussi devant le classifieur (Q408, Q409) ; PJ3 : mention recomposée, envoi en deux temps, vérification de confort (Q405 à Q407), message bloqué tant que des fichiers sont listés, zone montrée avant tout échange seulement, liste gardée après un refus (Q411 à Q414). |
+| DEB-Q369 à DEB-Q418 | (20 au 22/12/2026 ; plan-v5 §4, §3) V5, chantier PJ : document = SOURCE lue une fois par l'IA (propositions), au tour habituel, jamais dans l'historique (mention « Document joint : … ») ; « incertain » sans arrêt ; avant le premier message, 1 à 3 fichiers ; txt, md, docx, reconnus par les premiers octets (sinon extension `.txt` ou `.md`) ; PDF refusé pour l'instant (Q390) ; réglages `Documents` lus strictement : 1 Mo par envoi, 6 000 caractères (une page = 3 000) et 3 fichiers par envoi, 16 / 16 / 128 Ko par fichier ; dépassement → refus avec le compte, jamais de troncature ; Windows-1252 par table pure ; md en texte brut ; docx : `word/document.xml` seul ; comptage blancs réduits, texte remis à l'IA en lignes ; fichier et texte jamais conservés, métadonnées au JSON ; classement sur le texte extrait ; pas de maquette 3 ; aucune valeur inventée ; 413, 415, 422 ; multipart sans paquet ; une copie par script de mutations (Q401) ; cadre des documents préfixé ligne à ligne, aussi devant le classifieur (Q408, Q409) ; PJ3 : mention recomposée, envoi en deux temps, vérification de confort (Q405 à Q407), message bloqué tant que des fichiers sont listés, zone montrée avant tout échange seulement, liste gardée après un refus (Q411 à Q414) ; modèle FEB sans sous-titre (Q415), barre « Expression Besoin Informatique » (Q417) ; un `.txt` écarté par la page au-delà du plafond du docx seulement (Q418). |
 | DEB-Q325 à DEB-Q368 | (17 au 20/12/2026 ; plan-v4 §4) V4. K : échec d'appel à Albert classé par une fonction PURE dans `GestionnaireLimiteDebit`, 503 `{ code, message, delaiSecondes, remiseAZero }` à code par classe, reste du JOUR par `GET api/quota` (alerte sous 10 %) ; une session par dépôt (Q339) ; contournement d'Albert dans les secrets du poste (Q340). HP : marque `Dialogue.HorsPerimetre` dans le message enregistré, disjoncteur PUR, seuil 2 mesuré. TC : somme des durées des bulles, `tempsCumuleMs` en dernier du résumé, filtre « au moins N s ». GR : terminée = `Validee` ou `Refusee`, `GET api/fiches/statistiques`, tableaux HTML et barres CSS sans dépendance, panneau relu à chaque ouverture. |
 | DEB-Q298 à DEB-Q324 (V3, extraits) | (plan-v3 §4) Badge « Priorité » masqué, priorité calculée (Q298) ; W et Y clos sur le serveur (Q319) ; `Hebergement:FichierSecrets` exception `masquage` commentée (Q320) ; parcours U : fait faux non conforme, 2 passes par 24 h, plafond référence + 3 (Q321, Q322, Q324) ; réponse incertaine → fait INCONNU (Q323). |
 | DEB-Q310 à DEB-Q318 | (07 au 12/12/2026 ; plan-v3 §4, §10) Serveur de développement déployé par pipelines Azure DevOps (`ExpressionBesoin/pipelines/`, remote `azure`) conduits par le développeur, aucune valeur du serveur versionnée, base par `Fiches:Base` de `appsettings.Development.json` ; SDK 10.0.404 au poste, `rollForward: disable` ; Node 24 ou 26 ; chantier Z : durée d'un tour = `fin − debut` des échanges stockés, PURE, `dureeMs` en dernier de `EchangeVue`, `TourVue` (révisent DEB-Q256, DEB-Q47, DEB-D7). |
@@ -202,7 +201,7 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Acquis : V1 à V4 closes ; V5 : PJ0, PJ1b, PJ2, PJ2d clos (critères 1 à 4), PJ3 et I3 appliqués, PJ3b livré. Plan et pièces : bloc
+Acquis : V1 à V4 closes ; V5 : PJ clos. Plan et pièces : bloc
 ÉTAT.
 Leçons : un script de sonde téléchargé se lance après `Unblock-File` (HP2) ; `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT ; le `TargetPath` d'un projet de tests est
 une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot` compile en Release ; un script de plusieurs lignes se livre en

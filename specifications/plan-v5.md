@@ -1,6 +1,6 @@
 # Plan de la V5 du démonstrateur « Expression de besoin »
 
-> Version 5.7 du 22/12/2026 (lot PJ3b : branche non couverte, DEB-A30, docx nommé `.txt`, libellé de la barre ; DEB-Q417,
+> Version 5.8 du 22/12/2026 (lot PJ4 : **PJ clos**, §3.9 ; contrôle de clôture de la V5 à la session suivante, §6). Version 5.7 du 22/12/2026 (lot PJ3b : branche non couverte, DEB-A30, docx nommé `.txt`, libellé de la barre ; DEB-Q417,
 > DEB-Q418 ; I4 annulé). Version 5.6 du 22/12/2026 (lot I4 : titre du modèle FEB, DEB-Q416 ; I3 livré, critère 6 : docx tenu). Version 5.5 du 22/12/2026 (lot I3, hors chantier PJ : sous-titre retiré du modèle FEB, demande du développeur, DEB-Q415 ; PJ3
 > appliqué, HEAD `7dc5dc5`). Version 5.4 du 22/12/2026 (lot PJ3 : front ; PJ2d clos, critère 4 tenu, §3.7 ; DEB-Q411 à DEB-Q414, « recommandations ok » du
 > développeur le 22/12/2026 ; DEB-A28 corrigée, DEB-A29 complétée). Version 5.3 du 21/12/2026 (lot PJ2d : critère 3 tenu, sonde de lecture jouée, 4 valeurs inventées sur l'envoi piège, §3.7 ;
@@ -29,7 +29,7 @@ contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvelle rejo
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **PJ** — documents joints à l'ouverture d'une fiche (DEB-Q369 à DEB-Q381) | L'agent joint 1 à 3 fichiers (txt, md, docx, PDF à couche texte ; 2 pages au plus en tout) avant son premier message ; le texte extrait est lu UNE fois par l'IA, qui propose des rubriques ; le dialogue habituel complète la fiche | ouvert le 20/12/2026 par PJ0 (documents) ; sonde PJ0 jouée le 20/12/2026 (§3.4) ; PJ1b clos le 21/12/2026 (txt, md, docx ; PDF reporté, DEB-Q390) ; PJ2 appliqué le 21/12/2026 (PJ2c, HEAD `d23b868`), critère 3 tenu ; PJ2d clos le 22/12/2026 (HEAD `b21f4c0`), critère 4 tenu (§3.7) ; PJ3 livré le 22/12/2026 |
+| 1 | **PJ** — documents joints à l'ouverture d'une fiche (DEB-Q369 à DEB-Q381) | L'agent joint 1 à 3 fichiers (txt, md, docx, PDF à couche texte ; 2 pages au plus en tout) avant son premier message ; le texte extrait est lu UNE fois par l'IA, qui propose des rubriques ; le dialogue habituel complète la fiche | ouvert le 20/12/2026 par PJ0 (documents) ; sonde PJ0 jouée le 20/12/2026 (§3.4) ; PJ1b clos le 21/12/2026 (txt, md, docx ; PDF reporté, DEB-Q390) ; PJ2 appliqué le 21/12/2026 (PJ2c, HEAD `d23b868`), critère 3 tenu ; PJ2d clos le 22/12/2026 (HEAD `b21f4c0`), critère 4 tenu (§3.7) ; PJ3 et PJ3b appliqués ; **clos le 22/12/2026** par PJ4 (§3.9) |
 
 ## 3. Chantier PJ — documents joints à l'ouverture d'une fiche
 
@@ -170,7 +170,8 @@ corrigé par HP0b) : arrêt à 20 restantes, relance avec `-ResteMin 5` ; (3) mo
 | PJ2d | Application : `EncadrementDocuments` (pure : consigne, marques, chaque ligne préfixée par « \| », rappel), `DecisionsDocuments.TexteClassement` (documents encadrés) ; Infrastructure : `PromptFiche` (cadre commun) ; tests, mutations M160 à M166 (`Mutations-PJ2d.ps1`, hors dépôt) ; sonde complétée de L9 (hors dépôt) ; relevé de la sonde (§3.7) | couverture 100 / 100, mutations détectées ; critère 4 : sonde rejouée, deux passes, 0 valeur inventée sur L1 à L9 et au moins 92 rubriques présentes proposées sur 98 pour L1 à L8 : **tenu** le 22/12/2026 (2303 tests, couverture conforme, mutations 7 sur 7, §3.7) |
 | PJ3 | Front : `documents.ts` (pures : mention, poids, limites, écarts, droits), `PageDocuments.ts` (coquille commune aux deux maquettes : choix, dépôt, retrait, envoi), réducteur (`fichiers`, `limites`, `lecture`), `api.ts` (`joindreDocuments`, `limitesDocuments`) ; mention au contrat partagé `mention-documents-reference.json` ; DEB-A28 ; mutations MF189 à MF210, banc Chromium (§3.8) ; puis livraison sur l'IIS local | critères 5 et 6 |
 | PJ3b | Correctif : `ExtracteurDocx.Texte` (branche inatteignable supprimée, CDATA lu, DEB-A30) ; `ecarts` (DEB-Q418) ; libellé de la barre et titre du modèle FEB (DEB-Q417) ; mutations MF211, MF212 | couverture 100 / 100 ; critère 6 : docx nommé `.txt` accepté sur Edge |
-| PJ4 | Documents : mesures, clôture de PJ, puis contrôle de clôture de la V5 (§6) | critère 7 |
+| PJ4 | Documents : mesures, clôture de PJ (§3.9) | critère 7 |
+| PJ4b | Documents : contrôle de clôture de la V5 (§6), plan figé, sur le modèle de GR4 | §6 |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
 
@@ -227,6 +228,21 @@ avant PJ4 (aucun fichier C# de `src` modifié par PJ3). Edge, sur l'IIS local : 
 et son message), aucun 404 ; docx accepté ; `docx-renomme.txt` bloqué à tort par la page (PJ3b).
 Branche identifiée par le rapport : `ExtracteurDocx`, ligne 112 (9 sur 10), test émis par le compilateur pour un nœud que
 `XmlReader.Read` ne rend jamais ; supprimée par PJ3b. I3 livré : sous-titre absent de la fiche (développeur).
+
+### 3.9 Clôture de PJ (22/12/2026, HEAD `a97e30e`, PJ3b)
+
+| # | Critère | Preuve |
+| --- | --- | --- |
+| 1 | Relevé avant tout code | sonde PJ0 (§3.4) |
+| 2 | Extraction et limites pures | PJ1b ; mutations M129 à M141, 13 sur 13 |
+| 3 | API | PJ2c ; mutations 21 sur 21 |
+| 4 | Lecture par l'IA | PJ2d ; 18 lectures, 0 valeur inventée (§3.7) ; mutations 7 sur 7 |
+| 5 | Front | PJ3, PJ3b : Vitest 1064 au poste ; mutations MF189 à MF212, 24 sur 24 ; banc 24 sur 24, témoin en échec (§3.8) |
+| 6 | IIS local, Edge (constats du développeur) | docx et txt acceptés ; `docx-renomme.txt` accepté (5 822 caractères, réponse en 30,9 s) ; PDF refusé (415, message affiché), aucun 404, aucune autre erreur en console |
+| 7 | Sortie du poste | 2305 tests (Domain 702, Application 452, Infrastructure 592, Web 502, Architecture 57), 0 échec ; lignes 5030/5030, branches 2218/2218 ; site livré à PJ3b ; publication et sauvegarde relues par le contrôle du §6 |
+
+Restent au reliquat : DEB-A29 (chantier U) ; PDF et OCR (DEB-Q390) ; quota par testeur (DEB-Q378) ; maquette « document et fiche
+côte à côte » (DEB-Q376).
 
 ## 4. Arbitrages et décisions
 
@@ -304,3 +320,7 @@ Aucune nouvelle à l'ouverture. Reliquat inchangé : DEB-A7, DEB-A13, DEB-A15, D
 
 Sur le modèle du plan-v4 §6 : chantiers clos, dernier lot appliqué, publié et sauvegardé, `Ouvrir-Session` conforme,
 tests comptés sans échec → V5 close, ce plan figé.
+
+État au 22/12/2026 (PJ4) : PJ, seul chantier de la liste (§2), est clos (§3.9). Le contrôle (PJ4 appliqué, publié, sauvegardé ;
+`Ouvrir-Session` conforme sur son HEAD ; tests comptés sans échec) se fait à l'ouverture de la session suivante et s'inscrit par
+le lot **PJ4b** (documents seuls), qui fige ce plan.

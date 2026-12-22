@@ -3009,3 +3009,12 @@
   test CDATA. NON vérifié : tests Web, couverture, Edge.
 - Comptes ESTIMÉS : Infrastructure 591 → 592, total 2305 ; couverture 100 / 100.
 - Numéros pris : DEB-Q417, DEB-Q418, DEB-A30 ; mutations MF211, MF212.
+
+## 22/12/2026 — PJ3b appliqué, critère 6 tenu ; PJ clos ; lot PJ4
+
+- `Appliquer-Lot PJ3b` : 12 fichiers écrits et relus, commit `a97e30e`. Comptes MESURÉS : Infrastructure 592, total 2305, 0 échec ;
+  Vitest 1064 sur 1064 ; « COUVERTURE CONFORME », lignes 5030/5030, branches 2218/2218 (100 / 100), égaux aux estimations.
+- Edge, IIS local, PJ3b livré : barre « Expression Besoin Informatique » ; `docx-renomme.txt` accepté, 5 822 caractères (égal au
+  manifeste de la sonde PJ0), propositions, réponse en 30,9 s. Critère 6 tenu.
+- Lot PJ4 (documents seuls) : plan-v5 v5.8 (§3.9 : sept critères tenus, **PJ clos**), prompt de reprise, cette entrée. Contrôle de
+  clôture de la V5 à la session suivante, lot PJ4b. Aucun numéro pris.
