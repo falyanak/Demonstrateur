@@ -91,7 +91,8 @@ public static class ExtracteurDocx
 
     /// <summary>
     /// Texte de <c>word/document.xml</c> : contenu des <c>w:t</c>, <c>w:tab</c> → tabulation, <c>w:br</c> et <c>w:cr</c>
-    /// → saut de ligne, fin de <c>w:p</c> → saut de ligne. XML fautif ou DTD → refus.
+    /// → saut de ligne, fin de <c>w:p</c> → saut de ligne. Dans un <c>w:t</c>, tout nœud qui n'est ni une balise ni un
+    /// commentaire est du texte : blancs et sections CDATA compris (DEB-A30). XML fautif ou DTD → refus.
     /// </summary>
     internal static Resultat<string> Texte(byte[] xml)
     {
@@ -109,17 +110,24 @@ public static class ExtracteurDocx
             var dansTexte = false;
             while (lecteur.Read())
             {
-                switch (lecteur.NodeType)
+                var balise = lecteur.NodeType is XmlNodeType.Element or XmlNodeType.EndElement;
+                if (!balise)
                 {
-                    case XmlNodeType.Element when lecteur.NamespaceURI == EspaceWord:
-                        Ouvrir(lecteur, texte, ref dansTexte);
-                        break;
-                    case XmlNodeType.EndElement when lecteur.NamespaceURI == EspaceWord:
-                        Fermer(lecteur.LocalName, texte, ref dansTexte);
-                        break;
-                    case XmlNodeType.Text or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace when dansTexte:
+                    if (dansTexte)
+                    {
                         texte.Append(lecteur.Value);
-                        break;
+                    }
+                }
+                else if (lecteur.NamespaceURI == EspaceWord)
+                {
+                    if (lecteur.NodeType == XmlNodeType.Element)
+                    {
+                        Ouvrir(lecteur, texte, ref dansTexte);
+                    }
+                    else
+                    {
+                        Fermer(lecteur.LocalName, texte, ref dansTexte);
+                    }
                 }
             }
         }

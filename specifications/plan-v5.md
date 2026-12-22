@@ -1,6 +1,7 @@
 # Plan de la V5 du démonstrateur « Expression de besoin »
 
-> Version 5.6 du 22/12/2026 (lot I4 : titre du modèle FEB, DEB-Q416 ; I3 livré, critère 6 : docx tenu). Version 5.5 du 22/12/2026 (lot I3, hors chantier PJ : sous-titre retiré du modèle FEB, demande du développeur, DEB-Q415 ; PJ3
+> Version 5.7 du 22/12/2026 (lot PJ3b : branche non couverte, DEB-A30, docx nommé `.txt`, libellé de la barre ; DEB-Q417,
+> DEB-Q418 ; I4 annulé). Version 5.6 du 22/12/2026 (lot I4 : titre du modèle FEB, DEB-Q416 ; I3 livré, critère 6 : docx tenu). Version 5.5 du 22/12/2026 (lot I3, hors chantier PJ : sous-titre retiré du modèle FEB, demande du développeur, DEB-Q415 ; PJ3
 > appliqué, HEAD `7dc5dc5`). Version 5.4 du 22/12/2026 (lot PJ3 : front ; PJ2d clos, critère 4 tenu, §3.7 ; DEB-Q411 à DEB-Q414, « recommandations ok » du
 > développeur le 22/12/2026 ; DEB-A28 corrigée, DEB-A29 complétée). Version 5.3 du 21/12/2026 (lot PJ2d : critère 3 tenu, sonde de lecture jouée, 4 valeurs inventées sur l'envoi piège, §3.7 ;
 > cadre des documents renforcé ; DEB-Q402 à DEB-Q410, DEB-A29). Version 5.2 du 21/12/2026 (lot PJ2 : lecture par l'IA, point d'API, métadonnées ; DEB-Q391 à DEB-Q401, « recommandations
@@ -168,6 +169,7 @@ corrigé par HP0b) : arrêt à 20 restantes, relance avec `-ResteMin 5` ; (3) mo
 | PJ2c | PJ2b relivré complet : envoi sans taille annoncée testé sans l'hôte de test, qui annonce la taille (PJ2b jamais commité) | ceux de PJ2 : critère 3 **tenu** (2297 tests mesurés, couverture conforme, mutations 21 sur 21) |
 | PJ2d | Application : `EncadrementDocuments` (pure : consigne, marques, chaque ligne préfixée par « \| », rappel), `DecisionsDocuments.TexteClassement` (documents encadrés) ; Infrastructure : `PromptFiche` (cadre commun) ; tests, mutations M160 à M166 (`Mutations-PJ2d.ps1`, hors dépôt) ; sonde complétée de L9 (hors dépôt) ; relevé de la sonde (§3.7) | couverture 100 / 100, mutations détectées ; critère 4 : sonde rejouée, deux passes, 0 valeur inventée sur L1 à L9 et au moins 92 rubriques présentes proposées sur 98 pour L1 à L8 : **tenu** le 22/12/2026 (2303 tests, couverture conforme, mutations 7 sur 7, §3.7) |
 | PJ3 | Front : `documents.ts` (pures : mention, poids, limites, écarts, droits), `PageDocuments.ts` (coquille commune aux deux maquettes : choix, dépôt, retrait, envoi), réducteur (`fichiers`, `limites`, `lecture`), `api.ts` (`joindreDocuments`, `limitesDocuments`) ; mention au contrat partagé `mention-documents-reference.json` ; DEB-A28 ; mutations MF189 à MF210, banc Chromium (§3.8) ; puis livraison sur l'IIS local | critères 5 et 6 |
+| PJ3b | Correctif : `ExtracteurDocx.Texte` (branche inatteignable supprimée, CDATA lu, DEB-A30) ; `ecarts` (DEB-Q418) ; libellé de la barre et titre du modèle FEB (DEB-Q417) ; mutations MF211, MF212 | couverture 100 / 100 ; critère 6 : docx nommé `.txt` accepté sur Edge |
 | PJ4 | Documents : mesures, clôture de PJ, puis contrôle de clôture de la V5 (§6) | critère 7 |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
@@ -214,19 +216,24 @@ disque, changement de maquette, petit écran sombre) ; témoin (build de `b21f4c
 
 - **Fichier modifié après son choix** : les octets sont relus à l'envoi ; un échec donne « n'est plus lisible… », au lieu d'un
   serveur dit injoignable.
-- **Poids** : un écart connu ferme « Envoyer les documents » (DEB-Q407) ; un docx nommé `.txt` est donc jugé au plafond du txt.
+- **Poids** : un écart connu ferme « Envoyer les documents » (DEB-Q407) ; un docx nommé `.txt` était donc jugé au plafond du txt,
+  à tort (constat du développeur sur Edge, `docx-renomme.txt`, 38,2 Ko) : corrigé par PJ3b (DEB-Q418).
 - **À observer sur l'IIS** : un refus 413 avant lecture peut couper la connexion ; le navigateur n'en verrait pas le message. La
   vérification de confort l'évite tant que les limites sont chargées.
 
 **Au poste le 22/12/2026** (HEAD `7dc5dc5`) : 2304 tests, 0 échec ; Vitest 1063 sur 1063 ; lignes 5022/5022, **branches 2221/2222**
 (99,95 %, dans la tolérance du cliquet, mais critère 100 / 100 non tenu) : branche à lire au rapport de couverture, à corriger
 avant PJ4 (aucun fichier C# de `src` modifié par PJ3). Edge, sur l'IIS local : txt sous 6 000 caractères accepté, PDF refusé (415
-et son message), aucun 404 ; docx accepté ; reste le constat du txt trop gros. I3 livré : sous-titre absent de la fiche (développeur).
+et son message), aucun 404 ; docx accepté ; `docx-renomme.txt` bloqué à tort par la page (PJ3b).
+Branche identifiée par le rapport : `ExtracteurDocx`, ligne 112 (9 sur 10), test émis par le compilateur pour un nœud que
+`XmlReader.Read` ne rend jamais ; supprimée par PJ3b. I3 livré : sous-titre absent de la fiche (développeur).
 
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q418 | (22/12/2026, écart constaté par le développeur ; révise DEB-Q407) Poids par format : un fichier `.txt` ou `.md` n'est écarté par la page qu'au-delà du plafond du docx, seul cas où le refus est certain ; en dessous, le serveur juge (DEB-Q50, DEB-Q387). Un vrai txt de plus de 16 Ko est refusé par le serveur, avant toute lecture par l'IA. Écarté : lire les premiers octets dans la page (règle du serveur recopiée) |
+| DEB-Q417 | (22/12/2026, développeur : « non pas le titre de la page […] mais le libellé du logo (brand) » ; annule DEB-Q416) Libellé de la barre : « Expression Besoin Informatique » ; titre de la fiche produite : retour à « EXPRESSION DE BESOIN » (modèle d'I3, à l'octet). Titre de l'onglet et « Fiches d'expression de besoin » inchangés |
 | DEB-Q416 | (22/12/2026, proposition du développeur : « Expression besoin informatique ») Titre de la fiche produite : « EXPRESSION DE BESOIN INFORMATIQUE » (capitales et « de » du titre d'origine gardés) au lieu d'« EXPRESSION DE BESOIN ». Inchangés : nom de l'application, titre des métadonnées du .docx. Lot I4 |
 | DEB-Q415 | (22/12/2026, demande du développeur : « supprimer du modèle […] inadaptée pour certaines catégories de demandes ») Modèle FEB (révise DEB-Q33, « corps inchangé ») : paragraphe « Demande d’évolution du système d’information » retiré, sous « EXPRESSION DE BESOIN » ; tout le reste du modèle à l'octet. Les fiches déjà validées sont produites au nouveau modèle à leur prochain téléchargement. Lot I3, lettre du chantier du document (V1), sans rouvrir de chantier |
 | DEB-Q414 | (22/12/2026, « recommandations ok ») `GET api/documents/limites` en échec : envoi possible, sans limites affichées ni vérification de confort ; le serveur juge |
@@ -284,6 +291,9 @@ Questions ouvertes reprises de la V4 : DEB-Q312 (version d'Azure DevOps Server) 
 DEB-A29 (21/12/2026, sonde de lecture, envoi L5 aux deux passes ; 22/12/2026 : L8 aussi, aux deux passes) : fait « sécurité » d'un incident relevé « non » alors que le
 document n'en dit rien (« inconnu » attendu, règle 2 des consignes de relevé) ; relève du chantier U, non de PJ. Correction
 envisagée : mesurer d'abord avec les sondes de U. **Plus tard** (« validation ok ») : reliquat.
+
+DEB-A30 (22/12/2026, trouvée en cherchant la branche non couverte) : texte d'une section CDATA d'un `w:t` perdu en silence
+(Word n'en écrit pas, un autre outil le peut) ; **corrigée** par PJ3b, dans la même réécriture que la branche.
 
 DEB-A28 (21/12/2026, historique) : test de la dictée sans taille annoncée, qui en annonçait une ; **corrigée** par PJ3
 (requête posée directement sur le serveur d'essai, `ContentLength` nul).

@@ -63,7 +63,9 @@ export function texteLimites(limites: LimitesDocumentsVue): string {
 
 /**
  * Vérification de confort (DEB-Q407) : un message par écart, aucun sans limites connues (DEB-Q414). Un poids total au-delà
- * du plafond de la requête sera toujours refusé par le serveur (la requête pèse plus que ses fichiers). Pure.
+ * du plafond de la requête sera toujours refusé par le serveur (la requête pèse plus que ses fichiers). Un écart ferme
+ * l'envoi : il n'est donc relevé que si le refus est CERTAIN. Un docx nommé `.txt` ou `.md` est lu comme un docx par le
+ * serveur (DEB-Q387) : sous le plafond du docx, lui seul peut trancher (DEB-Q418). Pure.
  */
 export function ecarts(fichiers: readonly FichierPese[], limites: LimitesDocumentsVue | null): string[] {
   if (limites === null) return [];
@@ -75,7 +77,7 @@ export function ecarts(fichiers: readonly FichierPese[], limites: LimitesDocumen
     const format = formatDe(fichier.name);
     if (format === null) continue;
     const max = limites.octetsMaxParFormat[format];
-    if (fichier.size > max) resultat.push(`${fichier.name} : ${poids(fichier.size)} pour ${poids(max)} au plus (${format}).`);
+    if (fichier.size > Math.max(max, limites.octetsMaxParFormat.docx)) resultat.push(`${fichier.name} : ${poids(fichier.size)} pour ${poids(max)} au plus (${format}).`);
   }
   return resultat;
 }

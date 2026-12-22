@@ -12,8 +12,8 @@ namespace ExpressionBesoin.Infrastructure.Tests.Documents;
 
 public sealed class GenerateurDocumentFebTests
 {
-    /// <summary>SHA-256 du modèle FEB nettoyé versionné (DEB-Q33 ; sous-titre retiré, DEB-Q415 ; titre, DEB-Q416), relevé hors .NET : tout remplacement du gabarit se voit.</summary>
-    private const string EmpreinteGabarit = "2738300099F8AB30F78AFD3765D8F11636029AA87490514DAD0AE467D96B4AE1";
+    /// <summary>SHA-256 du modèle FEB nettoyé versionné (DEB-Q33 ; sous-titre retiré, DEB-Q415), relevé hors .NET : tout remplacement du gabarit se voit.</summary>
+    private const string EmpreinteGabarit = "FF0955714250FB66B4302089BC3B55E46135E1D9F95B50AEAF2849E6F9BC79F3";
 
     private static readonly GenerateurDocumentFeb Generateur = GenerateurDocumentFeb.DepuisRessource();
 

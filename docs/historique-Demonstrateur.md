@@ -2994,3 +2994,18 @@
 - Vérifié chez l'assistant : 61 cas du document sur le banc de substitution, 0 échec ; témoin (modèle d'I3, nouveaux tests) :
   2 échecs ; rendu LibreOffice, titre sur une ligne. NON vérifié : Word, suite complète, couverture. Compte inchangé : 2304.
 - Numéro pris : DEB-Q416.
+
+## 22/12/2026 — lot PJ3b (branche non couverte, docx nommé .txt, libellé de la barre)
+
+- I4 annulé (DEB-Q417) : la demande visait le libellé de la barre, non le titre de la fiche ; mal comprise par l'assistant. PJ3b
+  remet `FEB.docx` et ses attendus d'I3 à l'octet, que I4 ait été appliqué ou non.
+- Edge : `docx-renomme.txt` (38,2 Ko) bloqué par la page, alors que le serveur le lit comme un docx (DEB-Q387) ; limite connue et
+  annoncée à la livraison de PJ3, à tort laissée : contraire à DEB-Q50. DEB-Q418, `documents.ts` (`ecarts`).
+- Branche 2222 : rapport de couverture lu par le développeur, `ExtracteurDocx` ligne 112, 9 sur 10. Méthode désassemblée (Debug) :
+  dixième branche = nœud de type 0 ou 2, jamais rendu par `XmlReader.Read` ; `switch` réécrit en tests tous atteignables. DEB-A30
+  (CDATA perdu) trouvée et corrigée au passage, test ajouté.
+- Vérifié chez l'assistant : Vitest 1064 sur 1064, mutations MF211 et MF212 détectées, banc Chromium 24 sur 24 (cas « docx nommé txt »
+  ajouté ; il échoue sur le build de PJ3) ; tests de l'extracteur sur banc de substitution, 14 sur 14 ; l'ancien code échoue au
+  test CDATA. NON vérifié : tests Web, couverture, Edge.
+- Comptes ESTIMÉS : Infrastructure 591 → 592, total 2305 ; couverture 100 / 100.
+- Numéros pris : DEB-Q417, DEB-Q418, DEB-A30 ; mutations MF211, MF212.

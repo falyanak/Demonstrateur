@@ -45,6 +45,8 @@ public sealed class SanteContratTests(UsineWeb usine) : IClassFixture<UsineWeb>
         using var client = usine.CreateClient();
         using var reponse = await client.GetAsync(chemin, annulation);
         Assert.Equal(HttpStatusCode.OK, reponse.StatusCode);
-        Assert.Contains("Expression de besoin", await reponse.Content.ReadAsStringAsync(annulation));
+        var page = await reponse.Content.ReadAsStringAsync(annulation);
+        Assert.Contains("Expression de besoin", page);
+        Assert.Contains(">Expression Besoin Informatique</a>", page); // libellé de la barre (DEB-Q417)
     }
 }

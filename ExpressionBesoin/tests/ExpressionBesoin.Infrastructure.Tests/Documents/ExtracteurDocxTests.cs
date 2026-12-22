@@ -61,6 +61,16 @@ public sealed class ExtracteurDocxTests
             "a b  c\n",
             Texte(ExtracteurDocx.Extraire(Docx("<w:p><w:r><w:t>a</w:t><w:t xml:space=\"preserve\"> </w:t><w:t>b</w:t><w:t>  </w:t><w:t>c</w:t></w:r></w:p>"))));
 
+    /// <summary>
+    /// Section CDATA d'un <c>w:t</c> (DEB-A30) : du texte comme un autre, jamais perdu en silence ; hors d'un <c>w:t</c>,
+    /// ignorée ; commentaire et instruction de traitement ignorés partout.
+    /// </summary>
+    [Fact]
+    public void Section_CDATA_d_un_texte_gardee() =>
+        Assert.Equal(
+            "avant A & B fin\n",
+            Texte(ExtracteurDocx.Extraire(Docx("<![CDATA[hors]]><w:p><w:r><w:t>avant <![CDATA[A & B]]><!-- non --><?non x?> fin</w:t></w:r></w:p>"))));
+
     [Fact]
     public void Corps_vide() => Assert.Equal("", Texte(ExtracteurDocx.Extraire(Docx(""))));
 

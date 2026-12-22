@@ -108,13 +108,14 @@ describe("ecarts : vérification de confort (DEB-Q407)", () => {
     ["aucun fichier", [], []],
     ["aux plafonds exacts", [fichier("a.txt", 16384), fichier("b.md", 16384), fichier("c.docx", 131072)], []],
     ["quatre fichiers", [fichier("a.txt", 1), fichier("b.txt", 1), fichier("c.txt", 1), fichier("d.txt", 1)], ["4 fichiers joints pour 3 au plus."]],
-    ["txt un octet au-delà", [fichier("a.TXT", 16385)], ["a.TXT : 16,1 Ko pour 16 Ko au plus (txt)."]],
-    ["md au-delà", [fichier("a.md", 20480)], ["a.md : 20 Ko pour 16 Ko au plus (md)."]],
+    ["docx nommé .txt ou .md : laissé au serveur jusqu'au plafond du docx (DEB-Q418)", [fichier("a.txt", 39117), fichier("b.md", 131072)], []],
+    ["txt au-delà de tout format", [fichier("a.TXT", 131073)], ["a.TXT : 128,1 Ko pour 16 Ko au plus (txt)."]],
+    ["md au-delà de tout format", [fichier("a.md", 204800)], ["a.md : 200 Ko pour 16 Ko au plus (md)."]],
     ["docx au-delà", [fichier("a.docx", 131073)], ["a.docx : 128,1 Ko pour 128 Ko au plus (docx)."]],
     ["format inconnu : laissé au serveur", [fichier("a.pdf", 300000)], []],
     ["total au plafond", [fichier("a.pdf", 1048576)], []],
     ["total au-delà, réparti", [fichier("a.pdf", 1048576), fichier("b.pdf", 1)], ["1,1 Mo en tout pour 1 Mo au plus."]],
-    ["deux écarts, dans l'ordre", [fichier("a.docx", 1048576), fichier("b.md", 16385)], ["1,1 Mo en tout pour 1 Mo au plus.", "a.docx : 1 Mo pour 128 Ko au plus (docx).", "b.md : 16,1 Ko pour 16 Ko au plus (md)."]],
+    ["deux écarts, dans l'ordre", [fichier("a.docx", 1048576), fichier("b.md", 131073)], ["1,2 Mo en tout pour 1 Mo au plus.", "a.docx : 1 Mo pour 128 Ko au plus (docx).", "b.md : 128,1 Ko pour 16 Ko au plus (md)."]],
   ])("%s", (_cas, fichiers, attendu) => {
     expect(ecarts(fichiers, LIMITES)).toEqual(attendu);
   });
@@ -132,7 +133,7 @@ describe("droits de la zone (DEB-Q411, DEB-Q412)", () => {
     ["brouillon sans échange", OUVERTE, [true, true, false, false, true]],
     ["fichier listé : le message attend", { ...OUVERTE, fichiers: f }, [true, true, true, true, false]],
     ["limites inconnues : l'envoi reste possible", { ...OUVERTE, fichiers: f, limites: null }, [true, true, true, true, false]],
-    ["écart connu : envoi fermé", { ...OUVERTE, fichiers: [vrai("a.txt", 16385)] }, [true, true, false, true, false]],
+    ["écart connu : envoi fermé", { ...OUVERTE, fichiers: [vrai("a.txt", 131073)] }, [true, true, false, true, false]],
     ["requête en cours : zone montrée, tout fermé", { ...OUVERTE, fichiers: f, attente: true }, [true, false, false, true, false]],
     ["conversation commencée", { ...OUVERTE, conversation: [LIGNE] }, [false, false, false, false, true]],
     ["conversation commencée : une liste restée ne bloque pas le message", { ...OUVERTE, conversation: [LIGNE], fichiers: f }, [false, false, false, false, true]],
