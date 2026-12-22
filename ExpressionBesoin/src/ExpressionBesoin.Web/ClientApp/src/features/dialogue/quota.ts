@@ -21,11 +21,11 @@ export interface BandeauQuota { readonly texte: string; readonly alerte: boolean
 const ESPACE_FINE = "\u202f";
 
 /** Entier positif ou nul groupé par milliers (« 2 235 695 ») ; sans `Intl`, pour des octets stables partout. Pure. */
-export function milliers(n: number): string {
+export function milliers(n: number, separateur = ESPACE_FINE): string {
   const chiffres = String(n);
   let resultat = "";
   for (let i = 0; i < chiffres.length; i++) {
-    if (i > 0 && (chiffres.length - i) % 3 === 0) resultat += ESPACE_FINE;
+    if (i > 0 && (chiffres.length - i) % 3 === 0) resultat += separateur;
     resultat += chiffres[i];
   }
   return resultat;
@@ -60,9 +60,9 @@ export function quotaDe(issue: Issue<QuotaVue>): QuotaVue {
 }
 
 /**
- * Relire `api/quota` après une action (DEB-Q329, DEB-Q337) : après un tour de dialogue seulement, réussi ou refusé (panne
- * d'Albert comprise) ; jamais après une autre action, ni après une dictée. Pure.
+ * Relire `api/quota` après une action (DEB-Q329, DEB-Q337) : après un tour de dialogue seulement (message ou envoi de
+ * documents, lot PJ3), réussi ou refusé (panne d'Albert comprise) ; jamais après une autre action, ni après une dictée. Pure.
  */
 export function relireQuotaApres(evenement: { readonly type: string }, envoiMessage: boolean): boolean {
-  return envoiMessage && (evenement.type === "tour" || evenement.type === "refus");
+  return envoiMessage && (evenement.type === "tour" || evenement.type === "documents" || evenement.type === "refus");
 }

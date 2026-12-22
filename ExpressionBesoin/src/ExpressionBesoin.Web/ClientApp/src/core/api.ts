@@ -7,6 +7,7 @@ import {
   lireDictee,
   lireErreur,
   lireFiche,
+  lireLimitesDocuments,
   lireMenage,
   lireQuota,
   lireResumes,
@@ -19,6 +20,7 @@ import {
   type DicteeVue,
   type ErreurVue,
   type FicheVue,
+  type LimitesDocumentsVue,
   type MenageVue,
   type QuotaVue,
   type ResumeVue,
@@ -77,6 +79,13 @@ export interface ClientApi {
   deposerCas(): Promise<Issue<DepotCasVue>>;
   consulter(id: string): Promise<Issue<ConsultationVue>>;
   envoyerMessage(id: string, message: string): Promise<Issue<TourVue>>;
+  /**
+   * Documents joints à l'ouverture (lot PJ3) : `corps` multipart, type et délimiteur posés par le navigateur ; réponse d'un
+   * tour (DEB-Q400) ; refus `document.*` (413, 415, 422), panne 503.
+   */
+  joindreDocuments(id: string, corps: FormData): Promise<Issue<TourVue>>;
+  /** Limites des documents joints (DEB-Q399), pour l'affichage et la vérification de confort. */
+  limitesDocuments(): Promise<Issue<LimitesDocumentsVue>>;
   modifierChamp(id: string, rubrique: string, valeur: string): Promise<Issue<FicheVue>>;
   accepter(id: string, rubrique: string): Promise<Issue<FicheVue>>;
   rejeter(id: string, rubrique: string): Promise<Issue<FicheVue>>;
@@ -119,6 +128,8 @@ export function creerClient(recuperer: Recuperer, resoudre: (chemin: string) => 
     deposerCas: () => appeler("api/fiches/cas/depot", { method: "POST", headers: json }, lireDepotCas),
     consulter: (id) => appeler(fiche(id), { headers: json }, lireConsultation),
     envoyerMessage: (id, message) => appeler(`${fiche(id)}/messages`, envoyer({ message }), lireTour),
+    joindreDocuments: (id, corps) => appeler(`${fiche(id)}/documents`, { method: "POST", headers: json, body: corps }, lireTour),
+    limitesDocuments: () => appeler("api/documents/limites", { headers: json }, lireLimitesDocuments),
     modifierChamp: (id, code, valeur) => appeler(rubrique(id, "champs", code), { ...envoyer({ valeur }), method: "PUT" }, lire),
     accepter: (id, code) => appeler(`${rubrique(id, "propositions", code)}/accepter`, { method: "POST", headers: json }, lire),
     rejeter: (id, code) => appeler(`${rubrique(id, "propositions", code)}/rejeter`, { method: "POST", headers: json }, lire),

@@ -351,6 +351,24 @@ public sealed class FicheVueTests
                     Grille),
                 ContratJson.Options));
 
+    /// <summary>
+    /// Mention d'un envoi (DEB-Q395), au contrat partagé avec Vitest (lot PJ3, DEB-Q405) : la page la recompose depuis les
+    /// documents de la fiche ci-dessus. Fichier écrit par une réplique Python.
+    /// </summary>
+    [Fact]
+    public void Mention_des_documents_comme_le_fichier_partage_avec_Vitest()
+    {
+        using var reference = JsonDocument.Parse(File.ReadAllBytes(CheminReference("mention-documents-reference.json")));
+        var envoi = new EnvoiLu(
+            ListeImmuable<DocumentExtrait>.De([
+                new DocumentExtrait("compte-rendu réunion.docx", FormatDocument.Docx, 37008, "A", "texte", 5822),
+                new DocumentExtrait("notes.txt", FormatDocument.Txt, 6205, "B", "texte", 1203),
+            ]),
+            7025);
+
+        Assert.Equal(reference.RootElement.GetProperty("mention").GetString(), DecisionsDocuments.Mention(envoi));
+    }
+
     [Fact]
     public void Documents_projetes_champ_par_champ_nuls_sans_envoi()
     {

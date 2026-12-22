@@ -3,8 +3,10 @@ import { erreurException, type Issue } from "../../core/api.ts";
 import type { ConsultationVue, FicheVue } from "../../core/contrats.ts";
 import { enregistrer, microDisponible, type Enregistrement } from "../../core/micro.ts";
 import { CIBLE_MESSAGE, erreurMicro, SECONDES_MAX } from "./dictee.ts";
+import { limitesAcharger } from "./documents.ts";
 import { apresTransition, categoriesAcharger, commencer, ETAT_INITIAL, focusApres, reduire, type EtatDialogue, type Evenement } from "./etat.ts";
 import { maquetteDe, MAQUETTES } from "./maquettes.ts";
+import { ignorerDepotsHorsZone, remplirVerification, VERIFICATION_DOCUMENTS } from "./PageDocuments.ts";
 import { BANDEAU_QUOTA, bouton, el, remplirQuota, ZONE_MESSAGE, type Atelier, type Commandable, type Disposition } from "./PageParties.ts";
 import { quotaDe, QUOTA_INDISPONIBLE, relireQuotaApres } from "./quota.ts";
 import { boutonDictee } from "./vue.ts";
@@ -21,6 +23,8 @@ import { boutonDictee } from "./vue.ts";
 // Quota du jour (lot K6, DEB-Q329, DEB-Q337, DEB-Q338) : `api/quota` lu au chargement et après chaque tour, jamais par
 // minuterie, hors de l'attente de la page ; le bandeau est mis à jour sur place (focus gardé) ; un échec vaut
 // « indisponible », jamais une erreur affichée.
+// Documents joints (lot PJ3) : zone rendue par PageDocuments.ts ; limites lues une fois après la consultation, bloc mis à
+// jour sur place ; un échec laisse l'envoi possible, sans limites affichées (DEB-Q414).
 
 export const page: Page = {
   async monter(racine: HTMLElement, contexte: ContextePage): Promise<void> {
@@ -41,8 +45,8 @@ export const page: Page = {
       else rafraichir();
     };
 
-    async function lancer(produire: () => Promise<Evenement>, envoiMessage = false): Promise<void> {
-      const depart = commencer(etat);
+    async function lancer(produire: () => Promise<Evenement>, envoiMessage = false, lecture = false): Promise<void> {
+      const depart = commencer(etat, lecture);
       if (depart === null) return;
       etat = depart;
       rendre();
@@ -73,11 +77,11 @@ export const page: Page = {
       if (bandeau !== null) remplirQuota(bandeau, etat);
     }
 
-    function executer<T>(appel: () => Promise<Issue<T>>, succes: (valeur: T) => Evenement, envoiMessage = false): Promise<void> {
+    function executer<T>(appel: () => Promise<Issue<T>>, succes: (valeur: T) => Evenement, envoiMessage = false, lecture = false): Promise<void> {
       return lancer(async () => {
         const issue = await appel();
         return issue.ok ? succes(issue.valeur) : { type: "refus", erreur: issue.erreur };
-      }, envoiMessage);
+      }, envoiMessage, lecture);
     }
 
     // Soumission, décision, reprise : les routes qui changent le statut (plan §5). La consultation est relue dans la même
@@ -209,12 +213,23 @@ export const page: Page = {
       appliquer(evenement, true);
     }
 
+    // Limites des documents : l'état et le bloc de vérification seuls changent (aucune reconstruction, le focus reste).
+    async function chargerLimites(): Promise<void> {
+      if (!limitesAcharger(etat)) return;
+      const issue = await client.limitesDocuments().catch(() => null);
+      if (issue === null || !issue.ok) return;
+      appliquer({ type: "limites", limites: issue.valeur }, false);
+      const bloc = document.getElementById(VERIFICATION_DOCUMENTS);
+      if (bloc !== null) remplirVerification(bloc, etat);
+    }
+
+    ignorerDepotsHorsZone();
     contexte.surMaquette((code) => void chargerMaquette(code));
     rendre();
     await Promise.all([
       chargerMaquette(contexte.maquette()),
       chargerQuota(),
-      executer(() => client.consulter(id), (consultation) => ({ type: "consultation", consultation })).then(chargerCategories),
+      executer(() => client.consulter(id), (consultation) => ({ type: "consultation", consultation })).then(() => Promise.all([chargerCategories(), chargerLimites()])),
     ]);
   },
 };

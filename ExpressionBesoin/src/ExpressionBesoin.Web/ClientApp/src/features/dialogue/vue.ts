@@ -4,6 +4,7 @@ import { dateHeure } from "../../core/dates.ts";
 import { secondesDixiemes } from "../../core/duree.ts";
 import { badgeStatut, type Badge } from "../../core/statuts.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
+import { documentsEnAttente } from "./documents.ts";
 import type { EtatDialogue, LigneDialogue } from "./etat.ts";
 
 // Modèle d'affichage de la page Dialogue (DEB-Q49) : fonctions PURES, sans DOM. Les actions ne dépendent que des champs
@@ -119,6 +120,11 @@ export function actions(etat: EtatDialogue): Actions {
     reprendre: libre && statut === "ACompleter",
     telecharger: statut === "Validee",
   };
+}
+
+/** « Envoyer » et Ctrl+Entrée : dialogue permis et aucun document listé sans être envoyé (lot PJ3, DEB-Q411). Pure. */
+export function peutEnvoyerMessage(etat: EtatDialogue): boolean {
+  return actions(etat).dialoguer && !documentsEnAttente(etat);
 }
 
 /** Bouton « Dicter » d'une zone (lot S1). */

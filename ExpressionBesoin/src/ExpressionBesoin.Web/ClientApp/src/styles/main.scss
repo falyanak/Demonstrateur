@@ -201,6 +201,17 @@ fieldset:disabled .btn {
   white-space: pre-wrap;
 }
 
+// Documents joints (lot PJ3) : zone au-dessus du message, bordure en tirets d'au moins 3:1 (variables du thème) ; toute la
+// colonne de la conversation reçoit un dépôt, signalé par un contour.
+.zone-documents {
+  border: 1px dashed var(--bordure-champ);
+}
+
+.depot-actif {
+  outline: 2px dashed var(--contour-focus);
+  outline-offset: -2px;
+}
+
 .rubrique-questionnee {
   border-left: 3px solid var(--bs-primary);
   padding-left: 0.5rem;

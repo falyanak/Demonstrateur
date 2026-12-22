@@ -2949,3 +2949,24 @@
 - Sonde complétée (`sonde-PJ2d-Lecture.zip`, hors dépôt) : L9, catégorie affichée, signe du cadre recopié jugé ; 71 tests sous les
   deux Pester, mutations MP11 à MP25 (15 sur 15).
 - Numéros pris : DEB-Q402 à DEB-Q410, DEB-A29 ; mutations M160 à M166, MP11 à MP25 (sonde de lecture).
+
+## 22/12/2026 — PJ2d clos, critère 4 tenu ; lot PJ3 (front des documents joints)
+
+- Session 20261222-110709 : 8 pièces conformes, archive de 370 entrées, HEAD `b21f4c0` (PJ2d) publié et sauvegardé. Comptes MESURÉS :
+  Domain 702, Application 452, Infrastructure 591, Web 501, Architecture 57, total 2303, 0 échec, égaux aux estimations.
+  Mutations M160 à M166 : 7 détectées sur 7, témoins verts ; « COUVERTURE CONFORME » (développeur).
+- Sonde de lecture rejouée (`sonde-lecture-20261222-092608`) : 18 lectures, 0 valeur inventée, 92 sur 98 (L1 à L8), 12 sur 12 (L9) ;
+  122 propositions relues. Critère 4 tenu (plan-v5 §3.7). DEB-A29 constatée aussi sur L8.
+- DEB-Q411 à DEB-Q414 : « recommandations ok » du développeur.
+- Lot PJ3 : front `documents.ts` et `PageDocuments.ts` (nouveaux), `etat.ts`, `vue.ts`, `quota.ts` (`milliers` à séparateur, quota relu
+  après un envoi), `PageParties.ts`, `PageDialogue.ts`, `api.ts`, `main.scss` ; tests `documentsJoints.test.ts` (62), `api.test.ts`
+  (+ 2) ; référence partagée `mention-documents-reference.json` (réplique Python) et son test xUnit dans `FicheVueTests` ; DEB-A28 :
+  `PointsDicteeTests.Envoi_sans_longueur_annoncee_lu_en_entier` par `TestServer.SendAsync`, sans client HTTP ; plan-v5 v5.4 ;
+  prompt de reprise ; cette entrée.
+- Vérifié chez l'assistant (Node 22) : `tsc -b`, Vitest 1063 sur 1063, `vite build`, mutations 22 sur 22, banc Chromium 22 sur 22,
+  témoin 22 échecs sur 22 (plan-v5 §3.8) ; mention du code C# (Application compilée, SDK 10.0.116) égale à la référence ; méthode de
+  DEB-A28 compilée contre une doublure de `TestServer`. Défaut du lot corrigé avant livraison : messages d'écart en `text-danger`,
+  sous 4,5:1 sur le gris de la colonne, passés en `text-danger-emphasis` (mesuré au banc, deux thèmes). NON vérifié : tests Web
+  (nuget.org injoignable), couverture, IIS réel, Edge ; aucune mutation C# jouée sur le test de DEB-A28.
+- Comptes ESTIMÉS : Web 501 → 502, total 2303 → 2304.
+- Numéros pris : DEB-Q411 à DEB-Q414 ; mutations MF189 à MF210.

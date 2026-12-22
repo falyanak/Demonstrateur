@@ -26,12 +26,6 @@ public sealed class PointsDicteeTests(UsineDictee usine) : IClassFixture<UsineDi
         return octets;
     }
 
-    /// <summary>Flux sans longueur connue : la requête part sans <c>Content-Length</c> (envoi par morceaux).</summary>
-    private sealed class FluxSansLongueur(byte[] octets) : MemoryStream(octets)
-    {
-        public override bool CanSeek => false;
-    }
-
     /// <summary>Flux qui ne rend que trois octets par lecture.</summary>
     private sealed class FluxParMorceaux(byte[] octets) : MemoryStream(octets)
     {
@@ -68,14 +62,27 @@ public sealed class PointsDicteeTests(UsineDictee usine) : IClassFixture<UsineDi
         Assert.Equal("{\"texte\":\"Le copieur du bureau 1A ne démarre plus.\"}", corps);
     }
 
+    /// <summary>
+    /// Requête posée directement sur le serveur d'essai (DEB-A28) : le client HTTP de l'hôte de test annonce toujours une
+    /// taille, même pour un flux de longueur inconnue ; ici <c>ContentLength</c> est nul, comme pour un envoi par morceaux.
+    /// </summary>
     [Fact]
     public async Task Envoi_sans_longueur_annoncee_lu_en_entier()
     {
-        using var contenu = new StreamContent(new FluxSansLongueur(Wav(10)));
-        var (statut, corps) = await Dicter(contenu);
+        var contexte = await usine.Server.SendAsync(
+            requete =>
+            {
+                requete.Request.Method = "POST";
+                requete.Request.Path = "/api/dictee";
+                requete.Request.ContentLength = null;
+                requete.Request.Body = new MemoryStream(Wav(10));
+            },
+            Annulation);
+        using var lecteur = new StreamReader(contexte.Response.Body);
 
-        Assert.Equal(HttpStatusCode.OK, statut);
-        Assert.Contains(UsineDictee.Texte, corps);
+        Assert.Null(contexte.Request.ContentLength);
+        Assert.Equal((int)HttpStatusCode.OK, contexte.Response.StatusCode);
+        Assert.Contains(UsineDictee.Texte, await lecteur.ReadToEndAsync(Annulation));
     }
 
     [Theory]

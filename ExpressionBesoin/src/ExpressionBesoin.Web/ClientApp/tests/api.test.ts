@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import reference from "./contrats/fiche-reference.json?raw";
 import referenceConsultation from "./contrats/consultation-reference.json?raw";
 import referenceTour from "./contrats/tour-reference.json?raw";
+import referenceLimites from "./contrats/limites-documents-reference.json?raw";
 import referenceListe from "./contrats/liste-reference.json?raw";
 import { creerClient, EN_TETE_AGENT, erreurException, erreurInattendue, interpreter, type ClientApi, type Recuperer } from "../src/core/api.ts";
 import { cheminDialogue } from "../src/core/chemins.ts";
@@ -92,6 +93,22 @@ describe("creerClient", () => {
     const issue = await creerClient(recuperer, resoudre).envoyerMessage("f1", "Bonjour « vous »");
     expect(issue.ok && issue.valeur.horsPerimetre).toBe(true);
     expect(appels).toEqual([{ url: "/base/api/fiches/f1/messages", init: { method: "POST", headers: ecrire, body: '{"message":"Bonjour « vous »"}' } }]);
+  });
+
+  it("joindreDocuments : POST du multipart, sans Content-Type (délimiteur posé par le navigateur), lu comme un tour (PJ3)", async () => {
+    const { recuperer, appels } = serveur(200, referenceTour);
+    const corps = new FormData();
+    const issue = await creerClient(recuperer, resoudre).joindreDocuments("a/b", corps);
+    expect(issue.ok && issue.valeur.horsPerimetre).toBe(true);
+    expect(appels).toEqual([{ url: "/base/api/fiches/a%2Fb/documents", init: { method: "POST", headers: { Accept: "application/json" }, body: corps } }]);
+    expect(appels[0]?.init.body).toBe(corps);
+  });
+
+  it("limitesDocuments : GET lu par son contrat (PJ3)", async () => {
+    const { recuperer, appels } = serveur(200, referenceLimites);
+    const issue = await creerClient(recuperer, resoudre).limitesDocuments();
+    expect(issue.ok && issue.valeur.fichiersMax).toBe(3);
+    expect(appels).toEqual([{ url: "/base/api/documents/limites", init: { headers: { Accept: "application/json" } } }]);
   });
 
   it("modifierChamp : PUT JSON sur la rubrique encodée", async () => {

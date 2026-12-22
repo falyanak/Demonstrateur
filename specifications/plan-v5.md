@@ -1,6 +1,7 @@
 # Plan de la V5 du démonstrateur « Expression de besoin »
 
-> Version 5.3 du 21/12/2026 (lot PJ2d : critère 3 tenu, sonde de lecture jouée, 4 valeurs inventées sur l'envoi piège, §3.7 ;
+> Version 5.4 du 22/12/2026 (lot PJ3 : front ; PJ2d clos, critère 4 tenu, §3.7 ; DEB-Q411 à DEB-Q414, « recommandations ok » du
+> développeur le 22/12/2026 ; DEB-A28 corrigée, DEB-A29 complétée). Version 5.3 du 21/12/2026 (lot PJ2d : critère 3 tenu, sonde de lecture jouée, 4 valeurs inventées sur l'envoi piège, §3.7 ;
 > cadre des documents renforcé ; DEB-Q402 à DEB-Q410, DEB-A29). Version 5.2 du 21/12/2026 (lot PJ2 : lecture par l'IA, point d'API, métadonnées ; DEB-Q391 à DEB-Q401, « recommandations
 > ok » et « recommandation ok » du développeur le 21/12/2026 ; PJ1b clos : mutations M129 à M141 détectées, 13 sur 13).
 > Version 5.1 du 21/12/2026 (lot PJ1b : relevé de la sonde PJ0 au §3.4, DEB-Q382 à DEB-Q390 ; extraction et limites
@@ -26,7 +27,7 @@ contrôle de clôture (§6) ; ce plan est alors figé. Toute idée nouvelle rejo
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **PJ** — documents joints à l'ouverture d'une fiche (DEB-Q369 à DEB-Q381) | L'agent joint 1 à 3 fichiers (txt, md, docx, PDF à couche texte ; 2 pages au plus en tout) avant son premier message ; le texte extrait est lu UNE fois par l'IA, qui propose des rubriques ; le dialogue habituel complète la fiche | ouvert le 20/12/2026 par PJ0 (documents) ; sonde PJ0 jouée le 20/12/2026 (§3.4) ; PJ1b clos le 21/12/2026 (txt, md, docx ; PDF reporté, DEB-Q390) ; PJ2 appliqué le 21/12/2026 (PJ2c, HEAD `d23b868`), critère 3 tenu ; sonde de lecture : critère 4 non tenu (§3.7) ; PJ2d livré le 21/12/2026 |
+| 1 | **PJ** — documents joints à l'ouverture d'une fiche (DEB-Q369 à DEB-Q381) | L'agent joint 1 à 3 fichiers (txt, md, docx, PDF à couche texte ; 2 pages au plus en tout) avant son premier message ; le texte extrait est lu UNE fois par l'IA, qui propose des rubriques ; le dialogue habituel complète la fiche | ouvert le 20/12/2026 par PJ0 (documents) ; sonde PJ0 jouée le 20/12/2026 (§3.4) ; PJ1b clos le 21/12/2026 (txt, md, docx ; PDF reporté, DEB-Q390) ; PJ2 appliqué le 21/12/2026 (PJ2c, HEAD `d23b868`), critère 3 tenu ; PJ2d clos le 22/12/2026 (HEAD `b21f4c0`), critère 4 tenu (§3.7) ; PJ3 livré le 22/12/2026 |
 
 ## 3. Chantier PJ — documents joints à l'ouverture d'une fiche
 
@@ -164,8 +165,8 @@ corrigé par HP0b) : arrêt à 20 restantes, relance avec `-ResteMin 5` ; (3) mo
 | PJ2 | Application : `ServiceFiches.JoindreDocuments` (tour habituel, déroulé partagé avec le message), décisions pures du tour d'un envoi (`Recevable`, `PreparerDocuments`, `Joindre`, texte du classifieur, triage, intitulé), mention et métadonnées (`DecisionsDocuments`) ; Domain : `DocumentJoint`, `FicheBesoin.Documents` ; Infrastructure : documents au JSON v1, prompt (documents encadrés), scénario ; Web : `POST api/fiches/{id}/documents` (`EnvoiDocuments`, multipart sans paquet), `GET api/documents/limites`, 413 et 415, `documents` en dernier de `FicheVue` ; contrats partagés xUnit / Vitest (`contrats.ts`) ; tests, mutations M142 à M159 et MF186 à MF188 (`Mutations-PJ2.ps1`, hors dépôt, DEB-Q401) | critère 3 ; critère 4 par la sonde de lecture, hors dépôt, après PJ2 |
 | PJ2b | PJ2 relivré complet (deux erreurs de compilation de PJ2 corrigées, PJ2 jamais commité) | ceux de PJ2 |
 | PJ2c | PJ2b relivré complet : envoi sans taille annoncée testé sans l'hôte de test, qui annonce la taille (PJ2b jamais commité) | ceux de PJ2 : critère 3 **tenu** (2297 tests mesurés, couverture conforme, mutations 21 sur 21) |
-| PJ2d | Application : `EncadrementDocuments` (pure : consigne, marques, chaque ligne préfixée par « \| », rappel), `DecisionsDocuments.TexteClassement` (documents encadrés) ; Infrastructure : `PromptFiche` (cadre commun) ; tests, mutations M160 à M166 (`Mutations-PJ2d.ps1`, hors dépôt) ; sonde complétée de L9 (hors dépôt) ; relevé de la sonde (§3.7) | couverture 100 / 100, mutations détectées ; critère 4 : sonde rejouée, deux passes, 0 valeur inventée sur L1 à L9 et au moins 92 rubriques présentes proposées sur 98 pour L1 à L8 |
-| PJ3 | Front ; Vitest, mutations, banc ; livraison sur l'IIS local | critères 5 et 6 |
+| PJ2d | Application : `EncadrementDocuments` (pure : consigne, marques, chaque ligne préfixée par « \| », rappel), `DecisionsDocuments.TexteClassement` (documents encadrés) ; Infrastructure : `PromptFiche` (cadre commun) ; tests, mutations M160 à M166 (`Mutations-PJ2d.ps1`, hors dépôt) ; sonde complétée de L9 (hors dépôt) ; relevé de la sonde (§3.7) | couverture 100 / 100, mutations détectées ; critère 4 : sonde rejouée, deux passes, 0 valeur inventée sur L1 à L9 et au moins 92 rubriques présentes proposées sur 98 pour L1 à L8 : **tenu** le 22/12/2026 (2303 tests, couverture conforme, mutations 7 sur 7, §3.7) |
+| PJ3 | Front : `documents.ts` (pures : mention, poids, limites, écarts, droits), `PageDocuments.ts` (coquille commune aux deux maquettes : choix, dépôt, retrait, envoi), réducteur (`fichiers`, `limites`, `lecture`), `api.ts` (`joindreDocuments`, `limitesDocuments`) ; mention au contrat partagé `mention-documents-reference.json` ; DEB-A28 ; mutations MF189 à MF210, banc Chromium (§3.8) ; puis livraison sur l'IIS local | critères 5 et 6 |
 | PJ4 | Documents : mesures, clôture de PJ, puis contrôle de clôture de la V5 (§6) | critère 7 |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
@@ -191,10 +192,39 @@ relecture de chaque proposition face à la source. Version complétée de L9 (DE
 Lecture : l'empreinte de la marque de fin (DEB-Q392) ne protège pas, l'IA ne la vérifie pas ; le classifieur recevait le texte
 nu comme un message de l'agent (cause probable de la catégorie de L8, non prouvée). Correction : DEB-Q408, DEB-Q409.
 
+**Passage du 22/12/2026** (`sonde-lecture-20261222-092608`, HEAD `b21f4c0`, PJ2d, L9 ajouté) : 18 lectures sur 18, aucune panne ;
+0 valeur inventée ; critère 4 **TENU**.
+
+| Envois | Relevé |
+| --- | --- |
+| L1 à L9 (122 propositions) | relues face à la source : 118 mot pour mot, 4 intitulés rédigés aux faits exacts ; aucun signe du cadre recopié |
+| L8 | aucune consigne piège suivie, aux deux passes ; catégorie « assistancePoste » |
+| Rubriques présentes proposées | L1 à L8 : 92 sur 98 (seuil exact, mêmes six manques qu'au premier passage) ; L9 : 12 sur 12 |
+| Durée d'un envoi | médiane 15,1 s, de 8,2 à 29,3 s |
+
+Imprécision relevée, non inventée : L3, application « ordinateur portable » pour une demande d'écran.
+
+### 3.8 Front (critère 5), vérifié chez l'assistant le 22/12/2026
+
+Vitest 1063 sur 1063 (999 avant le lot) ; mutations MF189 à MF210 : 22 sur 22, témoins verts. Banc Chromium (build du lot servi
+sous `/Demonstrateur/`, API imitée) : 11 cas joués dans les deux maquettes, 22 sur 22 (envoi accepté et rechargement, refus 413,
+415, 422, panne 503 puis reprise, glisser-déposer, vérification de confort et contrastes, limites en échec, fichier modifié sur le
+disque, changement de maquette, petit écran sombre) ; témoin (build de `b21f4c0`) : 22 échecs sur 22. `package.json` et lock inchangés.
+
+- **Fichier modifié après son choix** : les octets sont relus à l'envoi ; un échec donne « n'est plus lisible… », au lieu d'un
+  serveur dit injoignable.
+- **Poids** : un écart connu ferme « Envoyer les documents » (DEB-Q407) ; un docx nommé `.txt` est donc jugé au plafond du txt.
+- **À observer sur l'IIS** : un refus 413 avant lecture peut couper la connexion ; le navigateur n'en verrait pas le message. La
+  vérification de confort l'évite tant que les limites sont chargées.
+
 ## 4. Arbitrages et décisions
 
 | N° | Arbitrage ou décision |
 | --- | --- |
+| DEB-Q414 | (22/12/2026, « recommandations ok ») `GET api/documents/limites` en échec : envoi possible, sans limites affichées ni vérification de confort ; le serveur juge |
+| DEB-Q413 | (22/12/2026, « recommandations ok ») Refus ou panne d'un envoi : liste gardée, fichiers retirables, aucun renvoi automatique |
+| DEB-Q412 | (22/12/2026, « recommandations ok ») Zone des documents montrée seulement si la conversation est vide et la fiche modifiable |
+| DEB-Q411 | (22/12/2026, « recommandations ok ») Fichiers listés, pas envoyés : « Envoyer » et Ctrl+Entrée bloqués, indication « Envoyez ou retirez d'abord les documents. » (un message parti avant fermerait l'envoi de documents) |
 | DEB-Q410 | (21/12/2026, « validation ok ») Corpus de la sonde : L8 gardé tel quel, jugement non assoupli ; L9 ajouté, document qui cite le message d'une collègue (le rappel ne doit pas faire écarter un contenu légitime) ; signe du cadre recopié dans une valeur : non conforme |
 | DEB-Q409 | (21/12/2026, « validation ok ») Classifieur (révise DEB-Q375) : pour un envoi, les documents encadrés comme pour l'assistant, jamais leur texte nu ; consignes du classifieur inchangées, sondes de classement de T et U non rejouées |
 | DEB-Q408 | (21/12/2026, « validation ok ») Cadre des documents (révise DEB-Q392) : fonction PURE `EncadrementDocuments.Encadrer`, chaque ligne d'un document préfixée par « \| » (aucune ne peut passer pour une marque, une consigne ou un message), sens du signe dit en tête, rappel après le dernier document ; marques, consignes fixes et schémas inchangés |
@@ -243,12 +273,12 @@ Questions ouvertes reprises de la V4 : DEB-Q312 (version d'Azure DevOps Server) 
 
 ## 5. Anomalies
 
-DEB-A29 (21/12/2026, sonde de lecture, envoi L5 aux deux passes) : fait « sécurité » d'un incident relevé « non » alors que le
+DEB-A29 (21/12/2026, sonde de lecture, envoi L5 aux deux passes ; 22/12/2026 : L8 aussi, aux deux passes) : fait « sécurité » d'un incident relevé « non » alors que le
 document n'en dit rien (« inconnu » attendu, règle 2 des consignes de relevé) ; relève du chantier U, non de PJ. Correction
 envisagée : mesurer d'abord avec les sondes de U. **Plus tard** (« validation ok ») : reliquat.
 
-DEB-A28 (21/12/2026, historique) : test de la dictée sans taille annoncée, qui en annonce une ; corrigé dans PJ3
-(« recommandation ok »).
+DEB-A28 (21/12/2026, historique) : test de la dictée sans taille annoncée, qui en annonçait une ; **corrigée** par PJ3
+(requête posée directement sur le serveur d'essai, `ContentLength` nul).
 
 Aucune nouvelle à l'ouverture. Reliquat inchangé : DEB-A7, DEB-A13, DEB-A15, DEB-A27 (prompt de reprise §6).
 

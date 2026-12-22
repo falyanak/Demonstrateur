@@ -2,9 +2,11 @@ import type { ClientApi, Issue } from "../../core/api.ts";
 import type { FicheVue, TypeDecision } from "../../core/contrats.ts";
 import { FUSEAU } from "../../core/dates.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
+import { DOCUMENTS_EN_ATTENTE, documentsEnAttente, documentsOfferts, LECTURE_EN_COURS } from "./documents.ts";
 import type { EtatDialogue, Evenement } from "./etat.ts";
+import { accepterDepot, rendreDocuments } from "./PageDocuments.ts";
 import { ALERTE_QUOTA, bandeauQuota } from "./quota.ts";
-import { actions, badgeCategorie, badgePrioriteAffiche, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteDuree, noteEcartees, peutEnregistrer, progression, titreFiche, type Badge } from "./vue.ts";
+import { actions, badgeCategorie, badgePrioriteAffiche, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteDuree, noteEcartees, peutEnregistrer, peutEnvoyerMessage, progression, titreFiche, type Badge } from "./vue.ts";
 
 // Parties de la page Dialogue (E2, DEB-Q147) : COQUILLE sans décision, extraite de PageDialogue.ts sans changement du
 // DOM (conversation, en-tête et rubriques de la fiche, circuit, cycle de vie) ; les maquettes (PageMaquette*.ts) ne font
@@ -23,8 +25,8 @@ export interface Atelier {
   etat(): EtatDialogue;
   /** Événement appliqué au réducteur ; `reconstruire` : nouvelle disposition, sinon commandes rafraîchies seulement. */
   appliquer(evenement: Evenement, reconstruire: boolean): void;
-  /** `envoiMessage` : tour de dialogue, la zone de message reprend le focus après la réponse (E4, DEB-Q155). */
-  executer<T>(appel: () => Promise<Issue<T>>, succes: (valeur: T) => Evenement, envoiMessage?: boolean): Promise<void>;
+  /** `envoiMessage` : tour de dialogue, la zone de message reprend le focus après la réponse (E4, DEB-Q155) ; `lecture` : envoi de documents (lot PJ3). */
+  executer<T>(appel: () => Promise<Issue<T>>, succes: (valeur: T) => Evenement, envoiMessage?: boolean, lecture?: boolean): Promise<void>;
   /** Soumission, décision, reprise : consultation relue après l'action (DEB-Q80). */
   transitionner(appel: () => Promise<Issue<FicheVue>>): Promise<void>;
   /** Commande rafraîchie sans reconstruire la page : élément → condition d'activation. */
@@ -66,8 +68,9 @@ export function bouton(texte: string, classe: string, action: () => void): HTMLB
 /** Fil de conversation et zone de message ; `entete` remplace le titre « Dialogue » (jauge compacte de l'écran 1). */
 export function rendreConversation(a: Atelier, options: { readonly classe?: string; readonly entete?: readonly Node[] } = {}): HTMLElement {
   const etat = a.etat();
+  const offerts = documentsOfferts(etat);
   const fil = el("div", "dialogue-fil border rounded p-2 mb-2", undefined, { "aria-live": "polite" });
-  if (etat.conversation.length === 0) fil.append(el("p", "text-body-secondary small mb-0", "Décrivez votre besoin en quelques phrases ; l'assistant vous posera ensuite ses questions."));
+  if (etat.conversation.length === 0) fil.append(el("p", "text-body-secondary small mb-0", `Décrivez votre besoin en quelques phrases${offerts ? ", ou joignez un document qui le décrit" : ""} ; l'assistant vous posera ensuite ses questions.`));
   for (const ligne of etat.conversation) {
     const agent = ligne.auteur === "Agent";
     const bulle = el("div", `dialogue-bulle ${agent ? "dialogue-agent" : "dialogue-ia"}${ligne.horsPerimetre ? " border border-warning" : ""}`);
@@ -79,14 +82,15 @@ export function rendreConversation(a: Atelier, options: { readonly classe?: stri
     if (duree !== null) bulle.append(el("div", "small text-body-secondary mt-1", duree));
     fil.append(bulle);
   }
-  if (etat.attente) fil.append(el("div", "text-body-secondary small", undefined, {}, [el("span", "spinner-border spinner-border-sm me-2", undefined, { "aria-hidden": "true" }), document.createTextNode("Réponse en cours…")]));
+  if (etat.attente) fil.append(el("div", "text-body-secondary small", undefined, {}, [el("span", "spinner-border spinner-border-sm me-2", undefined, { "aria-hidden": "true" }), document.createTextNode(etat.lecture ? LECTURE_EN_COURS : "Réponse en cours…")]));
 
   const zone = a.commande(el("textarea", "form-control", undefined, { id: ZONE_MESSAGE, rows: "3", "aria-label": "Votre message", placeholder: "Votre message…" }), (e) => actions(e).dialoguer);
   zone.value = etat.message;
   zone.addEventListener("input", () => a.appliquer({ type: "message", texte: zone.value }, false));
-  const envoyer = a.commande(el("button", "btn btn-primary", "Envoyer", { type: "submit" }), (e) => actions(e).dialoguer);
+  const envoyer = a.commande(el("button", "btn btn-primary", "Envoyer", { type: "submit" }), peutEnvoyerMessage);
   const formulaire = el("form", "d-flex gap-2 align-items-end", undefined, {}, [zone, ...a.dicter(CIBLE_MESSAGE, zone), envoyer]);
   const soumettreMessage = () => {
+    if (!peutEnvoyerMessage(a.etat())) return; // Ctrl+Entrée ne passe pas par le bouton
     const texte = a.etat().message;
     void a.executer(() => a.client.envoyerMessage(a.id, texte), (tour) => ({ type: "tour", envoye: texte, tour }), true);
   };
@@ -101,9 +105,11 @@ export function rendreConversation(a: Atelier, options: { readonly classe?: stri
     }
   });
   // E1 (DEB-Q142) : zone de saisie au pied de la colonne collante en grand écran ; contiguë au fil en petit écran (DEB-Q152).
-  const saisie = el("div", "dialogue-saisie", undefined, {}, [formulaire, el("div", "form-text", "Ctrl+Entrée pour envoyer."), rendreQuota(etat)]);
+  const saisie = el("div", "dialogue-saisie", undefined, {}, [...rendreDocuments(a), formulaire, el("div", "form-text", documentsEnAttente(etat) ? DOCUMENTS_EN_ATTENTE : "Ctrl+Entrée pour envoyer."), rendreQuota(etat)]);
   const entete = options.entete ?? [el("h2", "h5", "Dialogue")];
-  return el("section", options.classe ?? "col-lg-5 dialogue-colonne", undefined, {}, [...entete, fil, saisie]);
+  const colonne = el("section", options.classe ?? "col-lg-5 dialogue-colonne", undefined, {}, [...entete, fil, saisie]);
+  accepterDepot(a, colonne);
+  return colonne;
 }
 
 /** Bandeau du quota du jour (lot K6, DEB-Q329) : zone annoncée (`role="status"`), remplie par `remplirQuota`. */

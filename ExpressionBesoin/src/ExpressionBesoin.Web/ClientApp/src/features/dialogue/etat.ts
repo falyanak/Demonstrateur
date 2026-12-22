@@ -1,6 +1,7 @@
 import type { Issue } from "../../core/api.ts";
-import type { CategorieVue, ConsultationVue, ErreurVue, FicheVue, QuotaVue, TourVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
+import type { CategorieVue, ConsultationVue, ErreurVue, FicheVue, LimitesDocumentsVue, QuotaVue, TourVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
 import { CIBLE_MESSAGE, insererTexte } from "./dictee.ts";
+import { mention, peutJoindre } from "./documents.ts";
 
 // État de la page Dialogue (DEB-Q49) : réducteur PUR, état × événement → état. Aucune règle métier (DEB-Q50) : la fiche
 // vient toujours du serveur ; la page ne garde que ce que l'agent est en train de saisir et l'attente d'une réponse.
@@ -56,6 +57,12 @@ export interface EtatDialogue {
    * Hors de l'attente « une requête à la fois » et de l'erreur de la page : jamais bloquant (DEB-Q338).
    */
   readonly quota: QuotaVue | null;
+  /** Fichiers choisis, pas encore envoyés (lot PJ3, DEB-Q406) ; gardés après un refus ou une panne (DEB-Q413). */
+  readonly fichiers: readonly File[];
+  /** Limites annoncées par le serveur ; `null` : pas lues ou lecture en échec, l'envoi reste possible (DEB-Q414). */
+  readonly limites: LimitesDocumentsVue | null;
+  /** Vrai si la requête en cours (`attente`) est un envoi de documents ; sans objet hors de l'attente. */
+  readonly lecture: boolean;
 }
 
 export type Evenement =
@@ -86,7 +93,13 @@ export type Evenement =
   /** Catégories non chargées : erreur affichée, attente en cours inchangée (le choix reste absent, le badge seul). */
   | { readonly type: "categoriesEchec"; readonly erreur: ErreurVue }
   /** Quota du jour lu (lot K6) ; un échec de lecture arrive ici comme « indisponible » (`quotaDe`, DEB-Q338). */
-  | { readonly type: "quota"; readonly quota: QuotaVue };
+  | { readonly type: "quota"; readonly quota: QuotaVue }
+  /** Fichiers choisis ou déposés, retirés un à un (lot PJ3, DEB-Q406). */
+  | { readonly type: "fichiersAjoutes"; readonly fichiers: readonly File[] }
+  | { readonly type: "fichierRetire"; readonly rang: number }
+  /** Envoi de documents accepté : tour habituel, mais le message en cours de saisie est gardé (DEB-Q406). */
+  | { readonly type: "documents"; readonly tour: TourVue }
+  | { readonly type: "limites"; readonly limites: LimitesDocumentsVue };
 
 export const ETAT_INITIAL: EtatDialogue = {
   fiche: null,
@@ -103,6 +116,9 @@ export const ETAT_INITIAL: EtatDialogue = {
   ecran: "dialogue",
   categories: [],
   quota: null,
+  fichiers: [],
+  limites: null,
+  lecture: false,
 };
 
 /**
@@ -121,9 +137,9 @@ export function categoriesAcharger(etat: EtatDialogue): boolean {
   return etat.fiche !== null && etat.categories.length === 0;
 }
 
-/** Départ d'un appel : `null` si un appel est déjà en cours (la page n'en lance pas un second). Pure. */
-export function commencer(etat: EtatDialogue): EtatDialogue | null {
-  return etat.attente ? null : { ...etat, attente: true, erreur: null };
+/** Départ d'un appel (`lecture` : envoi de documents) : `null` si un appel est déjà en cours (la page n'en lance pas un second). Pure. */
+export function commencer(etat: EtatDialogue, lecture = false): EtatDialogue | null {
+  return etat.attente ? null : { ...etat, attente: true, lecture, erreur: null };
 }
 
 /**
@@ -170,10 +186,20 @@ export function insererDictee(etat: EtatDialogue, cible: string, position: numbe
 
 /**
  * Zone qui reçoit le focus après un événement (E4, DEB-Q155) : la zone de message après un tour joué (réussi ou refusé),
- * pour enchaîner la saisie ; `null` sinon (le focus n'est pas déplacé). Pure.
+ * envoi de documents compris (lot PJ3), pour enchaîner la saisie ; `null` sinon (le focus n'est pas déplacé). Pure.
  */
 export function focusApres(evenement: Evenement, envoiMessage: boolean): string | null {
-  return evenement.type === "tour" || (envoiMessage && evenement.type === "refus") ? CIBLE_MESSAGE : null;
+  return evenement.type === "tour" || evenement.type === "documents" || (envoiMessage && evenement.type === "refus") ? CIBLE_MESSAGE : null;
+}
+
+/** Tour joué dans la page : message de l'agent, réponse de l'IA, fiche du serveur, règle d'écran. */
+function ajouterTour(etat: EtatDialogue, envoye: string, tour: TourVue): EtatDialogue {
+  const conversation = [
+    ...etat.conversation,
+    { auteur: "Agent" as const, texte: envoye, horsPerimetre: false, ecartees: 0, dureeMs: null },
+    { auteur: "IA" as const, texte: tour.message, horsPerimetre: tour.horsPerimetre, ecartees: tour.ecartees.length, dureeMs: tour.dureeMs },
+  ];
+  return { ...recevoir(etat, tour.fiche), conversation, ecran: ecranPour(tour.fiche) };
 }
 
 /**
@@ -192,15 +218,16 @@ export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue 
       }));
       return { ...recevoir(etat, evenement.consultation.fiche), cycle: evenement.consultation.cycle, conversation, ecran: ecranPour(evenement.consultation.fiche) };
     }
-    case "tour": {
-      const { tour } = evenement;
-      const conversation = [
-        ...etat.conversation,
-        { auteur: "Agent" as const, texte: evenement.envoye, horsPerimetre: false, ecartees: 0, dureeMs: null },
-        { auteur: "IA" as const, texte: tour.message, horsPerimetre: tour.horsPerimetre, ecartees: tour.ecartees.length, dureeMs: tour.dureeMs },
-      ];
-      return { ...recevoir(etat, tour.fiche), conversation, message: "", ecran: ecranPour(tour.fiche) };
-    }
+    case "tour":
+      return { ...ajouterTour(etat, evenement.envoye, evenement.tour), message: "" };
+    case "documents":
+      return { ...ajouterTour(etat, mention(evenement.tour.fiche.documents ?? []), evenement.tour), fichiers: [] };
+    case "fichiersAjoutes":
+      return peutJoindre(etat) ? { ...etat, fichiers: [...etat.fichiers, ...evenement.fichiers], erreur: null } : etat;
+    case "fichierRetire":
+      return peutJoindre(etat) ? { ...etat, fichiers: etat.fichiers.filter((_, rang) => rang !== evenement.rang), erreur: null } : etat;
+    case "limites":
+      return { ...etat, limites: evenement.limites };
     case "fiche":
       return recevoir(etat, evenement.fiche, evenement.enregistree);
     case "relue":
