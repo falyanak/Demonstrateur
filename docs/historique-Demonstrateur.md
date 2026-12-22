@@ -3018,3 +3018,15 @@
   manifeste de la sonde PJ0), propositions, réponse en 30,9 s. Critère 6 tenu.
 - Lot PJ4 (documents seuls) : plan-v5 v5.8 (§3.9 : sept critères tenus, **PJ clos**), prompt de reprise, cette entrée. Contrôle de
   clôture de la V5 à la session suivante, lot PJ4b. Aucun numéro pris.
+
+## 22/12/2026 — Session 20261222-192255 : contrôle de clôture de la V5, V5 close ; lot PJ4b
+
+- Contrôle de clôture de la V5 (plan-v5 §6) : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt`, 374 entrées d'archive
+  égales aux totaux de `MASQUAGE.txt`, une valeur masquée) ; « ÉTAT : conforme », HEAD `fcc77507f11c` (PJ4), 0 commit à publier,
+  sauvegarde du jour sur HEAD ; `Compter-Tests` : 2305, 0 échec. Critères 1 à 4 tenus : **V5 close**, plan-v5 figé (v5.9).
+- Vérifié chez l'assistant sur l'archive de HEAD (Node 22) : `tsc -b` sans erreur, Vitest 1064 sur 1064 (27 fichiers).
+- Constaté : `docs/Benchmark des modèles d'IA d'Albert — Démonstrateur Expression de besoin.md`, versionné, n'était cité ni au
+  prompt ni ici ; lu, aucun secret relevé ; ajouté à la cartographie du prompt (§4), avec les deux documents de déploiement.
+- Lot PJ4b (documents seuls) : plan-v5 (§3.6, §6, version figée), prompt de reprise (état après la V5 ; ligne V5 du §1 remise
+  dans le tableau, dont une ligne vide la séparait), cette entrée ; CRLF sans BOM comme les originaux. Aucune V6 décidée ;
+  aucun numéro pris.

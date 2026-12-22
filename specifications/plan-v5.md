@@ -1,5 +1,6 @@
 # Plan de la V5 du démonstrateur « Expression de besoin »
 
+> Version 5.9 du 22/12/2026, FIGÉE (lot PJ4b : contrôle de clôture, **V5 close**, §6).
 > Version 5.8 du 22/12/2026 (lot PJ4 : **PJ clos**, §3.9 ; contrôle de clôture de la V5 à la session suivante, §6). Version 5.7 du 22/12/2026 (lot PJ3b : branche non couverte, DEB-A30, docx nommé `.txt`, libellé de la barre ; DEB-Q417,
 > DEB-Q418 ; I4 annulé). Version 5.6 du 22/12/2026 (lot I4 : titre du modèle FEB, DEB-Q416 ; I3 livré, critère 6 : docx tenu). Version 5.5 du 22/12/2026 (lot I3, hors chantier PJ : sous-titre retiré du modèle FEB, demande du développeur, DEB-Q415 ; PJ3
 > appliqué, HEAD `7dc5dc5`). Version 5.4 du 22/12/2026 (lot PJ3 : front ; PJ2d clos, critère 4 tenu, §3.7 ; DEB-Q411 à DEB-Q414, « recommandations ok » du
@@ -171,7 +172,7 @@ corrigé par HP0b) : arrêt à 20 restantes, relance avec `-ResteMin 5` ; (3) mo
 | PJ3 | Front : `documents.ts` (pures : mention, poids, limites, écarts, droits), `PageDocuments.ts` (coquille commune aux deux maquettes : choix, dépôt, retrait, envoi), réducteur (`fichiers`, `limites`, `lecture`), `api.ts` (`joindreDocuments`, `limitesDocuments`) ; mention au contrat partagé `mention-documents-reference.json` ; DEB-A28 ; mutations MF189 à MF210, banc Chromium (§3.8) ; puis livraison sur l'IIS local | critères 5 et 6 |
 | PJ3b | Correctif : `ExtracteurDocx.Texte` (branche inatteignable supprimée, CDATA lu, DEB-A30) ; `ecarts` (DEB-Q418) ; libellé de la barre et titre du modèle FEB (DEB-Q417) ; mutations MF211, MF212 | couverture 100 / 100 ; critère 6 : docx nommé `.txt` accepté sur Edge |
 | PJ4 | Documents : mesures, clôture de PJ (§3.9) | critère 7 |
-| PJ4b | Documents : contrôle de clôture de la V5 (§6), plan figé, sur le modèle de GR4 | §6 |
+| PJ4b | Documents : contrôle de clôture de la V5 (§6) ; plan figé ; prompt de reprise, historique | `Appliquer-Lot PJ4b` vert, commité, publié, sauvegardé ; contrôle de clôture tenu (§6) |
 
 Découpage révisable à la mesure (un lot correctif ne corrige que l'écart au critère, règles §2).
 
@@ -324,3 +325,18 @@ tests comptés sans échec → V5 close, ce plan figé.
 État au 22/12/2026 (PJ4) : PJ, seul chantier de la liste (§2), est clos (§3.9). Le contrôle (PJ4 appliqué, publié, sauvegardé ;
 `Ouvrir-Session` conforme sur son HEAD ; tests comptés sans échec) se fait à l'ouverture de la session suivante et s'inscrit par
 le lot **PJ4b** (documents seuls), qui fige ce plan.
+
+Contrôle de clôture du 22/12/2026, session `20261222-192255` : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ;
+374 entrées d'archive, égales aux totaux de `MASQUAGE.txt`, une valeur masquée dans `appsettings.Development.json`) ; prompt de
+reprise et plan joints identiques à l'octet à ceux de l'archive.
+
+| # | Critère | Preuve |
+| --- | --- | --- |
+| 1 | Chantiers clos | PJ, seul chantier de la liste (§2) : 22/12, §3.9 |
+| 2 | Dernier lot appliqué, publié, sauvegardé | PJ4 : commit `fcc7750` ; 0 commit à publier ; sauvegarde du jour sur `fcc77507f11c` |
+| 3 | `Ouvrir-Session` conforme | « ÉTAT : conforme » : HEAD `fcc77507f11c`, arbre propre, 0 commit à publier, sauvegarde sur HEAD, harnais v1.16.0 (`ed1a5677904e`) |
+| 4 | Tests comptés sans échec | `Compter-Tests` (Debug) : Domain 702, Application 452, Infrastructure 592, Web 502, Architecture 57 : **2305**, 0 échec ; Vitest 1064, rejoué par l'assistant sur l'archive de HEAD (Node 22) ; couverture 5030/5030 et 2218/2218 (PJ3b, §3.9 ; PJ4 ne touche que des documents) |
+
+**V5 close le 22/12/2026** ; ce plan est FIGÉ (v5.9), comme ceux des V1 à V4, et reste la référence des décisions
+DEB-Q369 à DEB-Q418. Suite : reliquat et évolutions du prompt de reprise §6, une V6 seulement par décision du
+développeur (DEB-D4).
