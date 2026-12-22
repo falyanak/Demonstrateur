@@ -3030,3 +3030,14 @@
 - Lot PJ4b (documents seuls) : plan-v5 (§3.6, §6, version figée), prompt de reprise (état après la V5 ; ligne V5 du §1 remise
   dans le tableau, dont une ligne vide la séparait), cette entrée ; CRLF sans BOM comme les originaux. Aucune V6 décidée ;
   aucun numéro pris.
+
+## 22/12/2026 — Session 20261222-192949 : contrôle d'ouverture ; lot HY5 (cartographie du prompt)
+
+- Ouverture conforme : 8 pièces (tailles et SHA-256 de `PIECES.txt`), 374 entrées d'archive égales aux totaux de `MASQUAGE.txt` ;
+  HEAD `15d3f7714578` (PJ4b), arbre propre, 0 commit à publier, sauvegarde du jour sur HEAD ; `Compter-Tests` : 2305, 0 échec.
+  Critère de fin de PJ4b tenu.
+- Développeur : « pas de V6 maintenant, traitons les 2 écarts mineurs si simples ».
+- Lot HY5 (documents seuls) : `securite-exceptions.txt` (HY4, DEB-Q320) et `ExpressionBesoin/pipelines/` (W3), versionnés mais
+  absents de la cartographie du prompt (§4), y sont ajoutés ; bloc ÉTAT et dernière mesure à jour ; cette entrée. Aucun numéro pris.
+- Hors dépôt, projet Claude « Demonstrateur » : copie du prompt de reprise du 05/12/2026 à remplacer par celle de HEAD, note de
+  passation de la V4 (17/12/2026) à supprimer, ses décisions étant inscrites au plan-v4 (DEB-Q325 à DEB-Q328).

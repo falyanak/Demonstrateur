@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 22/12/2026 par le lot PJ4b. Règles génériques : harnais central,
+> Mis à jour le 22/12/2026 par le lot HY5. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,7 +10,7 @@
 
 ## ▶ ÉTAT AU 22/12/2026 (V5 CLOSE) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (PJ4b) : la session qui le reçoit trouve PJ4b à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY5, documents seuls) : la session qui le reçoit trouve HY5 à HEAD.
 
 **Où on en est** : V1 à **V5 closes** ; V5 : contrôle de clôture tenu (`specifications/plan-v5.md` v5.9, figé, §6).
 PJ3b (`a97e30e`), dernier lot de code, en service sur l'IIS local : 2305 tests, Vitest 1064, couverture 100 / 100.
@@ -40,7 +40,7 @@ développeur (DEB-D4).
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q418, DEB-A1 à DEB-A30 (ouvertes : A7, A13, A15, A27, A29), DEB-HY1 à DEB-HY3 ; mutations M1 à M166, MF1 à MF212 (PJ2 : M142 à M159, MF186 à MF188 ; PJ2d : M160 à M166 ; PJ3 : MF189 à MF212), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC3, TC1b, TC1c ; clos ; DEB-Q352) ; GR (GR0 à GR4, clos ; GR4 : clôture de la V4 ; DEB-Q358) ; V5 : PJ (PJ0 à PJ4b, clos ; PJ0b hors dépôt, PJ1 non commité ; DEB-Q369) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q418, DEB-A1 à DEB-A30 (ouvertes : A7, A13, A15, A27, A29), DEB-HY1 à DEB-HY3 ; mutations M1 à M166, MF1 à MF212 (PJ2 : M142 à M159, MF186 à MF188 ; PJ2d : M160 à M166 ; PJ3 : MF189 à MF212), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4, HY5 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC3, TC1b, TC1c ; clos ; DEB-Q352) ; GR (GR0 à GR4, clos ; GR4 : clôture de la V4 ; DEB-Q358) ; V5 : PJ (PJ0 à PJ4b, clos ; PJ0b hors dépôt, PJ1 non commité ; DEB-Q369) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -82,7 +82,7 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V4 : K (repris), HP, TC, GR | K4 à K7, HP0 à HP3, TC0 à TC3, GR0 à GR4 | **V4 close** le 20/12/2026 (contrôle de clôture, HEAD `18023a9`, 2068 tests) ; K : quota et saturation d'Albert ; HP : tours hors périmètre répétés (seuil 2) ; TC : temps cumulé dans la liste ; GR : graphiques de la liste ; plan-v4 §2, §6 |
 | V5 : PJ | PJ0 à PJ4b | **V5 close** le 22/12/2026 (contrôle de clôture, HEAD `fcc7750`, 2305 tests) ; PJ : documents joints à l'ouverture d'une fiche (txt, md, docx) ; sonde PJ0 relevée ; PJ1b : extraction et limites ; PJ2 : point d'API, lecture par l'IA, métadonnées ; PJ2d : cadre des documents ; PJ3 : front ; plan-v5 §3, §6 |
 
-Dernière mesure (session du 22/12/2026, HEAD `fcc7750`, PJ4) : Domain 702, Application 452, Infrastructure 592, Web 502,
+Dernière mesure (session du 22/12/2026, HEAD `15d3f77`, PJ4b) : Domain 702, Application 452, Infrastructure 592, Web 502,
 Architecture 57, **total 2305**, 0 échec ; Vitest **1064**.
 
 ## §2. Points ouverts
@@ -138,12 +138,13 @@ par l'exécutable (xUnit 4, MTP v2), jamais par `dotnet test`.
 
 ```
 harnais.config.psd1  README.md  .gitignore  .gitattributes  global.json (SDK 10.0.404)
+                 securite-exceptions.txt (exceptions de Verifier-Securite ; HY4, DEB-Q320)
 docs/            prompt-reprise-Demonstrateur.md  historique-Demonstrateur.md  exploitation-fichier-secrets.md (W3e)
                  deploiement-serveur-Demonstrateur.md  exemple-pipelines-Demonstrateur.md (W3)  Benchmark des modèles d'IA d'Albert
 specifications/  plan-demonstrateur.md (V1)  recette-R1.md  plan-v2.md (V2)  plan-v3.md (V3)  plan-v4.md (V4, K4)  plan-v5.md (V5, PJ0)  triage/ (consignes-T1, consignes-U-classement, consignes-U-releve, grille-T1, checklist-U)
 ExpressionBesoin/
   ExpressionBesoin.slnx  nuget.config  Directory.Build.props (garde VerifierSdk)  Directory.Packages.props
-  .config/dotnet-tools.json  coverage-baseline.json  coverage-dette.txt
+  .config/dotnet-tools.json  coverage-baseline.json  coverage-dette.txt  pipelines/ (Azure DevOps, W3)
   src/ExpressionBesoin.Domain/          Resultat, ListeImmuable ; Fiches/ Catalogue, FicheBesoin, Fiche, Completude, Triage,
                                         GrilleObligatoires, Dialogue, Cycle, Numerotation, ReponseIA, ContenuDocument, Transitions,
                                         Qualification, ChecklistIncident, Incidents (U2), ToursHorsPerimetre (HP2)
