@@ -3041,3 +3041,17 @@
   absents de la cartographie du prompt (§4), y sont ajoutés ; bloc ÉTAT et dernière mesure à jour ; cette entrée. Aucun numéro pris.
 - Hors dépôt, projet Claude « Demonstrateur » : copie du prompt de reprise du 05/12/2026 à remplacer par celle de HEAD, note de
   passation de la V4 (17/12/2026) à supprimer, ses décisions étant inscrites au plan-v4 (DEB-Q325 à DEB-Q328).
+
+## 22/12/2026 — HY5 appliqué ; lot HY6 (en-tête de la page Liste centré)
+
+- HY5 : commit `a04bfa7`, publié, sauvegardé. Le prompt a ensuite été écrasé sur le disque par une copie de PJ4b en LF (blob
+  `63400f0`), jamais commitée ; `git restore` indiqué. Le prompt de HY6 repart de la version commitée.
+- **DEB-Q419** (22/12/2026, demande du développeur, capture à l'appui : « un détail d'affichage, centre les éléments de l'image
+  dans la page ») : titre, texte d'accueil, « Nouvelle fiche » et « Graphiques » centrés ; le message d'erreur de « Nouvelle fiche »
+  l'est aussi. Boutons du ménage (poste seulement), panneau « Graphiques » et tableau inchangés. Correctif d'affichage hors
+  chantier, sans ouvrir de V6 ; plan-v5, figé, non touché.
+- Lot HY6 : `Views/Home/Index.cshtml` seul (classe `text-center` de Bootstrap) ; ni TypeScript, ni CSS, ni test modifiés.
+- Vérifié chez l'assistant : banc Chromium (build de HEAD, vue rendue par substitution, API imitée ; 1700, 1280 et 390 px, deux
+  thèmes, avec et sans ménage) : écart au centre 0 px, témoin (vue d'avant) décalé de 12 à 710 px ; Vitest 1064 sur 1064.
+  NON vérifié : compilation Razor, tests Web, couverture, Edge.
+- Comptes attendus inchangés : 2305 ; Vitest 1064. Numéro pris : DEB-Q419.
