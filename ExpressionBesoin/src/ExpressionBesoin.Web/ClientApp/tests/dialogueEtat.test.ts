@@ -3,7 +3,7 @@ import reference from "./contrats/fiche-reference.json?raw";
 import referenceConsultation from "./contrats/consultation-reference.json?raw";
 import referenceTour from "./contrats/tour-reference.json?raw";
 import { lireConsultation, lireFiche, lireTour, type FicheVue, type Statut } from "../src/core/contrats.ts";
-import { apresTransition, commencer, ETAT_INITIAL, nettoyerBrouillons, reduire, type EtatDialogue } from "../src/features/dialogue/etat.ts";
+import { apresRefusDepasse, apresTransition, commencer, estDepassee, ETAT_INITIAL, nettoyerBrouillons, reduire, type EtatDialogue } from "../src/features/dialogue/etat.ts";
 
 // Fiche de référence : statut ACompleter ; application = « SICCRF » (AccepteeIA), intitule = « Contrôle des
 // plates-formes e-commerce » (Manuelle), situationActuelle vide avec une proposition, les autres vides.
@@ -136,5 +136,60 @@ describe("cycle de vie (L2, DEB-Q80)", () => {
 
   it("apresTransition : relecture en échec → nonRelue avec la fiche de l'action et l'erreur", () => {
     expect(apresTransition(fiche("Soumise"), { ok: false, statut: 503, erreur })).toEqual({ type: "nonRelue", fiche: fiche("Soumise"), erreur });
+  });
+});
+
+// Fiche changée ailleurs (lot CE2, DEB-Q429) : un autre onglet ou une autre personne a écrit pendant que la page était ouverte.
+describe("page dépassée", () => {
+  const consultation = lireConsultation(JSON.parse(referenceConsultation));
+  const modifiee = { code: "fiche.modifiee", message: "La fiche a été modifiée entre-temps." };
+
+  it.each([
+    ["fiche.modifiee", true],
+    ["fiche.nonModifiable", true],
+    ["proposition.absente", true],
+    ["message.vide", false],
+    ["soumission.incomplete", false],
+    ["cycle.transitionInterdite", false],
+    ["fiche.introuvable", false],
+    ["panne.quota", false],
+    ["reseau.indisponible", false],
+  ])("refus %s → à relire : %s", (code, attendu) => {
+    expect(estDepassee({ type: "refus", erreur: { code, message: "m" } })).toBe(attendu);
+  });
+
+  it("seul un refus est à relire", () => {
+    expect(estDepassee({ type: "depassee", consultation, erreur: modifiee })).toBe(false);
+  });
+
+  it("relecture réussie → depassee ; en échec → le refus d'origine, jamais l'erreur de la relecture", () => {
+    expect(apresRefusDepasse(modifiee, { ok: true, valeur: consultation })).toEqual({ type: "depassee", consultation, erreur: modifiee });
+    expect(apresRefusDepasse(modifiee, { ok: false, statut: 503, erreur })).toEqual({ type: "refus", erreur: modifiee });
+  });
+
+  it("fiche, cycle et conversation du serveur ; message, saisies et écran gardés ; confirmation à refaire ; refus affiché", () => {
+    const avant: EtatDialogue = {
+      ...ETAT_INITIAL,
+      fiche: { ...fiche("ACompleter"), version: 3 },
+      conversation: [{ auteur: "IA", texte: "Ancien", horsPerimetre: true, ecartees: 2, dureeMs: 1 }],
+      message: "en cours de frappe",
+      brouillons: { resume: "R", application: "SICCRF" },
+      confirme: true,
+      commentaire: "c",
+      ecran: "dialogue",
+      attente: true,
+    };
+    const etat = reduire(avant, { type: "depassee", consultation, erreur: modifiee });
+    expect(etat).toEqual({
+      ...avant,
+      fiche: consultation.fiche,
+      cycle: consultation.cycle,
+      conversation: reduire(ETAT_INITIAL, { type: "consultation", consultation }).conversation,
+      brouillons: { resume: "R" },
+      confirme: false,
+      attente: false,
+      erreur: modifiee,
+    });
+    expect([etat.fiche?.version, etat.conversation.length]).toEqual([7, 2]);
   });
 });

@@ -3091,3 +3091,19 @@
 - Trois tests Vitest alignés (ordre des derniers champs du contrat) ; aucun fichier de `ClientApp/src` modifié.
 - Comptes ESTIMÉS : Application 452 → 485, Infrastructure 592 → 602, Web 502 → 505, total 2305 → 2351 ; Vitest 1064.
 - Numéros pris : DEB-Q428 (à confirmer) ; mutations M167 à M186.
+
+## 23/12/2026 — CE1 validé au poste ; lot CE2 (page de la concurrence des écritures)
+
+- `Appliquer-Lot CE1` : 33 fichiers écrits ; 2351 tests (702, 485, 602, 505, 57), 0 échec ; couverture 100 / 100 (5132 lignes,
+  2280 branches) ; commit `4122c07`, publié (`f70f6d6..4122c07`), 4 dépôts sauvegardés ; harnais v1.20.0 ; session
+  `20261223-234352` préparée (8 pièces, non jointes : suite de la même conversation).
+- Lot CE2 (plan-v6 v6.2, §3.7) : la page envoie la version affichée pour soumettre, décider, reprendre ; l'API l'exige (422
+  `version.absente`) ; sur un refus de page dépassée, tout est relu et les saisies en cours sont gardées. DEB-A31 corrigée côté
+  page ; close avec CE3.
+- Vérifié chez l'assistant : banc Chromium à deux onglets, 16 sur 16, témoin CE1 12 échecs sur 16 ; 2257 cas .NET sur substituts,
+  aucun échec nouveau ; Vitest 1083 sur 1083 ; mutations M187 à M195 et MF213 à MF227, 24 sur 24. NON vérifié : compilation et
+  tests réels, couverture, Edge.
+- Erreur de l'assistant au banc : le parcours seul échouait sur CE2 ET sur le témoin ; le scénario supposait « Valider » proposé à
+  la seconde décision. Scénario corrigé ; l'écart de la page est réel et antérieur : DEB-A38.
+- Comptes ESTIMÉS : Application 485 → 479, Web 505 → 506, total 2351 → 2346 ; Vitest 1064 → 1083.
+- Numéros pris : DEB-Q429 (à confirmer ; DEB-Q428 soldée) ; DEB-A38 ; mutations M187 à M195, MF213 à MF227.

@@ -22,15 +22,20 @@ public static class Concurrence
         "La fiche a été modifiée entre-temps : relisez-la avant de recommencer.");
 
     /// <summary>
-    /// Version sur laquelle une action peut être décidée ; <c>null</c> : n'importe laquelle. Une action qui n'engage pas
-    /// (saisie d'une rubrique) se rejoue sur tout état ; une action qui <paramref name="engage"/> (soumission, décision,
-    /// reprise) vaut pour la version que la personne a <paramref name="vue"/>, à défaut pour la première <paramref name="lue"/>.
+    /// Version affichée à la personne qui soumet, décide ou reprend (lot CE2, DEB-Q429), exigée : sans elle, rien ne dit sur
+    /// quoi elle s'engage.
     /// </summary>
-    public static long? Attendue(bool engage, long? vue, long? lue) => engage ? vue ?? lue : null;
+    public static Resultat<long> Exiger(long? vue) =>
+        vue is { } version
+            ? Resultat.Succes(version)
+            : new Refus("version.absente", "Version de la fiche affichée absente : rechargez la page.");
 
-    /// <summary>Fiche lue, si elle est à la version <paramref name="attendue"/> ou si aucune n'est attendue ; sinon refus.</summary>
-    public static Resultat<FicheBesoin> Verifier(FicheBesoin fiche, long version, long? attendue) =>
-        attendue is null || version == attendue ? Resultat.Succes(fiche) : FicheModifiee;
+    /// <summary>
+    /// Fiche lue, si l'action peut y être décidée : une action qui engage vaut pour la seule version <paramref name="vue"/> ;
+    /// <c>null</c> (saisie d'une rubrique, proposition, catégorie) : sur tout état.
+    /// </summary>
+    public static Resultat<FicheBesoin> Verifier(FicheBesoin fiche, long version, long? vue) =>
+        vue is null || version == vue ? Resultat.Succes(fiche) : FicheModifiee;
 
     /// <summary>
     /// Fusion à trois voies d'une valeur : ce que le tour a changé est reporté, sauf si une autre écriture a changé la même

@@ -61,8 +61,8 @@ export function quotaDe(issue: Issue<QuotaVue>): QuotaVue {
 
 /**
  * Relire `api/quota` après une action (DEB-Q329, DEB-Q337) : après un tour de dialogue seulement (message ou envoi de
- * documents, lot PJ3), réussi ou refusé (panne d'Albert comprise) ; jamais après une autre action, ni après une dictée. Pure.
+ * documents, lot PJ3), réussi, refusé (panne d'Albert comprise) ou dépassé (lot CE2) ; jamais après une autre action, ni après une dictée. Pure.
  */
 export function relireQuotaApres(evenement: { readonly type: string }, envoiMessage: boolean): boolean {
-  return envoiMessage && (evenement.type === "tour" || evenement.type === "documents" || evenement.type === "refus");
+  return envoiMessage && (evenement.type === "tour" || evenement.type === "documents" || evenement.type === "refus" || evenement.type === "depassee");
 }

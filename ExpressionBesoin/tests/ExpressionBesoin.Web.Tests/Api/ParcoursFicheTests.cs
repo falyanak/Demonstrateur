@@ -23,28 +23,28 @@ public sealed class ParcoursFicheTests(UsineWeb usine) : IClassFixture<UsineWeb>
             Assert.Equal(HttpStatusCode.OK, saisie);
         }
 
-        Refus(HttpStatusCode.UnprocessableEntity, "soumission.confirmationAbsente", await Appeler(client, HttpMethod.Post, $"{url}/soumettre", new { confirme = false }));
-        var (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/soumettre", new { confirme = true });
+        Refus(HttpStatusCode.UnprocessableEntity, "soumission.confirmationAbsente", await Appeler(client, HttpMethod.Post, $"{url}/soumettre", new { confirme = false, version = await VersionDe(client, url) }));
+        var (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/soumettre", new { confirme = true, version = await VersionDe(client, url) });
         Assert.Equal(HttpStatusCode.OK, statut);
         Assert.Equal(("Soumise", "EB-2026-0001", false), (fiche.GetProperty("statut").GetString(), fiche.GetProperty("numero").GetString(), fiche.GetProperty("modifiable").GetBoolean()));
         Refus(HttpStatusCode.UnprocessableEntity, "fiche.nonModifiable", await Appeler(client, HttpMethod.Put, $"{url}/champs/intitule", new { valeur = "x" }));
 
-        Refus(HttpStatusCode.UnprocessableEntity, "decision.commentaireObligatoire", await Appeler(client, HttpMethod.Post, $"{url}/decision", new { decision = "DemanderComplements" }));
-        (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/decision", new { decision = "DemanderComplements", commentaire = "Préciser les critères." });
+        Refus(HttpStatusCode.UnprocessableEntity, "decision.commentaireObligatoire", await Appeler(client, HttpMethod.Post, $"{url}/decision", new { decision = "DemanderComplements", version = await VersionDe(client, url) }));
+        (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/decision", new { decision = "DemanderComplements", commentaire = "Préciser les critères.", version = await VersionDe(client, url) });
         Assert.Equal(HttpStatusCode.OK, statut);
         Assert.Equal("ACompleter", fiche.GetProperty("statut").GetString());
         var decision = fiche.GetProperty("decisions")[0];
         Assert.Equal(("DemanderComplements", "Dominique Bernard", "Préciser les critères."), (decision.GetProperty("type").GetString(), decision.GetProperty("auteur").GetString(), decision.GetProperty("commentaire").GetString()));
 
-        (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/reprendre");
+        (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/reprendre", new { version = await VersionDe(client, url) });
         Assert.Equal(HttpStatusCode.OK, statut);
         Assert.Equal(("Brouillon", System.Text.Json.JsonValueKind.Null), (fiche.GetProperty("statut").GetString(), fiche.GetProperty("confirmeeLe").ValueKind));
         await Appeler(client, HttpMethod.Put, $"{url}/champs/criteresReussite", new { valeur = "Délai de contrôle divisé par deux" });
-        (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/soumettre", new { confirme = true });
+        (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/soumettre", new { confirme = true, version = await VersionDe(client, url) });
         Assert.Equal(HttpStatusCode.OK, statut);
         Assert.Equal("EB-2026-0001", fiche.GetProperty("numero").GetString());
 
-        (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/decision", new { decision = "valider" });
+        (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/decision", new { decision = "valider", version = await VersionDe(client, url) });
         Assert.Equal(HttpStatusCode.OK, statut);
         Assert.Equal("Validee", fiche.GetProperty("statut").GetString());
 

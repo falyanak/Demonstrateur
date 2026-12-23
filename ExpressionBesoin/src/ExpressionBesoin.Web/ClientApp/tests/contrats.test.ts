@@ -23,6 +23,10 @@ describe("lireFiche sur la fiche de référence", () => {
     });
   });
 
+  it("version affichée (lot CE2)", () => {
+    expect(fiche.version).toBe(7);
+  });
+
   it("17 rubriques dans l'ordre du modèle, 10 obligatoires", () => {
     expect(fiche.rubriques).toHaveLength(17);
     expect(fiche.rubriques[0]?.code).toBe("application");
@@ -88,6 +92,8 @@ describe("lireFiche refuse une forme inattendue", () => {
       (f) => ({ ...f, decisions: [{ type: "Ajourner", auteur: "a", le: "l", commentaire: null }] }),
       "fiche.decisions[0].type devait être l'une de",
     ],
+    ["version absente (serveur d'avant CE1)", (f) => ({ ...f, version: undefined }), "fiche.version devait être un entier"],
+    ["version nulle", (f) => ({ ...f, version: null }), "fiche.version devait être un entier"],
   ];
 
   it.each(cas)("%s", (_nom, alterer, message) => {

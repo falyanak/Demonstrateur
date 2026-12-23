@@ -7,7 +7,7 @@ namespace ExpressionBesoin.Web.Tests.Api;
 
 /// <summary>
 /// Version de la fiche à travers l'API (lot CE1, DEB-Q424) : rendue par chaque réponse, renvoyée par la page pour soumettre,
-/// décider, reprendre ; dépassée → 409 <c>fiche.modifiee</c>, rien d'écrit ; absente → admise jusqu'au lot CE2.
+/// décider, reprendre ; dépassée → 409 <c>fiche.modifiee</c> ; absente → 422 <c>version.absente</c> (lot CE2) ; rien d'écrit.
 /// </summary>
 public sealed class PointsConcurrenceTests(UsineWeb usine) : IClassFixture<UsineWeb>
 {
@@ -48,5 +48,18 @@ public sealed class PointsConcurrenceTests(UsineWeb usine) : IClassFixture<Usine
         Refus(HttpStatusCode.Conflict, "fiche.modifiee", await Appeler(client, HttpMethod.Post, $"{url}/reprendre", new { version = courante }));
         (statut, fiche) = await Appeler(client, HttpMethod.Post, $"{url}/reprendre", new { version = Version(fiche) });
         Assert.Equal((HttpStatusCode.OK, "Brouillon"), (statut, fiche.GetProperty("statut").GetString()));
+    }
+
+    [Fact]
+    public async Task Version_absente_422_sur_les_trois_actions_qui_engagent()
+    {
+        using var client = usine.CreateClient();
+        var url = "/api/fiches/" + await Creer(client);
+
+        Refus(HttpStatusCode.UnprocessableEntity, "version.absente", await Appeler(client, HttpMethod.Post, $"{url}/soumettre", new { confirme = true }));
+        Refus(HttpStatusCode.UnprocessableEntity, "version.absente", await Appeler(client, HttpMethod.Post, $"{url}/decision", new { decision = "Valider" }));
+        Refus(HttpStatusCode.UnprocessableEntity, "version.absente", await Appeler(client, HttpMethod.Post, $"{url}/reprendre"));
+        Refus(HttpStatusCode.UnprocessableEntity, "version.absente", await Appeler(client, HttpMethod.Post, $"{url}/reprendre", new { }));
+        Assert.Equal(1L, await VersionDe(client, url));
     }
 }

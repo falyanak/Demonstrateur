@@ -310,7 +310,7 @@ public sealed class ServiceFichesTests
         banc.Depot.DernierImpose = "EB-2026-0042";
         banc.Horloge.Maintenant = VeilleDuNouvelAn;
 
-        var fiche = Valeur(await banc.Service.Soumettre(Id, true, null, Annulation));
+        var fiche = Valeur(await banc.Service.Soumettre(Id, true, 1, Annulation));
 
         Assert.Equal("EB-2027-0001", fiche.Numero);
         Assert.Equal(VeilleDuNouvelAn, fiche.ConfirmeeLe);
@@ -326,7 +326,7 @@ public sealed class ServiceFichesTests
         var banc = Monter();
         banc.Depot.Placer(Brouillon());
 
-        Assert.Equal("soumission.incomplete", CodeRefus(await banc.Service.Soumettre(Id, true, null, Annulation)));
+        Assert.Equal("soumission.incomplete", CodeRefus(await banc.Service.Soumettre(Id, true, 1, Annulation)));
         Assert.Equal(0, banc.Depot.Enregistrements);
         Assert.Empty(banc.Depot.TransitionsDe(Id));
     }
@@ -338,7 +338,7 @@ public sealed class ServiceFichesTests
         banc.Depot.Placer(Soumise());
         banc.Horloge.Maintenant = VeilleDuNouvelAn;
 
-        var fiche = Valeur(await banc.Service.Decider(Id, TypeDecision.Refuser, "hors budget", null, Annulation));
+        var fiche = Valeur(await banc.Service.Decider(Id, TypeDecision.Refuser, "hors budget", 1, Annulation));
 
         Assert.Equal(Statut.Refusee, fiche.Statut);
         Assert.Equal(
@@ -357,12 +357,12 @@ public sealed class ServiceFichesTests
         var aCompleter = Valeur(Cycle.Decider(Soumise(), TypeDecision.DemanderComplements, "Chef Fictif", "préciser", Maintenant));
         banc.Depot.Placer(aCompleter);
 
-        var fiche = Valeur(await banc.Service.Reprendre(Id, null, Annulation));
+        var fiche = Valeur(await banc.Service.Reprendre(Id, 1, Annulation));
 
         Assert.Equal(Statut.Brouillon, fiche.Statut);
         Assert.Null(fiche.ConfirmeeLe);
         Assert.Equal(1, banc.Depot.Enregistrements);
-        Assert.Equal("cycle.transitionInterdite", CodeRefus(await banc.Service.Reprendre(Id, null, Annulation)));
+        Assert.Equal("cycle.transitionInterdite", CodeRefus(await banc.Service.Reprendre(Id, 2, Annulation)));
         Assert.Equal(1, banc.Depot.Enregistrements);
         Assert.Equal(
             new[] { Passage(Statut.ACompleter, Statut.Brouillon, "Agent Fictif", Maintenant) },
@@ -432,14 +432,14 @@ public sealed class ServiceFichesTests
             }
         }
 
-        Assert.Equal("EB-2026-0001", Valeur(await service.Soumettre(Id, true, null, Annulation)).Numero);
+        Assert.Equal("EB-2026-0001", Valeur(await service.Soumettre(Id, true, banc.Depot.VersionDe(Id), Annulation)).Numero);
         Assert.Equal(
             Statut.ACompleter,
-            Valeur(await service.Decider(Id, TypeDecision.DemanderComplements, "Préciser les critères", null, Annulation)).Statut);
-        Assert.Equal(Statut.Brouillon, Valeur(await service.Reprendre(Id, null, Annulation)).Statut);
+            Valeur(await service.Decider(Id, TypeDecision.DemanderComplements, "Préciser les critères", banc.Depot.VersionDe(Id), Annulation)).Statut);
+        Assert.Equal(Statut.Brouillon, Valeur(await service.Reprendre(Id, banc.Depot.VersionDe(Id), Annulation)).Statut);
         Valeur(await service.ModifierChamp(Id, "criteresReussite", "Délai de contrôle divisé par deux", Annulation));
-        Assert.Equal("EB-2026-0001", Valeur(await service.Soumettre(Id, true, null, Annulation)).Numero);
-        Assert.Equal(Statut.Validee, Valeur(await service.Decider(Id, TypeDecision.Valider, null, null, Annulation)).Statut);
+        Assert.Equal("EB-2026-0001", Valeur(await service.Soumettre(Id, true, banc.Depot.VersionDe(Id), Annulation)).Numero);
+        Assert.Equal(Statut.Validee, Valeur(await service.Decider(Id, TypeDecision.Valider, null, banc.Depot.VersionDe(Id), Annulation)).Statut);
 
         Assert.Equal("EB-2026-0001.docx", Valeur(await service.Telecharger(Id, Annulation)).NomFichier);
         var resume = Assert.Single(await service.Lister(Annulation)).Resume;

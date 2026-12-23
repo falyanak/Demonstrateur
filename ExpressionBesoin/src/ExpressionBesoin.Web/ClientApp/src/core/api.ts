@@ -89,9 +89,10 @@ export interface ClientApi {
   modifierChamp(id: string, rubrique: string, valeur: string): Promise<Issue<FicheVue>>;
   accepter(id: string, rubrique: string): Promise<Issue<FicheVue>>;
   rejeter(id: string, rubrique: string): Promise<Issue<FicheVue>>;
-  soumettre(id: string, confirme: boolean): Promise<Issue<FicheVue>>;
-  decider(id: string, decision: TypeDecision, commentaire: string): Promise<Issue<FicheVue>>;
-  reprendre(id: string): Promise<Issue<FicheVue>>;
+  /** `version` (lot CE2, DEB-Q429) : celle de la fiche AFFICHÉE ; dépassée → 409 `fiche.modifiee`. De même pour décider et reprendre. */
+  soumettre(id: string, confirme: boolean, version: number): Promise<Issue<FicheVue>>;
+  decider(id: string, decision: TypeDecision, commentaire: string, version: number): Promise<Issue<FicheVue>>;
+  reprendre(id: string, version: number): Promise<Issue<FicheVue>>;
   /** Catégories de la liste fermée, dans l'ordre du catalogue (lot T3, DEB-Q213). */
   categories(): Promise<Issue<CategorieVue[]>>;
   /** Choix de la catégorie par l'agent (`Brouillon` seul) ; refus `categorie.inconnue`, `fiche.nonModifiable` (422). */
@@ -133,9 +134,9 @@ export function creerClient(recuperer: Recuperer, resoudre: (chemin: string) => 
     modifierChamp: (id, code, valeur) => appeler(rubrique(id, "champs", code), { ...envoyer({ valeur }), method: "PUT" }, lire),
     accepter: (id, code) => appeler(`${rubrique(id, "propositions", code)}/accepter`, { method: "POST", headers: json }, lire),
     rejeter: (id, code) => appeler(`${rubrique(id, "propositions", code)}/rejeter`, { method: "POST", headers: json }, lire),
-    soumettre: (id, confirme) => appeler(`${fiche(id)}/soumettre`, envoyer({ confirme }), lire),
-    decider: (id, decision, commentaire) => appeler(`${fiche(id)}/decision`, envoyer({ decision, commentaire }), lire),
-    reprendre: (id) => appeler(`${fiche(id)}/reprendre`, { method: "POST", headers: json }, lire),
+    soumettre: (id, confirme, version) => appeler(`${fiche(id)}/soumettre`, envoyer({ confirme, version }), lire),
+    decider: (id, decision, commentaire, version) => appeler(`${fiche(id)}/decision`, envoyer({ decision, commentaire, version }), lire),
+    reprendre: (id, version) => appeler(`${fiche(id)}/reprendre`, envoyer({ version }), lire),
     categories: () => appeler("api/categories", { headers: json }, lireCategories),
     changerCategorie: (id, categorie) => appeler(`${fiche(id)}/categorie`, { ...envoyer({ categorie }), method: "PUT" }, lire),
     dicter: (audio) => appeler("api/dictee", { method: "POST", headers: { ...json, "Content-Type": "audio/wav" }, body: audio }, lireDictee),

@@ -51,7 +51,7 @@ public sealed class ConcurrenceSqliteTests
         var stockee = (await essai.Depot.Lire(fiche.Id, Annulation))!;
         Assert.Equal((Statut.Soumise, "EB-2026-0001"), (stockee.Statut, stockee.Numero));
         Assert.Empty(await essai.Depot.LireHistorique(fiche.Id, Annulation));
-        Assert.Equal("EB-2026-0002", Valeur(await autre.Soumettre(seconde.Id, true, null, Annulation)).Fiche.Numero);
+        Assert.Equal("EB-2026-0002", Valeur(await autre.Soumettre(seconde.Id, true, 1, Annulation)).Fiche.Numero);
         await Coherente(essai, fiche.Id);
         await Coherente(essai, seconde.Id);
     }
@@ -63,9 +63,9 @@ public sealed class ConcurrenceSqliteTests
         var premiere = await Placer(essai, Complete(1, T0));
         var seconde = await Placer(essai, Complete(2, T0));
         var autre = Service(essai.Depot);
-        var entrelace = new DepotEntrelace(essai.Depot, async () => Valeur(await autre.Soumettre(seconde.Id, true, null, Annulation)));
+        var entrelace = new DepotEntrelace(essai.Depot, async () => Valeur(await autre.Soumettre(seconde.Id, true, 1, Annulation)));
 
-        var soumise = Valeur(await Service(entrelace).Soumettre(premiere.Id, true, null, Annulation));
+        var soumise = Valeur(await Service(entrelace).Soumettre(premiere.Id, true, 1, Annulation));
 
         Assert.Equal("EB-2026-0002", soumise.Fiche.Numero);
         Assert.Equal("EB-2026-0001", (await essai.Depot.Lire(seconde.Id, Annulation))!.Numero);
@@ -79,7 +79,7 @@ public sealed class ConcurrenceSqliteTests
         using var essai = new BaseTemporaire();
         var fiche = await Placer(essai, Complete(1, T0));
         var autre = Service(essai.Depot);
-        Valeur(await autre.Soumettre(fiche.Id, true, null, Annulation));
+        Valeur(await autre.Soumettre(fiche.Id, true, 1, Annulation));
         var entrelace = new DepotEntrelace(essai.Depot, async () => Valeur(await autre.Decider(fiche.Id, TypeDecision.Valider, null, 2, Annulation)));
 
         Assert.Equal("fiche.modifiee", Code(await Service(entrelace).Decider(fiche.Id, TypeDecision.Refuser, "non", 2, Annulation)));

@@ -28,15 +28,12 @@ public sealed class ConcurrenceTests
 
     // --- Décisions pures ---
 
-    [Theory]
-    [InlineData(false, null, 5L, null)]
-    [InlineData(false, 3L, 5L, null)]
-    [InlineData(true, null, 5L, 5L)]
-    [InlineData(true, 3L, 5L, 3L)]
-    [InlineData(true, 3L, null, 3L)]
-    [InlineData(true, null, null, null)]
-    public void Attendue_seulement_pour_une_action_qui_engage_la_version_vue_d_abord(bool engage, long? vue, long? lue, long? attendue) =>
-        Assert.Equal(attendue, Concurrence.Attendue(engage, vue, lue));
+    [Fact]
+    public void Exiger_la_version_affichee()
+    {
+        Assert.Equal(4L, Valeur(Concurrence.Exiger(4)));
+        Assert.Equal("version.absente", CodeRefus(Concurrence.Exiger(null)));
+    }
 
     [Theory]
     [InlineData(5L, null, "succès")]
@@ -115,16 +112,14 @@ public sealed class ConcurrenceTests
 
     // --- Actions qui engagent : jamais rejouées sur un état que la personne n'a pas vu ---
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData(1L)]
-    public async Task Soumission_refusee_si_la_fiche_change_entre_la_lecture_et_l_ecriture(long? vue)
+    [Fact]
+    public async Task Soumission_refusee_si_la_fiche_change_entre_la_lecture_et_l_ecriture()
     {
         var (depot, _, _, service) = Monter();
         depot.Placer(Complete());
         depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, fiche => Saisir(fiche, Rubrique.Intitule, "changé ailleurs")));
 
-        Assert.Equal("fiche.modifiee", CodeRefus(await service.Soumettre(Id, true, vue, Annulation)));
+        Assert.Equal("fiche.modifiee", CodeRefus(await service.Soumettre(Id, true, 1, Annulation)));
         Assert.Equal((Statut.Brouillon, (string?)null), (depot.FicheDe(Id)!.Statut, depot.FicheDe(Id)!.Numero));
         Assert.Empty(depot.TransitionsDe(Id));
     }

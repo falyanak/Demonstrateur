@@ -67,8 +67,10 @@ export interface FicheVue {
   readonly classement: ClassementVue | null;
   /** `null` pour une demande (lot U3, DEB-Q297) ; champ exigé. */
   readonly qualification: QualificationVue | null;
-  /** Documents joints à l'ouverture (lot PJ2, DEB-Q396), dans l'ordre de l'envoi ; `null` sans envoi ; champ exigé, en dernier. */
+  /** Documents joints à l'ouverture (lot PJ2, DEB-Q396), dans l'ordre de l'envoi ; `null` sans envoi ; champ exigé. */
   readonly documents: readonly DocumentJointVue[] | null;
+  /** Version affichée (lots CE1, CE2, DEB-Q424), renvoyée pour soumettre, décider, reprendre ; champ exigé, en dernier. */
+  readonly version: number;
 }
 
 export type AuteurEchange = "Agent" | "IA";
@@ -315,6 +317,7 @@ export function lireFiche(valeur: unknown, chemin = "fiche"): FicheVue {
     classement: lireClassement(o["classement"], `${chemin}.classement`),
     qualification: lireQualification(o["qualification"], `${chemin}.qualification`),
     documents: lireDocuments(o, "documents", chemin),
+    version: entier(o, "version", chemin),
   };
 }
 

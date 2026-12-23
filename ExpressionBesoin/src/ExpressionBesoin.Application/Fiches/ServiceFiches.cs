@@ -198,15 +198,14 @@ public sealed class ServiceFiches(
             annulation);
 
     /// <summary>
-    /// Soumission ; <paramref name="versionVue"/> : version affichée à l'agent qui confirme (DEB-Q424), <c>null</c> : celle lue
-    /// au premier essai. Un numéro pris entre la lecture du dernier et l'écriture est relu, puis la décision rejouée.
+    /// Soumission ; <paramref name="versionVue"/> : version affichée à l'agent qui confirme (DEB-Q424) : toute autre
+    /// est refusée. Un numéro pris entre la lecture du dernier et l'écriture est relu, puis la décision rejouée.
     /// </summary>
-    public ValueTask<Resultat<FicheVersionnee>> Soumettre(Guid id, bool confirme, long? versionVue, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> Soumettre(Guid id, bool confirme, long versionVue, CancellationToken annulation) =>
         Modifier(
             id,
             new((fiche, maintenant, dernier) => DecisionsFiches.Soumettre(fiche, confirme, dernier, maintenant, fuseau, grille))
             {
-                Engage = true,
                 VersionVue = versionVue,
                 Numerote = true,
             },
@@ -220,19 +219,18 @@ public sealed class ServiceFiches(
             annulation);
 
     /// <summary>Décision simulée ; <paramref name="versionVue"/> : comme <see cref="Soumettre"/>.</summary>
-    public ValueTask<Resultat<FicheVersionnee>> Decider(Guid id, TypeDecision decision, string? commentaire, long? versionVue, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> Decider(Guid id, TypeDecision decision, string? commentaire, long versionVue, CancellationToken annulation) =>
         Modifier(
             id,
             new((fiche, maintenant, _) => DecisionsFiches.Decider(fiche, decision, commentaire, maintenant))
             {
-                Engage = true,
                 VersionVue = versionVue,
             },
             annulation);
 
     /// <summary>Reprise d'une fiche à compléter ; <paramref name="versionVue"/> : comme <see cref="Soumettre"/>.</summary>
-    public ValueTask<Resultat<FicheVersionnee>> Reprendre(Guid id, long? versionVue, CancellationToken annulation) =>
-        Modifier(id, new((fiche, _, _) => Cycle.Reprendre(fiche)) { Engage = true, VersionVue = versionVue }, annulation);
+    public ValueTask<Resultat<FicheVersionnee>> Reprendre(Guid id, long versionVue, CancellationToken annulation) =>
+        Modifier(id, new((fiche, _, _) => Cycle.Reprendre(fiche)) { VersionVue = versionVue }, annulation);
 
     public async ValueTask<Resultat<DocumentFiche>> Telecharger(Guid id, CancellationToken annulation)
     {
@@ -324,13 +322,11 @@ public sealed class ServiceFiches(
 
     /// <summary>
     /// Modification d'une fiche hors dialogue (lot CE1) : décision pure de (fiche, instant, dernier numéro) ;
-    /// <see cref="Engage"/> : elle vaut pour la version vue (<see cref="Concurrence.Attendue"/>) ; <see cref="Numerote"/> : le
-    /// dernier numéro est lu avant chaque essai.
+    /// <see cref="VersionVue"/> : seule version sur laquelle elle vaut (<see cref="Concurrence.Verifier"/>), <c>null</c> : toutes ;
+    /// <see cref="Numerote"/> : le dernier numéro est lu avant chaque essai.
     /// </summary>
     private sealed record Modification(Func<FicheBesoin, DateTimeOffset, string?, Resultat<FicheBesoin>> Decider)
     {
-        public bool Engage { get; init; }
-
         public long? VersionVue { get; init; }
 
         public bool Numerote { get; init; }
@@ -344,14 +340,12 @@ public sealed class ServiceFiches(
     private async ValueTask<Resultat<FicheVersionnee>> Modifier(Guid id, Modification modification, CancellationToken annulation)
     {
         var maintenant = horloge.GetUtcNow();
-        var attendue = modification.VersionVue;
         for (var essai = 1; essai <= Concurrence.EssaisMax; essai++)
         {
             var dernier = modification.Numerote ? await depot.DernierNumero(annulation) : null;
             var lue = await depot.LireVersionnee(id, annulation);
-            attendue = Concurrence.Attendue(modification.Engage, attendue, lue?.Version);
             var (fiche, refus) = DecisionsFiches.Existante(lue?.Fiche, id)
-                .Bind(trouvee => Concurrence.Verifier(trouvee, lue!.Version, attendue))
+                .Bind(trouvee => Concurrence.Verifier(trouvee, lue!.Version, modification.VersionVue))
                 .Bind(verifiee => modification.Decider(verifiee, maintenant, dernier))
                 .Ouvrir();
             if (fiche is null)

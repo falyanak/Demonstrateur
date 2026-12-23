@@ -4,7 +4,7 @@ import type { ConsultationVue, FicheVue } from "../../core/contrats.ts";
 import { enregistrer, microDisponible, type Enregistrement } from "../../core/micro.ts";
 import { CIBLE_MESSAGE, erreurMicro, SECONDES_MAX } from "./dictee.ts";
 import { limitesAcharger } from "./documents.ts";
-import { apresTransition, categoriesAcharger, commencer, ETAT_INITIAL, focusApres, reduire, type EtatDialogue, type Evenement } from "./etat.ts";
+import { apresRefusDepasse, apresTransition, categoriesAcharger, commencer, estDepassee, ETAT_INITIAL, focusApres, reduire, type EtatDialogue, type Evenement } from "./etat.ts";
 import { maquetteDe, MAQUETTES } from "./maquettes.ts";
 import { ignorerDepotsHorsZone, remplirVerification, VERIFICATION_DOCUMENTS } from "./PageDocuments.ts";
 import { BANDEAU_QUOTA, bouton, el, remplirQuota, ZONE_MESSAGE, type Atelier, type Commandable, type Disposition } from "./PageParties.ts";
@@ -14,6 +14,7 @@ import { boutonDictee } from "./vue.ts";
 // Page Dialogue (F2, DEB-Q48 à DEB-Q53) : COQUILLE sans décision. L'état vient du réducteur (etat.ts), l'affichage du
 // modèle (vue.ts) ; ici, seulement le cycle de vie de la page : état, appels de l'API, dictée, rendu.
 // Une saisie (frappe) ne reconstruit pas la page : elle met l'état à jour et rafraîchit les commandes, le focus reste.
+// Page dépassée (lot CE2) : un refus qui prouve que la fiche a changé ailleurs fait tout relire ; les saisies en cours restent.
 // Panneau « Cycle de vie » (L2) : consultation relue après chaque transition (DEB-Q80).
 // Catégorie (T4) : liste fermée chargée une fois, après la consultation ; badge et choix rendus par PageParties.ts.
 // Dictée (S1) : boutons « Dicter » si la vue l'offre (data-dictee) et si le navigateur a un micro ; le texte reçu passe
@@ -56,10 +57,17 @@ export const page: Page = {
       } catch (exception) {
         evenement = { type: "refus", erreur: erreurException(exception) };
       }
+      // Fiche changée ailleurs (lot CE2, DEB-Q429) : relue dans la même attente, avant d'afficher le refus.
+      if (estDepassee(evenement)) evenement = apresRefusDepasse(evenement.erreur, await relire());
       appliquer(evenement, true);
       // E4 (DEB-Q155) : après un tour, la zone de message reprend le focus pour enchaîner la saisie (rendue de nouveau).
       if (focusApres(evenement, envoiMessage) === CIBLE_MESSAGE) document.getElementById(ZONE_MESSAGE)?.focus();
       if (relireQuotaApres(evenement, envoiMessage)) void chargerQuota();
+    }
+
+    /** Consultation relue ; jamais une exception : un échec est une issue. */
+    function relire(): Promise<Issue<ConsultationVue>> {
+      return client.consulter(id).catch((exception: unknown): Issue<ConsultationVue> => ({ ok: false, statut: 0, erreur: erreurException(exception) }));
     }
 
     // Quota du jour : l'état seul change, le bandeau est rempli sur place (aucune reconstruction, le focus reste).
@@ -90,8 +98,7 @@ export const page: Page = {
       return lancer(async () => {
         const action = await appel();
         if (!action.ok) return { type: "refus", erreur: action.erreur };
-        const relecture = await client.consulter(id).catch((exception: unknown): Issue<ConsultationVue> => ({ ok: false, statut: 0, erreur: erreurException(exception) }));
-        return apresTransition(action.valeur, relecture);
+        return apresTransition(action.valeur, await relire());
       });
     }
 

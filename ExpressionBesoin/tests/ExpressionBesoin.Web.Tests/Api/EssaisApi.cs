@@ -38,6 +38,14 @@ internal static class EssaisApi
         return fiche.GetProperty("id").GetString()!;
     }
 
+    /// <summary>Version de la fiche telle que la page l'afficherait après une consultation (lot CE2).</summary>
+    public static async Task<long> VersionDe(HttpClient client, string url)
+    {
+        var (statut, consultation) = await Appeler(client, HttpMethod.Get, url);
+        Assert.Equal(HttpStatusCode.OK, statut);
+        return consultation.GetProperty("fiche").GetProperty("version").GetInt64();
+    }
+
     public static JsonElement Rubrique(JsonElement fiche, string code) =>
         fiche.GetProperty("rubriques").EnumerateArray().Single(rubrique => rubrique.GetProperty("code").GetString() == code);
 

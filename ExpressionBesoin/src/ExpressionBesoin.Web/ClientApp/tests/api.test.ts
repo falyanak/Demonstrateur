@@ -120,7 +120,6 @@ describe("creerClient", () => {
   it.each([
     ["accepter", (c: ClientApi) => c.accepter("f1", "resume"), "/base/api/fiches/f1/propositions/resume/accepter"],
     ["rejeter", (c: ClientApi) => c.rejeter("f1", "resume"), "/base/api/fiches/f1/propositions/resume/rejeter"],
-    ["reprendre", (c: ClientApi) => c.reprendre("f1"), "/base/api/fiches/f1/reprendre"],
   ])("%s : POST sans corps", async (_nom, appeler, url) => {
     const { recuperer, appels } = serveur(200, reference);
     expect((await appeler(creerClient(recuperer, resoudre))).ok).toBe(true);
@@ -128,8 +127,9 @@ describe("creerClient", () => {
   });
 
   it.each([
-    ["soumettre", (c: ClientApi) => c.soumettre("f1", true), "/base/api/fiches/f1/soumettre", '{"confirme":true}'],
-    ["decider", (c: ClientApi) => c.decider("f1", "DemanderComplements", "Préciser"), "/base/api/fiches/f1/decision", '{"decision":"DemanderComplements","commentaire":"Préciser"}'],
+    ["soumettre", (c: ClientApi) => c.soumettre("f1", true, 7), "/base/api/fiches/f1/soumettre", '{"confirme":true,"version":7}'],
+    ["reprendre", (c: ClientApi) => c.reprendre("f1", 7), "/base/api/fiches/f1/reprendre", '{"version":7}'],
+    ["decider", (c: ClientApi) => c.decider("f1", "DemanderComplements", "Préciser", 7), "/base/api/fiches/f1/decision", '{"decision":"DemanderComplements","commentaire":"Préciser","version":7}'],
   ])("%s : POST JSON", async (_nom, appeler, url, body) => {
     const { recuperer, appels } = serveur(200, reference);
     expect((await appeler(creerClient(recuperer, resoudre))).ok).toBe(true);
@@ -138,7 +138,7 @@ describe("creerClient", () => {
 
   it("refus métier : issue en échec, corps { code, message }", async () => {
     const { recuperer } = serveur(422, '{"code":"soumission.incomplete","message":"Rubriques obligatoires à renseigner : Résumé."}');
-    expect(await creerClient(recuperer, resoudre).soumettre("f1", true)).toEqual({
+    expect(await creerClient(recuperer, resoudre).soumettre("f1", true, 7)).toEqual({
       ok: false,
       statut: 422,
       erreur: { code: "soumission.incomplete", message: "Rubriques obligatoires à renseigner : Résumé." },

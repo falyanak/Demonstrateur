@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.2 du 23/12/2026 (lot CE2 : page, §3.7 ; mesures réelles de CE1 au §3.6 ; DEB-Q428 soldée, DEB-Q429, DEB-A38).
 > Version 6.1 du 23/12/2026 (lot CE1 : serveur, §3.6 ; DEB-Q422 à DEB-Q427 tranchées, « recommandations ok » ; DEB-Q428).
 > Version 6.0 du 23/12/2026 (lot CE0, qui crée ce plan : ouverture de la V6, « ok pour la V6 » du développeur le 23/12/2026 ;
 > DEB-Q420 à DEB-Q427, DEB-A31 à DEB-A37). La V5 est close (plan-v5 v5.9, figé). Les plans des V1 à V5 restent la référence des
@@ -18,7 +19,7 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur) |
+| 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page) |
 | 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | à ouvrir après CE |
 | 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | à ouvrir après JL |
 | 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
@@ -62,9 +63,10 @@ ce que la liste permet à tous.
 | Tour (message, documents) | fusion rejouée sur la fiche relue, SANS rappeler l'IA, si la fiche est encore `Brouillon` et que l'historique n'a pas changé ; sinon 409, rien d'écrit |
 | Numéro déjà pris (index unique) | numéro relu, décision rejouée ; jamais un 503 |
 
-- **API** : `version` en dernier de `FicheVue` ; 409 `fiche.modifiee`, message « La fiche a été modifiée entre-temps : elle vient
-  d'être relue. » ; contrat partagé xUnit / Vitest.
-- **Front** : sur ce 409, consultation relue, brouillons et message en cours gardés, confirmation décochée.
+- **API** : `version` en dernier de `FicheVue` ; 409 `fiche.modifiee`, message « La fiche a été modifiée entre-temps : relisez-la
+  avant de recommencer. » ; contrat partagé xUnit / Vitest.
+- **Front** : sur ce 409, consultation relue, brouillons et message en cours gardés, confirmation décochée ; de même pour les autres refus d'une page
+  dépassée (DEB-Q429).
 - Écartés : verrou pessimiste tenu pendant l'appel de l'IA (bloque les autres écrivains, survit mal à une coupure) ; verrou en
   mémoire du processus (faux dès deux processus, ou pendant le recouvrement d'un recyclage IIS) ; « le dernier gagne » (état actuel).
 
@@ -140,10 +142,34 @@ qui retire la condition de version.
 Écart au critère 1 du §3.3 : les tests ne se lancent pas tels quels sur `7ed8791`, dont le port n'a pas ces opérations ; le témoin
 est la mutation M167 (S1, S2, S4) et M170 (S3), avec les mesures du §3.1 sur l'ancien code.
 
-**NON vérifié, à constater au poste** : compilation et tests réels (xUnit 4, Microsoft.Data.Sqlite, `WebApplicationFactory`),
-couverture, migration d'une vraie base. Comptes ESTIMÉS : Application 485, Infrastructure 602, Web 505, total 2351 ; Vitest 1064.
+**Constaté au poste** (commit `4122c07`, publié et sauvegardé) : Domain 702, Application 485, Infrastructure 602, Web 505,
+Architecture 57, total 2351, 0 échec ; lignes 5132 sur 5132, branches 2280 sur 2280. NON vérifié : migration d'une vraie base (RF).
 
 **Ne pas livrer CE1 sur le serveur avant RF** : la migration est sans retour pour une version antérieure (§6.1).
+
+### 3.7 Lot CE2 (page), vérifié chez l'assistant le 23/12/2026
+
+| Couche | Livré |
+| --- | --- |
+| Application | `Concurrence.Exiger` (pure) ; `Soumettre`, `Decider`, `Reprendre` prennent la version vue, NON facultative ; `Attendue` et `Engage` supprimés : une version vue dit à elle seule que l'action engage |
+| Web | `version` absente → 422 `version.absente`, sur les trois routes (solde DEB-Q428) |
+| Page, pur | `version` exigée par le lecteur du contrat ; `estDepassee`, `apresRefusDepasse`, événement `depassee` du réducteur : fiche, cycle et conversation du serveur ; message, saisies, commentaire et écran gardés ; confirmation décochée ; refus affiché |
+| Page, coquille | relecture dans la même attente que l'action ; relecture en échec → le refus d'origine, page inchangée |
+
+Banc Chromium à DEUX onglets, vrai Kestrel et vraie bibliothèque SQLite, IA imitée répondant en 1,5 s ; huit scénarios dans les deux
+maquettes : parcours seul sans faux conflit ; soumission d'un contenu changé ailleurs ; fiche soumise pendant un tour ; saisie
+pendant un tour ; deux décisions ; saisie sur une fiche soumise ailleurs ; proposition acceptée ailleurs ; relecture en échec. CE2 :
+16 sur 16. Témoin (serveur et page de CE1) : 12 échecs sur 16 ; les 4 réussites sont le parcours seul et la saisie pendant un tour,
+déjà justes depuis CE1.
+
+Tests : 2257 cas sur substituts, les mêmes 18 échecs du banc qu'avant le lot, aucun autre ; Vitest 1083 sur 1083, `tsc` et
+`vite build` verts. Mutations : M187 à M195, 9 sur 9 ; MF213 à MF227, 15 sur 15.
+
+**NON vérifié, à constater au poste** : compilation et tests réels, couverture, `npm test`, Edge. Comptes ESTIMÉS : Application 479
+(485 − 8 + 2, table de `Attendue` retirée), Web 506, total 2346 ; Vitest 1083.
+
+**Page ouverte pendant la mise à jour du site** : elle n'envoie pas de version ; ses soumissions, décisions et reprises reçoivent
+422 « rechargez la page », rien n'est écrit.
 
 ## 4. Chantier JL — journal sans contenu, longueurs bornées (cadre)
 
@@ -209,7 +235,8 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q428 | (23/12/2026, choix de l'assistant dans CE1, à confirmer) `version` FACULTATIVE dans `soumettre`, `decision` et `reprendre` jusqu'à CE2, qui la rendra obligatoire avec la page : la rendre obligatoire dès CE1 casserait la page entre les deux lots. Sans elle, la version lue au premier essai fait foi : deux décisions simultanées sont déjà départagées, mais une page restée ouverte sur un ancien état peut encore soumettre |
+| DEB-Q429 | (23/12/2026, choix de l'assistant dans CE2, à confirmer) La page relit la fiche sur trois refus que seule une page dépassée provoque : `fiche.modifiee`, `fiche.nonModifiable`, `proposition.absente`. `version` exigée par l'API, 422 `version.absente`. Écartés : relire sur tout refus (une requête de plus, et une panne d'Albert ferait décocher la confirmation) ; comparer les statuts dans la page (règle métier, DEB-Q50) |
+| DEB-Q428 | (SOLDÉE par CE2 le 23/12/2026 : `version` obligatoire) (23/12/2026, choix de l'assistant dans CE1) `version` FACULTATIVE dans `soumettre`, `decision` et `reprendre` jusqu'à CE2, qui la rendra obligatoire avec la page : la rendre obligatoire dès CE1 casserait la page entre les deux lots. Sans elle, la version lue au premier essai fait foi : deux décisions simultanées sont déjà départagées, mais une page restée ouverte sur un ancien état peut encore soumettre |
 | DEB-Q427 | (23/12/2026, « recommandations ok ») Fiches déjà corrompues par DEB-A31 : signalées par RF0, corrigées une à une sur décision du développeur. Écarté : réparation automatique (l'état juste ne se déduit pas toujours des traces) |
 | DEB-Q426 | (23/12/2026, « recommandations ok ») Longueurs maximales de JL fixées après RF0, au-dessus du maximum observé ; une valeur existante plus longue reste lisible |
 | DEB-Q425 | (23/12/2026, « recommandations ok ») Droits (AC) : lecture par toute personne authentifiée ; saisie, dialogue, soumission et reprise par le créateur (`creePar`) seul ; décision du chef toujours simulée (DEB-Q3), ouverte à toute personne authentifiée, son login consigné ; fiche sans login modifiable par toute personne authentifiée |
@@ -230,6 +257,7 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 | DEB-A35 | `release.yml` : une copie de la base en échec laisse le site hors ligne (`app_offline.htm` jamais retiré) | RF |
 | DEB-A36 | Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
 | DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré | AC |
+| DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider » | à arbitrer (proposé : CE3) |
 
 ## 8. Hors de la V6 (reliquat)
 

@@ -282,7 +282,7 @@ export function rendreCircuit(a: Atelier): HTMLElement {
     pied.append(
       el("div", "form-check", undefined, {}, [case_, el("label", "form-check-label", "Je confirme que le contenu de la fiche reflète fidèlement mon besoin.", { for: "confirmation" })]),
       el("div", "", undefined, {}, [
-        a.commande(bouton("Soumettre", "btn-primary", () => void a.transitionner(() => a.client.soumettre(a.id, a.etat().confirme))), (e) => actions(e).soumettre),
+        a.commande(bouton("Soumettre", "btn-primary", () => void a.transitionner(() => a.client.soumettre(a.id, a.etat().confirme, fiche.version))), (e) => actions(e).soumettre),
       ]),
     );
   }
@@ -298,14 +298,14 @@ export function rendreCircuit(a: Atelier): HTMLElement {
       el("div", "d-flex gap-2 align-items-start", undefined, {}, [
         choix,
         commentaire,
-        a.commande(bouton("Décider", "btn-sm btn-primary", () => void a.transitionner(() => a.client.decider(a.id, a.etat().decision, a.etat().commentaire))), (e) => actions(e).decider),
+        a.commande(bouton("Décider", "btn-sm btn-primary", () => void a.transitionner(() => a.client.decider(a.id, a.etat().decision, a.etat().commentaire, fiche.version))), (e) => actions(e).decider),
       ]),
     );
   }
   const derniere = fiche.decisions[fiche.decisions.length - 1];
   if (derniere !== undefined && derniere.commentaire !== null) pied.append(el("div", "small", `Commentaire de ${derniere.auteur} : ${derniere.commentaire}`));
   if (fiche.statut === "ACompleter") {
-    pied.append(el("div", "", undefined, {}, [a.commande(bouton("Reprendre la fiche", "btn-warning", () => void a.transitionner(() => a.client.reprendre(a.id))), (e) => actions(e).reprendre)]));
+    pied.append(el("div", "", undefined, {}, [a.commande(bouton("Reprendre la fiche", "btn-warning", () => void a.transitionner(() => a.client.reprendre(a.id, fiche.version))), (e) => actions(e).reprendre)]));
   }
   if (actions(etat).telecharger) {
     pied.append(el("div", "", undefined, {}, [el("a", "btn btn-success", "Télécharger la fiche (.docx)", { href: a.client.urlDocument(a.id), download: "" })]));

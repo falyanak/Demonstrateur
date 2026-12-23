@@ -19,15 +19,14 @@ public sealed record ChampRequete(string? Valeur);
 /// <summary>
 /// Corps de <c>POST api/fiches/{id}/soumettre</c> (DEB-Q5). <c>Version</c> (lot CE1, DEB-Q424), ici comme dans
 /// <see cref="DecisionRequete"/> et <see cref="RepriseRequete"/> : <c>version</c> de la fiche affichée ; différente de celle du
-/// serveur → 409 <c>fiche.modifiee</c>. Facultative tant que la page ne l'envoie pas (lot CE2, qui la rendra obligatoire) :
-/// l'écriture reste protégée entre la lecture et l'écriture du serveur.
+/// serveur → 409 <c>fiche.modifiee</c> ; absente → 422 <c>version.absente</c> (lot CE2, DEB-Q429).
 /// </summary>
 public sealed record SoumissionRequete(bool Confirme, long? Version);
 
 /// <summary>Corps de <c>POST api/fiches/{id}/decision</c> (DEB-Q3).</summary>
 public sealed record DecisionRequete(string? Decision, string? Commentaire, long? Version);
 
-/// <summary>Corps, facultatif, de <c>POST api/fiches/{id}/reprendre</c> (lot CE1).</summary>
+/// <summary>Corps de <c>POST api/fiches/{id}/reprendre</c> (lot CE1).</summary>
 public sealed record RepriseRequete(long? Version);
 
 /// <summary>Corps de <c>PUT api/fiches/{id}/categorie</c> (lot T3, DEB-Q213) : code de la liste fermée.</summary>
@@ -130,13 +129,17 @@ public static class PointsFiches
         fiches.MapPut("/{id:guid}/categorie", async (Guid id, CategorieRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
             Repondre(await service.ChangerCategorie(id, requete.Categorie ?? "", annulation), Projeter(grille)));
         fiches.MapPost("/{id:guid}/soumettre", async (Guid id, SoumissionRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.Soumettre(id, requete.Confirme, requete.Version, annulation), Projeter(grille)));
+            await Concurrence.Exiger(requete.Version).Match(
+                async version => Repondre(await service.Soumettre(id, requete.Confirme, version, annulation), Projeter(grille)),
+                refus => Task.FromResult(Erreur(refus))));
         fiches.MapPost("/{id:guid}/decision", (Guid id, DecisionRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            StatutHttp.LireDecision(requete.Decision).Match(
-                async decision => Repondre(await service.Decider(id, decision, requete.Commentaire, requete.Version, annulation), Projeter(grille)),
+            StatutHttp.LireDecision(requete.Decision).Bind(type => Concurrence.Exiger(requete.Version).Map(version => (Type: type, Version: version))).Match(
+                async lue => Repondre(await service.Decider(id, lue.Type, requete.Commentaire, lue.Version, annulation), Projeter(grille)),
                 refus => Task.FromResult(Erreur(refus))));
         fiches.MapPost("/{id:guid}/reprendre", async (Guid id, RepriseRequete? requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.Reprendre(id, requete?.Version, annulation), Projeter(grille)));
+            await Concurrence.Exiger(requete?.Version).Match(
+                async version => Repondre(await service.Reprendre(id, version, annulation), Projeter(grille)),
+                refus => Task.FromResult(Erreur(refus))));
         fiches.MapGet("/{id:guid}/document", async (Guid id, ServiceFiches service, CancellationToken annulation) =>
             (await service.Telecharger(id, annulation)).Match(
                 document => Results.File(document.Contenu, TypeDocx, document.NomFichier),

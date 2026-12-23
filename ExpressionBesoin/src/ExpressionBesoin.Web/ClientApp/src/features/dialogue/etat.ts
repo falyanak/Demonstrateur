@@ -74,6 +74,8 @@ export type Evenement =
   /** Transition réussie, relecture en échec : fiche de l'action, ancien cycle, erreur affichée (DEB-Q80). */
   | { readonly type: "nonRelue"; readonly fiche: FicheVue; readonly erreur: ErreurVue }
   | { readonly type: "refus"; readonly erreur: ErreurVue }
+  /** Refus d'une page dépassée (lot CE2, DEB-Q429) : tout est relu au serveur, ce que l'agent saisissait est gardé, le refus affiché. */
+  | { readonly type: "depassee"; readonly consultation: ConsultationVue; readonly erreur: ErreurVue }
   | { readonly type: "message"; readonly texte: string }
   | { readonly type: "brouillon"; readonly code: string; readonly texte: string }
   | { readonly type: "confirmation"; readonly coche: boolean }
@@ -150,6 +152,33 @@ export function apresTransition(fiche: FicheVue, relecture: Issue<ConsultationVu
   return relecture.ok ? { type: "relue", consultation: relecture.valeur } : { type: "nonRelue", fiche, erreur: relecture.erreur };
 }
 
+/**
+ * Refus que seule une page dépassée provoque (lot CE2, DEB-Q429), puisqu'elle n'offre une action que dans l'état qu'elle
+ * affiche : fiche modifiée, soumise ou décidée ailleurs, proposition déjà traitée ailleurs. Aucune règle : la page relit.
+ */
+const REFUS_PAGE_DEPASSEE: readonly string[] = ["fiche.modifiee", "fiche.nonModifiable", "proposition.absente"];
+
+/** La page est-elle à relire après cet événement ? Pure. */
+export function estDepassee(evenement: Evenement): evenement is Extract<Evenement, { readonly type: "refus" }> {
+  return evenement.type === "refus" && REFUS_PAGE_DEPASSEE.includes(evenement.erreur.code);
+}
+
+/** Refus d'une page dépassée, une fois la consultation relue ; relecture en échec → le refus seul, page inchangée. Pure. */
+export function apresRefusDepasse(erreur: ErreurVue, relecture: Issue<ConsultationVue>): Evenement {
+  return relecture.ok ? { type: "depassee", consultation: relecture.valeur, erreur } : { type: "refus", erreur };
+}
+
+/** Conversation d'une consultation : indicateurs d'un tour joué dans la page inconnus. Pure. */
+function conversationDe(consultation: ConsultationVue): LigneDialogue[] {
+  return consultation.historique.map((echange) => ({
+    auteur: echange.auteur,
+    texte: echange.texte,
+    horsPerimetre: false,
+    ecartees: 0,
+    dureeMs: echange.dureeMs,
+  }));
+}
+
 /** Brouillons sans ceux devenus égaux à la valeur retenue (rien à enregistrer) ni ceux d'une rubrique inconnue. Pure. */
 export function nettoyerBrouillons(brouillons: Readonly<Record<string, string>>, fiche: FicheVue, enregistree?: string): Record<string, string> {
   const resultat: Record<string, string> = {};
@@ -185,11 +214,11 @@ export function insererDictee(etat: EtatDialogue, cible: string, position: numbe
 }
 
 /**
- * Zone qui reçoit le focus après un événement (E4, DEB-Q155) : la zone de message après un tour joué (réussi ou refusé),
+ * Zone qui reçoit le focus après un événement (E4, DEB-Q155) : la zone de message après un tour joué (réussi, refusé ou dépassé),
  * envoi de documents compris (lot PJ3), pour enchaîner la saisie ; `null` sinon (le focus n'est pas déplacé). Pure.
  */
 export function focusApres(evenement: Evenement, envoiMessage: boolean): string | null {
-  return evenement.type === "tour" || evenement.type === "documents" || (envoiMessage && evenement.type === "refus") ? CIBLE_MESSAGE : null;
+  return evenement.type === "tour" || evenement.type === "documents" || (envoiMessage && (evenement.type === "refus" || evenement.type === "depassee")) ? CIBLE_MESSAGE : null;
 }
 
 /** Tour joué dans la page : message de l'agent, réponse de l'IA, fiche du serveur, règle d'écran. */
@@ -208,16 +237,22 @@ function ajouterTour(etat: EtatDialogue, envoye: string, tour: TourVue): EtatDia
  */
 export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue {
   switch (evenement.type) {
-    case "consultation": {
-      const conversation = evenement.consultation.historique.map((echange) => ({
-        auteur: echange.auteur,
-        texte: echange.texte,
-        horsPerimetre: false,
-        ecartees: 0,
-        dureeMs: echange.dureeMs,
-      }));
-      return { ...recevoir(etat, evenement.consultation.fiche), cycle: evenement.consultation.cycle, conversation, ecran: ecranPour(evenement.consultation.fiche) };
-    }
+    case "consultation":
+      return {
+        ...recevoir(etat, evenement.consultation.fiche),
+        cycle: evenement.consultation.cycle,
+        conversation: conversationDe(evenement.consultation),
+        ecran: ecranPour(evenement.consultation.fiche),
+      };
+    // L'écran affiché est gardé (DEB-Q144) ; la confirmation est à refaire : elle portait sur l'ancien contenu.
+    case "depassee":
+      return {
+        ...recevoir(etat, evenement.consultation.fiche),
+        cycle: evenement.consultation.cycle,
+        conversation: conversationDe(evenement.consultation),
+        confirme: false,
+        erreur: evenement.erreur,
+      };
     case "tour":
       return { ...ajouterTour(etat, evenement.envoye, evenement.tour), message: "" };
     case "documents":

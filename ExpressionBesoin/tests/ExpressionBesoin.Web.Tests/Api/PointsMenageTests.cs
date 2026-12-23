@@ -89,8 +89,8 @@ public sealed class PointsMenageTests(UsineMenage menage, UsineWeb usine) : ICla
             }
         }
 
-        Assert.Equal(HttpStatusCode.OK, (await Appeler(client, HttpMethod.Post, $"{url}/soumettre", new { confirme = true })).Statut);
-        Assert.Equal(HttpStatusCode.OK, (await Appeler(client, HttpMethod.Post, $"{url}/decision", new { decision = "Valider" })).Statut);
+        Assert.Equal(HttpStatusCode.OK, (await Appeler(client, HttpMethod.Post, $"{url}/soumettre", new { confirme = true, version = await VersionDe(client, url) })).Statut);
+        Assert.Equal(HttpStatusCode.OK, (await Appeler(client, HttpMethod.Post, $"{url}/decision", new { decision = "Valider", version = await VersionDe(client, url) })).Statut);
         return id;
     }
 

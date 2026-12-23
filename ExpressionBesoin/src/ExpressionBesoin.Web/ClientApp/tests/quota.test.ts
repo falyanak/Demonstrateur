@@ -140,7 +140,9 @@ describe("relireQuotaApres (DEB-Q329, DEB-Q337)", () => {
   it.each([
     ["tour réussi", "tour", true, true],
     ["tour refusé (panne d'Albert)", "refus", true, true],
+    ["tour sur une fiche changée ailleurs (lot CE2)", "depassee", true, true],
     ["refus d'une autre action", "refus", false, false],
+    ["autre action sur une fiche changée ailleurs", "depassee", false, false],
     ["fiche enregistrée", "fiche", false, false],
     ["transition relue", "relue", false, false],
     ["dictée (texte reçu)", "dicteeTexte", false, false],

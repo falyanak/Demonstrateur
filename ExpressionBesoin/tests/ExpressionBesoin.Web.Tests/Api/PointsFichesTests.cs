@@ -55,9 +55,9 @@ public sealed class PointsFichesTests(UsineWeb usine) : IClassFixture<UsineWeb>
         Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Put, id + "/champs/intitule", new { valeur = "x" }));
         Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Post, id + "/propositions/intitule/accepter"));
         Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Post, id + "/propositions/intitule/rejeter"));
-        Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Post, id + "/soumettre", new { confirme = true }));
-        Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Post, id + "/decision", new { decision = "Valider" }));
-        Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Post, id + "/reprendre"));
+        Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Post, id + "/soumettre", new { confirme = true, version = 1 }));
+        Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Post, id + "/decision", new { decision = "Valider", version = 1 }));
+        Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Post, id + "/reprendre", new { version = 1 }));
         Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Get, id + "/document"));
     }
 
@@ -138,7 +138,7 @@ public sealed class PointsFichesTests(UsineWeb usine) : IClassFixture<UsineWeb>
         var id = await Creer(client);
         Refus(HttpStatusCode.UnprocessableEntity, "decision.inconnue", await Appeler(client, HttpMethod.Post, $"/api/fiches/{id}/decision", new { decision = "Ajourner" }));
         Refus(HttpStatusCode.Conflict, "document.nonValidee", await Appeler(client, HttpMethod.Get, $"/api/fiches/{id}/document"));
-        Refus(HttpStatusCode.UnprocessableEntity, "cycle.transitionInterdite", await Appeler(client, HttpMethod.Post, $"/api/fiches/{id}/reprendre"));
+        Refus(HttpStatusCode.UnprocessableEntity, "cycle.transitionInterdite", await Appeler(client, HttpMethod.Post, $"/api/fiches/{id}/reprendre", new { version = 1 }));
     }
 
     [Fact]
