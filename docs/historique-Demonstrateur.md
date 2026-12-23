@@ -3055,3 +3055,24 @@
   thèmes, avec et sans ménage) : écart au centre 0 px, témoin (vue d'avant) décalé de 12 à 710 px ; Vitest 1064 sur 1064.
   NON vérifié : compilation Razor, tests Web, couverture, Edge.
 - Comptes attendus inchangés : 2305 ; Vitest 1064. Numéro pris : DEB-Q419.
+
+## 23/12/2026 — Session 20261223-195611 : analyse critique du code, V6 ouverte ; lot CE0
+
+- Ouverture : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 374 entrées d'archive, égales aux totaux de `MASQUAGE.txt`) ;
+  HEAD `7ed8791f4763` (HY6), « ÉTAT : conforme » ; `Compter-Tests` : 2305, 0 échec.
+- Demande du développeur : « juste une analyse du code produit », failles, freins, auto-analyse. Aucun chantier.
+- Relevé de l'assistant : `Enregistrer` réécrit la fiche sans condition de version. Banc hors dépôt (SDK 10.0.404, Domain et
+  Application compilés, dépôt en mémoire à l'upsert identique) : saisie perdue, fiche soumise revenue en brouillon et numéro
+  réattribué, deux décisions acceptées, numéro calculé en double. Vitest rejoué : 1064 sur 1064 ; `npm audit` : 0 vulnérabilité
+  connue. NON rejoués : tests .NET (nuget.org inaccessible à l'assistant) ; configuration réelle d'IIS non vue.
+- Développeur : « ok pour la V6 et inscrire les erreurs ou les réflexes à développer pour traiter la concurrence et une demande
+  supplémentaire pour prendre en compte la reprise des fiches publiées en production le 11/12/2026 ».
+- Lot CE0 (documents seuls) : `specifications/plan-v6.md` (v6.0, créé : CE, JL, AC, RF ; erreurs et réflexes de concurrence §3.5),
+  `harnais.config.psd1` (`Session.Documents` : plan-v6 ; BOM gardé), prompt de reprise (lignes de la V4 et de la V5 condensées),
+  cette entrée ; CRLF comme les originaux.
+- Écart signalé : le dépôt ne connaît qu'une publication déclarée le 12/12/2026 sur le serveur de développement (DEB-Q319), version
+  jamais relevée ; « production, 11/12/2026 » est lu comme la même, à confirmer (DEB-Q422).
+- Sonde RF0 livrée hors dépôt (base du serveur, copie, lecture seule, aucun contenu rendu) : essayée sur quatre bases fictives
+  (schémas 1 et 4 saines, une fautive, un schéma inconnu) ; fautes détectées, bases inchangées à l'octet, aucun contenu au rapport.
+  Non essayée sous Windows ni sur la vraie base.
+- Numéros pris : DEB-Q420 à DEB-Q427 (Q422 à Q427 POSÉES) ; DEB-A31 à DEB-A37 ; lettres CE, JL, AC, RF.

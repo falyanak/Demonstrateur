@@ -1,0 +1,219 @@
+# Plan de la V6 du démonstrateur « Expression de besoin »
+
+> Version 6.0 du 23/12/2026 (lot CE0, qui crée ce plan : ouverture de la V6, « ok pour la V6 » du développeur le 23/12/2026 ;
+> DEB-Q420 à DEB-Q427, DEB-A31 à DEB-A37). La V5 est close (plan-v5 v5.9, figé). Les plans des V1 à V5 restent la référence des
+> décisions DEB-Q1 à DEB-Q419 ; ce plan-ci n'ajoute que les chantiers de la V6 et leurs décisions (DEB-Q420 et suivantes).
+
+## 1. Principe et fin de la V6
+
+Origine : analyse critique du code à HEAD `7ed8791` (session `20261223-195611`), qui a trouvé une perte de mise à jour prouvée
+au banc (§3.1). Règles des V1 à V5 inchangées (plan-v5 §1), plus une : **tout cas d'usage qui écrit est testé avec un écrivain
+concurrent** (§3.5).
+
+**Fin de la V6** (DEB-Q420) : les quatre chantiers du §2 clos, constatés par un contrôle de clôture (§9). Un autre chantier ne
+s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reliquat (§8, prompt de reprise §6).
+
+## 2. Chantiers de la V6
+
+| Ordre | Chantier | Objet | État |
+| --- | --- | --- | --- |
+| 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents) |
+| 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | à ouvrir après CE |
+| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | à ouvrir après JL |
+| 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
+
+Un chantier à la fois (DEB-Q141). Le relevé RF0 fait exception parce qu'il ne touche aucun code et que ses mesures servent aux
+trois autres : état réel de la base, traces de DEB-A31, longueurs observées pour JL, fiches sans login pour AC.
+
+## 3. Chantier CE — concurrence des écritures
+
+### 3.1 Constat (code de `7ed8791`, banc de l'assistant)
+
+`ServiceFiches` lit la fiche, décide, puis `Enregistrer` réécrit TOUTE la fiche (`ON CONFLICT (Id) DO UPDATE`, sans condition).
+Pendant un tour, l'attente de l'IA dure des secondes (médiane 15,1 s pour un envoi de documents, plan-v5 §3.7). Domain et
+Application compilés chez l'assistant (SDK 10.0.404), dépôt en mémoire qui reproduit cet upsert :
+
+| # | Scénario | Résultat mesuré |
+| --- | --- | --- |
+| S1 | Rubrique saisie pendant un tour | saisie perdue, aucune erreur |
+| S2 | Fiche soumise pendant un tour | statut revenu à `Brouillon`, numéro effacé, dernière transition tracée `Soumise` ; numéro ensuite donné à une AUTRE fiche |
+| S3 | Deux soumissions simultanées de deux fiches | même numéro calculé ; en base, l'index unique refuse la seconde (503 `panne.technique`) |
+| S4 | Deux décisions simultanées | `Validee` et `Refusee` rendues toutes deux ; une décision gardée, deux transitions tracées |
+
+Lu dans le code, non joué : une fiche supprimée pendant un tour (ménage) est RECRÉÉE par l'upsert.
+Portée : la page n'envoie qu'une requête à la fois (`etat.attente`) ; il faut deux onglets ou deux personnes sur la même fiche,
+ce que la liste permet à tous.
+
+### 3.2 Principe proposé (DEB-Q423, DEB-Q424)
+
+- **Schéma 5** : `Fiches.Version INTEGER NOT NULL DEFAULT 1`, par `ALTER TABLE` comme les migrations précédentes. La version est
+  une donnée de STOCKAGE : le Domaine et le JSON v1 ne la connaissent pas.
+- **Port** : `Lire` rend la fiche ET sa version ; l'écriture est scindée en `Creer` (INSERT seul) et `Remplacer(fiche, versionLue, …)`
+  (`UPDATE … SET Version = Version + 1 WHERE Id = $id AND Version = $versionLue`). Zéro ligne écrite → issue « conflit », dans la
+  même transaction que les échanges et la transition : rien n'est écrit. L'adaptateur constate, il ne décide pas.
+- **Sur conflit, relire et rejouer la décision PURE** sur l'état courant (trois essais au plus) : c'est ce que permet la
+  séparation lire → décider → écrire. L'horloge n'est pas relue.
+
+| Action | Sur conflit |
+| --- | --- |
+| Saisir, accepter, rejeter, changer de catégorie | rejouée : elle porte sur une rubrique, le résultat reste juste ; un refus du Domaine (`fiche.nonModifiable`) est rendu tel quel |
+| Soumettre, décider, reprendre | l'agent engage ce qu'il a VU : la page envoie la version affichée ; différente → 409 `fiche.modifiee`, jamais rejouée |
+| Tour (message, documents) | fusion rejouée sur la fiche relue, SANS rappeler l'IA, si la fiche est encore `Brouillon` et que l'historique n'a pas changé ; sinon 409, rien d'écrit |
+| Numéro déjà pris (index unique) | numéro relu, décision rejouée ; jamais un 503 |
+
+- **API** : `version` en dernier de `FicheVue` ; 409 `fiche.modifiee`, message « La fiche a été modifiée entre-temps : elle vient
+  d'être relue. » ; contrat partagé xUnit / Vitest.
+- **Front** : sur ce 409, consultation relue, brouillons et message en cours gardés, confirmation décochée.
+- Écartés : verrou pessimiste tenu pendant l'appel de l'IA (bloque les autres écrivains, survit mal à une coupure) ; verrou en
+  mémoire du processus (faux dès deux processus, ou pendant le recouvrement d'un recyclage IIS) ; « le dernier gagne » (état actuel).
+
+### 3.3 Critère de fin
+
+| # | Critère | Preuve sur le poste |
+| --- | --- | --- |
+| 1 | S1 à S4 et la suppression pendant un tour, joués sur le VRAI dépôt SQLite, ordre des écritures imposé par le test | chaque test échoue sur le code de `7ed8791` (témoin), passe sur le lot |
+| 2 | Aucun état incohérent | après chaque scénario : statut = dernière transition, une décision par transition de décision, numéro jamais effacé ni réattribué |
+| 3 | Un seul appel de l'IA par tour, conflit compris | compté sur un faux assistant |
+| 4 | Migration 4 → 5 | base migrée = base neuve ; contenus JSON identiques à l'octet |
+| 5 | Contrat et front | xUnit et Vitest sur la même référence ; banc Chromium à DEUX onglets, témoin d'avant le lot en échec |
+| 6 | Mutations détectées | dont : clause `Version = …` retirée, issue « conflit » ignorée, essais non bornés |
+| 7 | `Appliquer-Lot` vert, couverture 100 / 100, `npm test` vert ; publié et sauvegardé | sortie du poste |
+
+### 3.4 Lots
+
+| Lot | Contenu |
+| --- | --- |
+| CE0 | Documents : ce plan, décisions, anomalies, réflexes ; `Session.Documents` : plan-v6 au lieu de plan-v5 |
+| CE1 | Serveur : schéma 5, port, rejeu, numéro, 409, contrats, tests concurrents |
+| CE2 | Front : version envoyée, 409, relecture ; banc à deux onglets |
+| CE3 | Documents : mesures, clôture de CE |
+
+### 3.5 Erreurs commises et réflexes à prendre (DEB-Q421)
+
+**Ce qui a manqué** (constats, pour ne pas recommencer) :
+
+| Erreur | Conséquence |
+| --- | --- |
+| DEB-Q26 (V1) : « pas de version optimiste », l'index unique jugé suffisant. L'index protège le NUMÉRO, pas la fiche | le reste de la fiche s'écrase sans erreur |
+| DEB-Q26 non réexaminée quand les conditions ont changé : tours longs (A1), documents (PJ), plusieurs testeurs sur un serveur (W) | une décision juste pour un poste, fausse pour un serveur |
+| « Transaction » confondue avec « protection » : `Enregistrer` est atomique, mais la lecture est HORS de la transaction | chaque écriture est complète et pourtant fausse |
+| Blocage de la page (`etat.attente`) pris pour une garantie | un onglet de plus le contourne |
+| 2305 tests, couverture 100 / 100, mutations : aucun test concurrent trouvé | la couverture mesure les lignes parcourues, pas les entrelacements |
+
+**Réflexes**, à appliquer à chaque cas d'usage qui écrit :
+
+1. **Repérer la fenêtre** : entre la lecture et l'écriture, y a-t-il une attente (`await` réseau, IA, saisie humaine) ? Plus elle est
+   longue, plus le conflit est probable ; courte ne veut pas dire nulle.
+2. **Se demander « et si un autre écrit ici ? »** à chaque ligne entre lire et écrire, et écrire la réponse dans le plan du lot.
+3. **Toute écriture dit d'après quoi elle a été décidée** : `WHERE Version = lue` ; le nombre de lignes écrites est LU, jamais ignoré.
+4. **Création et remplacement sont deux opérations** : un upsert cache la disparition ou l'existence de la ligne.
+5. **Une valeur calculée depuis un maximum ou un compte** (numéro, rang, quota) se calcule dans la transaction qui l'écrit, ou se
+   protège par une contrainte unique dont la violation est un conflit, pas une panne.
+6. **Garder la décision pure** : elle seule peut être rejouée sur l'état relu. Les effets (IA, courriel) ne se rejouent pas.
+7. **Choisir par action** : rejouer ce qui reste juste, refuser (409) ce qui engage une personne sur ce qu'elle a vu.
+8. **Ne jamais compter sur le client** ni sur un verrou en mémoire pour l'intégrité.
+9. **Borner le rejeu** : trois essais, puis refus explicite.
+10. **Tester l'entrelacement, pas la chance** : un point d'arrêt dans le faux port (`TaskCompletionSource`, `Barrier`) impose l'ordre ;
+    jamais de `Sleep`. Délai borné (règles §6). Le test doit avoir échoué sur l'ancien code.
+11. **Écrire des invariants** (statut = dernière transition) et les contrôler sur la base réelle, pas seulement en test : sonde RF0.
+12. **Changer d'environnement rouvre les décisions** : du poste au serveur, relire celles qui supposaient un seul utilisateur.
+
+Les réflexes 1 à 12 sont génériques : à verser dans `regles-de-travail.md` (nouvelle règle au §6, ligne « Concurrence » à
+l'annexe) par un lot du HARNAIS, dans une session ouverte avec `-AvecHarnais` ; leçon (s) du prompt de reprise §2.
+
+## 4. Chantier JL — journal sans contenu, longueurs bornées (cadre)
+
+- **Journal** (DEB-A32) : `CorpsRequete.Diagnostic` ne rend plus que longueurs, statut, nombre de messages et empreinte ; révise
+  DEB-Q114, contraire à DEB-Q373. Relire toute écriture au journal sous le même angle.
+- **Longueurs** (DEB-A34) : refus PURS `message.tropLong`, `rubrique.tropLongue`, `commentaire.tropLong` ; réglages lus strictement ;
+  plafond d'octets par route avant lecture. Valeurs fixées d'après RF0 (DEB-Q426) : aucune fiche existante ne doit devenir
+  impossible à enregistrer.
+- **Critère de fin** : un texte témoin envoyé dans un message et dans un document n'apparaît dans aucun journal, réponse vide
+  comprise ; limites en table de vérité ; mutations détectées ; critère 7 du §3.3.
+
+## 5. Chantier AC — accès à l'API (cadre)
+
+- Identité Windows exigée sur tout `/api` sauf `api/sante` (révise DEB-Q166) ; droits par une décision PURE (DEB-Q425).
+- **Dans le même lot**, contrôle d'origine PUR des requêtes qui écrivent (`Origin`, `Sec-Fetch-Site`) : l'identité Windows part
+  d'elle-même avec chaque requête ; l'exiger sans ce contrôle ouvrirait une falsification de requête (CSRF).
+- Limite de débit par login sur les routes qui appellent Albert ; CSP, `nosniff`, `frame-ancestors`, HSTS ; `AllowedHosts` par
+  environnement (DEB-A36) ; nom de fichier retiré de la marque du prompt (DEB-A37).
+- **Critère de fin** : sans identité, 401 partout sauf `api/sante` ; table de vérité des droits ; origine étrangère refusée ; débit
+  dépassé → 429 lisible ; Edge sans invite sur l'IIS local ; aucune violation de CSP en console ; critère 7 du §3.3.
+
+## 6. Chantier RF — reprise des fiches publiées le 11/12/2026
+
+### 6.1 Ce qui est connu
+
+| Point | État |
+| --- | --- |
+| Date | 11/12/2026 selon le développeur (23/12/2026) ; le dépôt n'a que la déclaration du 12/12/2026 (DEB-Q319) |
+| Lieu | développeur : « en production » ; le dépôt ne connaît que le serveur dit « de développement » (`appsettings.Development.json`) : lu comme le même (DEB-Q422) |
+| Version servie | jamais relevée (DEB-Q319) ; au plus tard `9980f3c` (HEAD du 12/12/2026), donc schéma 4 PROBABLE |
+| Écarts de cette version à la V6 | JSON v1 inchangé, champs ajoutés tous facultatifs (`documents`, depuis PJ2) ; schéma 4 → 5 (CE) |
+| Texte relu comme un état | `Triage.QuestionPerimetre`, `Triage.ClassementManquant`, `Dialogue.HorsPerimetre`, questions du catalogue : relus dans les messages ENREGISTRÉS ; les reformuler casserait les dialogues en cours. FIGÉS pendant la V6 |
+| Retour arrière | une version antérieure refuse une base au schéma 5 : il faut remettre la copie d'avant, donc perdre les fiches créées depuis |
+
+### 6.2 Relevé RF0, hors dépôt, avant tout code
+
+`C:\Dev\Sondes\Demonstrateur\RF0\` (`Sonder-Base.mjs`, `Sonde-Base.mjs`, `LISEZMOI.md`) : lit une COPIE de la base du serveur, en
+lecture seule, et rend des comptes, des longueurs et des identifiants techniques, **jamais un contenu ni un login**. Relève :
+schéma, intégrité, fiches par statut, brouillons dialogués, fiches à compléter, sans login, sans classement ; longueurs (médiane,
+95e centile, maximum) ; numéros manquants ; écarts d'invariants (statut différent de la dernière transition, numéro effacé,
+décision perdue, cycle rompu), c'est-à-dire les traces de DEB-A31. Relever aussi `api/sante` (`version`) du serveur.
+
+### 6.3 Critère de fin
+
+| # | Critère | Preuve |
+| --- | --- | --- |
+| 1 | Relevé RF0 inscrit ici | rapport JSON ; version servie |
+| 2 | Répétition sur une COPIE, IIS local, code de la V6 | mêmes nombres de fiches, d'échanges et de transitions ; contenus JSON identiques à l'octet après migration ; chaque fiche consultée en 200 |
+| 3 | Fiches POURSUIVIES, pas seulement lues | sur la copie, dans Edge : un brouillon dialogué reçoit un tour ; une fiche à compléter est reprise ; une fiche validée rend son .docx ; une fiche sans login suit DEB-Q425 |
+| 4 | Fiches en écart (RF0) | liste arbitrée une à une par le développeur (DEB-Q427), aucune réparation automatique |
+| 5 | Livraison sur le serveur | site arrêté, base copiée et la copie RELUE par RF0, migration, `api/sante` à la version livrée, RF0 rejouée : comptes égaux à ceux d'avant |
+| 6 | Retour arrière répété sur l'IIS local | base au schéma d'avant remise, version précédente servie |
+
+`release.yml` est corrigé avant ce passage (DEB-A35) : `try` / `finally` qui remet le site en ligne si la copie échoue ;
+`download: build` à adapter à Azure DevOps Server (réserve de W3s, DEB-Q312).
+
+La copie de la base contient ce que des testeurs ont écrit et leurs logins : hors dépôt, jamais jointe à une session, supprimée à
+la clôture de RF. Seul le rapport RF0 se transmet.
+
+## 7. Décisions et anomalies
+
+### 7.1 Décisions
+
+| N° | Décision |
+| --- | --- |
+| DEB-Q427 | (23/12/2026, POSÉE ; recommandation : oui) Fiches déjà corrompues par DEB-A31 : signalées par RF0, corrigées une à une sur décision du développeur. Écarté : réparation automatique (l'état juste ne se déduit pas toujours des traces) |
+| DEB-Q426 | (23/12/2026, POSÉE ; recommandation : oui) Longueurs maximales de JL fixées après RF0, au-dessus du maximum observé ; une valeur existante plus longue reste lisible |
+| DEB-Q425 | (23/12/2026, POSÉE ; recommandation : oui) Droits (AC) : lecture par toute personne authentifiée ; saisie, dialogue, soumission et reprise par le créateur (`creePar`) seul ; décision du chef toujours simulée (DEB-Q3), ouverte à toute personne authentifiée, son login consigné ; fiche sans login modifiable par toute personne authentifiée |
+| DEB-Q424 | (23/12/2026, POSÉE ; recommandation : oui) Conflit traité PAR ACTION (§3.2) : saisie et tour rejoués ; soumission, décision et reprise refusées en 409 si la version affichée n'est plus la bonne |
+| DEB-Q423 | (23/12/2026, POSÉE ; recommandation : oui ; révise DEB-Q26) Concurrence optimiste : colonne `Version` (schéma 5), conflit constaté par l'adaptateur, rejeu de la décision pure, trois essais au plus |
+| DEB-Q422 | (23/12/2026, demande du développeur : « prendre en compte la reprise des fiches publiées en production le 11/12/2026 » ; LECTURE à confirmer) « Reprise » = la base du serveur est gardée en place, migrée, et ses fiches se poursuivent en V6 ; « production » = le serveur où le site a été publié (DEB-Q319). Chantier RF. Autre lecture possible : importer ces fiches dans une AUTRE base ; elle demanderait un outil d'import, avec les numéros à arbitrer |
+| DEB-Q421 | (23/12/2026, demande du développeur : « inscrire les erreurs ou les réflexes à développer pour traiter la concurrence ») Inscrits au §3.5 ; à verser aux règles de travail par un lot du harnais |
+| DEB-Q420 | (23/12/2026, développeur : « ok pour la V6 ») Ouverture de la **V6** : CE, JL, AC, RF, dans cet ordre ; plan `specifications/plan-v6.md`, créé par CE0 ; `Session.Documents` : prompt de reprise et ce plan |
+
+### 7.2 Anomalies (analyse du 23/12/2026)
+
+| N° | Anomalie | Chantier |
+| --- | --- | --- |
+| DEB-A31 | Écriture sans condition de version : mise à jour perdue, statut et numéro effacés, double décision (§3.1) | CE |
+| DEB-A32 | Réponse vide de l'IA : requête ENTIÈRE au journal (`CorpsRequete.Diagnostic`), texte des documents compris, contre DEB-Q373 | JL |
+| DEB-A33 | API anonyme sauf création et envoi de documents : lecture, saisie, soumission, décision et logins (`creePar`) ouverts à qui atteint le serveur ; quota d'Albert épuisable (500 requêtes, 25 par minute : 20 minutes) | AC |
+| DEB-A34 | Aucune longueur maximale d'un message, d'une rubrique, d'un commentaire (au banc : message de 5 M de caractères remis à l'IA, intitulé de 20 M rendu par la liste) | JL |
+| DEB-A35 | `release.yml` : une copie de la base en échec laisse le site hors ligne (`app_offline.htm` jamais retiré) | RF |
+| DEB-A36 | Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
+| DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré | AC |
+
+## 8. Hors de la V6 (reliquat)
+
+État du dialogue porté par un type d'échange au lieu du texte des messages ; pagination de la liste (SQL rejoué : environ 90 ms
+pour 5 000 fiches, 360 ms pour 20 000) ; classement des pannes d'Albert remonté au port (Web dépend d'`Infrastructure.IA`) ;
+constructeurs de `ServiceFiches` gardés pour les seuls tests ; audit NuGet bloquant et `packages.lock.json` ; sauvegarde
+périodique de la base, purge et suppression d'une fiche (RGPD).
+
+## 9. Clôture de la V6
+
+Sur le modèle du plan-v5 §6 : quatre chantiers clos, dernier lot appliqué, publié et sauvegardé, `Ouvrir-Session` conforme, tests
+comptés sans échec → V6 close, ce plan figé.

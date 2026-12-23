@@ -1,6 +1,6 @@
 ﻿# Configuration du dépôt Demonstrateur (spécification du harnais central §4). Type Projet depuis le lot P0 (Documents
 # au lot P0a) ; solution ExpressionBesoin (DEB-D1). Données seulement, lues par Import-PowerShellDataFile.
-# Documents de session : prompt de reprise et plan de la V5 ; plans V1 à V4 figés, lus dans l'archive (DEB-Q260, DEB-Q325, DEB-Q369).
+# Documents de session : prompt de reprise et plan de la V6 ; plans V1 à V5 figés, lus dans l'archive (DEB-Q260, DEB-Q325, DEB-Q369, DEB-Q420).
 # Livraison (W2, DEB-Q264) : Livrer-Executable du harnais v1.10.0 vers l'IIS local (cible IisJonction, spécification
 # §4.7, §6.11) ; IIS préparé une fois par l'administrateur local distinct (DEB-Q266), hors dépôt.
 # securite-exceptions.txt (HY4, DEB-Q320) : exceptions de Verifier-Securite, racine de lot.
@@ -53,7 +53,7 @@
     }
 
     Session = @{
-        Documents        = @('docs/prompt-reprise-Demonstrateur.md', 'specifications/plan-v5.md')
+        Documents        = @('docs/prompt-reprise-Demonstrateur.md', 'specifications/plan-v6.md')
         DocumentsHarnais = @('regles/regles-de-travail.md', 'regles/harnais-modele-generique.md', 'regles/gabarit-frontend-vite-aspnet.md')
         AvecHarnais      = $false
         Verifications    = @('Etat-Depot', 'Compter-Tests')
