@@ -309,7 +309,7 @@ public sealed class ServiceFichesTriageTests
             .Aggregate(Classee(Categorie.ComptesAcces), (courante, rubrique) => Saisir(courante, rubrique, "valeur"));
         banc.Depot.Placer(fiche);
 
-        var soumise = Valeur(await banc.Service.Soumettre(Id, true, Annulation));
+        var soumise = Valeur(await banc.Service.Soumettre(Id, true, null, Annulation));
 
         Assert.Equal(Statut.Soumise, soumise.Statut);
         Assert.Equal(soumise, banc.Depot.FicheDe(Id));

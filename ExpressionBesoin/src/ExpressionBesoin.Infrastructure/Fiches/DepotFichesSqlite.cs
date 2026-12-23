@@ -17,11 +17,17 @@ namespace ExpressionBesoin.Infrastructure.Fiches;
 /// </summary>
 public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
 {
+    /// <summary>
+    /// <c>SQLITE_CONSTRAINT_UNIQUE</c> : dans une écriture de fiche, l'index du numéro seul (les clés primaires rendent
+    /// <c>SQLITE_CONSTRAINT_PRIMARYKEY</c>, 1555).
+    /// </summary>
+    internal const int ContrainteUnique = 2067;
+
     private readonly ConnexionsSqlite _connexions = new(options);
 
     /// <summary>
     /// Met la base au schéma courant (<see cref="SchemaFiches.Planifier"/>) : base neuve créée (mode WAL, tables, index,
-    /// version), base au schéma 1 ou 2 migrée (DEB-Q76, DEB-Q274), en une transaction ; sans effet sur une base au schéma
+    /// version), base plus ancienne migrée (DEB-Q76, DEB-Q274), en une transaction ; sans effet sur une base au schéma
     /// courant ; lève pour une base d'une autre version. Appelé une fois, à la composition (lot F1).
     /// </summary>
     public void Initialiser()
@@ -59,7 +65,11 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         }
     }
 
-    public ValueTask<FicheBesoin?> Lire(Guid id, CancellationToken annulation)
+    public ValueTask<FicheBesoin?> Lire(Guid id, CancellationToken annulation) => new(LireLigne(id, annulation)?.Fiche);
+
+    public ValueTask<FicheVersionnee?> LireVersionnee(Guid id, CancellationToken annulation) => new(LireLigne(id, annulation));
+
+    private FicheVersionnee? LireLigne(Guid id, CancellationToken annulation)
     {
         annulation.ThrowIfCancellationRequested();
         var connexion = _connexions.Ouvrir();
@@ -68,7 +78,15 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
             var commande = connexion.CreateCommand();
             commande.CommandText = SchemaFiches.Lecture;
             commande.Parameters.Add("$id", SqliteType.Blob).Value = id;
-            return new(commande.ExecuteScalar() is string contenu ? CodecFiche.Decoder(contenu) : null);
+            var lecteur = commande.ExecuteReader();
+            try
+            {
+                return lecteur.Read() ? new FicheVersionnee(CodecFiche.Decoder(lecteur.GetString(0)), lecteur.GetInt64(1)) : null;
+            }
+            finally
+            {
+                lecteur.Dispose();
+            }
         }
         finally
         {
@@ -142,8 +160,38 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         }
     }
 
-    public ValueTask Enregistrer(
+    public ValueTask Creer(FicheBesoin fiche, Transition? creation, CancellationToken annulation)
+    {
+        Ecrire(fiche, null, ListeImmuable<Echange>.Vide, creation, annulation);
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask<IssueEcriture> Remplacer(
         FicheBesoin fiche,
+        long versionLue,
+        ListeImmuable<Echange> echangesAjoutes,
+        Transition? transition,
+        CancellationToken annulation)
+    {
+        try
+        {
+            return new(Ecrire(fiche, versionLue, echangesAjoutes, transition, annulation) == 1
+                ? IssueEcriture.Ecrite
+                : IssueEcriture.VersionDepassee);
+        }
+        catch (SqliteException exception) when (exception.SqliteExtendedErrorCode == ContrainteUnique)
+        {
+            return new(IssueEcriture.NumeroPris);
+        }
+    }
+
+    /// <summary>
+    /// Fiche, échanges et transition en une transaction IMMÉDIATE ; <paramref name="versionLue"/> nulle : création, sinon
+    /// remplacement conditionnel. Rend le nombre de fiches écrites : à zéro, rien n'est validé.
+    /// </summary>
+    private int Ecrire(
+        FicheBesoin fiche,
+        long? versionLue,
         ListeImmuable<Echange> echangesAjoutes,
         Transition? transition,
         CancellationToken annulation)
@@ -157,7 +205,12 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
             var transaction = connexion.BeginTransaction(deferred: false);
             try
             {
-                EcrireFiche(connexion, transaction, resume, contenu);
+                var ecrites = EcrireFiche(connexion, transaction, resume, contenu, versionLue);
+                if (ecrites == 0)
+                {
+                    return ecrites;
+                }
+
                 AjouterEchanges(connexion, transaction, fiche.Id, echangesAjoutes);
                 if (transition is not null)
                 {
@@ -165,6 +218,7 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
                 }
 
                 transaction.Commit();
+                return ecrites;
             }
             finally
             {
@@ -175,8 +229,6 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         {
             connexion.Dispose();
         }
-
-        return ValueTask.CompletedTask;
     }
 
     public ValueTask<ImmutableArray<ResumeFiche>> Lister(CancellationToken annulation)
@@ -298,11 +350,26 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         }
     }
 
-    private static void EcrireFiche(SqliteConnection connexion, SqliteTransaction transaction, ResumeFiche resume, string contenu)
+    /// <summary>Création ou remplacement conditionnel d'une ligne ; rend le nombre de lignes écrites (0 ou 1).</summary>
+    private static int EcrireFiche(
+        SqliteConnection connexion,
+        SqliteTransaction transaction,
+        ResumeFiche resume,
+        string contenu,
+        long? versionLue)
     {
         var commande = connexion.CreateCommand();
         commande.Transaction = transaction;
-        commande.CommandText = SchemaFiches.Ecriture;
+        if (versionLue is { } version)
+        {
+            commande.CommandText = SchemaFiches.Remplacement;
+            commande.Parameters.Add("$versionLue", SqliteType.Integer).Value = version;
+        }
+        else
+        {
+            commande.CommandText = SchemaFiches.Insertion;
+        }
+
         commande.Parameters.Add("$id", SqliteType.Blob).Value = resume.Id;
         commande.Parameters.Add("$numero", SqliteType.Text).Value = (object?)resume.Numero ?? DBNull.Value;
         commande.Parameters.Add("$intitule", SqliteType.Text).Value = (object?)resume.Intitule ?? DBNull.Value;
@@ -316,7 +383,7 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         commande.Parameters.Add("$categorie", SqliteType.Text).Value = (object?)categorie ?? DBNull.Value;
         commande.Parameters.Add("$categorieNette", SqliteType.Integer).Value = (object?)nette ?? DBNull.Value;
         commande.Parameters.Add("$creePar", SqliteType.Text).Value = (object?)resume.CreePar ?? DBNull.Value;
-        commande.ExecuteNonQuery();
+        return commande.ExecuteNonQuery();
     }
 
     /// <summary>Une commande préparée une fois, exécutée par échange, dans la transaction de la fiche.</summary>

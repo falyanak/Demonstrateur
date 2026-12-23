@@ -13,6 +13,8 @@ namespace ExpressionBesoin.Application.Fiches;
 /// propage : rien n'est écrit après elle (DEB-Q22). Toute écriture de fiche porte la transition de son cycle de vie
 /// déduite par <see cref="Transitions.Entre"/> (DEB-Q75), datée de l'instant de la décision : l'horloge est lue UNE fois
 /// par création, saisie ou étape du cycle (la même lecture date la fiche et sa transition).
+/// Concurrence (lot CE1, DEB-Q423, DEB-Q424) : toute écriture porte la version lue ; sur un conflit, la fiche est relue et la
+/// décision PURE rejouée (<see cref="Concurrence"/>), trois essais au plus, sans jamais rappeler l'IA.
 /// Triage (chantier T) : <paramref name="classifieur"/> appelé au premier message, puis après un essai manqué (chantier K ;
 /// <c>null</c> : jamais, mode dégradé) ;
 /// <paramref name="grille"/> des rubriques obligatoires par catégorie (<see cref="GrilleObligatoires.Aucune"/> : les dix
@@ -105,23 +107,28 @@ public sealed class ServiceFiches(
     /// Création d'un brouillon pour l'agent fictif <paramref name="identifiantAgent"/> ; <paramref name="login"/> : login
     /// Windows de la personne authentifiée (chantier Y, DEB-Q305, DEB-Q306), consigné tel quel, jamais journalisé.
     /// </summary>
-    public async ValueTask<Resultat<FicheBesoin>> CreerBrouillon(string identifiantAgent, string? login, CancellationToken annulation)
+    public async ValueTask<Resultat<FicheVersionnee>> CreerBrouillon(string identifiantAgent, string? login, CancellationToken annulation)
     {
         var agent = await referentiel.TrouverAgent(identifiantAgent, annulation);
         var maintenant = horloge.GetUtcNow();
-        return await Ecrire(
-            null,
-            DecisionsFiches.CreerBrouillon(nouvelIdentifiant(), agent, identifiantAgent, login, maintenant),
-            maintenant,
-            annulation);
+        var (fiche, refus) = DecisionsFiches.CreerBrouillon(nouvelIdentifiant(), agent, identifiantAgent, login, maintenant).Ouvrir();
+        if (fiche is null)
+        {
+            return refus!;
+        }
+
+        await depot.Creer(fiche, Transitions.Entre(null, fiche, maintenant), annulation);
+        return Resultat.Succes(new FicheVersionnee(fiche, FicheVersionnee.Premiere));
     }
 
     public async ValueTask<Resultat<FicheConsultee>> Consulter(Guid id, CancellationToken annulation)
     {
-        var fiche = await depot.Lire(id, annulation);
+        // Version lue AVEC la fiche, avant le reste : au pire trop ancienne, donc refusée plus tard, jamais trop récente.
+        var lue = await depot.LireVersionnee(id, annulation);
         var historique = await depot.LireHistorique(id, annulation);
         var transitions = await depot.LireTransitions(id, annulation);
-        return DecisionsFiches.Consulter(fiche, historique, transitions, id);
+        return DecisionsFiches.Consulter(lue?.Fiche, historique, transitions, id)
+            .Map(consultee => consultee with { Version = lue!.Version });
     }
 
     /// <summary>
@@ -132,24 +139,13 @@ public sealed class ServiceFiches(
     /// </summary>
     public async ValueTask<Resultat<TourDialogue>> EnvoyerMessage(Guid id, string? message, CancellationToken annulation)
     {
-        var fiche = await depot.Lire(id, annulation);
+        var lue = await depot.LireVersionnee(id, annulation);
         var historique = await depot.LireHistorique(id, annulation);
         var debut = horloge.GetUtcNow();
-        var (prepare, refus) = DecisionsFiches.PreparerTour(fiche, historique, id, message, grille, checklist).Ouvrir();
-        if (prepare is null)
-        {
-            return refus!;
-        }
-
-        var (issue, refusIA) = (await Derouler(prepare, debut, annulation)).Ouvrir();
-        if (issue is null)
-        {
-            return refusIA!;
-        }
-
-        // Un tour ne change jamais le statut (fusion du Domaine sur une fiche Brouillon) : aucune transition.
-        await depot.Enregistrer(issue.Fiche, issue.Echanges, null, annulation);
-        return Resultat.Succes(issue.Tour);
+        var (prepare, refus) = DecisionsFiches.PreparerTour(lue?.Fiche, historique, id, message, grille, checklist).Ouvrir();
+        return prepare is null
+            ? refus!
+            : await Jouer(lue!, prepare, issue => issue, debut, annulation);
     }
 
     /// <summary>
@@ -163,71 +159,80 @@ public sealed class ServiceFiches(
     public async ValueTask<Resultat<TourDialogue>> JoindreDocuments(Guid id, IReadOnlyList<FichierRecu> fichiers, CancellationToken annulation)
     {
         var lecteur = lecture ?? throw new InvalidOperationException("Lecture des documents non composée (ServiceFiches sans LectureDocuments).");
-        var fiche = await depot.Lire(id, annulation);
+        var lue = await depot.LireVersionnee(id, annulation);
         var historique = await depot.LireHistorique(id, annulation);
         var debut = horloge.GetUtcNow();
-        var (recevable, refus) = DecisionsFiches.Recevable(fiche, historique, id).Ouvrir();
+        var (recevable, refus) = DecisionsFiches.Recevable(lue?.Fiche, historique, id).Ouvrir();
         if (recevable is null)
         {
             return refus!;
         }
 
         var (envoi, refusEnvoi) = lecteur.Lire(fichiers).Ouvrir();
-        if (envoi is null)
-        {
-            return refusEnvoi!;
-        }
-
-        var (issue, refusIA) = (await Derouler(DecisionsFiches.PreparerDocuments(recevable, envoi, grille, checklist), debut, annulation)).Ouvrir();
-        if (issue is null)
-        {
-            return refusIA!;
-        }
-
-        var ecrite = DecisionsFiches.Joindre(issue, envoi);
-        await depot.Enregistrer(ecrite.Fiche, ecrite.Echanges, null, annulation);
-        return Resultat.Succes(ecrite.Tour);
+        return envoi is null
+            ? refusEnvoi!
+            : await Jouer(
+                lue!,
+                DecisionsFiches.PreparerDocuments(recevable, envoi, grille, checklist),
+                issue => DecisionsFiches.Joindre(issue, envoi),
+                debut,
+                annulation);
     }
 
-    public ValueTask<Resultat<FicheBesoin>> ModifierChamp(Guid id, string rubrique, string? valeur, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> ModifierChamp(Guid id, string rubrique, string? valeur, CancellationToken annulation) =>
         Modifier(
             id,
-            (fiche, _) => DecisionsFiches.TrouverRubrique(rubrique).Bind(trouvee => Fiche.ModifierChamp(fiche, trouvee, valeur)),
+            new((fiche, _, _) => DecisionsFiches.TrouverRubrique(rubrique).Bind(trouvee => Fiche.ModifierChamp(fiche, trouvee, valeur))),
             annulation);
 
-    public ValueTask<Resultat<FicheBesoin>> AccepterProposition(Guid id, string rubrique, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> AccepterProposition(Guid id, string rubrique, CancellationToken annulation) =>
         Modifier(
             id,
-            (fiche, _) => DecisionsFiches.TrouverRubrique(rubrique).Bind(trouvee => Fiche.AccepterProposition(fiche, trouvee)),
+            new((fiche, _, _) => DecisionsFiches.TrouverRubrique(rubrique).Bind(trouvee => Fiche.AccepterProposition(fiche, trouvee))),
             annulation);
 
-    public ValueTask<Resultat<FicheBesoin>> RejeterProposition(Guid id, string rubrique, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> RejeterProposition(Guid id, string rubrique, CancellationToken annulation) =>
         Modifier(
             id,
-            (fiche, _) => DecisionsFiches.TrouverRubrique(rubrique).Bind(trouvee => Fiche.RejeterProposition(fiche, trouvee)),
+            new((fiche, _, _) => DecisionsFiches.TrouverRubrique(rubrique).Bind(trouvee => Fiche.RejeterProposition(fiche, trouvee))),
             annulation);
 
-    public async ValueTask<Resultat<FicheBesoin>> Soumettre(Guid id, bool confirme, CancellationToken annulation)
-    {
-        var dernier = await depot.DernierNumero(annulation);
-        return await Modifier(
+    /// <summary>
+    /// Soumission ; <paramref name="versionVue"/> : version affichée à l'agent qui confirme (DEB-Q424), <c>null</c> : celle lue
+    /// au premier essai. Un numéro pris entre la lecture du dernier et l'écriture est relu, puis la décision rejouée.
+    /// </summary>
+    public ValueTask<Resultat<FicheVersionnee>> Soumettre(Guid id, bool confirme, long? versionVue, CancellationToken annulation) =>
+        Modifier(
             id,
-            (fiche, maintenant) => DecisionsFiches.Soumettre(fiche, confirme, dernier, maintenant, fuseau, grille),
+            new((fiche, maintenant, dernier) => DecisionsFiches.Soumettre(fiche, confirme, dernier, maintenant, fuseau, grille))
+            {
+                Engage = true,
+                VersionVue = versionVue,
+                Numerote = true,
+            },
             annulation);
-    }
 
     /// <summary>Choix de la catégorie par l'agent (DEB-Q196) : code de la liste fermée, fiche Brouillon ; le classement devient net.</summary>
-    public ValueTask<Resultat<FicheBesoin>> ChangerCategorie(Guid id, string categorie, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> ChangerCategorie(Guid id, string categorie, CancellationToken annulation) =>
         Modifier(
             id,
-            (fiche, _) => DecisionsFiches.TrouverCategorie(categorie).Bind(trouvee => Fiche.ChangerCategorie(fiche, trouvee)),
+            new((fiche, _, _) => DecisionsFiches.TrouverCategorie(categorie).Bind(trouvee => Fiche.ChangerCategorie(fiche, trouvee))),
             annulation);
 
-    public ValueTask<Resultat<FicheBesoin>> Decider(Guid id, TypeDecision decision, string? commentaire, CancellationToken annulation) =>
-        Modifier(id, (fiche, maintenant) => DecisionsFiches.Decider(fiche, decision, commentaire, maintenant), annulation);
+    /// <summary>Décision simulée ; <paramref name="versionVue"/> : comme <see cref="Soumettre"/>.</summary>
+    public ValueTask<Resultat<FicheVersionnee>> Decider(Guid id, TypeDecision decision, string? commentaire, long? versionVue, CancellationToken annulation) =>
+        Modifier(
+            id,
+            new((fiche, maintenant, _) => DecisionsFiches.Decider(fiche, decision, commentaire, maintenant))
+            {
+                Engage = true,
+                VersionVue = versionVue,
+            },
+            annulation);
 
-    public ValueTask<Resultat<FicheBesoin>> Reprendre(Guid id, CancellationToken annulation) =>
-        Modifier(id, (fiche, _) => Cycle.Reprendre(fiche), annulation);
+    /// <summary>Reprise d'une fiche à compléter ; <paramref name="versionVue"/> : comme <see cref="Soumettre"/>.</summary>
+    public ValueTask<Resultat<FicheVersionnee>> Reprendre(Guid id, long? versionVue, CancellationToken annulation) =>
+        Modifier(id, new((fiche, _, _) => Cycle.Reprendre(fiche)) { Engage = true, VersionVue = versionVue }, annulation);
 
     public async ValueTask<Resultat<DocumentFiche>> Telecharger(Guid id, CancellationToken annulation)
     {
@@ -243,21 +248,62 @@ public sealed class ServiceFiches(
     }
 
     /// <summary>
-    /// Déroulé d'un tour préparé, commun au message et à l'envoi de documents (DEB-Q391) : disjoncteur des tours hors
-    /// périmètre (chantier HP, DEB-Q343 : réponse fixe décidée avant tout appel, ni classifieur ni IA), classement s'il y a
-    /// lieu, triage (pur), appel de l'IA ou arrêt, conclusion (pure), classement manquant signalé. Rien n'est écrit ici.
+    /// Tour préparé, joué jusqu'à l'écriture, commun au message et à l'envoi de documents (DEB-Q391) : effets une seule fois
+    /// (<see cref="Derouler"/>), puis conclure (pur), <paramref name="completer"/> (pur : métadonnées d'un envoi), écrire à la
+    /// version lue. Conflit (lot CE1) : fiche et historique relus, conclusion rejouée (<see cref="DecisionsFiches.Rejouer"/>),
+    /// <see cref="Concurrence.EssaisMax"/> essais au plus. Un refus n'écrit rien. Un tour ne change jamais le statut (fusion
+    /// du Domaine sur une fiche Brouillon) : aucune transition.
     /// </summary>
-    private async ValueTask<Resultat<IssueTour>> Derouler(TourPrepare prepare, DateTimeOffset debut, CancellationToken annulation)
+    private async ValueTask<Resultat<TourDialogue>> Jouer(
+        FicheVersionnee avant,
+        TourPrepare prepare,
+        Func<IssueTour, IssueTour> completer,
+        DateTimeOffset debut,
+        CancellationToken annulation)
+    {
+        var id = avant.Fiche.Id;
+        var deroule = await Derouler(prepare, debut, annulation);
+        var version = avant.Version;
+        var aConclure = Resultat.Succes(deroule);
+        for (var essai = 1; ; essai++)
+        {
+            var (issue, refus) = aConclure.Bind(DecisionsFiches.Conclure).Map(completer).Ouvrir();
+            if (issue is null)
+            {
+                return refus!;
+            }
+
+            if (await depot.Remplacer(issue.Fiche, version, issue.Echanges, null, annulation) == IssueEcriture.Ecrite)
+            {
+                return Resultat.Succes(issue.Tour with { Version = version + 1 });
+            }
+
+            if (essai == Concurrence.EssaisMax)
+            {
+                return Concurrence.FicheModifiee;
+            }
+
+            var relue = await depot.LireVersionnee(id, annulation);
+            var historique = await depot.LireHistorique(id, annulation);
+            aConclure = DecisionsFiches.Rejouer(deroule, avant.Fiche, relue?.Fiche, id, historique);
+            version = relue?.Version ?? version;
+        }
+    }
+
+    /// <summary>
+    /// Effets d'un tour préparé : disjoncteur des tours hors périmètre (chantier HP, DEB-Q343 : réponse fixe décidée avant
+    /// tout appel, ni classifieur ni IA), classement s'il y a lieu, triage (pur), appel de l'IA ou arrêt. Rien n'est écrit ni
+    /// conclu ici.
+    /// </summary>
+    private async ValueTask<TourDeroule> Derouler(TourPrepare prepare, DateTimeOffset debut, CancellationToken annulation)
     {
         var disjonction = DecisionsFiches.Disjoncter(prepare);
         var essai = disjonction is null && classifieur is not null && DecisionsFiches.AClasser(prepare)
             ? new EssaiClassement(await Classer(classifieur, DecisionsFiches.DemandeInitiale(prepare), annulation))
             : null;
-        var (tour, arret, manquant) = disjonction ?? DecisionsFiches.Trier(prepare, essai);
-        var conclusion = arret is null
-            ? DecisionsFiches.ConclureTour(tour, await assistant.Repondre(tour.Contexte, annulation), debut, horloge.GetUtcNow())
-            : Resultat.Succes(DecisionsFiches.Arreter(tour, arret, debut, horloge.GetUtcNow()));
-        return manquant ? conclusion.Map(issue => DecisionsFiches.Signaler(issue)) : conclusion;
+        var suite = disjonction ?? DecisionsFiches.Trier(prepare, essai);
+        var texte = suite.Arret is null ? await assistant.Repondre(suite.Tour.Contexte, annulation) : "";
+        return new TourDeroule(suite, texte, debut, horloge.GetUtcNow());
     }
 
     /// <summary>
@@ -276,37 +322,50 @@ public sealed class ServiceFiches(
         }
     }
 
-    /// <summary>Lit la fiche et l'horloge, décide (pur, <c>maintenant</c> en paramètre), écrit.</summary>
-    private async ValueTask<Resultat<FicheBesoin>> Modifier(
-        Guid id,
-        Func<FicheBesoin, DateTimeOffset, Resultat<FicheBesoin>> decider,
-        CancellationToken annulation)
+    /// <summary>
+    /// Modification d'une fiche hors dialogue (lot CE1) : décision pure de (fiche, instant, dernier numéro) ;
+    /// <see cref="Engage"/> : elle vaut pour la version vue (<see cref="Concurrence.Attendue"/>) ; <see cref="Numerote"/> : le
+    /// dernier numéro est lu avant chaque essai.
+    /// </summary>
+    private sealed record Modification(Func<FicheBesoin, DateTimeOffset, string?, Resultat<FicheBesoin>> Decider)
     {
-        var avant = await depot.Lire(id, annulation);
-        var maintenant = horloge.GetUtcNow();
-        return await Ecrire(
-            avant,
-            DecisionsFiches.Existante(avant, id).Bind(fiche => decider(fiche, maintenant)),
-            maintenant,
-            annulation);
+        public bool Engage { get; init; }
+
+        public long? VersionVue { get; init; }
+
+        public bool Numerote { get; init; }
     }
 
     /// <summary>
-    /// Écrit la fiche décidée, sans échange, avec la transition de <paramref name="avant"/> à elle (aucune si le statut
-    /// n'a pas changé) ; un refus n'écrit rien.
+    /// Lit, décide (pur, horloge lue une fois), écrit à la version lue avec la transition de l'état lu à l'état décidé (aucune
+    /// si le statut n'a pas changé). Conflit : tout est relu et la décision rejouée, <see cref="Concurrence.EssaisMax"/> essais
+    /// au plus. Un refus n'écrit rien.
     /// </summary>
-    private async ValueTask<Resultat<FicheBesoin>> Ecrire(
-        FicheBesoin? avant,
-        Resultat<FicheBesoin> decision,
-        DateTimeOffset maintenant,
-        CancellationToken annulation)
+    private async ValueTask<Resultat<FicheVersionnee>> Modifier(Guid id, Modification modification, CancellationToken annulation)
     {
-        var (fiche, _) = decision.Ouvrir();
-        if (fiche is not null)
+        var maintenant = horloge.GetUtcNow();
+        var attendue = modification.VersionVue;
+        for (var essai = 1; essai <= Concurrence.EssaisMax; essai++)
         {
-            await depot.Enregistrer(fiche, ListeImmuable<Echange>.Vide, Transitions.Entre(avant, fiche, maintenant), annulation);
+            var dernier = modification.Numerote ? await depot.DernierNumero(annulation) : null;
+            var lue = await depot.LireVersionnee(id, annulation);
+            attendue = Concurrence.Attendue(modification.Engage, attendue, lue?.Version);
+            var (fiche, refus) = DecisionsFiches.Existante(lue?.Fiche, id)
+                .Bind(trouvee => Concurrence.Verifier(trouvee, lue!.Version, attendue))
+                .Bind(verifiee => modification.Decider(verifiee, maintenant, dernier))
+                .Ouvrir();
+            if (fiche is null)
+            {
+                return refus!;
+            }
+
+            var transition = Transitions.Entre(lue!.Fiche, fiche, maintenant);
+            if (await depot.Remplacer(fiche, lue.Version, ListeImmuable<Echange>.Vide, transition, annulation) == IssueEcriture.Ecrite)
+            {
+                return Resultat.Succes(new FicheVersionnee(fiche, lue.Version + 1));
+            }
         }
 
-        return decision;
+        return Concurrence.FicheModifiee;
     }
 }

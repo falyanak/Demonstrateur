@@ -112,6 +112,33 @@ internal static class Essais
 }
 
 /// <summary>
+/// Mise en place des essais (lot CE1) : écrit un état quel qu'il soit, par les deux opérations du port, à la version courante.
+/// Réservé aux tests : la production dit toujours d'après quelle version elle écrit.
+/// </summary>
+internal static class EcritureEssais
+{
+    public static async Task Enregistrer(
+        this DepotFichesSqlite depot,
+        FicheBesoin fiche,
+        ListeImmuable<Echange> echanges,
+        Transition? transition,
+        CancellationToken annulation)
+    {
+        if (await depot.LireVersionnee(fiche.Id, annulation) is { } lue)
+        {
+            Assert.Equal(IssueEcriture.Ecrite, await depot.Remplacer(fiche, lue.Version, echanges, transition, annulation));
+            return;
+        }
+
+        await depot.Creer(fiche, transition, annulation);
+        if (echanges.Count > 0)
+        {
+            Assert.Equal(IssueEcriture.Ecrite, await depot.Remplacer(fiche, FicheVersionnee.Premiere, echanges, null, annulation));
+        }
+    }
+}
+
+/// <summary>
 /// Base SQLite neuve au schéma de PRODUCTION (<see cref="DepotFichesSqlite.Initialiser"/>), dans un fichier temporaire
 /// supprimé à la fin du test ; sans réservoir de connexions, pour que le fichier se libère.
 /// </summary>
@@ -125,10 +152,11 @@ internal sealed class BaseTemporaire : IDisposable
     /// <summary>
     /// <paramref name="schema"/> : <see cref="SchemaFiches.Version"/> → base neuve par <see cref="DepotFichesSqlite.Initialiser"/> ;
     /// 1 → base du lot I1 (tables d'origine) ; 2 → base du lot L1 (table <c>Transitions</c> en plus, sans les colonnes du
-    /// classement de X1) ; 3 → base du lot X1 (colonnes du classement, sans celle du login de Y1). Une base ancienne est
+    /// classement de X1) ; 3 → base du lot X1 (colonnes du classement, sans celle du login de Y1) ; 4 → base du lot Y1 (sans la
+    /// colonne de la version de CE1). Une base ancienne est
     /// écrite en mode WAL SANS <see cref="DepotFichesSqlite.Initialiser"/> : point de départ d'une migration (DEB-Q76,
     /// DEB-Q274, DEB-Q306) ; ses fiches s'écrivent par <see cref="EcrireCommeAvantX1"/> (schémas 1 et 2) ou
-    /// <see cref="EcrireCommeAvantY1"/> (schéma 3).
+    /// <see cref="EcrireCommeAvantY1"/> (schémas 3 et 4).
     /// </summary>
     public BaseTemporaire(long schema)
     {
@@ -145,13 +173,15 @@ internal sealed class BaseTemporaire : IDisposable
             1 => SchemaFiches.TablesSchema1 + "PRAGMA user_version = 1;",
             2 => SchemaFiches.TablesSchema1 + SchemaFiches.TableTransitions + "PRAGMA user_version = 2;",
             3 => SchemaFiches.TablesSchema1 + SchemaFiches.TableTransitions + SchemaFiches.ColonnesClassement + "PRAGMA user_version = 3;",
-            _ => throw new ArgumentOutOfRangeException(nameof(schema), schema, "Base ancienne : schéma 1, 2 ou 3."),
+            4 => SchemaFiches.TablesSchema1 + SchemaFiches.TableTransitions + SchemaFiches.ColonnesClassement + SchemaFiches.ColonneCreePar
+                + "PRAGMA user_version = 4;",
+            _ => throw new ArgumentOutOfRangeException(nameof(schema), schema, "Base ancienne : schéma 1 à 4."),
         });
     }
 
     /// <summary>
     /// Écriture d'une fiche et de ses échanges telle que la faisaient les versions d'avant X1 (schémas 1 et 2) : requête
-    /// d'alors, recopiée ici (celle de <see cref="SchemaFiches.Ecriture"/> nomme désormais les colonnes du classement).
+    /// d'alors, recopiée ici (celle de <see cref="SchemaFiches.Insertion"/> nomme désormais les colonnes du classement).
     /// </summary>
     public void EcrireCommeAvantX1(FicheBesoin fiche, params Echange[] echanges)
     {
@@ -190,7 +220,7 @@ internal sealed class BaseTemporaire : IDisposable
 
     /// <summary>
     /// Écriture d'une fiche telle que la faisaient les versions de X1 à Y0 (schéma 3) : requête d'alors, recopiée ici
-    /// (celle de <see cref="SchemaFiches.Ecriture"/> nomme désormais la colonne du login) ; contenu du codec courant, qui
+    /// (celle de <see cref="SchemaFiches.Insertion"/> nomme désormais la colonne du login) ; contenu du codec courant, qui
     /// porte <c>enTete.creePar</c> si l'en-tête a un login.
     /// </summary>
     public void EcrireCommeAvantY1(FicheBesoin fiche)

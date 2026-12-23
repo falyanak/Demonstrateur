@@ -48,9 +48,9 @@ describe("lireFiche : champ classement (DEB-Q216)", () => {
     expect(lireTour(JSON.parse(referenceTour)).fiche.classement).toBeNull();
   });
 
-  it("classement juste avant la qualification (lot U3), puis les documents (lot PJ2), octets compacts", () => {
-    expect(Object.keys(brut(referenceClassee)).slice(-3)).toEqual(["classement", "qualification", "documents"]);
-    expect(Object.keys(brut(reference)).slice(-3)).toEqual(["classement", "qualification", "documents"]);
+  it("classement juste avant la qualification (lot U3), puis les documents (lot PJ2) et la version (lot CE1), octets compacts", () => {
+    expect(Object.keys(brut(referenceClassee)).slice(-4)).toEqual(["classement", "qualification", "documents", "version"]);
+    expect(Object.keys(brut(reference)).slice(-4)).toEqual(["classement", "qualification", "documents", "version"]);
     expect(referenceClassee.charCodeAt(0)).toBe(0x7b);
     expect(referenceClassee).not.toMatch(/\n/);
   });

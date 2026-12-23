@@ -112,7 +112,9 @@ public sealed record CategorieVue(string Code, string Libelle)
 /// valeur retenue), <c>Complete</c>, <c>Modifiable</c> et <c>ProchaineRubrique</c> calculés par le Domaine, jamais par
 /// le front, selon la grille des rubriques obligatoires et le classement de la fiche (lot T3, DEB-Q212 ; sans classement
 /// net, les dix rubriques du catalogue) ; <c>Classement</c>, puis <c>Qualification</c> (lot U3, DEB-Q297), puis
-/// <c>Documents</c> (lot PJ2, DEB-Q396 : <c>null</c> sans envoi), en dernier (le début du contrat est inchangé).
+/// <c>Documents</c> (lot PJ2, DEB-Q396 : <c>null</c> sans envoi), puis <c>Version</c> (lot CE1, DEB-Q424), en dernier (le début du contrat est
+/// inchangé) : version de l'enregistrement que la page affiche, à renvoyer avec une soumission, une décision ou une reprise ;
+/// <c>null</c> hors de la page (cas de sonde).
 /// </summary>
 public sealed record FicheVue(
     Guid Id,
@@ -129,13 +131,14 @@ public sealed record FicheVue(
     ImmutableArray<DecisionVue> Decisions,
     ClassementVue? Classement,
     QualificationVue? Qualification,
-    ImmutableArray<DocumentJointVue>? Documents)
+    ImmutableArray<DocumentJointVue>? Documents,
+    long? Version)
 {
     /// <summary>
-    /// Projection selon <paramref name="grille"/> : une seule signature, sans grille par défaut, pour qu'un appel qui
-    /// l'oublie ne compile pas (DEB-Q212).
+    /// Projection selon <paramref name="grille"/> : une seule signature, sans grille ni version par défaut, pour qu'un appel
+    /// qui les oublie ne compile pas (DEB-Q212).
     /// </summary>
-    public static FicheVue De(FicheBesoin fiche, GrilleObligatoires grille)
+    public static FicheVue De(FicheBesoin fiche, GrilleObligatoires grille, long? version)
     {
         var obligatoires = Completude.Obligatoires(fiche, grille).Length;
         var manquantes = Completude.Manquantes(fiche, grille).Length;
@@ -156,7 +159,8 @@ public sealed record FicheVue(
                 new DecisionVue(decision.Type.ToString(), decision.Auteur, decision.Le, decision.Commentaire))],
             ClassementVue.De(fiche.Classement),
             QualificationVue.De(fiche.Qualification),
-            DocumentJointVue.De(fiche.Documents));
+            DocumentJointVue.De(fiche.Documents),
+            version);
     }
 
     private static RubriqueVue VueRubrique(DefinitionRubrique definition, Champ champ, bool obligatoire) =>
@@ -208,7 +212,7 @@ public sealed record ConsultationVue(FicheVue Fiche, ImmutableArray<EchangeVue> 
 {
     public static ConsultationVue De(FicheConsultee consultee, GrilleObligatoires grille) =>
         new(
-            FicheVue.De(consultee.Fiche, grille),
+            FicheVue.De(consultee.Fiche, grille, consultee.Version),
             EchangeVue.De(consultee.Historique),
             [.. consultee.Transitions.Select(transition => TransitionVue.De(transition))]);
 }
@@ -227,7 +231,7 @@ public sealed record TourVue(string Message, bool HorsPerimetre, ImmutableArray<
             tour.Message,
             tour.HorsPerimetre,
             [.. tour.Ecartees.Select(ecart => new EcartVue(ecart.Position, ecart.Code, ecart.Motif.ToString()))],
-            FicheVue.De(tour.Fiche, grille),
+            FicheVue.De(tour.Fiche, grille, tour.Version),
             tour.DureeMs);
 }
 
@@ -351,7 +355,7 @@ public sealed record CasVue(
             cas.DemandeInitiale,
             [.. cas.Reponses.Select(reponse => new ReponseAgentVue(reponse.Rubrique, reponse.Texte))],
             EchangeVue.De(cas.Echanges),
-            FicheVue.De(cas.Fiche, grille),
+            FicheVue.De(cas.Fiche, grille, null),
             new EtiquettesVue(null, null));
 }
 

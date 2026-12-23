@@ -3076,3 +3076,18 @@
   (schémas 1 et 4 saines, une fautive, un schéma inconnu) ; fautes détectées, bases inchangées à l'octet, aucun contenu au rapport.
   Non essayée sous Windows ni sur la vraie base.
 - Numéros pris : DEB-Q420 à DEB-Q427 (Q422 à Q427 POSÉES) ; DEB-A31 à DEB-A37 ; lettres CE, JL, AC, RF.
+
+## 23/12/2026 — CE0 commité ; lot CE1 (serveur de la concurrence des écritures)
+
+- `Appliquer-Lot CE0` : 4 fichiers écrits et relus, « LOT CE0 APPLIQUÉ », commit `f70f6d6` ; `Publier-Branche -Confirmer` :
+  `7ed8791..f70f6d6` ; `Sauvegarder-Depots` : 4 dépôts `ok`, Demonstrateur à `f70f6d68e7a3` ; harnais v1.20.0 (`4e931048f297`).
+- Développeur : « recommandations ok » : DEB-Q422 à DEB-Q427 tranchées.
+- Lot CE1 (plan-v6 v6.1, §3.6) : schéma SQLite 5 (`Fiches.Version`), upsert remplacé par `Creer` et `Remplacer` conditionnel,
+  décision pure rejouée sur un conflit (trois essais, IA jamais rappelée), 409 `fiche.modifiee`, `version` en dernier de
+  `FicheVue`. Corrige DEB-A31 côté serveur ; close avec CE2 (page).
+- Vérifié chez l'assistant, sur substituts de xUnit et de Microsoft.Data.Sqlite : 2262 cas joués, aucun échec nouveau face au
+  témoin ; mutations M167 à M186, 20 sur 20 ; Vitest 1064 sur 1064. NON vérifié : compilation et tests réels, couverture, vraie
+  base.
+- Trois tests Vitest alignés (ordre des derniers champs du contrat) ; aucun fichier de `ClientApp/src` modifié.
+- Comptes ESTIMÉS : Application 452 → 485, Infrastructure 592 → 602, Web 502 → 505, total 2305 → 2351 ; Vitest 1064.
+- Numéros pris : DEB-Q428 (à confirmer) ; mutations M167 à M186.

@@ -12,6 +12,8 @@ public sealed class StatutHttpTests
     [InlineData("introuvable", 422)]
     [InlineData("document.nonValidee", 409)]
     [InlineData("document.nonvalidee", 422)]
+    [InlineData("fiche.modifiee", 409)]
+    [InlineData("fiche.nonModifiable", 422)]
     [InlineData("agent.inconnu", 422)]
     [InlineData("rubrique.inconnue", 422)]
     [InlineData("message.vide", 422)]

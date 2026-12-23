@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using ExpressionBesoin.Application.Documents;
+using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
 using ExpressionBesoin.Domain.Fiches;
 
@@ -12,12 +13,12 @@ public static class StatutHttp
     public const string Panne = "panne.technique";
 
     /// <summary>
-    /// <c>*.introuvable</c> → 404 ; <c>document.nonValidee</c> → 409 ; documents joints (lot PJ2, DEB-Q397) : envoi au-delà
+    /// <c>*.introuvable</c> → 404 ; <c>document.nonValidee</c> et <c>fiche.modifiee</c> (lot CE1, DEB-Q424) → 409 ; documents joints (lot PJ2, DEB-Q397) : envoi au-delà
     /// du plafond de la requête → 413, format non reconnu → 415 ; tout autre refus → 422.
     /// </summary>
     public static int De(string code) =>
         code.EndsWith(".introuvable", StringComparison.Ordinal) ? StatusCodes.Status404NotFound
-        : code == "document.nonValidee" ? StatusCodes.Status409Conflict
+        : code is "document.nonValidee" or Concurrence.CodeFicheModifiee ? StatusCodes.Status409Conflict
         : code == DecisionsDocuments.CodeEnvoiTropLourd ? StatusCodes.Status413PayloadTooLarge
         : code == DecisionsDocuments.CodeFormatNonReconnu ? StatusCodes.Status415UnsupportedMediaType
         : StatusCodes.Status422UnprocessableEntity;

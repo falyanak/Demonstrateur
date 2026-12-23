@@ -33,6 +33,9 @@ internal static class Essais
     public static T Valeur<T>(Resultat<T> resultat) =>
         resultat.Match(valeur => valeur, refus => throw new InvalidOperationException("Refus inattendu : " + refus.Code));
 
+    /// <summary>Fiche d'une écriture réussie, sans sa version (lot CE1).</summary>
+    public static FicheBesoin Valeur(Resultat<FicheVersionnee> resultat) => Valeur<FicheVersionnee>(resultat).Fiche;
+
     public static string CodeRefus<T>(Resultat<T> resultat) => resultat.Match(_ => "succès", refus => refus.Code);
 
     public static string MessageRefus<T>(Resultat<T> resultat) => resultat.Match(_ => "succès", refus => refus.Message);

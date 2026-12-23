@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.1 du 23/12/2026 (lot CE1 : serveur, §3.6 ; DEB-Q422 à DEB-Q427 tranchées, « recommandations ok » ; DEB-Q428).
 > Version 6.0 du 23/12/2026 (lot CE0, qui crée ce plan : ouverture de la V6, « ok pour la V6 » du développeur le 23/12/2026 ;
 > DEB-Q420 à DEB-Q427, DEB-A31 à DEB-A37). La V5 est close (plan-v5 v5.9, figé). Les plans des V1 à V5 restent la référence des
 > décisions DEB-Q1 à DEB-Q419 ; ce plan-ci n'ajoute que les chantiers de la V6 et leurs décisions (DEB-Q420 et suivantes).
@@ -17,7 +18,7 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents) |
+| 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur) |
 | 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | à ouvrir après CE |
 | 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | à ouvrir après JL |
 | 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
@@ -44,11 +45,11 @@ Lu dans le code, non joué : une fiche supprimée pendant un tour (ménage) est 
 Portée : la page n'envoie qu'une requête à la fois (`etat.attente`) ; il faut deux onglets ou deux personnes sur la même fiche,
 ce que la liste permet à tous.
 
-### 3.2 Principe proposé (DEB-Q423, DEB-Q424)
+### 3.2 Principe (DEB-Q423, DEB-Q424)
 
 - **Schéma 5** : `Fiches.Version INTEGER NOT NULL DEFAULT 1`, par `ALTER TABLE` comme les migrations précédentes. La version est
   une donnée de STOCKAGE : le Domaine et le JSON v1 ne la connaissent pas.
-- **Port** : `Lire` rend la fiche ET sa version ; l'écriture est scindée en `Creer` (INSERT seul) et `Remplacer(fiche, versionLue, …)`
+- **Port** : `LireVersionnee` rend la fiche ET sa version (`Lire` reste, pour qui n'écrit pas) ; l'écriture est scindée en `Creer` (INSERT seul) et `Remplacer(fiche, versionLue, …)`
   (`UPDATE … SET Version = Version + 1 WHERE Id = $id AND Version = $versionLue`). Zéro ligne écrite → issue « conflit », dans la
   même transaction que les échanges et la transition : rien n'est écrit. L'adaptateur constate, il ne décide pas.
 - **Sur conflit, relire et rejouer la décision PURE** sur l'état courant (trois essais au plus) : c'est ce que permet la
@@ -121,6 +122,29 @@ ce que la liste permet à tous.
 Les réflexes 1 à 12 sont génériques : à verser dans `regles-de-travail.md` (nouvelle règle au §6, ligne « Concurrence » à
 l'annexe) par un lot du HARNAIS, dans une session ouverte avec `-AvecHarnais` ; leçon (s) du prompt de reprise §2.
 
+### 3.6 Lot CE1 (serveur), vérifié chez l'assistant le 23/12/2026
+
+| Couche | Livré |
+| --- | --- |
+| Application | `Concurrence` (pure : version attendue, vérification, fusion à trois voies, trois essais) ; `DecisionsFiches.Conclure` et `Rejouer` (pures) ; `ServiceFiches` : `Jouer` (effets une fois, conclusion rejouée) et `Modifier` ; port : `LireVersionnee`, `Creer`, `Remplacer`, `IssueEcriture` |
+| Infrastructure | schéma 5, migration 4 → 5 sans réécriture d'un contenu ; `Insertion` et `Remplacement` conditionnel au lieu de l'upsert |
+| Web | `version` en dernier de `FicheVue` (`null` dans un cas de sonde) ; `version` facultative de `soumettre`, `decision`, `reprendre` (DEB-Q428) ; 409 `fiche.modifiee` |
+| Contrats | `version` ajoutée aux six références de fiche partagées ; la page actuelle l'ignore jusqu'à CE2 |
+
+Banc de l'assistant : application entière compilée (SDK 10.0.404), vrais tests exécutés sur des SUBSTITUTS de xUnit, de
+Microsoft.Data.Sqlite (sur la vraie bibliothèque SQLite) et de `WebApplicationFactory` (vrai Kestrel) ; Negotiate et trois
+adaptateurs d'IA remplacés. Témoin sur `7ed8791` : 2216 cas joués, 18 échecs dus au banc (chemins Windows, valeur masquée,
+adaptateurs remplacés). Avec CE1 : 2262 cas, les mêmes 18, aucun autre. Mutations M167 à M186 : 20 détectées sur 20, dont M167,
+qui retire la condition de version.
+
+Écart au critère 1 du §3.3 : les tests ne se lancent pas tels quels sur `7ed8791`, dont le port n'a pas ces opérations ; le témoin
+est la mutation M167 (S1, S2, S4) et M170 (S3), avec les mesures du §3.1 sur l'ancien code.
+
+**NON vérifié, à constater au poste** : compilation et tests réels (xUnit 4, Microsoft.Data.Sqlite, `WebApplicationFactory`),
+couverture, migration d'une vraie base. Comptes ESTIMÉS : Application 485, Infrastructure 602, Web 505, total 2351 ; Vitest 1064.
+
+**Ne pas livrer CE1 sur le serveur avant RF** : la migration est sans retour pour une version antérieure (§6.1).
+
 ## 4. Chantier JL — journal sans contenu, longueurs bornées (cadre)
 
 - **Journal** (DEB-A32) : `CorpsRequete.Diagnostic` ne rend plus que longueurs, statut, nombre de messages et empreinte ; révise
@@ -185,12 +209,13 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q427 | (23/12/2026, POSÉE ; recommandation : oui) Fiches déjà corrompues par DEB-A31 : signalées par RF0, corrigées une à une sur décision du développeur. Écarté : réparation automatique (l'état juste ne se déduit pas toujours des traces) |
-| DEB-Q426 | (23/12/2026, POSÉE ; recommandation : oui) Longueurs maximales de JL fixées après RF0, au-dessus du maximum observé ; une valeur existante plus longue reste lisible |
-| DEB-Q425 | (23/12/2026, POSÉE ; recommandation : oui) Droits (AC) : lecture par toute personne authentifiée ; saisie, dialogue, soumission et reprise par le créateur (`creePar`) seul ; décision du chef toujours simulée (DEB-Q3), ouverte à toute personne authentifiée, son login consigné ; fiche sans login modifiable par toute personne authentifiée |
-| DEB-Q424 | (23/12/2026, POSÉE ; recommandation : oui) Conflit traité PAR ACTION (§3.2) : saisie et tour rejoués ; soumission, décision et reprise refusées en 409 si la version affichée n'est plus la bonne |
-| DEB-Q423 | (23/12/2026, POSÉE ; recommandation : oui ; révise DEB-Q26) Concurrence optimiste : colonne `Version` (schéma 5), conflit constaté par l'adaptateur, rejeu de la décision pure, trois essais au plus |
-| DEB-Q422 | (23/12/2026, demande du développeur : « prendre en compte la reprise des fiches publiées en production le 11/12/2026 » ; LECTURE à confirmer) « Reprise » = la base du serveur est gardée en place, migrée, et ses fiches se poursuivent en V6 ; « production » = le serveur où le site a été publié (DEB-Q319). Chantier RF. Autre lecture possible : importer ces fiches dans une AUTRE base ; elle demanderait un outil d'import, avec les numéros à arbitrer |
+| DEB-Q428 | (23/12/2026, choix de l'assistant dans CE1, à confirmer) `version` FACULTATIVE dans `soumettre`, `decision` et `reprendre` jusqu'à CE2, qui la rendra obligatoire avec la page : la rendre obligatoire dès CE1 casserait la page entre les deux lots. Sans elle, la version lue au premier essai fait foi : deux décisions simultanées sont déjà départagées, mais une page restée ouverte sur un ancien état peut encore soumettre |
+| DEB-Q427 | (23/12/2026, « recommandations ok ») Fiches déjà corrompues par DEB-A31 : signalées par RF0, corrigées une à une sur décision du développeur. Écarté : réparation automatique (l'état juste ne se déduit pas toujours des traces) |
+| DEB-Q426 | (23/12/2026, « recommandations ok ») Longueurs maximales de JL fixées après RF0, au-dessus du maximum observé ; une valeur existante plus longue reste lisible |
+| DEB-Q425 | (23/12/2026, « recommandations ok ») Droits (AC) : lecture par toute personne authentifiée ; saisie, dialogue, soumission et reprise par le créateur (`creePar`) seul ; décision du chef toujours simulée (DEB-Q3), ouverte à toute personne authentifiée, son login consigné ; fiche sans login modifiable par toute personne authentifiée |
+| DEB-Q424 | (23/12/2026, « recommandations ok ») Conflit traité PAR ACTION (§3.2) : saisie et tour rejoués ; soumission, décision et reprise refusées en 409 si la version affichée n'est plus la bonne |
+| DEB-Q423 | (23/12/2026, « recommandations ok » ; révise DEB-Q26) Concurrence optimiste : colonne `Version` (schéma 5), conflit constaté par l'adaptateur, rejeu de la décision pure, trois essais au plus |
+| DEB-Q422 | (23/12/2026, demande du développeur : « prendre en compte la reprise des fiches publiées en production le 11/12/2026 » ; lecture confirmée, « recommandations ok ») « Reprise » = la base du serveur est gardée en place, migrée, et ses fiches se poursuivent en V6 ; « production » = le serveur où le site a été publié (DEB-Q319). Chantier RF. Autre lecture possible : importer ces fiches dans une AUTRE base ; elle demanderait un outil d'import, avec les numéros à arbitrer |
 | DEB-Q421 | (23/12/2026, demande du développeur : « inscrire les erreurs ou les réflexes à développer pour traiter la concurrence ») Inscrits au §3.5 ; à verser aux règles de travail par un lot du harnais |
 | DEB-Q420 | (23/12/2026, développeur : « ok pour la V6 ») Ouverture de la **V6** : CE, JL, AC, RF, dans cet ordre ; plan `specifications/plan-v6.md`, créé par CE0 ; `Session.Documents` : prompt de reprise et ce plan |
 

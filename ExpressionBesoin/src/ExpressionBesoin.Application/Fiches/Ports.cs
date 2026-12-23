@@ -5,12 +5,32 @@ using ExpressionBesoin.Domain.Fiches;
 namespace ExpressionBesoin.Application.Fiches;
 
 /// <summary>
-/// Dépôt des fiches et de l'historique du dialogue (DEB-Q12, DEB-Q21). Adaptateur SQLite au lot I1.
+/// Issue d'une écriture (lot CE1, DEB-Q423) : constat de l'adaptateur, jamais une décision ; hors <see cref="Ecrite"/>, RIEN
+/// n'est écrit. Ce qu'il faut en faire (rejouer, refuser) appartient au cas d'usage.
+/// </summary>
+public enum IssueEcriture : byte
+{
+    Ecrite,
+
+    /// <summary>La fiche a changé, ou disparu, depuis la version lue.</summary>
+    VersionDepassee,
+
+    /// <summary>Le numéro de la fiche vient d'être attribué à une autre (index unique, DEB-Q26).</summary>
+    NumeroPris,
+}
+
+/// <summary>
+/// Dépôt des fiches et de l'historique du dialogue (DEB-Q12, DEB-Q21). Adaptateur SQLite au lot I1. Concurrence optimiste
+/// (lot CE1, DEB-Q423, DEB-A31) : une écriture dit d'après quelle version la fiche a été décidée ; création et remplacement
+/// sont deux opérations, pour qu'une fiche supprimée ne soit jamais recréée.
 /// </summary>
 public interface IDepotFiches
 {
     /// <summary>Fiche d'identifiant <paramref name="id"/>, <c>null</c> si elle n'existe pas.</summary>
     ValueTask<FicheBesoin?> Lire(Guid id, CancellationToken annulation);
+
+    /// <summary>Comme <see cref="Lire"/>, avec la version à rendre à <see cref="Remplacer"/> (lot CE1) : pour qui va écrire.</summary>
+    ValueTask<FicheVersionnee?> LireVersionnee(Guid id, CancellationToken annulation);
 
     /// <summary>Échanges du dialogue de la fiche, dans l'ordre ; liste vide si aucun (ou fiche inconnue).</summary>
     ValueTask<ListeImmuable<Echange>> LireHistorique(Guid id, CancellationToken annulation);
@@ -19,12 +39,20 @@ public interface IDepotFiches
     ValueTask<ListeImmuable<Transition>> LireTransitions(Guid id, CancellationToken annulation);
 
     /// <summary>
-    /// Écrit la fiche (création ou remplacement), ajoute <paramref name="echangesAjoutes"/> à son historique et, s'il y en
-    /// a une, <paramref name="transition"/> à son cycle de vie, en une seule transaction (DEB-Q22 : un tour est atomique ;
-    /// DEB-Q75 : un changement de statut et sa trace aussi). Le numéro est unique (index unique, DEB-Q26).
+    /// Crée la fiche, à la version <see cref="FicheVersionnee.Premiere"/>, avec sa transition de création, en une seule
+    /// transaction. Un identifiant déjà pris lève : c'est une panne, jamais un remplacement.
     /// </summary>
-    ValueTask Enregistrer(
+    ValueTask Creer(FicheBesoin fiche, Transition? creation, CancellationToken annulation);
+
+    /// <summary>
+    /// Remplace la fiche SI elle est encore à <paramref name="versionLue"/> (la version avance alors de un), ajoute
+    /// <paramref name="echangesAjoutes"/> à son historique et, s'il y en a une, <paramref name="transition"/> à son cycle de
+    /// vie, en une seule transaction (DEB-Q22 : un tour est atomique ; DEB-Q75 : un changement de statut et sa trace aussi).
+    /// Toute autre issue qu'<see cref="IssueEcriture.Ecrite"/> n'écrit rien.
+    /// </summary>
+    ValueTask<IssueEcriture> Remplacer(
         FicheBesoin fiche,
+        long versionLue,
         ListeImmuable<Echange> echangesAjoutes,
         Transition? transition,
         CancellationToken annulation);

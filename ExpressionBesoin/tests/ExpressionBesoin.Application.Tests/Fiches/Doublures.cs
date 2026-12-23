@@ -15,7 +15,35 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
     private readonly Dictionary<Guid, ListeImmuable<Echange>> _historiques = [];
     private readonly Dictionary<Guid, ListeImmuable<Transition>> _transitions = [];
 
-    /// <summary>Nombre d'appels à <see cref="Enregistrer"/>.</summary>
+    private readonly Dictionary<Guid, long> _versions = [];
+
+    /// <summary>
+    /// Autres écrivains (lot CE1) : chaque action est jouée juste AVANT une écriture demandée, dans l'ordre, une par écriture ;
+    /// l'entrelacement est imposé, jamais dû au hasard.
+    /// </summary>
+    public Queue<Action<DepotEnMemoire>> AvantEcriture { get; } = new();
+
+    public long VersionDe(Guid id) => _versions.GetValueOrDefault(id);
+
+    /// <summary>Écriture d'un autre écrivain : la fiche est changée, ses échanges complétés, sa version avance.</summary>
+    public void EcrireAilleurs(Guid id, Func<FicheBesoin, FicheBesoin> changer, params Echange[] echanges)
+    {
+        _fiches[id] = changer(_fiches[id]);
+        foreach (var echange in echanges)
+        {
+            _historiques[id] = HistoriqueDe(id).Ajouter(echange);
+        }
+
+        _versions[id]++;
+    }
+
+    public void SupprimerAilleurs(Guid id)
+    {
+        _fiches.Remove(id);
+        _versions.Remove(id);
+    }
+
+    /// <summary>Nombre d'écritures abouties (<see cref="Creer"/>, <see cref="Remplacer"/>).</summary>
     public int Enregistrements { get; private set; }
 
     /// <summary>Dernier numéro imposé ; <c>null</c> → calculé sur les fiches présentes.</summary>
@@ -30,6 +58,7 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
         _fiches[fiche.Id] = fiche;
         _historiques[fiche.Id] = historique ?? ListeImmuable<Echange>.Vide;
         _transitions[fiche.Id] = transitions ?? ListeImmuable<Transition>.Vide;
+        _versions[fiche.Id] = FicheVersionnee.Premiere;
         return this;
     }
 
@@ -48,6 +77,12 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
         return Effacees.Contains(id) ? null : FicheDe(id);
     }
 
+    public async ValueTask<FicheVersionnee?> LireVersionnee(Guid id, CancellationToken annulation)
+    {
+        await Attendre();
+        return FicheDe(id) is { } fiche ? new FicheVersionnee(fiche, VersionDe(id)) : null;
+    }
+
     public async ValueTask<ListeImmuable<Echange>> LireHistorique(Guid id, CancellationToken annulation)
     {
         await Attendre();
@@ -60,13 +95,37 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
         return TransitionsDe(id);
     }
 
-    public async ValueTask Enregistrer(
+    public async ValueTask Creer(FicheBesoin fiche, Transition? creation, CancellationToken annulation)
+    {
+        await Attendre();
+        Enregistrements++;
+        Placer(fiche, null, creation is null ? null : ListeImmuable<Transition>.Vide.Ajouter(creation));
+    }
+
+    /// <summary>Même contrat que l'adaptateur SQLite : rien n'est écrit hors <see cref="IssueEcriture.Ecrite"/>.</summary>
+    public async ValueTask<IssueEcriture> Remplacer(
         FicheBesoin fiche,
+        long versionLue,
         ListeImmuable<Echange> echangesAjoutes,
         Transition? transition,
         CancellationToken annulation)
     {
         await Attendre();
+        if (AvantEcriture.TryDequeue(out var autreEcrivain))
+        {
+            autreEcrivain(this);
+        }
+
+        if (VersionDe(fiche.Id) != versionLue)
+        {
+            return IssueEcriture.VersionDepassee;
+        }
+
+        if (fiche.Numero is { } numero && _fiches.Values.Any(autre => autre.Id != fiche.Id && autre.Numero == numero))
+        {
+            return IssueEcriture.NumeroPris;
+        }
+
         Enregistrements++;
         var historique = HistoriqueDe(fiche.Id);
         foreach (var echange in echangesAjoutes)
@@ -77,6 +136,8 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
         _fiches[fiche.Id] = fiche;
         _historiques[fiche.Id] = historique;
         _transitions[fiche.Id] = transition is null ? TransitionsDe(fiche.Id) : TransitionsDe(fiche.Id).Ajouter(transition);
+        _versions[fiche.Id] = versionLue + 1;
+        return IssueEcriture.Ecrite;
     }
 
     public async ValueTask<ImmutableArray<ResumeFiche>> Lister(CancellationToken annulation)
@@ -110,6 +171,7 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
         _fiches.Clear();
         _historiques.Clear();
         _transitions.Clear();
+        _versions.Clear();
         return supprimees;
     }
 

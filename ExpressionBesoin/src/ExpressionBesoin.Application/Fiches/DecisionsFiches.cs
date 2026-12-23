@@ -30,6 +30,13 @@ internal sealed record SuiteTriage(TourPrepare Tour, ArretTriage? Arret, bool Cl
 /// </summary>
 internal sealed record EssaiClassement(string? Texte);
 
+/// <summary>
+/// Tour déroulé (lot CE1) : tout ce que ses EFFETS ont rendu (triage, texte brut de l'IA, <c>""</c> pour un tour arrêté,
+/// instants), avant la conclusion pure <see cref="DecisionsFiches.Conclure"/>. C'est lui qui se rejoue sur une fiche relue
+/// après un conflit (<see cref="DecisionsFiches.Rejouer"/>), sans rappeler l'IA.
+/// </summary>
+internal sealed record TourDeroule(SuiteTriage Suite, string TexteIA, DateTimeOffset Debut, DateTimeOffset Fin);
+
 /// <summary>Issue d'un tour à écrire : fiche fusionnée, échanges à ajouter à l'historique, réponse au client.</summary>
 internal sealed record IssueTour(FicheBesoin Fiche, ListeImmuable<Echange> Echanges, TourDialogue Tour);
 
@@ -285,6 +292,58 @@ internal static class DecisionsFiches
                         echanges,
                         new TourDialogue(message, reponse.HorsPerimetre, reponse.Ecartees, finale, DureeDuTour(echanges)));
                 }));
+
+    /// <summary>
+    /// Issue d'un tour déroulé (lot CE1) : conclusion sur la réponse de l'IA (<see cref="ConclureTour"/>) ou arrêt du triage
+    /// (<see cref="Arreter"/>), classement manquant signalé (<see cref="Signaler"/>).
+    /// </summary>
+    public static Resultat<IssueTour> Conclure(TourDeroule deroule)
+    {
+        var (tour, arret, manquant) = deroule.Suite;
+        var conclusion = arret is null
+            ? ConclureTour(tour, deroule.TexteIA, deroule.Debut, deroule.Fin)
+            : Resultat.Succes(Arreter(tour, arret, deroule.Debut, deroule.Fin));
+        return manquant ? conclusion.Map(issue => Signaler(issue)) : conclusion;
+    }
+
+    /// <summary>
+    /// Tour déroulé reporté sur la fiche relue après un conflit (lot CE1, DEB-Q424) : <paramref name="avant"/> est la fiche
+    /// lue au départ, <paramref name="courante"/> et <paramref name="historique"/> ceux d'après l'autre écriture. Les saisies
+    /// faites pendant le tour sont gardées ; le classement et la qualification posés par le tour sont fusionnés
+    /// (<see cref="Concurrence.Fusionner"/>). Refus si la fiche n'existe plus, n'est plus modifiable, ou si le dialogue a
+    /// avancé : la réponse de l'IA ne répond plus à ce qui est affiché.
+    /// </summary>
+    public static Resultat<TourDeroule> Rejouer(
+        TourDeroule deroule,
+        FicheBesoin avant,
+        FicheBesoin? courante,
+        Guid id,
+        ListeImmuable<Echange> historique) =>
+        Existante(courante, id).Bind(relue =>
+            relue.EstModifiable && historique.Equals(deroule.Suite.Tour.Contexte.Historique)
+                ? Resultat.Succes(Reporter(deroule, avant, relue))
+                : Resultat<TourDeroule>.Echec(Concurrence.FicheModifiee));
+
+    private static TourDeroule Reporter(TourDeroule deroule, FicheBesoin avant, FicheBesoin courante)
+    {
+        var (tour, arret, _) = deroule.Suite;
+        return deroule with
+        {
+            Suite = deroule.Suite with
+            {
+                Tour = tour with { Fiche = Reporter(tour.Fiche, avant, courante) },
+                Arret = arret is null ? null : arret with { Fiche = Reporter(arret.Fiche, avant, courante) },
+            },
+        };
+    }
+
+    /// <summary>Fiche relue, avec ce que le triage du tour a posé : lui seul touche la fiche avant la conclusion.</summary>
+    private static FicheBesoin Reporter(FicheBesoin tour, FicheBesoin avant, FicheBesoin courante) =>
+        courante with
+        {
+            Classement = Concurrence.Fusionner(avant.Classement, tour.Classement, courante.Classement),
+            Qualification = Concurrence.Fusionner(avant.Qualification, tour.Qualification, courante.Qualification),
+        };
 
     /// <summary>
     /// Message composé et fiche finale d'un tour (lot U3). Sans checklist : <see cref="Dialogue.Composer(string, bool, FicheBesoin, ListeImmuable{QuestionCandidate}, GrilleObligatoires)"/>,

@@ -18,6 +18,16 @@ public enum AuteurEchange : byte
 public sealed record Echange(AuteurEchange Auteur, string Texte, DateTimeOffset Le);
 
 /// <summary>
+/// Fiche et version de son enregistrement (lot CE1, DEB-Q423) : donnée de STOCKAGE, inconnue du Domaine et du contenu JSON ;
+/// elle avance de un à chaque écriture et dit d'après quel état une décision a été prise.
+/// </summary>
+public sealed record FicheVersionnee(FicheBesoin Fiche, long Version)
+{
+    /// <summary>Version d'une fiche créée, et de toute fiche d'une base migrée.</summary>
+    public const long Premiere = 1;
+}
+
+/// <summary>
 /// Échange réduit à ce que demande le temps cumulé (chantier TC, DEB-Q354) : fiche, auteur, instant ; le texte n'est ni
 /// lu ni transféré.
 /// </summary>
@@ -107,7 +117,11 @@ public sealed record ContexteIncident(string? FaitQuestionne, FaitAQuestionner? 
 /// Fiche, historique de son dialogue (DEB-Q21) et transitions de son cycle de vie (DEB-Q77), pour l'affichage et la
 /// reprise.
 /// </summary>
-public sealed record FicheConsultee(FicheBesoin Fiche, ListeImmuable<Echange> Historique, ListeImmuable<Transition> Transitions);
+public sealed record FicheConsultee(FicheBesoin Fiche, ListeImmuable<Echange> Historique, ListeImmuable<Transition> Transitions)
+{
+    /// <summary>Version lue avec la fiche (lot CE1) ; propriété <c>init</c>, comme <see cref="ContexteTour.Incident"/>.</summary>
+    public long Version { get; init; }
+}
 
 /// <summary>
 /// Issue d'un tour (plan §5 : <c>{ message, fiche }</c>) : réponse de l'IA, indicateur hors périmètre (DEB-Q23),
@@ -120,7 +134,11 @@ public sealed record TourDialogue(
     bool HorsPerimetre,
     ListeImmuable<PropositionEcartee> Ecartees,
     FicheBesoin Fiche,
-    long? DureeMs);
+    long? DureeMs)
+{
+    /// <summary>Version de la fiche une fois le tour écrit (lot CE1), posée par le cas d'usage après l'écriture.</summary>
+    public long Version { get; init; }
+}
 
 /// <summary>Fiche validée au format .docx.</summary>
 public sealed record DocumentFiche(string NomFichier, byte[] Contenu);

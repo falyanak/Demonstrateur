@@ -27,7 +27,7 @@ describe("lireFiche : champ qualification (DEB-Q297)", () => {
   });
 
   it("qualification juste avant les documents (lot PJ2) ; même fiche que la référence, hormis elle ; octets compacts", () => {
-    expect(Object.keys(brut(referenceIncident)).slice(-2)).toEqual(["qualification", "documents"]);
+    expect(Object.keys(brut(referenceIncident)).slice(-3)).toEqual(["qualification", "documents", "version"]);
     expect({ ...brut(referenceIncident), qualification: null }).toEqual(brut(reference));
     expect(referenceIncident).not.toMatch(/\n/);
     expect(referenceIncident.charCodeAt(0)).toBe(0x7b);

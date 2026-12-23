@@ -15,9 +15,10 @@ internal static class SchemaFiches
 {
     /// <summary>
     /// Version du schéma, <c>PRAGMA user_version</c> : 1 au lot I1, 2 au lot L1 (table <c>Transitions</c>), 3 au lot X1
-    /// (colonnes du classement, DEB-Q274), 4 au lot Y1 (colonne du login du créateur, DEB-Q306).
+    /// (colonnes du classement, DEB-Q274), 4 au lot Y1 (colonne du login du créateur, DEB-Q306), 5 au lot CE1 (colonne de la
+    /// version de la fiche, DEB-Q423).
     /// </summary>
-    public const long Version = 4;
+    public const long Version = 5;
 
     /// <summary>
     /// Tables du schéma 1, INCHANGÉES depuis I1 (une base migrée et une base neuve ont le même schéma, vérifié par test).
@@ -111,47 +112,68 @@ internal static class SchemaFiches
     /// </summary>
     public const string RemplissageCreePar = "UPDATE Fiches SET CreePar = json_extract(Contenu, '$.enTete.creePar');";
 
+    /// <summary>
+    /// Version de la fiche (lot CE1, DEB-Q423) : 1 à la création, plus un à chaque écriture ; condition de
+    /// <see cref="Remplacement"/>. La valeur par défaut donne 1 aux fiches d'une base migrée, sans réécrire leur contenu.
+    /// </summary>
+    public const string ColonneVersion = "ALTER TABLE Fiches ADD COLUMN Version INTEGER NOT NULL DEFAULT 1;";
+
     /// <summary>Base neuve : schéma courant complet, par le même chemin que la migration (aucune ligne à remplir).</summary>
-    public const string Creation = TablesSchema1 + TableTransitions + ColonnesClassement + ColonneCreePar + "PRAGMA user_version = 4;";
+    public const string Creation =
+        TablesSchema1 + TableTransitions + ColonnesClassement + ColonneCreePar + ColonneVersion + "PRAGMA user_version = 5;";
+
+    /// <summary>Base au schéma 4 (lot CE1, DEB-Q423) : colonne de la version ajoutée, aucune donnée réécrite.</summary>
+    public const string Migration4Vers5 = ColonneVersion + "PRAGMA user_version = 5;";
 
     /// <summary>
-    /// Base au schéma 3 (lot Y1, DEB-Q306) : colonne du login ajoutée puis remplie d'après le contenu, données gardées.
+    /// Base au schéma 3 (lot Y1, DEB-Q306) : colonne du login ajoutée puis remplie d'après le contenu, puis la migration
+    /// 4 → 5, dans la même transaction, données gardées.
     /// </summary>
-    public const string Migration3Vers4 = ColonneCreePar + RemplissageCreePar + "PRAGMA user_version = 4;";
+    public const string Migration3Vers5 = ColonneCreePar + RemplissageCreePar + Migration4Vers5;
 
     /// <summary>
     /// Base au schéma 2 (DEB-Q274) : colonnes du classement ajoutées puis remplies d'après le contenu, puis la migration
-    /// 3 → 4, dans la même transaction, données gardées.
+    /// 3 → 5, dans la même transaction, données gardées.
     /// </summary>
-    public const string Migration2Vers4 = ColonnesClassement + RemplissageClassement + Migration3Vers4;
+    public const string Migration2Vers5 = ColonnesClassement + RemplissageClassement + Migration3Vers5;
 
     /// <summary>
     /// Base au schéma 1 (DEB-Q76) : la table du cycle de vie s'ajoute, sans reconstitution des transitions passées (le
-    /// cycle de vie d'une fiche existante commence à la migration), puis la migration 2 → 4, dans la même transaction.
+    /// cycle de vie d'une fiche existante commence à la migration), puis la migration 2 → 5, dans la même transaction.
     /// </summary>
-    public const string Migration1Vers4 = TableTransitions + Migration2Vers4;
+    public const string Migration1Vers5 = TableTransitions + Migration2Vers5;
 
     public const string LectureVersion = "PRAGMA user_version;";
 
     /// <summary>Persistant dans le fichier : posé une fois, à la création, hors transaction.</summary>
     public const string ModeWal = "PRAGMA journal_mode = WAL;";
 
-    public const string Lecture = "SELECT Contenu FROM Fiches WHERE Id = $id;";
+    public const string Lecture = "SELECT Contenu, Version FROM Fiches WHERE Id = $id;";
 
-    public const string Ecriture = """
+    /// <summary>Création (lot CE1) : INSERT seul, version 1 par défaut ; un identifiant déjà pris est refusé par la clé primaire.</summary>
+    public const string Insertion = """
         INSERT INTO Fiches (Id, Numero, Intitule, Demandeur, Statut, CreeeLe, ConfirmeeLe, Contenu, Categorie, CategorieNette, CreePar)
-        VALUES ($id, $numero, $intitule, $demandeur, $statut, $creeeLe, $confirmeeLe, $contenu, $categorie, $categorieNette, $creePar)
-        ON CONFLICT (Id) DO UPDATE SET
-            Numero = excluded.Numero,
-            Intitule = excluded.Intitule,
-            Demandeur = excluded.Demandeur,
-            Statut = excluded.Statut,
-            CreeeLe = excluded.CreeeLe,
-            ConfirmeeLe = excluded.ConfirmeeLe,
-            Contenu = excluded.Contenu,
-            Categorie = excluded.Categorie,
-            CategorieNette = excluded.CategorieNette,
-            CreePar = excluded.CreePar;
+        VALUES ($id, $numero, $intitule, $demandeur, $statut, $creeeLe, $confirmeeLe, $contenu, $categorie, $categorieNette, $creePar);
+        """;
+
+    /// <summary>
+    /// Remplacement CONDITIONNEL (lot CE1, DEB-Q423) : aucune ligne si la fiche n'est plus à <c>$versionLue</c> ou n'existe
+    /// plus ; le nombre de lignes est lu par l'adaptateur.
+    /// </summary>
+    public const string Remplacement = """
+        UPDATE Fiches SET
+            Numero = $numero,
+            Intitule = $intitule,
+            Demandeur = $demandeur,
+            Statut = $statut,
+            CreeeLe = $creeeLe,
+            ConfirmeeLe = $confirmeeLe,
+            Contenu = $contenu,
+            Categorie = $categorie,
+            CategorieNette = $categorieNette,
+            CreePar = $creePar,
+            Version = Version + 1
+        WHERE Id = $id AND Version = $versionLue;
         """;
 
     /// <summary>Rang suivant calculé dans la même instruction (un agrégat sans GROUP BY rend toujours une ligne).</summary>
@@ -196,7 +218,7 @@ internal static class SchemaFiches
     public const string SuppressionFiches = "DELETE FROM Fiches;";
 
     /// <summary>
-    /// Version lue → mise à niveau (DEB-Q76, DEB-Q274, DEB-Q306) : 0 (base neuve) → création, mode WAL ; 1, 2 ou 3 →
+    /// Version lue → mise à niveau (DEB-Q76, DEB-Q274, DEB-Q306, DEB-Q423) : 0 (base neuve) → création, mode WAL ; 1 à 4 →
     /// migration ; <see cref="Version"/> → rien (<c>null</c>) ; toute autre valeur (base d'une version inconnue, plus
     /// récente par exemple) lève, plutôt que d'écrire dans un schéma inconnu. Suite de tests plutôt qu'un <c>switch</c> (lot A7b) :
     /// sur un <c>long</c>, le compilateur traduit le <c>switch</c> en un contrôle d'intervalle puis une table de saut dont
@@ -211,17 +233,22 @@ internal static class SchemaFiches
 
         if (versionLue == 1)
         {
-            return new PlanSchema(false, Migration1Vers4);
+            return new PlanSchema(false, Migration1Vers5);
         }
 
         if (versionLue == 2)
         {
-            return new PlanSchema(false, Migration2Vers4);
+            return new PlanSchema(false, Migration2Vers5);
         }
 
         if (versionLue == 3)
         {
-            return new PlanSchema(false, Migration3Vers4);
+            return new PlanSchema(false, Migration3Vers5);
+        }
+
+        if (versionLue == 4)
+        {
+            return new PlanSchema(false, Migration4Vers5);
         }
 
         if (versionLue == Version)

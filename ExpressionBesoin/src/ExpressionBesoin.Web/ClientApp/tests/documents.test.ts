@@ -25,8 +25,8 @@ describe("documents d'une fiche (DEB-Q396)", () => {
     ]);
   });
 
-  it("documents en dernier champ ; même fiche que la référence, hormis eux ; octets compacts", () => {
-    expect(Object.keys(brut(referenceDocuments)).at(-1)).toBe("documents");
+  it("documents juste avant la version (lot CE1) ; même fiche que la référence, hormis eux ; octets compacts", () => {
+    expect(Object.keys(brut(referenceDocuments)).slice(-2)).toEqual(["documents", "version"]);
     expect({ ...brut(referenceDocuments), documents: null }).toEqual(brut(reference));
     expect(referenceDocuments).not.toMatch(/\n/);
     expect(referenceDocuments.charCodeAt(0)).toBe(0x7b);

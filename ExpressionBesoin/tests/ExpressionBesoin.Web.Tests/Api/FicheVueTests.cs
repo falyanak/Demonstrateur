@@ -57,7 +57,10 @@ public sealed class FicheVueTests
                 new Transition(null, Statut.Brouillon, "Camille Martin", Creation),
                 new Transition(Statut.Brouillon, Statut.Soumise, "Camille Martin", new DateTimeOffset(2026, 11, 20, 10, 0, 0, TimeSpan.Zero)),
                 new Transition(Statut.Soumise, Statut.ACompleter, "Dominique Bernard", new DateTimeOffset(2026, 11, 20, 11, 30, 0, TimeSpan.Zero)),
-            ]));
+            ]))
+        {
+            Version = 7,
+        };
 
     /// <summary>
     /// Tour de référence : hors périmètre, deux propositions écartées, la fiche de référence ; durée 4167 ms (lot Z1,
@@ -72,7 +75,10 @@ public sealed class FicheVueTests
                 new PropositionEcartee(2, "intitule", MotifEcart.Doublon),
             ]),
             Reference(),
-            4167);
+            4167)
+        {
+            Version = 7,
+        };
 
     /// <summary>
     /// Liste de référence (F3) : le résumé de la fiche de référence, classée « comptes et accès » sans netteté (lot X1,
@@ -132,7 +138,7 @@ public sealed class FicheVueTests
     public void Fiche_de_reference_serialisee_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
         Assert.Equal(
             File.ReadAllBytes(CheminReference()),
-            JsonSerializer.SerializeToUtf8Bytes(FicheVue.De(Reference(), Grille), ContratJson.Options));
+            JsonSerializer.SerializeToUtf8Bytes(FicheVue.De(Reference(), Grille, 7), ContratJson.Options));
 
     [Fact]
     public void Consultation_de_reference_serialisee_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
@@ -181,7 +187,7 @@ public sealed class FicheVueTests
         var champs = Catalogue.Toutes
             .Select(definition => definition.Obligatoire ? new Champ("v", Origine.Manuelle, null) : Champ.Initial)
             .ToArray();
-        var vue = FicheVue.De(Reference() with { Statut = Statut.Brouillon, Champs = ListeImmuable<Champ>.De(champs) }, Grille);
+        var vue = FicheVue.De(Reference() with { Statut = Statut.Brouillon, Champs = ListeImmuable<Champ>.De(champs) }, Grille, 7);
         Assert.Equal((10, 10, true, true, (string?)null), (vue.Obligatoires, vue.Remplies, vue.Complete, vue.Modifiable, vue.ProchaineRubrique));
     }
 
@@ -247,7 +253,7 @@ public sealed class FicheVueTests
         Assert.Equal(
             File.ReadAllBytes(CheminReference("fiche-classee-reference.json")),
             JsonSerializer.SerializeToUtf8Bytes(
-                FicheVue.De(Reference() with { Classement = new Classement(Categorie.Materiel, true) }, Grille),
+                FicheVue.De(Reference() with { Classement = new Classement(Categorie.Materiel, true) }, Grille, 7),
                 ContratJson.Options));
 
     // --- Qualification d'un incident (lot U3, DEB-Q297) ---
@@ -262,7 +268,7 @@ public sealed class FicheVueTests
         Assert.Equal(
             File.ReadAllBytes(CheminReference("fiche-incident-reference.json")),
             JsonSerializer.SerializeToUtf8Bytes(
-                FicheVue.De(Reference() with { Qualification = new Qualification(new Faits(Impact.Service, true, false, null), FaitsDemandes.Impact) }, Grille),
+                FicheVue.De(Reference() with { Qualification = new Qualification(new Faits(Impact.Service, true, false, null), FaitsDemandes.Impact) }, Grille, 7),
                 ContratJson.Options));
 
     [Theory]
@@ -277,7 +283,7 @@ public sealed class FicheVueTests
     [Fact]
     public void Demande_sans_qualification_incident_sans_fait_a_qualifier()
     {
-        Assert.Null(FicheVue.De(Reference(), Grille).Qualification);
+        Assert.Null(FicheVue.De(Reference(), Grille, 7).Qualification);
         Assert.Null(QualificationVue.De(null));
         Assert.Equal(
             new QualificationVue("aQualifier", new FaitsVue(null, null, null, null)),
@@ -300,11 +306,11 @@ public sealed class FicheVueTests
     [Fact]
     public void Classement_non_net_dix_rubriques_et_classement_projete()
     {
-        var vue = FicheVue.De(Reference() with { Classement = new Classement(Categorie.Materiel, false) }, Grille);
+        var vue = FicheVue.De(Reference() with { Classement = new Classement(Categorie.Materiel, false) }, Grille, 7);
 
         Assert.Equal((10, 2, false, "difficultes"), (vue.Obligatoires, vue.Remplies, vue.Complete, vue.ProchaineRubrique));
         Assert.Equal(new ClassementVue("materiel", "Matériel numérique", false), vue.Classement);
-        Assert.Null(FicheVue.De(Reference(), Grille).Classement);
+        Assert.Null(FicheVue.De(Reference(), Grille, 7).Classement);
         Assert.Null(ClassementVue.De(null));
     }
 
@@ -321,7 +327,8 @@ public sealed class FicheVueTests
             .ToArray();
         var vue = FicheVue.De(
             Reference() with { Statut = Statut.Brouillon, Champs = ListeImmuable<Champ>.De(champs), Classement = classement },
-            Grille);
+            Grille,
+            7);
 
         Assert.Equal((7, 7, true, (string?)null), (vue.Obligatoires, vue.Remplies, vue.Complete, vue.ProchaineRubrique));
         Assert.Equal(
@@ -348,7 +355,8 @@ public sealed class FicheVueTests
                             new DocumentJoint("notes.txt", "txt", 6205, "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", 1203),
                         ]),
                     },
-                    Grille),
+                    Grille,
+                    7),
                 ContratJson.Options));
 
     /// <summary>
@@ -378,7 +386,7 @@ public sealed class FicheVueTests
         var seul = Assert.Single(vue.Value);
         Assert.Equal(("a.md", "md", 12L, 9), (seul.Nom, seul.Format, seul.Octets, seul.Caracteres));
         Assert.Null(DocumentJointVue.De(null));
-        Assert.Null(FicheVue.De(Reference(), Grille).Documents);
+        Assert.Null(FicheVue.De(Reference(), Grille, 7).Documents);
     }
 
     /// <summary>Limites des réglages de DEB-Q378, au contrat partagé avec Vitest (DEB-Q399).</summary>
