@@ -14,13 +14,14 @@ public static class StatutHttp
 
     /// <summary>
     /// <c>*.introuvable</c> → 404 ; <c>document.nonValidee</c> et <c>fiche.modifiee</c> (lot CE1, DEB-Q424) → 409 ; documents joints (lot PJ2, DEB-Q397) : envoi au-delà
-    /// du plafond de la requête → 413, format non reconnu → 415 ; tout autre refus → 422.
+    /// du plafond de la requête → 413, format non reconnu → 415 ; <c>origine.refusee</c> (lot AC1) → 403 ; tout autre refus → 422.
     /// </summary>
     public static int De(string code) =>
         code.EndsWith(".introuvable", StringComparison.Ordinal) ? StatusCodes.Status404NotFound
         : code is "document.nonValidee" or Concurrence.CodeFicheModifiee ? StatusCodes.Status409Conflict
         : code == DecisionsDocuments.CodeEnvoiTropLourd ? StatusCodes.Status413PayloadTooLarge
         : code == DecisionsDocuments.CodeFormatNonReconnu ? StatusCodes.Status415UnsupportedMediaType
+        : code == ControleOrigine.CodeRefusee ? StatusCodes.Status403Forbidden
         : StatusCodes.Status422UnprocessableEntity;
 
     // Noms seuls, casse ignorée : ni valeur numérique (« 2 ») ni combinaison (« Valider,Refuser ») qu'accepterait Enum.Parse.

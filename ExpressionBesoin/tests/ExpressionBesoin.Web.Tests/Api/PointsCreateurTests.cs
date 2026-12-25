@@ -1,15 +1,17 @@
 using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
+using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Web.Api;
+using Microsoft.Extensions.DependencyInjection;
 using static ExpressionBesoin.Web.Tests.Api.EssaisApi;
 
 namespace ExpressionBesoin.Web.Tests.Api;
 
 /// <summary>
-/// Login Windows du créateur (chantier Y, lot Y1) : <c>POST api/fiches</c> seule exige l'identité (DEB-Q305) ; sans elle,
+/// Login Windows du créateur (chantier Y, lot Y1) : <c>POST api/fiches</c> exige l'identité (DEB-Q305) ; sans elle,
 /// 401 et rien de créé ; avec elle, le login est consigné et rendu par la liste (<c>creePar</c>, DEB-Q306), jamais par
-/// l'API de la fiche, inchangée ; les autres routes restent anonymes (DEB-Q166).
+/// l'API de la fiche, inchangée. Accès aux autres routes : <see cref="AccesApiTests"/>.
 /// </summary>
 public sealed class PointsCreateurTests(UsineWeb usine, UsineAnonyme anonyme) : IClassFixture<UsineWeb>, IClassFixture<UsineAnonyme>
 {
@@ -59,9 +61,7 @@ public sealed class PointsCreateurTests(UsineWeb usine, UsineAnonyme anonyme) : 
         using var reponse = await client.SendAsync(requete, Annulation);
 
         Assert.Equal(HttpStatusCode.Unauthorized, reponse.StatusCode);
-        var (statut, liste) = await Appeler(client, HttpMethod.Get, "/api/fiches");
-        Assert.Equal(HttpStatusCode.OK, statut);
-        Assert.Equal(0, liste.GetArrayLength());
+        Assert.Empty(await anonyme.Services.GetRequiredService<IDepotFiches>().Lister(Annulation));
     }
 
     // --- Lecture du login (pure, lot Y1b) ---
@@ -79,16 +79,4 @@ public sealed class PointsCreateurTests(UsineWeb usine, UsineAnonyme anonyme) : 
         Assert.Equal(
             @"ESSAI\agent.essai",
             PointsFiches.LoginDe(new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, @"ESSAI\agent.essai") }, "Essai"))));
-
-    [Fact]
-    public async Task Les_autres_routes_de_l_api_restent_anonymes()
-    {
-        using var client = anonyme.CreateClient();
-        const string id = "/api/fiches/0193a1b2-0000-7000-8000-000000000000";
-
-        Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Get, id));
-        Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Post, id + "/messages", new { message = "x" }));
-        Refus(HttpStatusCode.NotFound, "fiche.introuvable", await Appeler(client, HttpMethod.Put, id + "/champs/intitule", new { valeur = "x" }));
-        Assert.Equal(HttpStatusCode.OK, (await Appeler(client, HttpMethod.Get, "/api/categories")).Statut);
-    }
 }

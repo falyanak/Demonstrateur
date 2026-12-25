@@ -34,7 +34,7 @@ public sealed record QuotaVue(string Etat, AxeQuotaVue? Requetes, AxeQuotaVue? T
 
 /// <summary>
 /// Route <c>GET api/quota</c> (lot K5, DEB-Q329) : reste du jour d'Albert pour la page Dialogue, lue au chargement et
-/// après chaque tour. Adaptateur mince, anonyme comme le reste de l'API ; jamais en panne : une lecture impossible rend
+/// après chaque tour. Adaptateur mince, identité exigée comme le reste de l'API (lot AC1) ; jamais en panne : une lecture impossible rend
 /// l'état « indisponible » (<see cref="QuotaAlbertReel"/>).
 /// </summary>
 public static class PointsQuota
@@ -44,7 +44,8 @@ public static class PointsQuota
     public static IEndpointRouteBuilder MapQuota(this IEndpointRouteBuilder routes)
     {
         routes.MapGet(Route, async (IQuotaAlbert quota, CancellationToken annulation) =>
-            Results.Json(QuotaVue.De(await quota.Lire(annulation)), ContratJson.Options));
+            Results.Json(QuotaVue.De(await quota.Lire(annulation)), ContratJson.Options))
+            .RequireAuthorization();
         return routes;
     }
 }

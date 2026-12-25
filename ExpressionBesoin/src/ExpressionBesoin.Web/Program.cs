@@ -22,8 +22,9 @@ builder.Services.AjouterFiches();
 // Reste du jour d'Albert (lot K5, DEB-Q329) : GET api/quota, source du profil courant, sur le transport unique.
 builder.Services.AjouterQuota();
 // Utilisateur Windows connecté, affiché (E5, DEB-Q159, DEB-Q166) : Negotiate (Kerberos, NTLM sur localhost) sous
-// Kestrel ; les pages MVC le demandent, et la création d'une fiche, qui consigne le login (lot Y1, DEB-Q305) ; le reste de
-// l'API et api/sante restent anonymes ; aucune autorisation métier (DEB-Q6).
+// Kestrel ; les pages MVC et toute l'API le demandent (lot AC1, DEB-Q425) ; seules api/sante (contrôle de livraison) et la
+// page d'erreur restent anonymes. L'identité partant d'elle-même avec chaque requête, l'origine de celles qui écrivent est
+// contrôlée AVANT l'authentification (ControleOrigine, DEB-Q433).
 builder.Services.AddAuthentication(NegotiateDefaults.AuthenticationScheme).AddNegotiate();
 builder.Services.AddAuthorization();
 
@@ -40,6 +41,7 @@ if (app.Environment.ExigePageErreur())
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseControleOrigine();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapSante();

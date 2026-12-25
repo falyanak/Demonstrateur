@@ -8,7 +8,7 @@ namespace ExpressionBesoin.Web.Tests;
 
 /// <summary>
 /// Utilisateur Windows dans la barre d'application (lot E5, DEB-Q158, DEB-Q159, DEB-Q166) : les pages MVC demandent
-/// l'identité, l'API et la page d'erreur restent anonymes ; le nom est affiché, encodé, dans la zone droite de la barre.
+/// l'identité, la page d'erreur reste anonyme (l'API : <see cref="Api.AccesApiTests"/>) ; le nom est affiché, encodé, dans la zone droite de la barre.
 /// </summary>
 public sealed class AuthentificationTests(UsineWeb usine, UsineAnonyme anonyme, UsineNomBalise balise, UsineNegotiate negotiate)
     : IClassFixture<UsineWeb>, IClassFixture<UsineAnonyme>, IClassFixture<UsineNomBalise>, IClassFixture<UsineNegotiate>
@@ -50,19 +50,6 @@ public sealed class AuthentificationTests(UsineWeb usine, UsineAnonyme anonyme, 
         using var client = anonyme.CreateClient();
         using var reponse = await client.GetAsync(chemin, Annulation);
         Assert.Equal(HttpStatusCode.Unauthorized, reponse.StatusCode);
-    }
-
-    [Theory]
-    [InlineData("/api/sante")]
-    [InlineData("/api/fiches")]
-    [InlineData("/api/fiches/statistiques")]
-    [InlineData("/api/agents")]
-    [InlineData("/api/documents/limites")]
-    public async Task Api_anonyme_200_sans_identite(string chemin)
-    {
-        using var client = anonyme.CreateClient();
-        using var reponse = await client.GetAsync(chemin, Annulation);
-        Assert.Equal(HttpStatusCode.OK, reponse.StatusCode);
     }
 
     [Fact]

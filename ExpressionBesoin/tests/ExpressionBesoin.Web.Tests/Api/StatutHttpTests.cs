@@ -26,6 +26,7 @@ public sealed class StatutHttpTests
     [InlineData("document.ficheDialoguee", 422)]
     [InlineData("document.envoiInvalide", 422)]
     [InlineData("document.encodageInconnu", 422)]
+    [InlineData("origine.refusee", 403)]
     public void Refus_vers_statut(string code, int attendu) => Assert.Equal(attendu, StatutHttp.De(code));
 
     [Theory]

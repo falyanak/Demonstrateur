@@ -139,7 +139,7 @@ public sealed class UsineSansProxy : UsineWeb
     protected override string? ModeDuProxy => null;
 }
 
-/// <summary>Pages demandées sans identité (lot E5) : 401 ; l'API et la page d'erreur restent anonymes (DEB-Q166).</summary>
+/// <summary>Requêtes sans identité : 401 sur les pages (lot E5) et sur l'API (lot AC1) ; <c>api/sante</c> et la page d'erreur anonymes.</summary>
 public sealed class UsineAnonyme : UsineWeb
 {
     protected override string? Utilisateur => null;

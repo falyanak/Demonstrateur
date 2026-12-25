@@ -36,9 +36,9 @@ public sealed record CategorieRequete(string? Categorie);
 /// Routes des fiches (plan §5) : adaptateur mince, un appel de <see cref="ServiceFiches"/> par route, puis projection
 /// (projections de <c>Vues.cs</c>, selon la grille des rubriques obligatoires, lot T3) ; refus → <see cref="StatutHttp.De"/> et corps <c>{ code, message }</c> ; panne d'un port
 /// (exception) → 503 <c>panne.technique</c> (DEB-Q22), ou le code de l'échec d'Albert (lot K5, DEB-Q327). L'agent courant arrive par l'en-tête <c>X-Agent</c>, jamais pris
-/// pour une autorisation. Seules la création (<c>POST api/fiches</c>, lot Y1, DEB-Q305) et l'envoi de documents (lot PJ2,
-/// plan-v5 §3.2) exigent l'identité Windows : sans elle, 401 et rien d'écrit ; le login du créateur est consigné
-/// (DEB-Q306), jamais journalisé (DEB-Q308). Toutes les autres routes restent anonymes (DEB-Q166).
+/// pour une autorisation. TOUTES ces routes exigent l'identité Windows (lot AC1, DEB-Q425, qui révise DEB-Q166 et DEB-Q305) :
+/// sans elle, 401, rien de lu ni d'écrit ; le login du créateur est consigné (DEB-Q306), jamais journalisé (DEB-Q308).
+/// L'exigence est posée une fois, sur le groupe : une route ajoutée en hérite.
 /// </summary>
 public static class PointsFiches
 {
@@ -56,7 +56,7 @@ public static class PointsFiches
 
     public static IEndpointRouteBuilder MapFiches(this IEndpointRouteBuilder routes)
     {
-        var api = routes.MapGroup("/api").AddEndpointFilter(FiltrerPannes);
+        var api = routes.MapGroup("/api").AddEndpointFilter(FiltrerPannes).RequireAuthorization();
 
         api.MapGet("/agents", async (ServiceFiches service, CancellationToken annulation) =>
             Results.Json((await service.ListerAgents(annulation)).Select(AgentVue.De), ContratJson.Options));
@@ -79,12 +79,11 @@ public static class PointsFiches
         var fiches = api.MapGroup("/fiches");
         fiches.MapGet("", async (ServiceFiches service, CancellationToken annulation) =>
             Results.Json((await service.Lister(annulation)).Select(ResumeVue.De), ContratJson.Options));
-        // Statistiques de la page Liste (chantier GR, DEB-Q361, DEB-Q365) : toutes les fiches, anonyme comme la liste.
+        // Statistiques de la page Liste (chantier GR, DEB-Q361, DEB-Q365) : toutes les fiches, comme la liste.
         fiches.MapGet("/statistiques", async (ServiceFiches service, CancellationToken annulation) =>
             Results.Json(StatistiquesVue.De(await service.Statistiques(annulation)), ContratJson.Options));
         fiches.MapPost("", async ([FromHeader(Name = EnTeteAgent)] string? agent, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.CreerBrouillon(agent ?? "", LoginDe(utilisateur), annulation), Projeter(grille), StatusCodes.Status201Created))
-            .RequireAuthorization();
+            Repondre(await service.CreerBrouillon(agent ?? "", LoginDe(utilisateur), annulation), Projeter(grille), StatusCodes.Status201Created));
         // Ménage des démonstrations (lot E3, DEB-Q148) : toutes les fiches, sur le poste seulement (Demonstration:Menage).
         fiches.MapDelete("", async (ServiceMenage service, CancellationToken annulation) =>
             Repondre(await service.ToutSupprimer(annulation), MenageVue.De));
@@ -117,8 +116,7 @@ public static class PointsFiches
         fiches.MapPost("/{id:guid}/documents", async (Guid id, HttpRequest requete, ServiceFiches service, LimitesDocuments limites, GrilleObligatoires grille, CancellationToken annulation) =>
             await (await EnvoiDocuments.Lire(requete, limites, annulation)).Match(
                 async fichiers => Repondre(await service.JoindreDocuments(id, fichiers, annulation), tour => TourVue.De(tour, grille)),
-                refus => Task.FromResult(Erreur(refus))))
-            .RequireAuthorization();
+                refus => Task.FromResult(Erreur(refus))));
         fiches.MapPut("/{id:guid}/champs/{rubrique}", async (Guid id, string rubrique, ChampRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
             Repondre(await service.ModifierChamp(id, rubrique, requete.Valeur, annulation), Projeter(grille)));
         fiches.MapPost("/{id:guid}/propositions/{rubrique}/accepter", async (Guid id, string rubrique, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>

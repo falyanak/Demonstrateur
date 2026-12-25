@@ -3140,3 +3140,17 @@
   nouveaux tests sur l'ancien code ; mutations M196 à M208, 13 sur 13. NON vérifié : vrais paquets, couverture, poste.
 - Comptes ESTIMÉS : Infrastructure 602 → 648, total 2346 → 2392 ; Vitest 1084 inchangé.
 - Numéros pris : DEB-Q430, DEB-Q431, DEB-Q432 (POSÉE) ; mutations M196 à M208.
+
+## 25/12/2026 — JL1 validé ; session 20261225-154810 : AC ouvert ; lot AC1 (identité et origine)
+
+- JL1 : commit `8926b9a`, publié (`c6db67b..8926b9a`), 4 dépôts sauvegardés ; 2392 tests, 0 échec ; couverture 100 / 100 (5170 lignes, 2306
+  branches) ; Vitest 1084. Edge, IIS local en CE3 : les cinq gestes de concurrence et de reprise conformes, captures à l'appui.
+- Ouverture : 8 pièces conformes (382 entrées d'archive, égales aux totaux de `MASQUAGE.txt`) ; HEAD `8926b9a2100e`, « ÉTAT : conforme ».
+- Développeur : « oui, on cloisonne avec AC » (AC avant JL2, sonde RF0 versionnée).
+- Lot AC1 (plan-v6 v6.5, §5.1) : identité exigée sur toute l'API sauf `api/sante` ; `ControleOrigine` (pure) avant l'authentification, 403
+  `origine.refusee` ; message du front sur 401 ; `specifications/sondes/RF0/`. Révise DEB-Q166 et DEB-Q305.
+- Falsification de requête REPRODUITE au navigateur sur l'ancien code (proposition acceptée par une page d'une autre origine), refusée avec AC1.
+- Vérifié chez l'assistant : application web entière sur substituts, 547 cas, les 12 échecs du banc déjà là avant le lot ; Vitest 1086 ;
+  mutations M209 à M219 et MF231, 12 sur 12. NON vérifié : Negotiate réel, vrais paquets, couverture, Edge.
+- Comptes ESTIMÉS : Web 506 → 547, total 2392 → 2433 ; Vitest 1084 → 1086.
+- Numéros pris : DEB-Q433 (à confirmer), DEB-Q434 ; mutations M209 à M219, MF231.

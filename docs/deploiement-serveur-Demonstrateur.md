@@ -25,7 +25,7 @@
 | 1.3 | Vérifié avec le proxy : identité acceptée par le proxy (compte machine du serveur ou compte de service) ; `albert.api.etalab.gouv.fr:443` autorisé ; inspection TLS (si oui : racine de l'entreprise dans `Cert:\LocalMachine\Root` du serveur) | développeur | ☐ |
 | 1.4 | Clé d'Albert **propre au serveur** (révocable seule) | développeur | ☐ |
 | 1.5 | Pool d'applications **dédié** : `AlwaysRunning`, délai d'inactivité 0, un processus, recyclage désactivé ou de nuit, identité `ApplicationPoolIdentity` ; variable du pool `ASPNETCORE_ENVIRONMENT = Development` ; Hosting Bundle .NET 10 installé | développeur | ☐ |
-| 1.6 | Authentification **Windows et anonyme** activées sur l'application (pages et `POST api/fiches` exigent l'identité, le reste de l'API est anonyme) ; HTTPS | développeur | ☐ |
+| 1.6 | Authentification **Windows et anonyme** activées sur l'application (pages et API exigent l'identité depuis AC1 ; `api/sante` et la page d'erreur restent anonymes) ; HTTPS | développeur | ☐ |
 | 1.7 | Dossier de la base `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\data\` (DEB-Q311, lot W3j) : volume local, droit Modification pour `IIS AppPool\<pool>` sur le DOSSIER (SQLite y crée `-wal`, `-shm`) ; variable `Site.Base` de la release = `…\data\fiches.db` | développeur | ☐ |
 | 1.8 | `D:\SitesWeb\SiteRacine` n'est le chemin physique d'aucun site ni application IIS (DEB-Q302) | développeur | ☐ |
 

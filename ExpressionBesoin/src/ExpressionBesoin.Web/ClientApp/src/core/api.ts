@@ -38,8 +38,12 @@ export type Recuperer = (url: string, init: RequestInit) => Promise<Response>;
 
 export const EN_TETE_AGENT = "X-Agent";
 
-/** Erreur d'un corps illisible : le statut seul est connu. Pure. */
+/**
+ * Erreur d'un corps illisible : le statut seul est connu. 401 (lot AC1) : l'API exige l'identité Windows et la refuse sans
+ * corps ; le message dit quoi faire. Pure.
+ */
 export function erreurInattendue(statut: number): ErreurVue {
+  if (statut === 401) return { code: "identite.absente", message: "Votre identité Windows n'a pas été reconnue : rechargez la page, dans Edge de préférence." };
   return { code: "http.inattendu", message: `Réponse inattendue du serveur (HTTP ${statut}).` };
 }
 
