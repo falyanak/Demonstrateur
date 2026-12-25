@@ -3224,3 +3224,14 @@
   le mot « Maquette » (polices de Linux).
 - Comptes ESTIMÉS : Web 578 → 616, total 2523 → 2561 ; Vitest 1099 → 1107.
 - Numéros pris : DEB-Q442 à DEB-Q444 ; mutations M252 à M270, MF243.
+
+## 25/12/2026 — Session 20261225-205122 ; AC3b validé ; lot AC4 (documents, clôture d'AC)
+
+- AC3b : zip AC3b2, commit `49109f1`, publié et sauvegardé ; 13 fichiers du commit comparés au zip livré : identiques. `Compter-Tests` : 2561, 0
+  échec, égal aux estimations. IIS local : `0.1.0+49109f1…`, hôte étranger → 400. Edge : ok. Couverture et Vitest non transmis.
+- 9 pièces conformes, archive de 407 entrées ; harnais v1.20.0, HEAD `96918b9bc24f`.
+- Lot AC4 (plan-v6 v6.10, §5.5) : critères d'AC relevés un à un ; AC clos avec une réserve (DEB-Q445) ; DEB-A33, DEB-A36, DEB-A37 closes. Prompt
+  condensé. Aucun fichier de code.
+- Relevé en passant : `docs/deploiement-serveur-Demonstrateur.md` porte des comptes de tests et un schéma périmés ; à reprendre avant RF (§6.3).
+- Titre de la barre sur « Maquette » à 1 280 px (observé au banc d'AC3b) : question posée, sans réponse ; aucune anomalie ouverte.
+- Numéros pris : DEB-Q445.

@@ -1,5 +1,7 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.10 du 25/12/2026 (lot AC4, documents : AC clos avec une réserve, §5.5, DEB-Q445 ; AC3b mesuré, §5.4 ; procédure de
+> déploiement à remettre à jour avant RF, §6.3).
 > Version 6.9 du 25/12/2026 (lot AC3b, zip AC3b2, bâti sur `a0fae5f` : CSP, `nosniff`, hôtes admis, §5.4 ; AC3 mesuré, §5.3 ; DEB-Q442 à DEB-Q444 ; DEB-A36 corrigée ;
 > nom du serveur au fichier des secrets avant RF, §6.3).
 > Version 6.8 du 25/12/2026 (lot AC3 : débit par personne, nom de fichier hors du prompt, §5.3 ; AC3 scindé, AC3b ; essai d'AC2 dans
@@ -32,7 +34,7 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 | --- | --- | --- | --- |
 | 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page, `6f99195`) ; **clos** par CE3 le 25/12/2026 (§3.8) |
 | 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | ouvert le 25/12/2026 par JL1 (journal, `8926b9a`, §4.1) ; JL2 (longueurs) attend RF0 (DEB-Q431) |
-| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | **ouvert** le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2, `d51e90f`), AC3 (débit, §5.3, `1dd79ef`), AC3b (en-têtes, hôtes, §5.4), avant JL2 qui attend le serveur (DEB-Q434) |
+| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | ouvert le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2, `d51e90f`), AC3 (débit, §5.3, `1dd79ef`), AC3b (en-têtes, hôtes, §5.4, `49109f1`) ; **clos** par AC4 le 25/12/2026, une réserve (§5.5) |
 | 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
 
 Un chantier à la fois (DEB-Q141). Le relevé RF0 fait exception parce qu'il ne touche aucun code et que ses mesures servent aux
@@ -380,7 +382,30 @@ Chromium, vrai Kestrel sous `/Demonstrateur/`, les deux maquettes :
 **Limites connues** : une requête HTTP/1.0 sans en-tête `Host` reste admise (défaut d'ASP.NET Core ; un navigateur l'envoie toujours) ; le
 rechargement à chaud de Visual Studio, qui écoute sur un port variable, serait bloqué au poste (sans effet avec `dotnet run`).
 
-**NON vérifié** : poste, couverture, IIS, Edge. Comptes ESTIMÉS : Web 616, total 2561 ; Vitest 1107.
+**Constaté au poste le 25/12/2026** (commit `49109f1`, publié et sauvegardé) : Domain 713, Application 523, Infrastructure 652, Web 616,
+Architecture 57, total 2561, 0 échec : égaux aux estimations. IIS local : `0.1.0+49109f1…` servie ; hôte étranger sur `api/sante` → 400.
+Edge : « ok » du développeur. Sorties de la couverture et de Vitest non transmises.
+
+### 5.5 Lot AC4 (documents) : clôture d'AC (25/12/2026)
+
+Critère de fin du §5 :
+
+| Critère | État | Preuve |
+| --- | --- | --- |
+| Sans identité, 401 partout sauf `api/sante` | tenu | `AccesApiTests` ; IIS local : 200 et 401 (§5.1) |
+| Table de vérité des droits | tenu, une réserve | tests du Domaine, `DroitsApiTests`, Chromium (§5.2) ; réserve ci-dessous |
+| Origine étrangère refusée | tenu | falsification reproduite puis refusée ; IIS local : 403 (§5.1) |
+| Débit dépassé → 429 lisible | tenu au banc | `DebitApiTests`, Chromium (§5.3) ; non provoqué au poste |
+| Edge sans invite sur l'IIS local | tenu | §5.1 |
+| Aucune violation de CSP en console | tenu | Chromium, 0 violation ; Edge : « ok » (§5.4) |
+| Critère 7 du §3.3 | tenu | AC1 à AC3b publiés, dernier HEAD sauvegardé, 2561 tests, 0 échec ; sorties de la couverture (AC2 à AC3b) et de Vitest (AC3, AC3b) non transmises |
+
+**Réserve** (DEB-Q445) : dans Edge, la fiche d'un AUTRE compte Windows en lecture seule n'a pas été vue, faute d'un second compte. À lever à la
+première occasion, au plus tard pendant RF, où plusieurs personnes utiliseront le site. Un écart constaté ouvrirait une anomalie, sans
+rouvrir AC.
+
+**AC est clos** ; DEB-A33, DEB-A36 et DEB-A37 closes. Rien d'AC ne va sur le serveur avant RF (§6.1). Suite : JL2 et RF attendent l'accès au
+serveur (relevé RF0, §6.2).
 
 ## 6. Chantier RF — reprise des fiches publiées le 11/12/2026
 
@@ -415,7 +440,8 @@ décision perdue, cycle rompu), c'est-à-dire les traces de DEB-A31. Relever aus
 | 6 | Retour arrière répété sur l'IIS local | base au schéma d'avant remise, version précédente servie |
 
 `release.yml` est corrigé avant ce passage (DEB-A35) : `try` / `finally` qui remet le site en ligne si la copie échoue ;
-`download: build` à adapter à Azure DevOps Server (réserve de W3s, DEB-Q312).
+`download: build` à adapter à Azure DevOps Server (réserve de W3s, DEB-Q312). `docs/deploiement-serveur-Demonstrateur.md` est remis à jour
+de même : il attend encore 1672 et 743 tests et décrit une migration vers le schéma 4.
 
 ### 6.4 Préparation du 25/12/2026
 
@@ -453,6 +479,7 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q445 | (25/12/2026, proposée par l'assistant ; l'application d'AC4 vaut accord) AC clos avec une réserve écrite : lecture seule de la fiche d'un autre compte Windows, prouvée par les tests et au banc, non vue dans Edge. Écarté : garder AC ouvert jusqu'à disposer d'un second compte |
 | DEB-Q444 | (25/12/2026, « recommandations ok » ; faite par AC3b) `AllowedHosts` vide ou `*` → arrêt au démarrage. ASP.NET Core lit une valeur vide comme « tous les hôtes », sans rien dire (relevé dans ses sources) |
 | DEB-Q443 | (25/12/2026, « recommandations ok » ; faite par AC3b) Politique de contenu ÉLARGIE à Vite en `Localhost`, jamais émise ailleurs. Écarté : aucune politique au poste (une violation ne se verrait qu'après livraison) |
 | DEB-Q442 | (25/12/2026, « recommandations ok » ; faite par AC3b) Script du thème admis par son EMPREINTE, constante vérifiée sur le HTML rendu. Écartés : nonce (un tirage par page, sans gain ici) ; fichier externe (requête bloquante ou éclair de thème) |
