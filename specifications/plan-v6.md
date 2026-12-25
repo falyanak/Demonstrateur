@@ -1,5 +1,7 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.9 du 25/12/2026 (lot AC3b, zip AC3b2, bâti sur `a0fae5f` : CSP, `nosniff`, hôtes admis, §5.4 ; AC3 mesuré, §5.3 ; DEB-Q442 à DEB-Q444 ; DEB-A36 corrigée ;
+> nom du serveur au fichier des secrets avant RF, §6.3).
 > Version 6.8 du 25/12/2026 (lot AC3 : débit par personne, nom de fichier hors du prompt, §5.3 ; AC3 scindé, AC3b ; essai d'AC2 dans
 > Edge, §5.2 ; DEB-Q436 à DEB-Q440 ; DEB-A37 corrigée).
 > Version 6.7 du 25/12/2026 (lot AC2b, documents : AC2 mesuré, §5.2 ; DEB-A39 ; IIS local démarré pendant une livraison).
@@ -30,7 +32,7 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 | --- | --- | --- | --- |
 | 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page, `6f99195`) ; **clos** par CE3 le 25/12/2026 (§3.8) |
 | 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | ouvert le 25/12/2026 par JL1 (journal, `8926b9a`, §4.1) ; JL2 (longueurs) attend RF0 (DEB-Q431) |
-| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | **ouvert** le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2, `d51e90f`), AC3 (débit, §5.3), avant JL2 qui attend le serveur (DEB-Q434) |
+| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | **ouvert** le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2, `d51e90f`), AC3 (débit, §5.3, `1dd79ef`), AC3b (en-têtes, hôtes, §5.4), avant JL2 qui attend le serveur (DEB-Q434) |
 | 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
 
 Un chantier à la fois (DEB-Q141). Le relevé RF0 fait exception parce qu'il ne touche aucun code et que ses mesures servent aux
@@ -251,7 +253,7 @@ Architecture 57, total 2392, 0 échec ; lignes 5170 sur 5170, branches 2306 sur 
 | AC1 | Identité sur toute l'API sauf `api/sante` ; contrôle d'origine des écritures (§5.1) |
 | AC2 | Droits (DEB-Q425, révisée par DEB-Q435) : décision pure par le login du créateur, 403, page en lecture seule pour les autres (§5.2) |
 | AC3 | Limite de débit par personne ; nom de fichier hors de tout ce que lit l'IA (§5.3) |
-| AC3b | CSP, `nosniff`, `frame-ancestors` ; `AllowedHosts`. À part : un hôte mal réglé fait échouer `api/sante`, donc la livraison. Fin : aucune violation de CSP en console, dictée et .docx compris ; hôte étranger → 400 |
+| AC3b | CSP, `nosniff`, `frame-ancestors` ; `AllowedHosts`. À part : un hôte mal réglé fait échouer `api/sante`, donc la livraison. Fin : aucune violation de CSP en console, dictée et .docx compris ; hôte étranger → 400 (§5.4) |
 | AC4 | Documents : mesures, clôture de AC |
 
 ### 5.1 Lot AC1 (identité, origine), vérifié chez l'assistant le 25/12/2026
@@ -344,8 +346,41 @@ Application 483 et 523 ; Infrastructure 562 et 566, 6 échecs du banc ; Web 555 
 autre. Vitest 1099 sur 1099, `tsc` et `vite build` verts. Mutations M232 à M251, 20 sur 20. Chromium, limite à 1 par minute : refus
 affiché, message gardé, aucune exception.
 
-**NON vérifié** : poste, couverture, Edge ; effet du nouveau prompt de documents sur le modèle (sonde de lecture `…\PJ2d\Lecture\` à rejouer).
-Comptes ESTIMÉS : Domain 713, Application 523, Infrastructure 652, Web 578, Architecture 57, total 2523 ; Vitest 1099.
+**Constaté au poste le 25/12/2026** (commit `1dd79ef`) : Domain 713, Application 523, Infrastructure 652, Web 578, Architecture 57, total
+2523, 0 échec : égaux aux estimations. Non transmis : couverture, Vitest, Edge. NON vérifié : effet du nouveau prompt de documents sur
+le modèle (sonde de lecture `…\PJ2d\Lecture\` à rejouer).
+
+### 5.4 Lot AC3b (en-têtes, hôtes admis), vérifié chez l'assistant le 25/12/2026
+
+| Pièce | Livré |
+| --- | --- |
+| Politique de contenu | `EnTetesSecurite.Politique` (pure), une constante par environnement, sans calcul par requête : rien que le site, images `data:`, le seul script en ligne admis par son empreinte, aucun cadre. En `Localhost`, élargie au serveur de Vite |
+| `nosniff` | sur toute réponse, fichiers statiques et page d'erreur compris ; posés APRÈS `UseExceptionHandler`, qui efface les en-têtes |
+| Hôtes admis | `CompositionHotes.Lire` (pure, stricte) : noms séparés par « ; » ; vide, `*`, `0.0.0.0`, port, schéma ou tableau JSON → arrêt au démarrage, valeur jamais citée, AVANT l'ouverture de la base (donc avant une migration) |
+| Page | largeur de la jauge posée par le CSSOM : posée par attribut, la politique la bloquait et la jauge restait vide |
+| Gardes mécaniques | `EnTetesSecuriteTests` : tout script en ligne du HTML rendu a son empreinte, aucun style en ligne ; `politiqueContenu.test.ts` : sources du front sans attribut `style`, `innerHTML`, `eval` ni `blob:` |
+
+**Trouvé au banc, manqué à la lecture** : l'attribut `style` de la jauge. Sans Chromium, la régression serait partie sur le serveur.
+
+Banc de l'assistant : SDK 10.0.116, VRAIES sources de `WebApplicationFactory` et de `TestServer` (dépôt d'ASP.NET Core, v10.0.0) ;
+substituts de xUnit, de Microsoft.Data.Sqlite (sur la vraie bibliothèque SQLite), de Negotiate et des adaptateurs OpenAI. Web : témoin
+(`1dd79ef`) 578 cas, 16 échecs du banc (chemins Windows, valeur masquée, adaptateurs remplacés) ; AC3b 616, les mêmes 16. Vitest 1107 sur
+1107, `tsc` et `vite build` verts. Mutations M252 à M270 et MF243, 20 sur 20, dont deux (M256, M258) après renfort des tests.
+
+Chromium, vrai Kestrel sous `/Demonstrateur/`, les deux maquettes :
+
+| Constat | `1dd79ef` | AC3b |
+| --- | --- | --- |
+| Parcours : thème, message, dictée, document joint, soumission, décision, .docx, graphiques | conforme (.docx et document joint non rejoués) | conforme, 0 violation |
+| Script injecté dans la page | exécuté | bloqué |
+| Page encadrée par un autre site | affichée | bloquée |
+| Hôte étranger sur `api/sante` | 200 | 400 |
+| Poste (`Localhost`, vrai serveur de Vite) | non rejoué | 0 violation, rechargement à chaud d'une feuille de styles compris |
+
+**Limites connues** : une requête HTTP/1.0 sans en-tête `Host` reste admise (défaut d'ASP.NET Core ; un navigateur l'envoie toujours) ; le
+rechargement à chaud de Visual Studio, qui écoute sur un port variable, serait bloqué au poste (sans effet avec `dotnet run`).
+
+**NON vérifié** : poste, couverture, IIS, Edge. Comptes ESTIMÉS : Web 616, total 2561 ; Vitest 1107.
 
 ## 6. Chantier RF — reprise des fiches publiées le 11/12/2026
 
@@ -376,7 +411,7 @@ décision perdue, cycle rompu), c'est-à-dire les traces de DEB-A31. Relever aus
 | 2 | Répétition sur une COPIE, IIS local, code de la V6 | mêmes nombres de fiches, d'échanges et de transitions ; contenus JSON identiques à l'octet après migration ; chaque fiche consultée en 200 |
 | 3 | Fiches POURSUIVIES, pas seulement lues | sur la copie, dans Edge : un brouillon dialogué reçoit un tour ; une fiche à compléter est reprise ; une fiche validée rend son .docx ; une fiche sans login suit DEB-Q425 |
 | 4 | Fiches en écart (RF0) | liste arbitrée une à une par le développeur (DEB-Q427), aucune réparation automatique |
-| 5 | Livraison sur le serveur | site arrêté, base copiée et la copie RELUE par RF0, migration, `api/sante` à la version livrée, RF0 rejouée : comptes égaux à ceux d'avant |
+| 5 | Livraison sur le serveur | `AllowedHosts` (nom du site, celui de `Site.UrlSante` compris) déjà au fichier des secrets (§5.4) ; site arrêté, base copiée et la copie RELUE par RF0, migration, `api/sante` à la version livrée, RF0 rejouée : comptes égaux à ceux d'avant |
 | 6 | Retour arrière répété sur l'IIS local | base au schéma d'avant remise, version précédente servie |
 
 `release.yml` est corrigé avant ce passage (DEB-A35) : `try` / `finally` qui remet le site en ligne si la copie échoue ;
@@ -418,7 +453,11 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q440 | (25/12/2026, « recommandations ok » ; à faire par AC3b) `AllowedHosts` = `localhost` par défaut ; le nom du serveur dans le fichier des secrets (`AllowedHosts`), jamais dans le dépôt public. Un oubli → 400, `api/sante` comprise, donc retour arrière de la livraison. À inscrire à la procédure de RF |
+| DEB-Q444 | (25/12/2026, « recommandations ok » ; faite par AC3b) `AllowedHosts` vide ou `*` → arrêt au démarrage. ASP.NET Core lit une valeur vide comme « tous les hôtes », sans rien dire (relevé dans ses sources) |
+| DEB-Q443 | (25/12/2026, « recommandations ok » ; faite par AC3b) Politique de contenu ÉLARGIE à Vite en `Localhost`, jamais émise ailleurs. Écarté : aucune politique au poste (une violation ne se verrait qu'après livraison) |
+| DEB-Q442 | (25/12/2026, « recommandations ok » ; faite par AC3b) Script du thème admis par son EMPREINTE, constante vérifiée sur le HTML rendu. Écartés : nonce (un tirage par page, sans gain ici) ; fichier externe (requête bloquante ou éclair de thème) |
+| DEB-Q441 | (hors V6 : tickets GitHub, lot HY7 ; historique) |
+| DEB-Q440 | (25/12/2026, « recommandations ok » ; faite par AC3b) `AllowedHosts` = `localhost` par défaut ; le nom du serveur dans le fichier des secrets (`AllowedHosts`), jamais dans le dépôt public. Un oubli → 400, `api/sante` comprise, donc retour arrière de la livraison. À inscrire à la procédure de RF |
 | DEB-Q439 | (25/12/2026, « recommandations ok » ; révise le §5) HSTS NON émis par l'application : il vaut pour tout le nom d'hôte et forcerait HTTPS sur les autres sites du serveur ; à l'administrateur d'en décider |
 | DEB-Q438 | (25/12/2026, « recommandations ok » ; révise DEB-Q392 et DEB-Q395 pour ce que lit l'IA) Nom d'un fichier joint remplacé par le rang du document dans tout ce qui part à l'IA ; gardé en base et à l'écran. Écarté : échapper le nom (aucun échappement n'est sûr face à un modèle) |
 | DEB-Q437 | (25/12/2026, « recommandations ok ») Débit par personne : 6 tours par minute et 60 par 24 heures glissantes, 10 dictées par minute ; plus large en `Localhost` |
@@ -449,7 +488,7 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 | DEB-A33 | (identité et origine : AC1, §5.1 ; droits : AC2, §5.2 ; débit : AC3, §5.3 : CORRIGÉE) API anonyme sauf création et envoi de documents : lecture, saisie, soumission, décision et logins (`creePar`) ouverts à qui atteint le serveur ; quota d'Albert épuisable (500 requêtes, 25 par minute : 20 minutes) | AC |
 | DEB-A34 | Aucune longueur maximale d'un message, d'une rubrique, d'un commentaire (au banc : message de 5 M de caractères remis à l'IA, intitulé de 20 M rendu par la liste) | JL |
 | DEB-A35 | `release.yml` : une copie de la base en échec laisse le site hors ligne (`app_offline.htm` jamais retiré) | RF |
-| DEB-A36 | Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
+| DEB-A36 | (CORRIGÉE par AC3b, §5.4 ; HSTS laissé au serveur, DEB-Q439) Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
 | DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré. Second chemin trouvé le 25/12/2026 : la mention relue dans l'historique. CORRIGÉE par AC3 (§5.3) | AC |
 | DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider ». CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
 | DEB-A39 | (25/12/2026) Échec intermittent de deux tests SQLite d'Infrastructure (`Remplacer_avec_le_numero_d_une_autre_fiche…`, `Les_colonnes_des_transitions…`), vu une fois, sous la collecte de couverture ; 30 passages sans collecte, 0 échec. Message non relevé, cause NON établie ; hypothèse : `BaseTemporaire.Dispose` supprime le fichier en un seul essai (comme DEB-A20 côté Web). OUVERTE, non bloquante : lire le message à la prochaine occurrence avant de corriger | tests |

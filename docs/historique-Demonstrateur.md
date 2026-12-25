@@ -3205,3 +3205,22 @@
 - Vérifié chez l'assistant : lot appliqué par le module v1.20.0 (PowerShell 7) sur une copie du dépôt, puis aperçu, création et relance avec un
   FAUX `gh`. NON vérifié : `gh` réel, Windows PowerShell 5.1.
 - Numéros pris : DEB-Q441, DEB-T001 ; lot HY8 réservé.
+
+## 25/12/2026 — Session 20261225-195515, parallèle à celle de HY7 ; lot AC3b (zip AC3b2 ; en-têtes de sécurité, hôtes admis)
+
+- AC3 : commit `1dd79ef` ; 2523 tests, 0 échec, égal aux estimations. 8 pièces conformes, archive de 401
+  entrées. Couverture, Vitest et Edge non transmis.
+- Première version du lot (`AC3b.zip`, bâtie sur `1dd79ef`) REFUSÉE par `Appliquer-Lot`, rien d'écrit : HY7 (`a0fae5f`) avait changé ce fichier et le
+  prompt, et pris DEB-Q441. Lot rebâti sur `a0fae5f`, décisions décalées d'un numéro, livré sous le nom AC3b2.
+- Développeur : « recommandations ok » : DEB-Q442 (empreinte du script), DEB-Q443 (politique élargie au poste), DEB-Q444 (arrêt si `AllowedHosts`
+  est vide ou `*`).
+- Lot AC3b (plan-v6 v6.9, §5.4) : `EnTetesSecurite` et `CompositionHotes` (purs, coquilles minces) ; `AllowedHosts` = `localhost` ; hôtes lus avant
+  l'ouverture de la base ; jauge posée par le CSSOM.
+- Erreur de l'assistant : « aucun style en ligne dans le front » annoncé à l'ouverture sur une recherche incomplète (`style:` passé à un
+  utilitaire) ; le banc Chromium l'a démenti, une garde lit désormais les sources.
+- Vérifié chez l'assistant : 38 cas C# et 8 cas Vitest de plus, aucun échec nouveau ; mutations 20 sur 20 ; Chromium : 0 violation, script
+  injecté et encadrement bloqués, témoin en échec. NON vérifié : poste, couverture, IIS, Edge.
+- Observé au banc, antérieur au lot, à confirmer dans Edge avant d'ouvrir une anomalie : à 1 280 px de large, le titre de la barre recouvre
+  le mot « Maquette » (polices de Linux).
+- Comptes ESTIMÉS : Web 578 → 616, total 2523 → 2561 ; Vitest 1099 → 1107.
+- Numéros pris : DEB-Q442 à DEB-Q444 ; mutations M252 à M270, MF243.

@@ -58,8 +58,8 @@ variable de pipeline, ni fichier de l'artefact) et ne touche jamais le dossier `
 
 | # | Action | Fait |
 | --- | --- | --- |
-| 4.1 | Créer `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\secrets\secrets.json`, UTF-8 : `{ "Reseau": { "Proxy": { "Adresse": "…" } }, "ALBERT_API_KEY": "…" }` | ☐ |
-| 4.2 | Contrôle **sans afficher les valeurs** (exploitation §3.3) : attendu `adresse présente : True ; clé présente : True` | ☐ |
+| 4.1 | Créer `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\secrets\secrets.json`, UTF-8 : `{ "Reseau": { "Proxy": { "Adresse": "…" } }, "ALBERT_API_KEY": "…", "AllowedHosts": "…" }` ; `AllowedHosts` (depuis AC3b, DEB-Q440) : noms du site, celui de `Site.UrlSante` compris, **avant** toute livraison d'AC3b ou d'une version suivante | ☐ |
+| 4.2 | Contrôle **sans afficher les valeurs** (exploitation §3.3) : attendu `adresse présente : True ; clé présente : True ; hôtes présents : True` | ☐ |
 | 4.3 | Droits : héritage retiré ; Lecture pour `IIS AppPool\<pool>` ; Contrôle total pour le compte qui maintient le fichier ; aucun autre compte (le compte de l'agent de release n'en a pas besoin) | ☐ |
 | 4.4 | Aucune variable `Reseau__Proxy__Adresse` ni `ALBERT_API_KEY` au pool ni à la machine (elles l'emporteraient sur le fichier) | ☐ |
 
@@ -101,7 +101,8 @@ Lecture d'un échec :
 
 | Constat | Cause probable | Suite |
 | --- | --- | --- |
-| 500.30 au démarrage | fichier des secrets absent, illisible, ou adresse de forme fautive | message exact dans l'Observateur d'événements, journal Application |
+| 500.30 au démarrage | fichier des secrets absent, illisible, adresse de forme fautive, ou `AllowedHosts` vide ou `*` | message exact dans l'Observateur d'événements, journal Application |
+| 400 sur toute adresse, `api/sante` comprise (retour arrière de la release) | nom du serveur absent d'`AllowedHosts` | l'ajouter au fichier des secrets (exploitation §3.2), relancer la release |
 | 407 au premier message | le proxy refuse l'identité du pool (compte machine) | compte de service pour le pool |
 | 503 en 10 s au plus | proxy injoignable | adresse, port, pare-feu |
 | erreur de certificat | inspection TLS | racine de l'entreprise dans `Cert:\LocalMachine\Root` |

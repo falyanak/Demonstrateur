@@ -19,6 +19,8 @@ builder.Services.AddSingleton(new VersionApplication(
 builder.Services.ConfigureHttpJsonOptions(options => ContratJson.Configurer(options.SerializerOptions));
 builder.Services.AddSingleton<LecteurManifeste>();
 builder.Services.AjouterFiches();
+// Hôtes admis (lot AC3b, DEB-Q440, DEB-Q444) : lus strictement, vide ou « * » arrête le démarrage.
+builder.Services.AjouterHotes();
 // Reste du jour d'Albert (lot K5, DEB-Q329) : GET api/quota, source du profil courant, sur le transport unique.
 builder.Services.AjouterQuota();
 // Utilisateur Windows connecté, affiché (E5, DEB-Q159, DEB-Q166) : Negotiate (Kerberos, NTLM sur localhost) sous
@@ -30,6 +32,8 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// Hôtes lus AVANT la base : un nom oublié arrête le site sans l'avoir migrée (migration sans retour).
+app.Services.GetRequiredService<HotesAdmis>();
 CompositionFiches.Initialiser(app.Services);
 
 // Page d'erreur générique partout sauf sur le poste (DEB-A16, DEB-Q252) : en Development, environnement d'un serveur
@@ -39,6 +43,8 @@ if (app.Environment.ExigePageErreur())
     app.UseExceptionHandler("/Home/Error");
 }
 
+// CSP et nosniff de toute réponse, fichiers statiques compris (lot AC3b) ; APRÈS la page d'erreur, qui efface les en-têtes.
+app.UseEnTetesSecurite(app.Environment.IsLocalhost());
 app.UseStaticFiles();
 app.UseRouting();
 app.UseControleOrigine();

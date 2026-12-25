@@ -156,9 +156,10 @@ export function pastillesPriorite(fiche: FicheVue): HTMLSpanElement[] {
  */
 export function rendreJauge(fiche: FicheVue, extras: readonly Node[] = [], compacte = false): HTMLElement {
   const avance = progression(fiche);
-  const barre = el("div", "progress flex-grow-1", undefined, { role: "progressbar", "aria-label": "Rubriques obligatoires renseignées", "aria-valuenow": String(avance.pourcent), "aria-valuemin": "0", "aria-valuemax": "100" }, [
-    el("div", "progress-bar", undefined, { style: `width: ${avance.pourcent}%` }),
-  ]);
+  // Largeur par le CSSOM : la politique de contenu bloque un attribut style (AC3b), la jauge resterait vide.
+  const remplissage = el("div", "progress-bar");
+  remplissage.style.width = `${avance.pourcent}%`;
+  const barre = el("div", "progress flex-grow-1", undefined, { role: "progressbar", "aria-label": "Rubriques obligatoires renseignées", "aria-valuenow": String(avance.pourcent), "aria-valuemin": "0", "aria-valuemax": "100" }, [remplissage]);
   return el("div", `d-flex align-items-center gap-2 mb-1${compacte ? " jauge-compacte" : ""}`, undefined, {}, [el("h2", "h5 mb-0", titreFiche(fiche)), pastille(badgeStatut(fiche.statut)), pastilleCategorie(fiche), ...pastillesPriorite(fiche), barre, el("span", "small text-nowrap", avance.texte), ...extras]);
 }
 
