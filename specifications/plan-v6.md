@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.7 du 25/12/2026 (lot AC2b, documents : AC2 mesuré, §5.2 ; DEB-A39 ; IIS local démarré pendant une livraison).
 > Version 6.6 du 25/12/2026 (lot AC2 : droits par le créateur, §5.2 ; mesures réelles d'AC1 au §5.1 ; DEB-Q435, qui révise DEB-Q425).
 > Version 6.5 du 25/12/2026 (lot AC1 : AC ouvert, identité et origine, §5.1 ; mesures réelles de JL1 au §4.1 ; essai dans Edge, §6.4 ;
 > DEB-Q432 tranchée, sonde RF0 versionnée ; DEB-Q433, DEB-Q434).
@@ -27,7 +28,7 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 | --- | --- | --- | --- |
 | 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page, `6f99195`) ; **clos** par CE3 le 25/12/2026 (§3.8) |
 | 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | ouvert le 25/12/2026 par JL1 (journal, `8926b9a`, §4.1) ; JL2 (longueurs) attend RF0 (DEB-Q431) |
-| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | **ouvert** le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2), avant JL2 qui attend le serveur (DEB-Q434) |
+| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | **ouvert** le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2, `d51e90f`), avant JL2 qui attend le serveur (DEB-Q434) |
 | 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
 
 Un chantier à la fois (DEB-Q141). Le relevé RF0 fait exception parce qu'il ne touche aucun code et que ses mesures servent aux
@@ -297,7 +298,14 @@ sans droit échoue. Banc : Domain, Application et Infrastructure 1844 cas, 0 éc
 Vitest 1098 ; mutations M220 à M231 et MF232 à MF242, 23 sur 23. Chromium, deux maquettes, 13 constats sur 13, page ouverte pendant un
 changement de droits comprise ; l'autre créateur y est posé en base.
 
-**NON vérifié** : poste, couverture, Edge ; deux comptes Windows réels. Comptes ESTIMÉS : Domain 713, Application 483, Web 555, total 2456.
+**Constaté au poste le 25/12/2026** (commit `d51e90f`) : Domain 713, Application 483, Infrastructure 648, Web 555, Architecture 57, total
+2456, 0 échec ; Vitest 1098 sur 1098 : égaux aux estimations. Couverture : première mesure manquée (DEB-A39, §7.2), la seconde a permis le
+commit, sortie non transmise. **NON vérifié** : Edge ; deux comptes Windows réels.
+
+**Première livraison de `d51e90f` manquée** : site IIS arrêté pendant `Livrer-Executable`, qui n'a pas pu lire `api/sante` et est revenu à
+`2f0964c`. Ce HEAD ne se livre plus (HAR-Q40) : AC2 est servi par le HEAD d'AC2b. Règle : « site arrêté » désigne le `dotnet run` du
+poste, dont les DLL sont verrouillées ; l'IIS local, qui lit `C:\inetpub\Demonstrateur`, RESTE DÉMARRÉ, et `api/sante` doit
+répondre 200 avant une livraison.
 
 **Hors du droit, à dessein** : ménage et dépôt des cas (poste seulement, DEB-Q148) portent sur toutes les fiches. La dictée ne vise aucune
 fiche ; son débit relève d'AC3.
@@ -402,6 +410,7 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 | DEB-A36 | Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
 | DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré | AC |
 | DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider ». CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
+| DEB-A39 | (25/12/2026) Échec intermittent de deux tests SQLite d'Infrastructure (`Remplacer_avec_le_numero_d_une_autre_fiche…`, `Les_colonnes_des_transitions…`), vu une fois, sous la collecte de couverture ; 30 passages sans collecte, 0 échec. Message non relevé, cause NON établie ; hypothèse : `BaseTemporaire.Dispose` supprime le fichier en un seul essai (comme DEB-A20 côté Web). OUVERTE, non bloquante : lire le message à la prochaine occurrence avant de corriger | tests |
 
 ## 8. Hors de la V6 (reliquat)
 

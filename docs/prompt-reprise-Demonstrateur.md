@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 25/12/2026 par le lot AC2. Règles génériques : harnais central,
+> Mis à jour le 25/12/2026 par le lot AC2b. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,7 +10,7 @@
 
 ## ▶ ÉTAT AU 25/12/2026 (V6 OUVERTE, CHANTIER AC) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (AC2) : la session qui le reçoit trouve AC2 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (AC2b) : la session qui le reçoit trouve AC2b à HEAD.
 
 **Où on en est** : V1 à V5 closes. **V6 ouverte** (`specifications/plan-v6.md`) : CE (concurrence des écritures, **clos**), JL (journal,
 longueurs), AC (accès à l'API), RF (reprise des fiches du serveur, publiées le 11/12/2026). Derniers lots de code : CE1 à CE3 (concurrence), JL1 (journal sans contenu), AC1 (identité, origine), AC2 (droits) ;
@@ -24,7 +24,7 @@ sur le serveur avant RF (migration sans retour). Réflexes de concurrence : plan
     # pièces ; donner ce compte.
 
 **Décisions récentes** : DEB-Q420 à DEB-Q435 (V6) ; DEB-Q369 à DEB-Q419 (V5, HY6) ; harnais : HAR-Q47.
-**Anomalies ouvertes** : DEB-A33 à DEB-A37 (V6, plan-v6 §7.2) ; reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29. Hygiène : DEB-HY3 (§6).
+**Anomalies ouvertes** : DEB-A33 à DEB-A37, DEB-A39 (V6, plan-v6 §7.2) ; reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29. Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q312 ; DEB-Q128 ; DEB-Q109, DEB-Q111.
 
 ## §0. Protocole (propre au projet)
@@ -41,7 +41,7 @@ sur le serveur avant RF (migration sans retour). Réflexes de concurrence : plan
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q435, DEB-A1 à DEB-A38 (ouvertes : bloc ÉTAT), DEB-HY1 à DEB-HY3 ; mutations M1 à M231, MF1 à MF242 (PJ2 : M142 à M159, MF186 à MF188 ; PJ2d : M160 à M166 ; PJ3 : MF189 à MF212), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 à HY6 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC3, TC1b, TC1c ; clos ; DEB-Q352) ; GR (GR0 à GR4, clos ; GR4 : clôture de la V4 ; DEB-Q358) ; V5 : PJ (PJ0 à PJ4b, clos ; PJ0b hors dépôt, PJ1 non commité ; DEB-Q369) ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q435, DEB-A1 à DEB-A39 (ouvertes : bloc ÉTAT), DEB-HY1 à DEB-HY3 ; mutations M1 à M231, MF1 à MF242 (PJ2 : M142 à M159, MF186 à MF188 ; PJ2d : M160 à M166 ; PJ3 : MF189 à MF212), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 à HY6 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC3, TC1b, TC1c ; clos ; DEB-Q352) ; GR (GR0 à GR4, clos ; GR4 : clôture de la V4 ; DEB-Q358) ; V5 : PJ (PJ0 à PJ4b, clos ; PJ0b hors dépôt, PJ1 non commité ; DEB-Q369) ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -60,7 +60,7 @@ Lancer le site : `npm run dev` dans `ClientApp` (Vite, 5173) ET profil `Localhos
     Set-Location C:\Dev\Demonstrateur\ExpressionBesoin\src\ExpressionBesoin.Web; dotnet run -c Release --launch-profile Localhost
  IA : `IA:Profil` (A6) ; clé dans la variable nommée par le profil (`ALBERT_API_KEY`,
 `ANTHROPIC_API_KEY`), jamais dans un fichier ; autre profil : `$env:IA__Profil = 'Scenarise'` avant `dotnet run`.
-L'arrêter avant `Ouvrir-Session`, `Appliquer-Lot` ou `Compter-Tests` (MSB3027). Pages sous authentification Windows
+L'arrêter (IIS : jamais ; démarré pour livrer) avant `Ouvrir-Session`, `Appliquer-Lot` ou `Compter-Tests` (MSB3027). Pages sous authentification Windows
 (E5) : Edge sans invite ; Firefox demande le compte (DEB-A13). Jamais de variable MACHINE `Reseau__Proxy__…` sur le
 poste : elle arrêterait le profil `Localhost` (DEB-Q251, DEB-Q261). Tests du front :
 
@@ -82,10 +82,10 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V3 : W, X, Y, Z, U | W0 à W3f, X0 à X2b, Y0 à Y2, Z0 à Z2, U0 à U6d | **V3 close** le 17/12/2026 ; plan-v3 §2 à §10 |
 | V4 : K (repris), HP, TC, GR | K4 à K7, HP0 à HP3, TC0 à TC3, GR0 à GR4 | **V4 close** le 20/12/2026 ; plan-v4 §2, §6 |
 | V5 : PJ | PJ0 à PJ4b | **V5 close** le 22/12/2026 ; documents joints à l'ouverture d'une fiche ; plan-v5 §3, §6 |
-| V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1, AC2 | **ouverte** le 23/12/2026 ; CE clos le 25/12/2026 ; plan-v6 §2 |
+| V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC2b | **ouverte** le 23/12/2026 ; CE clos le 25/12/2026 ; plan-v6 §2 |
 
-Dernière mesure (25/12/2026, HEAD `8926b9a`, JL1) : Domain 702, Application 479, Infrastructure 648, Web 506,
-Architecture 57, **total 2392**, 0 échec ; Vitest 1084 ; AC2 ESTIMÉ : 2456 (713, 483, 648, 555, 57), Vitest 1098.
+Dernière mesure (25/12/2026, HEAD `d51e90f`, AC2) : Domain 713, Application 483, Infrastructure 648, Web 555,
+Architecture 57, **total 2456**, 0 échec ; Vitest 1098.
 
 ## §2. Points ouverts
 

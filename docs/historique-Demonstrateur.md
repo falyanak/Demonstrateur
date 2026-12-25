@@ -3168,3 +3168,13 @@
   NON vérifié : poste, couverture, Edge, deux comptes Windows réels.
 - Comptes ESTIMÉS : Domain 702 → 713, Application 479 → 483, Web 547 → 555, total 2433 → 2456 ; Vitest 1086 → 1098.
 - Numéros pris : DEB-Q435 ; mutations M220 à M231, MF232 à MF242.
+
+## 25/12/2026 — AC2 commité, livraison manquée ; lot AC2b (documents)
+
+- `Appliquer-Lot AC2` : premier essai interrompu (sortie non transmise), 32 fichiers écrits ; second refusé, arbre non propre. Fichiers mis de
+  côté par `git stash`, lot réappliqué : 2456 tests, 0 échec ; Vitest 1098.
+- Couverture : 2 échecs d'Infrastructure sous la collecte (DEB-A39) ; 30 passages sans collecte, 0 échec ; commit `d51e90f` ensuite.
+- `Livrer-Executable -Confirmer` : site IIS arrêté, contrôle sans réponse, « RETOUR ARRIÈRE FAIT » vers `2f0964c` ; relance refusée (HAR-Q40).
+  Erreur de l'assistant : « site arrêté » demandé sans dire qu'il s'agit du `dotnet run`, ni de démarrer l'IIS avant de livrer.
+- Lot AC2b (documents seuls) : constats d'AC2, DEB-A39, règle sur l'IIS local ; son HEAD porte AC2 sur l'IIS local. Edge à constater.
+- Numéros pris : DEB-A39.
