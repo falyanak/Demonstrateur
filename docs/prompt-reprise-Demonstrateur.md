@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 25/12/2026 par le lot AC3. Règles génériques : harnais central,
+> Mis à jour le 25/12/2026 par le lot HY7. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,20 +10,20 @@
 
 ## ▶ ÉTAT AU 25/12/2026 (V6 OUVERTE, CHANTIER AC) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (AC3) : la session qui le reçoit trouve AC3 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY7, documents et configuration).
 
 **Où on en est** : V1 à V5 closes. **V6 ouverte** (`specifications/plan-v6.md`) : CE (concurrence des écritures, **clos**), JL (journal,
 longueurs), AC (accès à l'API), RF (reprise des fiches du serveur, publiées le 11/12/2026). Derniers lots de code : JL1 (journal), AC1 (identité, origine), AC2 (droits), AC3 (débit par personne, nom de fichier hors du prompt ; §5.3) ;
 IIS local : base au schéma 5. À constater dans Edge : fiche d'un AUTRE compte en lecture seule (AC2).
-**Prochaine action** : **AC3b** (CSP, `nosniff`, `AllowedHosts` ; plan-v6 §5), AC3 constaté ; puis AC4. Sonde de lecture des documents à rejouer (prompt changé). Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
+**Prochaine action** : essai de `Creer-Tickets` (HAR-T024, DEB-Q441) : aperçu, `-Confirmer`, puis relance « RIEN À CRÉER ». Ensuite **AC3b** (CSP, `nosniff`, `AllowedHosts` ; plan-v6 §5), puis AC4. Sonde de lecture des documents à rejouer (prompt changé). Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
 sur le serveur avant RF (migration sans retour). Réflexes de concurrence : plan-v6 §3.5.
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
     Set-Location C:\Dev\Demonstrateur; . C:\Dev\Harnais\outillage\Charger-Harnais.ps1; Ouvrir-Session -BrancheAttendue main
-    # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces 8
-    # pièces ; donner ce compte.
+    # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> », INVENTAIRE.txt
+    # compris ; joindre ces 9 pièces ; donner ce compte.
 
-**Décisions récentes** : DEB-Q420 à DEB-Q440 (V6) ; harnais : HAR-Q47.
+**Décisions récentes** : DEB-Q420 à DEB-Q440 (V6), DEB-Q441 (tickets).
 **Anomalies ouvertes** : DEB-A34 à DEB-A36, DEB-A39 (V6, plan-v6 §7.2) ; reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29. Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q312 ; DEB-Q128 ; DEB-Q109, DEB-Q111.
 
@@ -32,7 +32,7 @@ sur le serveur avant RF (migration sans retour). Réflexes de concurrence : plan
 | Emplacement | Valeur |
 | --- | --- |
 | Racine | `C:\Dev\Demonstrateur` ; solution `ExpressionBesoin/ExpressionBesoin.slnx` |
-| Configuration | `harnais.config.psd1` (dépôt « Demonstrateur », type `Projet`, `HarnaisMinimal` 1.10.0, section `Livraison` depuis W2) ; `Session.Documents` : ce prompt et plan-v6 (DEB-Q420 ; plans V1 à V5 figés, lus dans l'archive) |
+| Configuration | `harnais.config.psd1` (dépôt « Demonstrateur », type `Projet`, `HarnaisMinimal` 1.14.0, sections `Livraison`, `Tickets`) ; `Session.Documents` : ce prompt et plan-v6 (DEB-Q420 ; plans V1 à V5 figés, lus dans l'archive) |
 | Projets de tests | `ExpressionBesoin/tests/ExpressionBesoin.{Domain,Application,Infrastructure,Web,Architecture}.Tests` (tous dans `Lot.TestsUnitaires`) |
 | Couverture | `ExpressionBesoin/coverage-baseline.json` (100 / 100 depuis `a73cb7e`), `coverage-dette.txt` (vide) ; mesurés : Domain, Application, Infrastructure, Web |
 | Outils | SDK 10.0.404 bloqué par `global.json` à la racine (`rollForward: disable`, DEB-Q47, DEB-A2 ; version : DEB-Q313) ; garde `VerifierSdk` ; .NET 11 installé, non utilisé ; dotnet-coverage 18.12.0, ReportGenerator 5.6.0 |
@@ -41,7 +41,7 @@ sur le serveur avant RF (migration sans retour). Réflexes de concurrence : plan
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q440, DEB-A1 à DEB-A39 (ouvertes : bloc ÉTAT), DEB-HY1 à DEB-HY3 ; mutations M1 à M251, MF1 à MF242, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W, X, U, Y, Z, HY4 à HY6 ; K (V2, V4) ; HP (≠ cas « HP-01 » de la V2) ; TC ; GR ; V5 : PJ ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q441, DEB-A1 à DEB-A39, DEB-HY1 à DEB-HY3, DEB-T001 ; mutations M1 à M251, MF1 à MF242, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W, X, U, Y, Z, HY4 à HY7 (HY8 : DEB-T001) ; K (V2, V4) ; HP (≠ cas « HP-01 » de la V2) ; TC ; GR ; V5 : PJ ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -84,8 +84,8 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V5 : PJ | PJ0 à PJ4b | **V5 close** le 22/12/2026 ; documents joints à l'ouverture d'une fiche ; plan-v5 §3, §6 |
 | V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC3 | **ouverte** le 23/12/2026 ; CE clos le 25/12/2026 ; plan-v6 §2 |
 
-Dernière mesure (25/12/2026, HEAD `a26c8a4`) : Domain 713, Application 483, Infrastructure 648, Web 555, Architecture 57,
-**total 2456**, 0 échec ; Vitest 1098. ESTIMÉ avec AC3 : 523, 652 et 578, total 2523 ; Vitest 1099.
+Dernière mesure (25/12/2026, HEAD `1dd79ef`, AC3) : Domain 713, Application 523, Infrastructure 652, Web 578, Architecture 57,
+**total 2523**, 0 échec ; Vitest 1099 ESTIMÉ.
 
 ## §2. Points ouverts
 
@@ -96,9 +96,8 @@ Dernière mesure (25/12/2026, HEAD `a26c8a4`) : Domain 713, Application 483, Inf
    glissantes (`Sonder-Classement.ps1 -Apercu`) ; une passe de classement et une de parcours (≈ 208) par fenêtre.
    Sauvegarde : `C:\Dev\Sauvegardes` encore « provisoire ».
 3. Profil Claude essayé quand la clé et l'accord arrivent (DEB-Q107, DEB-Q129) ; DEB-Q128 à confirmer.
-4. Harnais central : réserve d'OT12 levée le 06/12/2026 (publication par `Publier-Branche -Confirmer` seule), à
-   inscrire par un lot du harnais ; OT2 (`TestsFront`, Vitest à la main en attendant) ; HAR-A7, HAR-A8 ; HAR-Q48 (« plus
-   tard », détail : historique). Leçons (a) à (j) et (m) versées par OT14 ; restent à verser par un lot du harnais : (k) `Publier-Branche` sans proxy : `github.com` non résolu (code 128),
+4. Harnais central : réserve d'OT12 levée le 06/12/2026, à inscrire par un lot du harnais ; OT2 (`TestsFront`, Vitest à
+   la main en attendant). Leçons (a) à (j) et (m) versées par OT14 ; restent à verser par un lot du harnais : (k) `Publier-Branche` sans proxy : `github.com` non résolu (code 128),
    dépannage `git push origin main` (W3g) ; (l) `Livrer-Executable` : IIS garde la configuration de l'ancienne cible après
    la bascule de `current` (W3g, plan-v3 §3.12) ; (n) Windows PowerShell 5.1 : corps d'un 503 d'`Invoke-WebRequest`
    absent d'`ErrorDetails`, relu sur le flux (HP0b) : l'annexe des règles dit le contraire ; (o) banc : Chromium met en
@@ -113,6 +112,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q441 | (25/12/2026, HY7) Tickets GitHub publics : un seul, DEB-T001 (DEB-HY3) ; la V6 reste suivie par plan-v6. |
 | DEB-Q420 à DEB-Q440 | (23 et 25/12/2026 ; plan-v6 §7.1) V6 : CE, JL, AC, RF ; base du serveur gardée et migrée (Q422) ; version de fiche, conflit rejoué ou 409 selon l'action (Q423, Q424) ; créateur seul à modifier et décider, les autres lisent (Q425, Q435) ; longueurs après RF0 (Q426) ; journal sans contenu, `ResumeCorps` (Q430) ; origine des écritures (Q433) ; débit par personne PUR, 6 tours / min et 60 / 24 h (Q436, Q437) ; nom de fichier jamais envoyé à l'IA (Q438) ; HSTS hors de l'application (Q439) ; `AllowedHosts` (Q440). |
 | DEB-Q369 à DEB-Q419 | (20 au 22/12/2026 ; plan-v5 §4, §3 ; Q419 : HY6, historique) V5, PJ : document = SOURCE lue une fois par l'IA, jamais dans l'historique (mention « Document joint : … ») ; avant le premier message ; txt, md, docx reconnus par les premiers octets ; PDF refusé (Q390) ; réglages `Documents` stricts : 1 Mo, 6 000 caractères et 3 fichiers par envoi, 16 / 16 / 128 Ko par fichier ; dépassement → refus avec le compte, jamais de troncature ; fichier et texte jamais conservés, métadonnées au JSON ; aucune valeur inventée ; 413, 415, 422 ; cadre préfixé ligne à ligne, aussi devant le classifieur (Q408, Q409) ; front : envoi en deux temps (Q405 à Q414, Q418) ; modèle FEB sans sous-titre (Q415), barre « Expression Besoin Informatique » (Q417). |
 | DEB-Q325 à DEB-Q368 | (17 au 20/12/2026 ; plan-v4 §4) V4. K : échec d'appel à Albert classé par une fonction PURE dans `GestionnaireLimiteDebit`, 503 `{ code, message, delaiSecondes, remiseAZero }` à code par classe, reste du JOUR par `GET api/quota` (alerte sous 10 %). HP : marque `Dialogue.HorsPerimetre` dans le message enregistré, disjoncteur PUR, seuil 2 mesuré. TC : somme des durées des bulles, `tempsCumuleMs` en dernier du résumé, filtre « au moins N s ». GR : terminée = `Validee` ou `Refusee`, `GET api/fiches/statistiques`, tableaux HTML et barres CSS sans dépendance, panneau relu à chaque ouverture. |
@@ -145,7 +145,7 @@ harnais.config.psd1  README.md  .gitignore  .gitattributes  global.json (SDK 10.
                  securite-exceptions.txt (exceptions de Verifier-Securite ; HY4, DEB-Q320)
 docs/            prompt-reprise-Demonstrateur.md  historique-Demonstrateur.md  exploitation-fichier-secrets.md (W3e)
                  deploiement-serveur-Demonstrateur.md  exemple-pipelines-Demonstrateur.md (W3)  Benchmark des modèles d'IA d'Albert
-specifications/  plan-demonstrateur.md (V1)  recette-R1.md  plan-v2.md (V2)  plan-v3.md (V3)  plan-v4.md (V4, K4)  plan-v5.md (V5, PJ0)  plan-v6.md (V6, CE0)  triage/ (consignes-T1, consignes-U-classement, consignes-U-releve, grille-T1, checklist-U)  sondes/RF0/ (AC1)
+specifications/  plan-demonstrateur.md (V1)  recette-R1.md  plan-v2.md (V2)  plan-v3.md (V3)  plan-v4.md (V4, K4)  plan-v5.md (V5, PJ0)  plan-v6.md (V6, CE0)  tickets.psd1 (HY7)  triage/ (consignes-T1, consignes-U-classement, consignes-U-releve, grille-T1, checklist-U)  sondes/RF0/ (AC1)
 ExpressionBesoin/
   ExpressionBesoin.slnx  nuget.config  Directory.Build.props (garde VerifierSdk)  Directory.Packages.props
   .config/dotnet-tools.json  coverage-baseline.json  coverage-dette.txt  pipelines/ (Azure DevOps, W3)
@@ -192,7 +192,7 @@ Anomalies ouvertes : DEB-A7 (dictée au milieu d'une
 phrase ; DEB-Q135) ; DEB-A13 (Firefox sans authentification Windows automatique vers `localhost` ; DEB-Q168) ;
 DEB-A15 (premier message « incertain » sans catégorie ; DEB-Q246) ; DEB-A27 (503 sur 8,7 % des tours des sondes
 HP0 et HP0b, cause à lire au journal ; plus tard, 19/12/2026 ; plan-v4 §5) ; DEB-A29 (fait « sécurité » relevé « non » sans mention ; plan-v5 §5). Closes : historique ; A25, A26 par K6b.
-**Hygiène** : DEB-HY3 (« plus tard ») : l'hôte de test écrit 5 erreurs voulues au journal Application du poste
+**Hygiène** : DEB-HY3 (« plus tard » ; ticket DEB-T001) : l'hôte de test écrit 5 erreurs voulues au journal Application du poste
 (fournisseur `EventLog`) ; correction envisagée : le retirer dans `UsineWeb`. **Pour W3** : clés Data
 Protection en mémoire seulement sous l'identité du pool (avertissement au démarrage, sans effet tant qu'aucun jeton
 anti-falsification ni cookie d'authentification n'existe) ; adresse et clé jamais écrites dans un document (DEB-Q245, DEB-Q299).

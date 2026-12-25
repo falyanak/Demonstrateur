@@ -3191,3 +3191,17 @@
   message gardé. NON vérifié : poste, couverture, Edge, effet du prompt de documents sur le modèle.
 - Comptes ESTIMÉS : Application 483 → 523, Infrastructure 648 → 652, Web 555 → 578, total 2456 → 2523 ; Vitest 1098 → 1099.
 - Numéros pris : DEB-Q436 à DEB-Q440 ; mutations M232 à M251.
+
+## 25/12/2026 — AC3 commité ; lot HY7 (plan des tickets, essai de `Creer-Tickets`)
+
+- Ouverture (`20261225-200228`) : 8 pièces conformes, HEAD `1dd79ef` (AC3), 0 commit à publier, sauvegardé ; `Compter-Tests` : 2523, 0
+  échec, égal à l'estimation d'AC3. Vitest, couverture, Edge et sonde de lecture d'AC3 non transmis.
+- Développeur : accès à GitHub retrouvé ; l'essai de `Creer-Tickets` (HAR-T024, différé le 23/12/2026) est repris dans une session du harnais.
+- DEB-Q441 (proposée le 23/12/2026 ; l'application de HY7 vaut accord) : fournisseur GitHub, un seul ticket public, DEB-T001 (DEB-HY3, erreurs
+  des tests au journal Application de Windows) ; correction future : lot HY8. Écarté : mettre les chantiers de la V6 en tickets (doublon de
+  plan-v6).
+- Lot HY7 (documents et configuration) : `specifications/tickets.psd1` ; section `Tickets`, `HarnaisMinimal` 1.10.0 → 1.14.0. Désormais 9 pièces
+  de session (`INVENTAIRE.txt`). Prompt : HAR-A7, HAR-A8 (closes) et HAR-Q48 (sans objet) retirées du §2.
+- Vérifié chez l'assistant : lot appliqué par le module v1.20.0 (PowerShell 7) sur une copie du dépôt, puis aperçu, création et relance avec un
+  FAUX `gh`. NON vérifié : `gh` réel, Windows PowerShell 5.1.
+- Numéros pris : DEB-Q441, DEB-T001 ; lot HY8 réservé.

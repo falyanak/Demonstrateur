@@ -3,12 +3,13 @@
 # Documents de session : prompt de reprise et plan de la V6 ; plans V1 à V5 figés, lus dans l'archive (DEB-Q260, DEB-Q325, DEB-Q369, DEB-Q420).
 # Livraison (W2, DEB-Q264) : Livrer-Executable du harnais v1.10.0 vers l'IIS local (cible IisJonction, spécification
 # §4.7, §6.11) ; IIS préparé une fois par l'administrateur local distinct (DEB-Q266), hors dépôt.
+# Tickets (HY7, DEB-Q441) : plan specifications/tickets.psd1, suivi GitHub public ; clé connue du harnais depuis v1.14.0.
 # securite-exceptions.txt (HY4, DEB-Q320) : exceptions de Verifier-Securite, racine de lot.
 @{
     Schema         = 1
     Depot          = 'Demonstrateur'
     Type           = 'Projet'
-    HarnaisMinimal = '1.10.0'
+    HarnaisMinimal = '1.14.0'
 
     Archive = @{
         Nom           = 'Demonstrateur.zip'
@@ -50,6 +51,11 @@
         UrlSante   = 'https://localhost/Demonstrateur/api/sante'
         DelaiSante = 60
         Conserver  = 3
+    }
+
+    Tickets = @{
+        Plan        = 'specifications/tickets.psd1'
+        Fournisseur = 'GitHub'
     }
 
     Session = @{
