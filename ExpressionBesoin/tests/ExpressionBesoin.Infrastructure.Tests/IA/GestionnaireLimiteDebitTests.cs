@@ -115,7 +115,7 @@ public sealed class GestionnaireLimiteDebitTests
         Assert.Equal(faux.Requetes[0], faux.Requetes[1]);
     }
 
-    /// <summary>Sans nouvel essai, le 429 devient une panne TYPÉE (lot K5) ; message du journal : classe, statut, corps.</summary>
+    /// <summary>Sans nouvel essai, le 429 devient une panne TYPÉE (lot K5) ; message du journal : classe, statut, taille du corps (JL1).</summary>
     [Theory]
     [InlineData(FauxFournisseurIA.LimiteJour, 1, ClassePanne.QuotaJour, null)]
     [InlineData(FauxFournisseurIA.LimiteMinute, 11, ClassePanne.QuotaMinute, 11)]
@@ -127,7 +127,7 @@ public sealed class GestionnaireLimiteDebitTests
         var panne = await Panne(faux);
 
         Assert.Equal((classe, delai is { } s ? TimeSpan.FromSeconds(s) : (TimeSpan?)null, (DateTimeOffset?)null), Champs(panne));
-        Assert.Equal($"Albert : {classe} (HTTP 429) : {corps}", panne.Message);
+        Assert.Equal($"Albert : {classe} (HTTP 429) : corps de {corps.Length} caractère(s)", panne.Message);
         Assert.Single(faux.Requetes);
         Assert.Empty(_attentes);
     }
@@ -169,7 +169,7 @@ public sealed class GestionnaireLimiteDebitTests
         var panne = await Panne(faux);
 
         Assert.Same(EchecAlbert.Reseau, panne.Echec);
-        Assert.Equal("Albert : Reseau (HTTP 407) : ", panne.Message);
+        Assert.Equal("Albert : Reseau (HTTP 407) : corps de 0 caractère(s)", panne.Message);
     }
 
     [Fact]

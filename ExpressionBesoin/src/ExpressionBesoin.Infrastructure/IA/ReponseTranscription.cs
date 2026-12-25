@@ -8,9 +8,6 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// </summary>
 public static class ReponseTranscription
 {
-    /// <summary>Longueur au plus d'un corps cité dans un message de panne (journal du site, DEB-Q114).</summary>
-    public const int ExtraitMax = 300;
-
     public static string? Lire(string corps)
     {
         try
@@ -28,7 +25,4 @@ public static class ReponseTranscription
             return null;
         }
     }
-
-    /// <summary>Début d'un corps de réponse pour un message de panne : au plus <see cref="ExtraitMax"/> caractères.</summary>
-    public static string Extrait(string corps) => corps.Length <= ExtraitMax ? corps : corps[..ExtraitMax] + "…";
 }

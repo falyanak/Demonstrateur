@@ -95,8 +95,11 @@ public sealed class CorpsRequeteTests
         Assert.Equal(vide, CorpsRequete.ContenuVide(Octets(reponse)));
 
     [Fact]
-    public void Diagnostic_requete_et_reponse_en_clair_avec_leur_taille() =>
+    public void Diagnostic_tailles_comptes_et_empreinte_jamais_le_contenu() =>
         Assert.Equal(
-            "Réponse vide de l'IA (DEB-A5). Requête envoyée (14 octets) : {\"model\":\"é\"} | Réponse reçue (2 octets) : {}",
-            CorpsRequete.Diagnostic(Octets("{\"model\":\"é\"}"), Octets("{}")));
+            "Réponse vide de l'IA (DEB-A5), HTTP 200. Requête : 31 octet(s), 1 message(s), empreinte 9EED40F8CA2D. Réponse : 65 octet(s), finish_reason « stop ».",
+            CorpsRequete.Diagnostic(
+                Octets("{\"messages\":[{\"content\":\"é\"}]}"),
+                200,
+                Octets("{\"choices\":[{\"message\":{\"content\":null},\"finish_reason\":\"stop\"}]}")));
 }

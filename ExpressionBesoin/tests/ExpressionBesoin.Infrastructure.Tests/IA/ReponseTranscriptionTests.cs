@@ -20,13 +20,4 @@ public sealed class ReponseTranscriptionTests
     [InlineData("{\"text\":12}")]
     [InlineData("{\"text\":null}")]
     public void Autre_corps_null(string corps) => Assert.Null(ReponseTranscription.Lire(corps));
-
-    [Fact]
-    public void Extrait_borne_a_trois_cents_caracteres()
-    {
-        var juste = new string('a', ReponseTranscription.ExtraitMax);
-        Assert.Equal(300, ReponseTranscription.ExtraitMax);
-        Assert.Equal(juste, ReponseTranscription.Extrait(juste));
-        Assert.Equal(juste + "…", ReponseTranscription.Extrait(juste + "bc"));
-    }
 }

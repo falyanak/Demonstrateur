@@ -7,11 +7,11 @@ using System.Text.Json.Nodes;
 namespace ExpressionBesoin.Infrastructure.IA;
 
 /// <summary>
-/// Corps des échanges avec l'API compatible OpenAI (lot A5b, DEB-A5, DEB-Q113, DEB-Q114), fonctions pures.
+/// Corps des échanges avec l'API compatible OpenAI (lot A5b, DEB-A5, DEB-Q113), fonctions pures.
 /// <see cref="Nettoyer"/> réécrit les messages de la requête comme CSAgent (<c>LlmClient.SanitizeMessages</c>) : Albert
 /// (vLLM) traite mal certains champs que le client OpenAI .NET ajoute aux messages ; seuls partent <c>role</c>,
 /// <c>content</c> en chaîne et les champs d'outils non vides. <see cref="ContenuVide"/> et <see cref="Diagnostic"/>
-/// servent au journal d'une réponse vide.
+/// servent au journal d'une réponse vide, sans jamais en citer le contenu (lot JL1, DEB-A32).
 /// </summary>
 internal static class CorpsRequete
 {
@@ -87,12 +87,11 @@ internal static class CorpsRequete
     }
 
     /// <summary>
-    /// Ligne du journal d'une réponse vide (DEB-Q114) : corps de la requête (la clé est dans un en-tête, jamais dans le
-    /// corps) et corps de la réponse, en UTF-8.
+    /// Ligne du journal d'une réponse vide (lot JL1, DEB-Q430, qui révise DEB-Q114) : statut, tailles, nombre de messages,
+    /// empreinte de la requête, <c>finish_reason</c> ; ni la requête ni la réponse n'y sont citées (<see cref="ResumeCorps"/>).
     /// </summary>
-    public static string Diagnostic(byte[] requete, byte[] reponse) =>
-        $"Réponse vide de l'IA (DEB-A5). Requête envoyée ({requete.Length} octets) : {Encoding.UTF8.GetString(requete)} "
-        + $"| Réponse reçue ({reponse.Length} octets) : {Encoding.UTF8.GetString(reponse)}";
+    public static string Diagnostic(byte[] requete, int statut, byte[] reponse) =>
+        $"Réponse vide de l'IA (DEB-A5), HTTP {statut}. Requête : {ResumeCorps.Requete(requete)}. Réponse : {ResumeCorps.Reponse(reponse)}.";
 
     private static JsonObject Message(JsonObject message)
     {

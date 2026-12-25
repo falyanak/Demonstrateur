@@ -50,7 +50,7 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
     /// environnement, identifiants Windows remis au seul proxy) ou un faux réseau (tests) ; jamais libéré par l'adaptateur.
     /// <paramref name="attendre"/> remplace l'attente du nouvel essai (tests). Les nouvels essais du client OpenAI sont
     /// désactivés : un seul, décidé par <see cref="LimiteDebit"/>. <paramref name="journal"/> reçoit le diagnostic d'une
-    /// réponse vide (DEB-Q114) ; à défaut, rien n'est écrit. Chaîne HTTP : <see cref="ClientCompatibleOpenAI"/> (lot T3).
+    /// réponse vide (DEB-Q430) ; à défaut, rien n'est écrit. Chaîne HTTP : <see cref="ClientCompatibleOpenAI"/> (lot T3).
     /// </summary>
     public static AssistantIAAlbert Creer(
         OptionsIA options,

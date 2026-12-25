@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain;
@@ -164,8 +165,8 @@ public sealed class AssistantIAAlbertTests
     }
 
     /// <summary>
-    /// DEB-A5 (21/11/2026 : 2e tour vide, « La réponse de l'IA n'est pas un JSON valide ») et DEB-Q112, DEB-Q114 : une
-    /// réponse vide est journalisée avec la requête envoyée, puis redemandée une fois.
+    /// DEB-A5 (21/11/2026 : 2e tour vide, « La réponse de l'IA n'est pas un JSON valide ») et DEB-Q112, DEB-Q430 : une
+    /// réponse vide est journalisée sans aucun contenu, puis redemandée une fois.
     /// </summary>
     [Fact]
     public async Task Reponse_vide_journalisee_puis_redemandee_une_fois()
@@ -179,10 +180,14 @@ public sealed class AssistantIAAlbertTests
         Assert.Equal(faux.Requetes[0], faux.Requetes[1]);
         var (niveau, message) = Assert.Single(_journal.Ecritures);
         Assert.Equal(LogLevel.Warning, niveau);
-        Assert.StartsWith("Réponse vide de l'IA (DEB-A5). Requête envoyée (", message);
-        Assert.Contains(faux.Requetes[0].Corps!, message);
-        Assert.DoesNotContain("cle-essai", message);
-        Assert.Contains("\"content\":null", message);
+        Assert.Equal(
+            CorpsRequete.Diagnostic(
+                Encoding.UTF8.GetBytes(faux.Requetes[0].Corps!),
+                200,
+                await FauxFournisseurIA.Completion(null).Content.ReadAsByteArrayAsync(Essais.Annulation)),
+            message);
+        Assert.Contains(", 4 message(s), empreinte ", message);
+        Assert.EndsWith("finish_reason « stop ».", message);
     }
 
     [Fact]

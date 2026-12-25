@@ -9,7 +9,8 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// même clé et même délai que le profil courant de l'IA ; formulaire <c>file</c> (WAV), <c>model</c>, <c>language</c>
 /// (<c>fr</c>), <c>response_format</c> (<c>json</c>), comme CSAgent (<c>AudioTools.TranscribePartAsync</c>). Coquille
 /// sans décision : nouvel essai sur 429 par <see cref="GestionnaireLimiteDebit"/> (DEB-Q87), lecture par
-/// <see cref="ReponseTranscription"/> ; statut d'échec ou réponse illisible → exception (503). Rien n'est écrit sur disque.
+/// <see cref="ReponseTranscription"/> ; statut d'échec ou réponse illisible → exception (503), dont le message résume le
+/// corps sans le citer (lot JL1, DEB-Q430 : il peut porter le texte dicté). Rien n'est écrit sur disque.
 /// </summary>
 public sealed class TranscripteurWhisper : ITranscripteur, IDisposable
 {
@@ -69,13 +70,13 @@ public sealed class TranscripteurWhisper : ITranscripteur, IDisposable
         if (!reponse.IsSuccessStatusCode)
         {
             throw new HttpRequestException(
-                $"Transcription : HTTP {(int)reponse.StatusCode} : {ReponseTranscription.Extrait(corps)}",
+                $"Transcription : HTTP {(int)reponse.StatusCode} : {ResumeCorps.Erreur(corps)}",
                 null,
                 reponse.StatusCode);
         }
 
         return ReponseTranscription.Lire(corps)
-            ?? throw new InvalidDataException($"Transcription : réponse sans champ « text » : {ReponseTranscription.Extrait(corps)}");
+            ?? throw new InvalidDataException($"Transcription : réponse sans champ « text » : {ResumeCorps.Erreur(corps)}");
     }
 
     public void Dispose() => _http.Dispose();

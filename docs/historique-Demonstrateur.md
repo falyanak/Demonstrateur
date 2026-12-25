@@ -3122,3 +3122,21 @@
 - Vérifié chez l'assistant (Node 22) : `tsc -b`, `vite build`, Vitest 1084 sur 1084 ; banc Chromium, 2 sur 2, témoin en défaut 2 sur 2 ;
   mutations MF228 à MF230, 3 sur 3. NON vérifié : Edge, poste. Aucun fichier C# modifié : comptes .NET attendus inchangés (2346).
 - Numéros pris : mutations MF228 à MF230.
+
+## 25/12/2026 — Session 20261225-143458 : CE3 validé ; répétition locale de RF ; lot JL1 (journal sans contenu)
+
+- Ouverture : 8 pièces conformes (379 entrées d'archive, égales aux totaux de `MASQUAGE.txt`) ; HEAD `c6db67b0671b` (CE3), publié et
+  sauvegardé, « ÉTAT : conforme » ; 2346 tests, 0 échec. Sorties de Vitest et de la couverture de CE3 non transmises.
+- Développeur : « confirmation deb-q429 ».
+- Sonde RF0 introuvable sur le poste : réécrite hors dépôt (RF0b, puis RF0c : fausse alerte « copie modifiée » due au `-wal` vide que
+  SQLite crée en lecture). Serveur inaccessible ce jour : relevé reporté.
+- IIS local livré en CE3 (`Livrer-Executable`, « LIVRAISON RÉUSSIE ») : base migrée de 4 à 5, relevés identiques avant et après, aucune
+  fiche réécrite (plan-v6 §6.4). Les cinq gestes dans Edge restent à rapporter.
+- Développeur : « dès que j'aurais [accès] au serveur on déroulera la procédure sécurisée complète ; recommandation ok ».
+- Lot JL1 (plan-v6 v6.4, §4.1) : `ResumeCorps` (pure) ; `CorpsRequete.Diagnostic`, `GestionnaireCorpsRequete` (échec non classé levé
+  ici), `GestionnaireLimiteDebit`, `TranscripteurWhisper` ne citent plus aucun corps ; `ReponseTranscription.Extrait` supprimé.
+  Corrige DEB-A32, étendue à trois chemins que l'analyse du 23/12 n'avait pas vus.
+- Vérifié chez l'assistant (SDK 10.0.116, substituts de xUnit et du client OpenAI) : 370 cas, 0 échec (témoin 324) ; 12 échecs des
+  nouveaux tests sur l'ancien code ; mutations M196 à M208, 13 sur 13. NON vérifié : vrais paquets, couverture, poste.
+- Comptes ESTIMÉS : Infrastructure 602 → 648, total 2346 → 2392 ; Vitest 1084 inchangé.
+- Numéros pris : DEB-Q430, DEB-Q431, DEB-Q432 (POSÉE) ; mutations M196 à M208.

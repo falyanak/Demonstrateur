@@ -9,7 +9,7 @@ namespace ExpressionBesoin.Infrastructure.Tests.IA;
 /// <summary>
 /// Pannes typées de bout en bout SANS réseau (lot K5, DEB-Q327) : la panne levée par le maillon traverse le client OpenAI
 /// (assistant, classifieur) ou la dictée, et <see cref="LimiteDebit.Classer(Exception)"/> la retrouve dans l'exception
-/// reçue par la route ; le corps et la clé n'apparaissent jamais ailleurs que dans le message du journal.
+/// reçue par la route ; ni la clé ni le corps n'y figurent (lot JL1 : <see cref="JournalSansContenuTests"/>).
 /// </summary>
 public sealed class PannesTypeesTests
 {

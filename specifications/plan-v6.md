@@ -1,5 +1,7 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.4 du 25/12/2026 (lot JL1 : journal sans contenu, §4.1 ; DEB-Q429 confirmée, DEB-Q430 à DEB-Q432 ; répétition locale
+> de RF et sonde RF0 réécrite, §6.4).
 > Version 6.3 du 25/12/2026 (lot CE3 : CE clos, §3.8 ; mesures réelles de CE2 au §3.7 ; DEB-A38 corrigée).
 > Version 6.2 du 23/12/2026 (lot CE2 : page, §3.7 ; mesures réelles de CE1 au §3.6 ; DEB-Q428 soldée, DEB-Q429, DEB-A38).
 > Version 6.1 du 23/12/2026 (lot CE1 : serveur, §3.6 ; DEB-Q422 à DEB-Q427 tranchées, « recommandations ok » ; DEB-Q428).
@@ -21,7 +23,7 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
 | 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page, `6f99195`) ; **clos** par CE3 le 25/12/2026 (§3.8) |
-| 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | **prochain** |
+| 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | ouvert le 25/12/2026 par JL1 (journal, §4.1) ; JL2 (longueurs) attend RF0 (DEB-Q431) |
 | 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | à ouvrir après JL |
 | 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
 
@@ -190,10 +192,10 @@ Critères du §3.3 :
 | 4 | tenu sur bases d'essai | migration 4 → 5 (§3.6) ; la vraie base relève de RF (§6.3) |
 | 5 | tenu | contrats partagés ; banc à deux onglets, 16 sur 16, témoin en échec (§3.7) |
 | 6 | tenu | M167 à M195, MF213 à MF227 |
-| 7 | tenu pour CE1 et CE2 | §3.6, §3.7 ; pour CE3 : sortie du poste, à inscrire au lot suivant |
+| 7 | tenu | §3.6, §3.7 ; CE3 : commit `c6db67b`, publié et sauvegardé, 2346 tests, 0 échec ; sorties de Vitest et de la couverture non transmises |
 
-**CE est clos** ; DEB-A31 close. CE1 à CE3 ne vont pas sur le serveur avant RF (§6.1). Reste hors critère : essai dans Edge ;
-confirmation de DEB-Q429.
+**CE est clos** ; DEB-A31 close. CE1 à CE3 ne vont pas sur le serveur avant RF (§6.1). Reste hors critère : essai dans Edge.
+DEB-Q429 confirmée le 25/12/2026.
 
 ## 4. Chantier JL — journal sans contenu, longueurs bornées (cadre)
 
@@ -204,6 +206,29 @@ confirmation de DEB-Q429.
   impossible à enregistrer.
 - **Critère de fin** : un texte témoin envoyé dans un message et dans un document n'apparaît dans aucun journal, réponse vide
   comprise ; limites en table de vérité ; mutations détectées ; critère 7 du §3.3.
+
+### 4.1 Lot JL1 (journal), vérifié chez l'assistant le 25/12/2026
+
+**Constat** : DEB-A32 était plus large que son énoncé. Quatre chemins menaient un contenu au journal, les trois derniers par le message
+d'une exception que la route ou le classifieur journalise entière :
+
+| Chemin | Avant | Depuis JL1 |
+| --- | --- | --- |
+| `CorpsRequete.Diagnostic` (réponse vide) | requête et réponse entières | statut, tailles, nombre de messages, empreinte, `finish_reason` |
+| `GestionnaireLimiteDebit` (échec classé) | 300 caractères du corps | classe, statut, taille, `type`, `code` |
+| `TranscripteurWhisper` (échec, réponse illisible) | 300 caractères du corps, texte dicté possible | statut, taille, `type`, `code` |
+| échec NON classé (400, 422, 500…) | message du client OpenAI, qui cite l'explication du serveur | levé par `GestionnaireCorpsRequete` : statut, taille, `type`, `code` |
+
+`ResumeCorps` (pure) décrit un corps sans le citer (DEB-Q430) : un identifiant repris est ASCII, sans espace, 64 caractères au plus.
+Rien ne change pour l'agent : mêmes codes 503, même nouvel essai. Relu sans rien trouver d'autre : `QuotaAlbert` (statut et longueur),
+pannes de SQLite (code), `CodecFiche` (codes et noms de propriétés d'une base corrompue).
+
+Banc de l'assistant : code réel d'`IA/`, du Domaine et de l'Application compilé (SDK 10.0.116 d'Ubuntu, nuget.org inaccessible), vrais
+tests d'`IA/` sur des SUBSTITUTS de xUnit et du client OpenAI. Témoin (`c6db67b`) : 324 cas, 0 échec ; JL1 : 370, 0 échec. Tests de
+`JournalSansContenuTests` joués sur l'ancien code : 12 échecs. Mutations M196 à M208, 13 sur 13.
+
+**NON vérifié, à constater au poste** : compilation avec les vrais paquets, tests, couverture. Comptes ESTIMÉS : Infrastructure 648
+(602 + 47 − 1), total 2392 ; Vitest 1084 (front non touché).
 
 ## 5. Chantier AC — accès à l'API (cadre)
 
@@ -250,6 +275,29 @@ décision perdue, cycle rompu), c'est-à-dire les traces de DEB-A31. Relever aus
 `release.yml` est corrigé avant ce passage (DEB-A35) : `try` / `finally` qui remet le site en ligne si la copie échoue ;
 `download: build` à adapter à Azure DevOps Server (réserve de W3s, DEB-Q312).
 
+### 6.4 Préparation du 25/12/2026
+
+**Sonde RF0** : la version du 23/12 n'a été retrouvée ni sur le poste, ni dans l'archive, ni dans le projet. Réécrite d'après le schéma
+de production (`RF0c.zip`, hors dépôt) : 29 lectures d'essai sur bases fictives, textes témoins jamais rendus. RF0b annonçait à tort
+« copie modifiée » (SQLite crée un `-wal` vide en lisant) : corrigé.
+
+**Répétition sur l'IIS local** (données d'essai du développeur, PJ3b → CE3) :
+
+| Relevé | Avant | Après |
+| --- | --- | --- |
+| Schéma | 4 | 5 |
+| Fiches, échanges, transitions | 27, 188, 66 | 27, 188, 66 |
+| Statuts, longueurs, numéros | 12 brouillons, 15 validées ; 15 numéros sans trou | identiques |
+| Fiches en écart | 0 | 0 |
+
+`Livrer-Executable` : « LIVRAISON RÉUSSIE », `0.1.0+c6db67b…`. `fiches.db` a la même empreinte dans les deux relevés ; la migration tient
+dans un `-wal` de 4 152 octets, une seule page : aucune fiche réécrite. Une copie SANS son `-wal` aurait perdu la migration.
+
+Ces relevés ne remplacent ni RF0 ni le critère 2 : la base est celle du développeur, ses maximums (message 155, rubrique 1 208,
+commentaire 52) ne fixent pas les longueurs de JL2. Le serveur n'est pas accessible le 25/12/2026 ; procédure complète (copie site
+arrêté, relue par la sonde, puis répétition, puis livraison) dès qu'il l'est. Schéma 4 sur le serveur : déduit (Y y est validé,
+DEB-Q319), à constater. Poursuite d'anciennes fiches dans Edge : à constater.
+
 La copie de la base contient ce que des testeurs ont écrit et leurs logins : hors dépôt, jamais jointe à une session, supprimée à
 la clôture de RF. Seul le rapport RF0 se transmet.
 
@@ -259,7 +307,10 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q429 | (23/12/2026, choix de l'assistant dans CE2, à confirmer) La page relit la fiche sur trois refus que seule une page dépassée provoque : `fiche.modifiee`, `fiche.nonModifiable`, `proposition.absente`. `version` exigée par l'API, 422 `version.absente`. Écartés : relire sur tout refus (une requête de plus, et une panne d'Albert ferait décocher la confirmation) ; comparer les statuts dans la page (règle métier, DEB-Q50) |
+| DEB-Q432 | (25/12/2026, POSÉE ; recommandation : oui) Versionner la sonde RF0 (`specifications/sondes/RF0/`) : elle ne contient aucune donnée, et sa première version, hors dépôt, s'est perdue |
+| DEB-Q431 | (25/12/2026, « recommandation ok ») JL en deux lots : JL1, journal, sans attendre RF0 ; JL2, longueurs, après RF0 (DEB-Q426 inchangée) |
+| DEB-Q430 | (25/12/2026, « recommandation ok » ; révise DEB-Q114) D'un échange avec l'IA, le journal ne garde que le statut, la classe d'échec, les tailles, le nombre de messages, une empreinte et des identifiants courts (`type`, `code`, `finish_reason`) ; la phrase d'explication d'Albert est perdue. Écartés : l'extrait de 300 caractères (la fuite reste) ; le masquage (aucun n'est sûr sur un texte libre) |
+| DEB-Q429 | (23/12/2026, choix de l'assistant dans CE2 ; CONFIRMÉE par le développeur le 25/12/2026) La page relit la fiche sur trois refus que seule une page dépassée provoque : `fiche.modifiee`, `fiche.nonModifiable`, `proposition.absente`. `version` exigée par l'API, 422 `version.absente`. Écartés : relire sur tout refus (une requête de plus, et une panne d'Albert ferait décocher la confirmation) ; comparer les statuts dans la page (règle métier, DEB-Q50) |
 | DEB-Q428 | (SOLDÉE par CE2 le 23/12/2026 : `version` obligatoire) (23/12/2026, choix de l'assistant dans CE1) `version` FACULTATIVE dans `soumettre`, `decision` et `reprendre` jusqu'à CE2, qui la rendra obligatoire avec la page : la rendre obligatoire dès CE1 casserait la page entre les deux lots. Sans elle, la version lue au premier essai fait foi : deux décisions simultanées sont déjà départagées, mais une page restée ouverte sur un ancien état peut encore soumettre |
 | DEB-Q427 | (23/12/2026, « recommandations ok ») Fiches déjà corrompues par DEB-A31 : signalées par RF0, corrigées une à une sur décision du développeur. Écarté : réparation automatique (l'état juste ne se déduit pas toujours des traces) |
 | DEB-Q426 | (23/12/2026, « recommandations ok ») Longueurs maximales de JL fixées après RF0, au-dessus du maximum observé ; une valeur existante plus longue reste lisible |
@@ -275,13 +326,13 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 | N° | Anomalie | Chantier |
 | --- | --- | --- |
 | DEB-A31 | Écriture sans condition de version : mise à jour perdue, statut et numéro effacés, double décision (§3.1). CLOSE par CE1 et CE2 (§3.8) | CE |
-| DEB-A32 | Réponse vide de l'IA : requête ENTIÈRE au journal (`CorpsRequete.Diagnostic`), texte des documents compris, contre DEB-Q373 | JL |
+| DEB-A32 | Réponse vide de l'IA : requête ENTIÈRE au journal (`CorpsRequete.Diagnostic`), texte des documents compris, contre DEB-Q373 ; trois autres chemins trouvés le 25/12/2026. CORRIGÉE par JL1 (§4.1) | JL |
 | DEB-A33 | API anonyme sauf création et envoi de documents : lecture, saisie, soumission, décision et logins (`creePar`) ouverts à qui atteint le serveur ; quota d'Albert épuisable (500 requêtes, 25 par minute : 20 minutes) | AC |
 | DEB-A34 | Aucune longueur maximale d'un message, d'une rubrique, d'un commentaire (au banc : message de 5 M de caractères remis à l'IA, intitulé de 20 M rendu par la liste) | JL |
 | DEB-A35 | `release.yml` : une copie de la base en échec laisse le site hors ligne (`app_offline.htm` jamais retiré) | RF |
 | DEB-A36 | Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
 | DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré | AC |
-| DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider » . CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
+| DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider ». CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
 
 ## 8. Hors de la V6 (reliquat)
 

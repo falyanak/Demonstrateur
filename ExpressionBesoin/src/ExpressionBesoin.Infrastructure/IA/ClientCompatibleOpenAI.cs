@@ -20,7 +20,7 @@ internal static class ClientCompatibleOpenAI
     /// <summary>
     /// Assemblage sur <paramref name="transport"/>, partagé (lot G1, DEB-Q242 ; un faux réseau dans les tests) : le client
     /// HTTP rendu ne le libère pas. <paramref name="attendre"/> remplace l'attente du nouvel essai (tests) ;
-    /// <paramref name="journal"/> reçoit le diagnostic d'une réponse vide (DEB-Q114), à défaut rien n'est écrit. Rend le
+    /// <paramref name="journal"/> reçoit le diagnostic d'une réponse vide (DEB-Q430), à défaut rien n'est écrit. Rend le
     /// client HTTP (à libérer par l'adaptateur) et le client de conversation du modèle.
     /// </summary>
     public static (HttpClient Http, IChatClient Chat) Creer(

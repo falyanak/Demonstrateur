@@ -67,12 +67,15 @@ public sealed class GestionnaireLimiteDebit(Func<TimeSpan, CancellationToken, Ta
     private static string? EnTete(HttpResponseMessage reponse, string nom) =>
         reponse.Headers.TryGetValues(nom, out var valeurs) ? valeurs.FirstOrDefault() : null;
 
-    /// <summary>Panne levée, réponse libérée ; message pour le journal : classe, statut, début du corps (jamais la clé).</summary>
+    /// <summary>
+    /// Panne levée, réponse libérée ; message pour le journal : classe, statut, résumé du corps, jamais cité (lot JL1,
+    /// DEB-Q430 : <see cref="ResumeCorps.Erreur"/>).
+    /// </summary>
     private static PanneAlbert Panne(HttpResponseMessage reponse, EchecAlbert echec, string corps)
     {
         var statut = (int)reponse.StatusCode;
         reponse.Dispose();
-        return new PanneAlbert(echec, $"Albert : {echec.Classe} (HTTP {statut}) : {ReponseTranscription.Extrait(corps)}");
+        return new PanneAlbert(echec, $"Albert : {echec.Classe} (HTTP {statut}) : {ResumeCorps.Erreur(corps)}");
     }
 
     /// <summary>Requête neuve : méthode, adresse, version, en-têtes ; contenu recréé depuis ses octets, en-têtes compris.</summary>

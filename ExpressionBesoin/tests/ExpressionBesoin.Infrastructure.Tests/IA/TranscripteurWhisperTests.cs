@@ -123,14 +123,14 @@ public sealed class TranscripteurWhisperTests
     }
 
     [Fact]
-    public async Task Erreur_du_serveur_panne_avec_statut_et_extrait()
+    public async Task Erreur_du_serveur_panne_avec_statut_et_resume()
     {
         var faux = new FauxFournisseurIA(() => FauxFournisseurIA.Reponse(HttpStatusCode.InternalServerError, "{\"detail\":\"erreur\"}"));
         using var transcripteur = Transcripteur(faux);
 
         var panne = await Assert.ThrowsAsync<HttpRequestException>(async () => await transcripteur.Transcrire(Wav, Annulation));
 
-        Assert.Equal("Transcription : HTTP 500 : {\"detail\":\"erreur\"}", panne.Message);
+        Assert.Equal("Transcription : HTTP 500 : corps de 19 caractère(s)", panne.Message);
         Assert.Equal(HttpStatusCode.InternalServerError, panne.StatusCode);
         Assert.DoesNotContain("cle-essai", panne.Message);
     }
@@ -143,7 +143,7 @@ public sealed class TranscripteurWhisperTests
 
         var panne = await Assert.ThrowsAsync<InvalidDataException>(async () => await transcripteur.Transcrire(Wav, Annulation));
 
-        Assert.Equal("Transcription : réponse sans champ « text » : {\"detail\":\"modele inconnu\"}", panne.Message);
+        Assert.Equal("Transcription : réponse sans champ « text » : corps de 27 caractère(s)", panne.Message);
     }
 
     [Fact]
