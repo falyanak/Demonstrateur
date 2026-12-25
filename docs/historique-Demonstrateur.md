@@ -3154,3 +3154,17 @@
   mutations M209 à M219 et MF231, 12 sur 12. NON vérifié : Negotiate réel, vrais paquets, couverture, Edge.
 - Comptes ESTIMÉS : Web 506 → 547, total 2392 → 2433 ; Vitest 1084 → 1086.
 - Numéros pris : DEB-Q433 (à confirmer), DEB-Q434 ; mutations M209 à M219, MF231.
+
+## 25/12/2026 — AC1 validé sur l'IIS local ; lot AC2 (droits par le créateur)
+
+- AC1 : commit `2f0964c`, publié. Premier contrôle sur l'IIS local trompeur : le site servait encore JL1 (`8926b9a`), et la commande de
+  l'assistant perdait un argument vide (`-d ""`) sous Windows PowerShell 5.1. Une fois AC1 livré (« LIVRAISON RÉUSSIE ») : 200, 401, 403 ;
+  Edge : ok. Sorties des tests non transmises (« tout est ok pour le lot AC1 »).
+- Développeur : fiches d'un autre auteur en lecture seule ; créateur seul valideur de sa fiche pour le POC (DEB-Q435, révise DEB-Q425).
+- Lot AC2 (plan-v6 v6.6, §5.2) : `Droits` et `Personne` (Domaine, purs), exigés par les neuf cas d'usage qui écrivent ; 403
+  `fiche.autreAuteur` ; `droits` en dernier de la consultation ; page en lecture seule. Schéma de la base inchangé (5).
+- 104 appels des tests existants complétés de la personne qui agit, sans autre changement.
+- Vérifié chez l'assistant (substituts) : 1844 et 555 cas, aucun échec nouveau ; Vitest 1098 ; mutations 23 sur 23 ; Chromium 13 sur 13.
+  NON vérifié : poste, couverture, Edge, deux comptes Windows réels.
+- Comptes ESTIMÉS : Domain 702 → 713, Application 479 → 483, Web 547 → 555, total 2433 → 2456 ; Vitest 1086 → 1098.
+- Numéros pris : DEB-Q435 ; mutations M220 à M231, MF232 à MF242.

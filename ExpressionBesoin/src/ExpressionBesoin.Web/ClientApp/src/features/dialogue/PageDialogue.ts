@@ -9,7 +9,7 @@ import { maquetteDe, MAQUETTES } from "./maquettes.ts";
 import { ignorerDepotsHorsZone, remplirVerification, VERIFICATION_DOCUMENTS } from "./PageDocuments.ts";
 import { BANDEAU_QUOTA, bouton, el, remplirQuota, ZONE_MESSAGE, type Atelier, type Commandable, type Disposition } from "./PageParties.ts";
 import { quotaDe, QUOTA_INDISPONIBLE, relireQuotaApres } from "./quota.ts";
-import { boutonDictee } from "./vue.ts";
+import { bandeauLectureSeule, boutonDictee } from "./vue.ts";
 
 // Page Dialogue (F2, DEB-Q48 à DEB-Q53) : COQUILLE sans décision. L'état vient du réducteur (etat.ts), l'affichage du
 // modèle (vue.ts) ; ici, seulement le cycle de vie de la page : état, appels de l'API, dictée, rendu.
@@ -185,7 +185,10 @@ export const page: Page = {
         racine.replaceChildren(...attente, ...erreur);
         return;
       }
-      racine.replaceChildren(disposition.disposer(atelier), ...erreur);
+      // Fiche d'une autre personne (lot AC2) : bandeau au-dessus des deux maquettes.
+      const lectureSeule = bandeauLectureSeule(etat);
+      const bandeau = lectureSeule === null ? [] : [el("div", "alert alert-secondary py-2", lectureSeule, { role: "note" })];
+      racine.replaceChildren(...bandeau, disposition.disposer(atelier), ...erreur);
       rafraichir();
       const fil = racine.querySelector(".dialogue-fil");
       if (fil !== null) fil.scrollTop = fil.scrollHeight;

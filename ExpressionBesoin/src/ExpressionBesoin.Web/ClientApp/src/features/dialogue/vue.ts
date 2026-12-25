@@ -5,7 +5,7 @@ import { secondesDixiemes } from "../../core/duree.ts";
 import { badgeStatut, type Badge } from "../../core/statuts.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
 import { documentsEnAttente } from "./documents.ts";
-import type { EtatDialogue, LigneDialogue } from "./etat.ts";
+import { peutModifier, type EtatDialogue, type LigneDialogue } from "./etat.ts";
 
 // Modèle d'affichage de la page Dialogue (DEB-Q49) : fonctions PURES, sans DOM. Les actions ne dépendent que des champs
 // calculés par le Domaine (statut, modifiable, complete) et de la case de confirmation (DEB-Q50, DEB-Q53).
@@ -106,10 +106,22 @@ export function blocs(fiche: FicheVue, brouillons: Readonly<Record<string, strin
   return resultat;
 }
 
-/** Actions permises (DEB-Q53) ; toutes fermées pendant une attente, sauf le lien du document. Pure. */
+/**
+ * Bandeau d'une fiche en lecture seule (lot AC2, DEB-Q435), avec le login du créateur ; `null` si la personne peut agir ou
+ * tant que la fiche n'est pas chargée. Pure.
+ */
+export function bandeauLectureSeule(etat: EtatDialogue): string | null {
+  if (etat.fiche === null || peutModifier(etat)) return null;
+  return `Lecture seule : fiche créée par ${etat.droits.creePar ?? "une autre personne"}. Seul son créateur peut la modifier.`;
+}
+
+/**
+ * Actions permises (DEB-Q53) ; toutes fermées pendant une attente et sur la fiche d'une autre personne (lot AC2), sauf le
+ * lien du document. Pure.
+ */
 export function actions(etat: EtatDialogue): Actions {
   const fiche = etat.fiche;
-  const libre = !etat.attente && fiche !== null;
+  const libre = !etat.attente && fiche !== null && peutModifier(etat);
   const statut = fiche?.statut;
   const modifiable = libre && fiche.modifiable;
   return {
@@ -277,14 +289,14 @@ export const INVITE_CHOISIR = "— Choisir —";
 export const INVITE_CONFIRMER = "— Confirmer ou choisir —";
 
 /**
- * Liste « Catégorie » (T4, DEB-Q218), `null` quand elle n'est pas montrée : fiche absente ou non modifiable (le Domaine
- * décide, DEB-Q50), catégories non chargées. Seule une catégorie NETTE et connue est présélectionnée ; sinon l'invite est
+ * Liste « Catégorie » (T4, DEB-Q218), `null` quand elle n'est pas montrée : fiche absente, non modifiable (le Domaine
+ * décide, DEB-Q50) ou en lecture seule (lot AC2), catégories non chargées. Seule une catégorie NETTE et connue est présélectionnée ; sinon l'invite est
  * choisie, si bien que choisir la catégorie proposée « à confirmer » est un changement, que le serveur rend net
  * (`Fiche.ChangerCategorie`). Pure.
  */
 export function choixCategorie(etat: EtatDialogue): ChoixCategorie | null {
   const fiche = etat.fiche;
-  if (fiche === null || !fiche.modifiable || etat.categories.length === 0) return null;
+  if (fiche === null || !fiche.modifiable || !peutModifier(etat) || etat.categories.length === 0) return null;
   const options = etat.categories.map((categorie: CategorieVue) => ({ valeur: categorie.code, libelle: categorie.libelle }));
   const classement = fiche.classement;
   if (classement !== null && classement.nette && options.some((option) => option.valeur === classement.categorie)) return { options, selection: classement.categorie };

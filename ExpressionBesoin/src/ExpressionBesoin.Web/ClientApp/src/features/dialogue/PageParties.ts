@@ -3,7 +3,7 @@ import type { FicheVue, TypeDecision } from "../../core/contrats.ts";
 import { FUSEAU } from "../../core/dates.ts";
 import { CIBLE_MESSAGE } from "./dictee.ts";
 import { DOCUMENTS_EN_ATTENTE, documentsEnAttente, documentsOfferts, LECTURE_EN_COURS } from "./documents.ts";
-import type { EtatDialogue, Evenement } from "./etat.ts";
+import { peutModifier, type EtatDialogue, type Evenement } from "./etat.ts";
 import { accepterDepot, rendreDocuments } from "./PageDocuments.ts";
 import { ALERTE_QUOTA, bandeauQuota } from "./quota.ts";
 import { actions, badgeCategorie, badgePrioriteAffiche, badgeStatut, blocs, choixCategorie, CYCLE_VIDE, DECISIONS, lignesCycle, noteDuree, noteEcartees, peutEnregistrer, peutEnvoyerMessage, progression, titreFiche, type Badge } from "./vue.ts";
@@ -11,6 +11,8 @@ import { actions, badgeCategorie, badgePrioriteAffiche, badgeStatut, blocs, choi
 // Parties de la page Dialogue (E2, DEB-Q147) : COQUILLE sans décision, extraite de PageDialogue.ts sans changement du
 // DOM (conversation, en-tête et rubriques de la fiche, circuit, cycle de vie) ; les maquettes (PageMaquette*.ts) ne font
 // que les disposer. L'état est lu par `atelier.etat()` au moment de l'action, jamais gardé par une partie.
+// Fiche d'une autre personne (lot AC2, DEB-Q435) : ni zone de message, ni bouton de saisie, de proposition ou de circuit ;
+// contenu, cycle et document restent. Le serveur refuse de toute façon (403).
 // Mise en page (E1, DEB-Q142) : classes seules (dialogue-page, dialogue-colonne, dialogue-saisie, fiche-entete), le
 // placement collant est dans main.scss.
 
@@ -70,7 +72,8 @@ export function rendreConversation(a: Atelier, options: { readonly classe?: stri
   const etat = a.etat();
   const offerts = documentsOfferts(etat);
   const fil = el("div", "dialogue-fil border rounded p-2 mb-2", undefined, { "aria-live": "polite" });
-  if (etat.conversation.length === 0) fil.append(el("p", "text-body-secondary small mb-0", `Décrivez votre besoin en quelques phrases${offerts ? ", ou joignez un document qui le décrit" : ""} ; l'assistant vous posera ensuite ses questions.`));
+  const lectureSeule = !peutModifier(etat);
+  if (etat.conversation.length === 0) fil.append(el("p", "text-body-secondary small mb-0", lectureSeule ? "Aucun échange pour l'instant." : `Décrivez votre besoin en quelques phrases${offerts ? ", ou joignez un document qui le décrit" : ""} ; l'assistant vous posera ensuite ses questions.`));
   for (const ligne of etat.conversation) {
     const agent = ligne.auteur === "Agent";
     const bulle = el("div", `dialogue-bulle ${agent ? "dialogue-agent" : "dialogue-ia"}${ligne.horsPerimetre ? " border border-warning" : ""}`);
@@ -83,6 +86,9 @@ export function rendreConversation(a: Atelier, options: { readonly classe?: stri
     fil.append(bulle);
   }
   if (etat.attente) fil.append(el("div", "text-body-secondary small", undefined, {}, [el("span", "spinner-border spinner-border-sm me-2", undefined, { "aria-hidden": "true" }), document.createTextNode(etat.lecture ? LECTURE_EN_COURS : "Réponse en cours…")]));
+  const entete = options.entete ?? [el("h2", "h5", "Dialogue")];
+  const classe = options.classe ?? "col-lg-5 dialogue-colonne";
+  if (lectureSeule) return el("section", classe, undefined, {}, [...entete, fil]);
 
   const zone = a.commande(el("textarea", "form-control", undefined, { id: ZONE_MESSAGE, rows: "3", "aria-label": "Votre message", placeholder: "Votre message…" }), (e) => actions(e).dialoguer);
   zone.value = etat.message;
@@ -106,8 +112,7 @@ export function rendreConversation(a: Atelier, options: { readonly classe?: stri
   });
   // E1 (DEB-Q142) : zone de saisie au pied de la colonne collante en grand écran ; contiguë au fil en petit écran (DEB-Q152).
   const saisie = el("div", "dialogue-saisie", undefined, {}, [...rendreDocuments(a), formulaire, el("div", "form-text", documentsEnAttente(etat) ? DOCUMENTS_EN_ATTENTE : "Ctrl+Entrée pour envoyer."), rendreQuota(etat)]);
-  const entete = options.entete ?? [el("h2", "h5", "Dialogue")];
-  const colonne = el("section", options.classe ?? "col-lg-5 dialogue-colonne", undefined, {}, [...entete, fil, saisie]);
+  const colonne = el("section", classe, undefined, {}, [...entete, fil, saisie]);
   accepterDepot(a, colonne);
   return colonne;
 }
@@ -193,6 +198,7 @@ export function rendreChoixCategorie(a: Atelier): HTMLElement[] {
 
 /** Rubriques par bloc : saisie, « Enregistrer », dictée, proposition à accepter ou rejeter (DEB-Q51). */
 export function rendreRubriques(a: Atelier, fiche: FicheVue): HTMLElement[] {
+  const lectureSeule = !peutModifier(a.etat());
   const elements: HTMLElement[] = [];
   for (const bloc of blocs(fiche, a.etat().brouillons)) {
     elements.push(el("h3", "h6 mt-3 border-bottom pb-1", bloc.titre));
@@ -202,7 +208,7 @@ export function rendreRubriques(a: Atelier, fiche: FicheVue): HTMLElement[] {
         el("label", "form-label mb-0 fw-semibold", rubrique.libelle + (rubrique.obligatoire ? " *" : ""), { for: identifiant }),
         pastille(rubrique.badge),
       ]);
-      if (rubrique.questionnee) entete.append(el("span", "badge text-bg-light border", "question en cours"));
+      if (rubrique.questionnee && !lectureSeule) entete.append(el("span", "badge text-bg-light border", "question en cours"));
       const zone = a.commande(el("textarea", "form-control form-control-sm", undefined, { id: identifiant, rows: "2" }), (e) => actions(e).editer);
       zone.value = rubrique.saisie;
       const enregistrer = a.commande(
@@ -213,16 +219,16 @@ export function rendreRubriques(a: Atelier, fiche: FicheVue): HTMLElement[] {
         (e) => peutEnregistrer(e, rubrique.code),
       );
       zone.addEventListener("input", () => a.appliquer({ type: "brouillon", code: rubrique.code, texte: zone.value }, false));
-      const champ = el("div", `mb-2${rubrique.questionnee ? " rubrique-questionnee" : ""}`, undefined, {}, [entete, el("div", "d-flex gap-2 align-items-start mt-1", undefined, {}, [zone, ...a.dicter(rubrique.code, zone), enregistrer])]);
+      const champ = el("div", `mb-2${rubrique.questionnee && !lectureSeule ? " rubrique-questionnee" : ""}`, undefined, {}, [entete, el("div", "d-flex gap-2 align-items-start mt-1", undefined, {}, [zone, ...(lectureSeule ? [] : [...a.dicter(rubrique.code, zone), enregistrer])])]);
       if (rubrique.proposition !== null) {
         champ.append(
           el("div", "proposition border-start border-warning border-3 ps-2 mt-1 small", undefined, {}, [
             el("div", "", undefined, {}, [el("span", "fw-semibold", "Proposition : "), document.createTextNode(rubrique.proposition.valeur)]),
             el("div", "text-body-secondary", rubrique.proposition.justification),
-            el("div", "d-flex gap-1 mt-1", undefined, {}, [
+            ...(lectureSeule ? [] : [el("div", "d-flex gap-1 mt-1", undefined, {}, [
               a.commande(bouton("✓ Accepter", "btn-sm btn-outline-success", () => void a.executer(() => a.client.accepter(a.id, rubrique.code), (f) => ({ type: "fiche", fiche: f }))), (e) => actions(e).editer),
               a.commande(bouton("✗ Rejeter", "btn-sm btn-outline-danger", () => void a.executer(() => a.client.rejeter(a.id, rubrique.code), (f) => ({ type: "fiche", fiche: f }))), (e) => actions(e).editer),
-            ]),
+            ])]),
           ]),
         );
       }
@@ -275,7 +281,8 @@ export function rendreCircuit(a: Atelier): HTMLElement {
   const fiche = etat.fiche;
   const pied = el("div", "border-top mt-3 pt-3 d-flex flex-column gap-2");
   if (fiche === null) return pied;
-  if (fiche.statut === "Brouillon") {
+  const agir = peutModifier(etat);
+  if (agir && fiche.statut === "Brouillon") {
     const case_ = a.commande(el("input", "form-check-input", undefined, { type: "checkbox", id: "confirmation" }), (e) => actions(e).editer);
     case_.checked = etat.confirme;
     case_.addEventListener("change", () => a.appliquer({ type: "confirmation", coche: case_.checked }, false));
@@ -286,7 +293,7 @@ export function rendreCircuit(a: Atelier): HTMLElement {
       ]),
     );
   }
-  if (fiche.statut === "Soumise") {
+  if (agir && fiche.statut === "Soumise") {
     const choix = a.commande(el("select", "form-select form-select-sm w-auto", undefined, { "aria-label": "Décision" }), (e) => actions(e).decider);
     choix.append(...DECISIONS.map((d) => new Option(d.libelle, d.valeur, false, d.valeur === etat.decision)));
     choix.addEventListener("change", () => a.appliquer({ type: "decision", decision: choix.value as TypeDecision }, false));
@@ -304,7 +311,7 @@ export function rendreCircuit(a: Atelier): HTMLElement {
   }
   const derniere = fiche.decisions[fiche.decisions.length - 1];
   if (derniere !== undefined && derniere.commentaire !== null) pied.append(el("div", "small", `Commentaire de ${derniere.auteur} : ${derniere.commentaire}`));
-  if (fiche.statut === "ACompleter") {
+  if (agir && fiche.statut === "ACompleter") {
     pied.append(el("div", "", undefined, {}, [a.commande(bouton("Reprendre la fiche", "btn-warning", () => void a.transitionner(() => a.client.reprendre(a.id, fiche.version))), (e) => actions(e).reprendre)]));
   }
   if (actions(etat).telecharger) {

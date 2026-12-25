@@ -135,15 +135,15 @@ public sealed class DisjoncteurTests
     {
         var banc = Monter(differe, ReponseHorsPerimetre, ReponseSansProposition);
 
-        var premier = Valeur(await banc.Service.EnvoyerMessage(Id, "Je voudrais une recette de cuisine.", Annulation));
+        var premier = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Je voudrais une recette de cuisine.", Annulation));
         Assert.Equal((Dialogue.HorsPerimetre, true, (1, 0)), (premier.Message, premier.HorsPerimetre, banc.Appels));
 
-        var second = Valeur(await banc.Service.EnvoyerMessage(Id, "Pourtant un service informatique met à jour des versions.", Annulation));
+        var second = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Pourtant un service informatique met à jour des versions.", Annulation));
         Assert.Equal((true, (1, 1)), (second.HorsPerimetre, banc.Appels));
         Assert.Equal(NoteTour.HorsPerimetre, ToursHorsPerimetre.Noter(second.Message));
         var ficheAvant = banc.Depot.FicheDe(Id);
 
-        var fixe = Valeur(await banc.Service.EnvoyerMessage(Id, "Une recette de gratin, s'il vous plaît.", Annulation));
+        var fixe = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Une recette de gratin, s'il vous plaît.", Annulation));
         Assert.Equal((ToursHorsPerimetre.ReponseFixe, true, (1, 1)), (fixe.Message, fixe.HorsPerimetre, banc.Appels));
         Assert.Empty(fixe.Ecartees);
         Assert.Equal<long?>(4000L, fixe.DureeMs);
@@ -156,7 +156,7 @@ public sealed class DisjoncteurTests
             },
             banc.Depot.HistoriqueDe(Id).Skip(4).ToArray());
 
-        var retour = Valeur(await banc.Service.EnvoyerMessage(Id, "Mon ordinateur portable ne démarre plus.", Annulation));
+        var retour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Mon ordinateur portable ne démarre plus.", Annulation));
         Assert.Equal((false, (1, 2)), (retour.HorsPerimetre, banc.Appels));
         Assert.Equal("Mon ordinateur portable ne démarre plus.", banc.Assistant.Recus[1].Message);
     }
@@ -168,11 +168,11 @@ public sealed class DisjoncteurTests
     {
         var banc = Monter(differe, ReponseHorsPerimetre, ReponseHorsPerimetre);
 
-        await banc.Service.EnvoyerMessage(Id, "Une recette, vite.", Annulation);
-        await banc.Service.EnvoyerMessage(Id, "Une recette, j'ai dit.", Annulation);
-        var troisieme = Valeur(await banc.Service.EnvoyerMessage(Id, "Une recette !", Annulation));
-        var quatrieme = Valeur(await banc.Service.EnvoyerMessage(Id, "Toujours une recette.", Annulation));
-        var cinquieme = Valeur(await banc.Service.EnvoyerMessage(Id, "Encore une recette.", Annulation));
+        await banc.Service.EnvoyerMessage(Id, Testeur, "Une recette, vite.", Annulation);
+        await banc.Service.EnvoyerMessage(Id, Testeur, "Une recette, j'ai dit.", Annulation);
+        var troisieme = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Une recette !", Annulation));
+        var quatrieme = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Toujours une recette.", Annulation));
+        var cinquieme = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Encore une recette.", Annulation));
 
         Assert.Equal(
             (ToursHorsPerimetre.ReponseFixe, true, ToursHorsPerimetre.ReponseFixe, (1, 2)),

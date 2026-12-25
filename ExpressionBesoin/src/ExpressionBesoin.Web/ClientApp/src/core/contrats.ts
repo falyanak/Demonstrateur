@@ -87,8 +87,14 @@ export type Etape = "Creation" | "Soumission" | "Validation" | "DemandeComplemen
 /** Une transition du cycle de vie (DEB-Q77) : `avant` nul à la création. */
 export interface TransitionVue { readonly etape: Etape; readonly avant: Statut | null; readonly apres: Statut; readonly acteur: string; readonly le: string }
 
-/** `GET api/fiches/{id}` : fiche, historique du dialogue (DEB-Q21) et cycle de vie dans l'ordre du serveur (DEB-Q77, DEB-Q79). */
-export interface ConsultationVue { readonly fiche: FicheVue; readonly historique: readonly EchangeVue[]; readonly cycle: readonly TransitionVue[] }
+/**
+ * Droits de la personne qui consulte (lot AC2, DEB-Q435), décidés par le serveur : `modifier` faux → page en lecture
+ * seule ; `creePar` : login du créateur, `null` pour une fiche antérieure à Y.
+ */
+export interface DroitsVue { readonly modifier: boolean; readonly creePar: string | null }
+
+/** `GET api/fiches/{id}` : fiche, historique du dialogue (DEB-Q21), cycle de vie dans l'ordre du serveur (DEB-Q77, DEB-Q79), droits (lot AC2). */
+export interface ConsultationVue { readonly fiche: FicheVue; readonly historique: readonly EchangeVue[]; readonly cycle: readonly TransitionVue[]; readonly droits: DroitsVue }
 
 export interface EcartVue { readonly position: number; readonly code: string; readonly motif: string }
 
@@ -357,13 +363,19 @@ function lireTransition(v: unknown, c: string): TransitionVue {
   };
 }
 
-/** Consultation d'une fiche (GET api/fiches/{id}) ; `cycle` exigé (L1, DEB-Q79). Pure. */
+function lireDroits(v: unknown, c: string): DroitsVue {
+  const o = objet(v, c);
+  return { modifier: booleen(o, "modifier", c), creePar: texteOuNul(o, "creePar", c) };
+}
+
+/** Consultation d'une fiche (GET api/fiches/{id}) ; `cycle` exigé (L1, DEB-Q79), `droits` aussi (lot AC2). Pure. */
 export function lireConsultation(valeur: unknown): ConsultationVue {
   const o = objet(valeur, "consultation");
   return {
     fiche: lireFiche(o["fiche"], "consultation.fiche"),
     historique: tableau(o, "historique", "consultation", lireEchange),
     cycle: tableau(o, "cycle", "consultation", lireTransition),
+    droits: lireDroits(o["droits"], "consultation.droits"),
   };
 }
 

@@ -24,9 +24,9 @@ public sealed class ConcurrenceSqliteTests
         using var essai = new BaseTemporaire();
         var fiche = await Placer(essai, Complete(1, T0));
         var autre = Service(essai.Depot);
-        var assistant = new AssistantOccupe(async () => Valeur(await autre.ModifierChamp(fiche.Id, "difficultes", "saisie pendant le tour", Annulation)));
+        var assistant = new AssistantOccupe(async () => Valeur(await autre.ModifierChamp(fiche.Id, Testeur, "difficultes", "saisie pendant le tour", Annulation)));
 
-        var tour = Valeur(await Service(essai.Depot, assistant).EnvoyerMessage(fiche.Id, "message", Annulation));
+        var tour = Valeur(await Service(essai.Depot, assistant).EnvoyerMessage(fiche.Id, Testeur, "message", Annulation));
 
         var stockee = (await essai.Depot.LireVersionnee(fiche.Id, Annulation))!;
         Assert.Equal("saisie pendant le tour", stockee.Fiche.ChampDe(Rubrique.Difficultes).Valeur);
@@ -44,14 +44,14 @@ public sealed class ConcurrenceSqliteTests
         var fiche = await Placer(essai, Complete(1, T0));
         var seconde = await Placer(essai, Complete(2, T0));
         var autre = Service(essai.Depot);
-        var assistant = new AssistantOccupe(async () => Valeur(await autre.Soumettre(fiche.Id, true, 1, Annulation)));
+        var assistant = new AssistantOccupe(async () => Valeur(await autre.Soumettre(fiche.Id, Testeur, true, 1, Annulation)));
 
-        Assert.Equal("fiche.modifiee", Code(await Service(essai.Depot, assistant).EnvoyerMessage(fiche.Id, "message", Annulation)));
+        Assert.Equal("fiche.modifiee", Code(await Service(essai.Depot, assistant).EnvoyerMessage(fiche.Id, Testeur, "message", Annulation)));
 
         var stockee = (await essai.Depot.Lire(fiche.Id, Annulation))!;
         Assert.Equal((Statut.Soumise, "EB-2026-0001"), (stockee.Statut, stockee.Numero));
         Assert.Empty(await essai.Depot.LireHistorique(fiche.Id, Annulation));
-        Assert.Equal("EB-2026-0002", Valeur(await autre.Soumettre(seconde.Id, true, 1, Annulation)).Fiche.Numero);
+        Assert.Equal("EB-2026-0002", Valeur(await autre.Soumettre(seconde.Id, Testeur, true, 1, Annulation)).Fiche.Numero);
         await Coherente(essai, fiche.Id);
         await Coherente(essai, seconde.Id);
     }
@@ -63,9 +63,9 @@ public sealed class ConcurrenceSqliteTests
         var premiere = await Placer(essai, Complete(1, T0));
         var seconde = await Placer(essai, Complete(2, T0));
         var autre = Service(essai.Depot);
-        var entrelace = new DepotEntrelace(essai.Depot, async () => Valeur(await autre.Soumettre(seconde.Id, true, 1, Annulation)));
+        var entrelace = new DepotEntrelace(essai.Depot, async () => Valeur(await autre.Soumettre(seconde.Id, Testeur, true, 1, Annulation)));
 
-        var soumise = Valeur(await Service(entrelace).Soumettre(premiere.Id, true, 1, Annulation));
+        var soumise = Valeur(await Service(entrelace).Soumettre(premiere.Id, Testeur, true, 1, Annulation));
 
         Assert.Equal("EB-2026-0002", soumise.Fiche.Numero);
         Assert.Equal("EB-2026-0001", (await essai.Depot.Lire(seconde.Id, Annulation))!.Numero);
@@ -79,10 +79,10 @@ public sealed class ConcurrenceSqliteTests
         using var essai = new BaseTemporaire();
         var fiche = await Placer(essai, Complete(1, T0));
         var autre = Service(essai.Depot);
-        Valeur(await autre.Soumettre(fiche.Id, true, 1, Annulation));
-        var entrelace = new DepotEntrelace(essai.Depot, async () => Valeur(await autre.Decider(fiche.Id, TypeDecision.Valider, null, 2, Annulation)));
+        Valeur(await autre.Soumettre(fiche.Id, Testeur, true, 1, Annulation));
+        var entrelace = new DepotEntrelace(essai.Depot, async () => Valeur(await autre.Decider(fiche.Id, Testeur, TypeDecision.Valider, null, 2, Annulation)));
 
-        Assert.Equal("fiche.modifiee", Code(await Service(entrelace).Decider(fiche.Id, TypeDecision.Refuser, "non", 2, Annulation)));
+        Assert.Equal("fiche.modifiee", Code(await Service(entrelace).Decider(fiche.Id, Testeur, TypeDecision.Refuser, "non", 2, Annulation)));
 
         var stockee = (await essai.Depot.Lire(fiche.Id, Annulation))!;
         Assert.Equal(Statut.Validee, stockee.Statut);
@@ -98,7 +98,7 @@ public sealed class ConcurrenceSqliteTests
         var fiche = await Placer(essai, Brouillon(1, T0));
         var assistant = new AssistantOccupe(async () => await essai.Depot.ToutSupprimer(Annulation));
 
-        Assert.Equal("fiche.introuvable", Code(await Service(essai.Depot, assistant).EnvoyerMessage(fiche.Id, "message", Annulation)));
+        Assert.Equal("fiche.introuvable", Code(await Service(essai.Depot, assistant).EnvoyerMessage(fiche.Id, Testeur, "message", Annulation)));
 
         Assert.Equal(0L, essai.Scalaire("SELECT (SELECT COUNT(*) FROM Fiches) + (SELECT COUNT(*) FROM Echanges);"));
     }
@@ -113,7 +113,7 @@ public sealed class ConcurrenceSqliteTests
         var codes = Catalogue.Toutes.Select(definition => definition.Code).ToArray();
 
         var issues = await Task.WhenAll(codes.Select(code => Task.Run(async () =>
-            (Code: code, Issue: Code(await service.ModifierChamp(fiche.Id, code, "valeur " + code, Annulation))))));
+            (Code: code, Issue: Code(await service.ModifierChamp(fiche.Id, Testeur, code, "valeur " + code, Annulation))))));
 
         var stockee = (await essai.Depot.LireVersionnee(fiche.Id, Annulation))!;
         var gardees = Catalogue.Toutes.Where(definition => stockee.Fiche.ChampDe(definition.Rubrique).Valeur is not null).Select(definition => definition.Code);
@@ -159,6 +159,9 @@ public sealed class ConcurrenceSqliteTests
     }
 
     // --- Aides ---
+
+    /// <summary>Personne qui agit (lot AC2) ; les fiches de ces essais n'ont pas de créateur connu.</summary>
+    private static readonly Personne Testeur = new(@"ESSAI\testeur");
 
     private static async Task<FicheBesoin> Placer(BaseTemporaire essai, FicheBesoin fiche)
     {

@@ -15,6 +15,10 @@ namespace ExpressionBesoin.Application.Fiches;
 /// par création, saisie ou étape du cycle (la même lecture date la fiche et sa transition).
 /// Concurrence (lot CE1, DEB-Q423, DEB-Q424) : toute écriture porte la version lue ; sur un conflit, la fiche est relue et la
 /// décision PURE rejouée (<see cref="Concurrence"/>), trois essais au plus, sans jamais rappeler l'IA.
+/// Droits (lot AC2, DEB-Q435) : tout cas d'usage qui écrit une fiche existante reçoit la <see cref="Personne"/> qui agit, NON
+/// facultative (l'oublier ne compile pas), et la juge par <see cref="Droits.Exiger"/> avant toute autre règle et tout effet :
+/// ni appel de l'IA, ni extraction, ni écriture pour la fiche d'une autre. Le créateur ne change jamais (DEB-Q306) : un
+/// rejeu n'a pas à le juger de nouveau.
 /// Triage (chantier T) : <paramref name="classifieur"/> appelé au premier message, puis après un essai manqué (chantier K ;
 /// <c>null</c> : jamais, mode dégradé) ;
 /// <paramref name="grille"/> des rubriques obligatoires par catégorie (<see cref="GrilleObligatoires.Aucune"/> : les dix
@@ -137,12 +141,14 @@ public sealed class ServiceFiches(
     /// écrire fiche et échanges ensemble. Un tour arrêté par le triage (« non », « incertain » au premier message,
     /// réponse « non » à la question fixe) n'appelle pas l'IA principale (DEB-Q203, DEB-Q204).
     /// </summary>
-    public async ValueTask<Resultat<TourDialogue>> EnvoyerMessage(Guid id, string? message, CancellationToken annulation)
+    public async ValueTask<Resultat<TourDialogue>> EnvoyerMessage(Guid id, Personne personne, string? message, CancellationToken annulation)
     {
         var lue = await depot.LireVersionnee(id, annulation);
         var historique = await depot.LireHistorique(id, annulation);
         var debut = horloge.GetUtcNow();
-        var (prepare, refus) = DecisionsFiches.PreparerTour(lue?.Fiche, historique, id, message, grille, checklist).Ouvrir();
+        var (prepare, refus) = Permise(lue?.Fiche, id, personne)
+            .Bind(permise => DecisionsFiches.PreparerTour(permise, historique, id, message, grille, checklist))
+            .Ouvrir();
         return prepare is null
             ? refus!
             : await Jouer(lue!, prepare, issue => issue, debut, annulation);
@@ -156,13 +162,15 @@ public sealed class ServiceFiches(
     /// posées sur la fiche (<see cref="DecisionsFiches.Joindre"/>). Fiche et échanges écrits ensemble ; tout refus ou toute
     /// panne n'écrit rien (fiche intacte).
     /// </summary>
-    public async ValueTask<Resultat<TourDialogue>> JoindreDocuments(Guid id, IReadOnlyList<FichierRecu> fichiers, CancellationToken annulation)
+    public async ValueTask<Resultat<TourDialogue>> JoindreDocuments(Guid id, Personne personne, IReadOnlyList<FichierRecu> fichiers, CancellationToken annulation)
     {
         var lecteur = lecture ?? throw new InvalidOperationException("Lecture des documents non composée (ServiceFiches sans LectureDocuments).");
         var lue = await depot.LireVersionnee(id, annulation);
         var historique = await depot.LireHistorique(id, annulation);
         var debut = horloge.GetUtcNow();
-        var (recevable, refus) = DecisionsFiches.Recevable(lue?.Fiche, historique, id).Ouvrir();
+        var (recevable, refus) = Permise(lue?.Fiche, id, personne)
+            .Bind(permise => DecisionsFiches.Recevable(permise, historique, id))
+            .Ouvrir();
         if (recevable is null)
         {
             return refus!;
@@ -179,21 +187,24 @@ public sealed class ServiceFiches(
                 annulation);
     }
 
-    public ValueTask<Resultat<FicheVersionnee>> ModifierChamp(Guid id, string rubrique, string? valeur, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> ModifierChamp(Guid id, Personne personne, string rubrique, string? valeur, CancellationToken annulation) =>
         Modifier(
             id,
+            personne,
             new((fiche, _, _) => DecisionsFiches.TrouverRubrique(rubrique).Bind(trouvee => Fiche.ModifierChamp(fiche, trouvee, valeur))),
             annulation);
 
-    public ValueTask<Resultat<FicheVersionnee>> AccepterProposition(Guid id, string rubrique, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> AccepterProposition(Guid id, Personne personne, string rubrique, CancellationToken annulation) =>
         Modifier(
             id,
+            personne,
             new((fiche, _, _) => DecisionsFiches.TrouverRubrique(rubrique).Bind(trouvee => Fiche.AccepterProposition(fiche, trouvee))),
             annulation);
 
-    public ValueTask<Resultat<FicheVersionnee>> RejeterProposition(Guid id, string rubrique, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> RejeterProposition(Guid id, Personne personne, string rubrique, CancellationToken annulation) =>
         Modifier(
             id,
+            personne,
             new((fiche, _, _) => DecisionsFiches.TrouverRubrique(rubrique).Bind(trouvee => Fiche.RejeterProposition(fiche, trouvee))),
             annulation);
 
@@ -201,9 +212,10 @@ public sealed class ServiceFiches(
     /// Soumission ; <paramref name="versionVue"/> : version affichée à l'agent qui confirme (DEB-Q424) : toute autre
     /// est refusée. Un numéro pris entre la lecture du dernier et l'écriture est relu, puis la décision rejouée.
     /// </summary>
-    public ValueTask<Resultat<FicheVersionnee>> Soumettre(Guid id, bool confirme, long versionVue, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> Soumettre(Guid id, Personne personne, bool confirme, long versionVue, CancellationToken annulation) =>
         Modifier(
             id,
+            personne,
             new((fiche, maintenant, dernier) => DecisionsFiches.Soumettre(fiche, confirme, dernier, maintenant, fuseau, grille))
             {
                 VersionVue = versionVue,
@@ -212,16 +224,18 @@ public sealed class ServiceFiches(
             annulation);
 
     /// <summary>Choix de la catégorie par l'agent (DEB-Q196) : code de la liste fermée, fiche Brouillon ; le classement devient net.</summary>
-    public ValueTask<Resultat<FicheVersionnee>> ChangerCategorie(Guid id, string categorie, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> ChangerCategorie(Guid id, Personne personne, string categorie, CancellationToken annulation) =>
         Modifier(
             id,
+            personne,
             new((fiche, _, _) => DecisionsFiches.TrouverCategorie(categorie).Bind(trouvee => Fiche.ChangerCategorie(fiche, trouvee))),
             annulation);
 
     /// <summary>Décision simulée ; <paramref name="versionVue"/> : comme <see cref="Soumettre"/>.</summary>
-    public ValueTask<Resultat<FicheVersionnee>> Decider(Guid id, TypeDecision decision, string? commentaire, long versionVue, CancellationToken annulation) =>
+    public ValueTask<Resultat<FicheVersionnee>> Decider(Guid id, Personne personne, TypeDecision decision, string? commentaire, long versionVue, CancellationToken annulation) =>
         Modifier(
             id,
+            personne,
             new((fiche, maintenant, _) => DecisionsFiches.Decider(fiche, decision, commentaire, maintenant))
             {
                 VersionVue = versionVue,
@@ -229,8 +243,8 @@ public sealed class ServiceFiches(
             annulation);
 
     /// <summary>Reprise d'une fiche à compléter ; <paramref name="versionVue"/> : comme <see cref="Soumettre"/>.</summary>
-    public ValueTask<Resultat<FicheVersionnee>> Reprendre(Guid id, long versionVue, CancellationToken annulation) =>
-        Modifier(id, new((fiche, _, _) => Cycle.Reprendre(fiche)) { VersionVue = versionVue }, annulation);
+    public ValueTask<Resultat<FicheVersionnee>> Reprendre(Guid id, Personne personne, long versionVue, CancellationToken annulation) =>
+        Modifier(id, personne, new((fiche, _, _) => Cycle.Reprendre(fiche)) { VersionVue = versionVue }, annulation);
 
     public async ValueTask<Resultat<DocumentFiche>> Telecharger(Guid id, CancellationToken annulation)
     {
@@ -244,6 +258,10 @@ public sealed class ServiceFiches(
         var octets = await generateur.Generer(ContenuDocument.Construire(fiche, fuseau), annulation);
         return Resultat.Succes(new DocumentFiche(DecisionsFiches.NomDocument(fiche), octets));
     }
+
+    /// <summary>Fiche lue, si elle existe et si <paramref name="personne"/> peut la modifier (lot AC2). Pure.</summary>
+    private static Resultat<FicheBesoin> Permise(FicheBesoin? lue, Guid id, Personne personne) =>
+        DecisionsFiches.Existante(lue, id).Bind(trouvee => Droits.Exiger(trouvee, personne));
 
     /// <summary>
     /// Tour préparé, joué jusqu'à l'écriture, commun au message et à l'envoi de documents (DEB-Q391) : effets une seule fois
@@ -337,15 +355,15 @@ public sealed class ServiceFiches(
     /// si le statut n'a pas changé). Conflit : tout est relu et la décision rejouée, <see cref="Concurrence.EssaisMax"/> essais
     /// au plus. Un refus n'écrit rien.
     /// </summary>
-    private async ValueTask<Resultat<FicheVersionnee>> Modifier(Guid id, Modification modification, CancellationToken annulation)
+    private async ValueTask<Resultat<FicheVersionnee>> Modifier(Guid id, Personne personne, Modification modification, CancellationToken annulation)
     {
         var maintenant = horloge.GetUtcNow();
         for (var essai = 1; essai <= Concurrence.EssaisMax; essai++)
         {
             var dernier = modification.Numerote ? await depot.DernierNumero(annulation) : null;
             var lue = await depot.LireVersionnee(id, annulation);
-            var (fiche, refus) = DecisionsFiches.Existante(lue?.Fiche, id)
-                .Bind(trouvee => Concurrence.Verifier(trouvee, lue!.Version, modification.VersionVue))
+            var (fiche, refus) = Permise(lue?.Fiche, id, personne)
+                .Bind(permise => Concurrence.Verifier(permise, lue!.Version, modification.VersionVue))
                 .Bind(verifiee => modification.Decider(verifiee, maintenant, dernier))
                 .Ouvrir();
             if (fiche is null)

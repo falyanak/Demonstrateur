@@ -1,5 +1,5 @@
 import type { Issue } from "../../core/api.ts";
-import type { CategorieVue, ConsultationVue, ErreurVue, FicheVue, LimitesDocumentsVue, QuotaVue, TourVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
+import type { CategorieVue, ConsultationVue, DroitsVue, ErreurVue, FicheVue, LimitesDocumentsVue, QuotaVue, TourVue, TransitionVue, TypeDecision } from "../../core/contrats.ts";
 import { CIBLE_MESSAGE, insererTexte } from "./dictee.ts";
 import { mention, peutJoindre } from "./documents.ts";
 
@@ -36,6 +36,8 @@ export type Ecran = "dialogue" | "fiche";
 
 export interface EtatDialogue {
   readonly fiche: FicheVue | null;
+  /** Droits reçus avec chaque consultation (lot AC2, DEB-Q435) : jamais déduits par la page ; sans objet sans fiche. */
+  readonly droits: DroitsVue;
   /** Cycle de vie tel que relu au serveur (L2, DEB-Q80) : jamais calculé par la page. */
   readonly cycle: readonly TransitionVue[];
   readonly conversation: readonly LigneDialogue[];
@@ -105,6 +107,7 @@ export type Evenement =
 
 export const ETAT_INITIAL: EtatDialogue = {
   fiche: null,
+  droits: { modifier: true, creePar: null },
   cycle: [],
   conversation: [],
   brouillons: {},
@@ -122,6 +125,11 @@ export const ETAT_INITIAL: EtatDialogue = {
   limites: null,
   lecture: false,
 };
+
+/** La personne peut-elle agir sur la fiche affichée ? Droit du serveur, avant toute condition de statut (lot AC2). Pure. */
+export function peutModifier(etat: EtatDialogue): boolean {
+  return etat.fiche !== null && etat.droits.modifier;
+}
 
 /**
  * Règle d'écran (DEB-Q144) : écran 2 (`fiche`) quand il n'y a plus rien à questionner (`prochaineRubrique` nul) ou que
@@ -154,9 +162,10 @@ export function apresTransition(fiche: FicheVue, relecture: Issue<ConsultationVu
 
 /**
  * Refus que seule une page dépassée provoque (lot CE2, DEB-Q429), puisqu'elle n'offre une action que dans l'état qu'elle
- * affiche : fiche modifiée, soumise ou décidée ailleurs, proposition déjà traitée ailleurs. Aucune règle : la page relit.
+ * affiche : fiche modifiée, soumise ou décidée ailleurs, proposition déjà traitée ailleurs, droits changés avec l'identité
+ * (lot AC2). Aucune règle : la page relit.
  */
-const REFUS_PAGE_DEPASSEE: readonly string[] = ["fiche.modifiee", "fiche.nonModifiable", "proposition.absente"];
+const REFUS_PAGE_DEPASSEE: readonly string[] = ["fiche.modifiee", "fiche.nonModifiable", "proposition.absente", "fiche.autreAuteur"];
 
 /** La page est-elle à relire après cet événement ? Pure. */
 export function estDepassee(evenement: Evenement): evenement is Extract<Evenement, { readonly type: "refus" }> {
@@ -241,6 +250,7 @@ export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue 
     case "consultation":
       return {
         ...recevoir(etat, evenement.consultation.fiche),
+        droits: evenement.consultation.droits,
         cycle: evenement.consultation.cycle,
         conversation: conversationDe(evenement.consultation),
         ecran: ecranPour(evenement.consultation.fiche),
@@ -249,6 +259,7 @@ export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue 
     case "depassee":
       return {
         ...recevoir(etat, evenement.consultation.fiche),
+        droits: evenement.consultation.droits,
         cycle: evenement.consultation.cycle,
         conversation: conversationDe(evenement.consultation),
         confirme: false,
@@ -267,7 +278,7 @@ export function reduire(etat: EtatDialogue, evenement: Evenement): EtatDialogue 
     case "fiche":
       return recevoir(etat, evenement.fiche, evenement.enregistree);
     case "relue":
-      return { ...recevoir(etat, evenement.consultation.fiche), cycle: evenement.consultation.cycle };
+      return { ...recevoir(etat, evenement.consultation.fiche), droits: evenement.consultation.droits, cycle: evenement.consultation.cycle };
     case "nonRelue":
       return { ...recevoir(etat, evenement.fiche), erreur: evenement.erreur };
     case "refus":

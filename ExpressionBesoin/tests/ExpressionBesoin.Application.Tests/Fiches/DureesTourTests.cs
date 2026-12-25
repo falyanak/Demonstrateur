@@ -170,7 +170,7 @@ public sealed class DureesTourTests
     {
         var (depot, classifieur, assistant, service) = Monter(ClasseMateriel);
 
-        var tour = Valeur(await service.EnvoyerMessage(Id, "Il me faudrait une souris", Annulation));
+        var tour = Valeur(await service.EnvoyerMessage(Id, Testeur, "Il me faudrait une souris", Annulation));
 
         Assert.Equal((1, 1), (classifieur.Appels, assistant.Appels));
         Assert.Equal<long?>(4166L, tour.DureeMs);
@@ -182,7 +182,7 @@ public sealed class DureesTourTests
     {
         var (depot, classifieur, assistant, service) = Monter(ClasseHorsPerimetre);
 
-        var tour = Valeur(await service.EnvoyerMessage(Id, "Ma trottinette est crevée", Annulation));
+        var tour = Valeur(await service.EnvoyerMessage(Id, Testeur, "Ma trottinette est crevée", Annulation));
 
         Assert.Equal((1, 0), (classifieur.Appels, assistant.Appels));
         Assert.True(tour.HorsPerimetre);
@@ -195,8 +195,8 @@ public sealed class DureesTourTests
     {
         var (depot, _, _, service) = Monter(ClasseMateriel);
 
-        var premier = Valeur(await service.EnvoyerMessage(Id, "Il me faudrait une souris", Annulation));
-        var second = Valeur(await service.EnvoyerMessage(Id, "Une souris sans fil", Annulation));
+        var premier = Valeur(await service.EnvoyerMessage(Id, Testeur, "Il me faudrait une souris", Annulation));
+        var second = Valeur(await service.EnvoyerMessage(Id, Testeur, "Une souris sans fil", Annulation));
 
         Assert.Equal(((long?)4166L, (long?)1666L), (premier.DureeMs, second.DureeMs));
         Assert.Equal(Durees("- 4166 - 1666"), DureesTour.DesEchanges(depot.HistoriqueDe(Id)).ToArray());

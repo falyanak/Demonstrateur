@@ -42,7 +42,8 @@ public sealed class DureeVueTests(UsineWeb usine) : IClassFixture<UsineWeb>
     {
         var consultation = ConsultationVue.De(
             new FicheConsultee(FicheVueTests.Reference(), Historique(), ListeImmuable<Transition>.Vide),
-            FicheVueTests.Grille);
+            FicheVueTests.Grille,
+            default);
         var cas = CasVue.De(
             new CasSonde(FicheVueTests.Reference(), "Bonjour", ListeImmuable<ReponseAgent>.Vide, Historique()),
             FicheVueTests.Grille);

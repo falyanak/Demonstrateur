@@ -38,7 +38,8 @@ public sealed record CategorieRequete(string? Categorie);
 /// (exception) → 503 <c>panne.technique</c> (DEB-Q22), ou le code de l'échec d'Albert (lot K5, DEB-Q327). L'agent courant arrive par l'en-tête <c>X-Agent</c>, jamais pris
 /// pour une autorisation. TOUTES ces routes exigent l'identité Windows (lot AC1, DEB-Q425, qui révise DEB-Q166 et DEB-Q305) :
 /// sans elle, 401, rien de lu ni d'écrit ; le login du créateur est consigné (DEB-Q306), jamais journalisé (DEB-Q308).
-/// L'exigence est posée une fois, sur le groupe : une route ajoutée en hérite.
+/// L'exigence est posée une fois, sur le groupe : une route ajoutée en hérite. Toute route qui écrit une fiche existante
+/// transmet la personne reconnue : la fiche d'une autre → 403 <c>fiche.autreAuteur</c> (lot AC2, DEB-Q435).
 /// </summary>
 public static class PointsFiches
 {
@@ -107,36 +108,36 @@ public static class PointsFiches
                         return Results.Json(DepotCasVue.De(cas.Length, fichier), ContratJson.Options);
                     },
                     Erreur));
-        fiches.MapGet("/{id:guid}", async (Guid id, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.Consulter(id, annulation), consultee => ConsultationVue.De(consultee, grille)));
-        fiches.MapPost("/{id:guid}/messages", async (Guid id, MessageRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.EnvoyerMessage(id, requete.Message, annulation), tour => TourVue.De(tour, grille)));
+        fiches.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.Consulter(id, annulation), consultee => ConsultationVue.De(consultee, grille, PersonneDe(utilisateur))));
+        fiches.MapPost("/{id:guid}/messages", async (Guid id, MessageRequete requete, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.EnvoyerMessage(id, PersonneDe(utilisateur), requete.Message, annulation), tour => TourVue.De(tour, grille)));
         // Documents joints à l'ouverture (lot PJ2, DEB-Q391, DEB-Q397, DEB-Q398) : envoi multipart lu sous le plafond de la
         // requête, puis le tour habituel ; même réponse qu'un message. Texte jamais conservé ni journalisé (DEB-Q373).
-        fiches.MapPost("/{id:guid}/documents", async (Guid id, HttpRequest requete, ServiceFiches service, LimitesDocuments limites, GrilleObligatoires grille, CancellationToken annulation) =>
+        fiches.MapPost("/{id:guid}/documents", async (Guid id, HttpRequest requete, ClaimsPrincipal utilisateur, ServiceFiches service, LimitesDocuments limites, GrilleObligatoires grille, CancellationToken annulation) =>
             await (await EnvoiDocuments.Lire(requete, limites, annulation)).Match(
-                async fichiers => Repondre(await service.JoindreDocuments(id, fichiers, annulation), tour => TourVue.De(tour, grille)),
+                async fichiers => Repondre(await service.JoindreDocuments(id, PersonneDe(utilisateur), fichiers, annulation), tour => TourVue.De(tour, grille)),
                 refus => Task.FromResult(Erreur(refus))));
-        fiches.MapPut("/{id:guid}/champs/{rubrique}", async (Guid id, string rubrique, ChampRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.ModifierChamp(id, rubrique, requete.Valeur, annulation), Projeter(grille)));
-        fiches.MapPost("/{id:guid}/propositions/{rubrique}/accepter", async (Guid id, string rubrique, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.AccepterProposition(id, rubrique, annulation), Projeter(grille)));
-        fiches.MapPost("/{id:guid}/propositions/{rubrique}/rejeter", async (Guid id, string rubrique, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.RejeterProposition(id, rubrique, annulation), Projeter(grille)));
+        fiches.MapPut("/{id:guid}/champs/{rubrique}", async (Guid id, string rubrique, ChampRequete requete, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.ModifierChamp(id, PersonneDe(utilisateur), rubrique, requete.Valeur, annulation), Projeter(grille)));
+        fiches.MapPost("/{id:guid}/propositions/{rubrique}/accepter", async (Guid id, string rubrique, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.AccepterProposition(id, PersonneDe(utilisateur), rubrique, annulation), Projeter(grille)));
+        fiches.MapPost("/{id:guid}/propositions/{rubrique}/rejeter", async (Guid id, string rubrique, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.RejeterProposition(id, PersonneDe(utilisateur), rubrique, annulation), Projeter(grille)));
         // Choix de la catégorie par l'agent (lot T3, DEB-Q196, DEB-Q213) : Brouillon seul ; le classement devient net.
-        fiches.MapPut("/{id:guid}/categorie", async (Guid id, CategorieRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
-            Repondre(await service.ChangerCategorie(id, requete.Categorie ?? "", annulation), Projeter(grille)));
-        fiches.MapPost("/{id:guid}/soumettre", async (Guid id, SoumissionRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+        fiches.MapPut("/{id:guid}/categorie", async (Guid id, CategorieRequete requete, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+            Repondre(await service.ChangerCategorie(id, PersonneDe(utilisateur), requete.Categorie ?? "", annulation), Projeter(grille)));
+        fiches.MapPost("/{id:guid}/soumettre", async (Guid id, SoumissionRequete requete, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
             await Concurrence.Exiger(requete.Version).Match(
-                async version => Repondre(await service.Soumettre(id, requete.Confirme, version, annulation), Projeter(grille)),
+                async version => Repondre(await service.Soumettre(id, PersonneDe(utilisateur), requete.Confirme, version, annulation), Projeter(grille)),
                 refus => Task.FromResult(Erreur(refus))));
-        fiches.MapPost("/{id:guid}/decision", (Guid id, DecisionRequete requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+        fiches.MapPost("/{id:guid}/decision", (Guid id, DecisionRequete requete, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
             StatutHttp.LireDecision(requete.Decision).Bind(type => Concurrence.Exiger(requete.Version).Map(version => (Type: type, Version: version))).Match(
-                async lue => Repondre(await service.Decider(id, lue.Type, requete.Commentaire, lue.Version, annulation), Projeter(grille)),
+                async lue => Repondre(await service.Decider(id, PersonneDe(utilisateur), lue.Type, requete.Commentaire, lue.Version, annulation), Projeter(grille)),
                 refus => Task.FromResult(Erreur(refus))));
-        fiches.MapPost("/{id:guid}/reprendre", async (Guid id, RepriseRequete? requete, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
+        fiches.MapPost("/{id:guid}/reprendre", async (Guid id, RepriseRequete? requete, ClaimsPrincipal utilisateur, ServiceFiches service, GrilleObligatoires grille, CancellationToken annulation) =>
             await Concurrence.Exiger(requete?.Version).Match(
-                async version => Repondre(await service.Reprendre(id, version, annulation), Projeter(grille)),
+                async version => Repondre(await service.Reprendre(id, PersonneDe(utilisateur), version, annulation), Projeter(grille)),
                 refus => Task.FromResult(Erreur(refus))));
         fiches.MapGet("/{id:guid}/document", async (Guid id, ServiceFiches service, CancellationToken annulation) =>
             (await service.Telecharger(id, annulation)).Match(
@@ -150,6 +151,9 @@ public static class PointsFiches
     /// nom (jamais derrière <c>RequireAuthorization</c>, mais la lecture reste totale). Pure.
     /// </summary>
     internal static string? LoginDe(ClaimsPrincipal utilisateur) => utilisateur.Identity?.Name;
+
+    /// <summary>Personne qui agit (lot AC2, DEB-Q435) : celle de l'identité authentifiée, jamais celle de <c>X-Agent</c>. Pure.</summary>
+    private static Personne PersonneDe(ClaimsPrincipal utilisateur) => Personne.De(LoginDe(utilisateur));
 
     /// <summary>Fiche écrite → vue, avec la version que la page renverra (lot CE1).</summary>
     private static Func<FicheVersionnee, FicheVue> Projeter(GrilleObligatoires grille) =>

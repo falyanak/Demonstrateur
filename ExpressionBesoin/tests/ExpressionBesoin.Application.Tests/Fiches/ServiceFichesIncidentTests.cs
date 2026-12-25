@@ -40,7 +40,7 @@ public sealed class ServiceFichesIncidentTests
             ChecklistU);
         depot.Placer(Brouillon());
 
-        var tour = Valeur(await service.EnvoyerMessage(Id, DemandeImprimante, Annulation));
+        var tour = Valeur(await service.EnvoyerMessage(Id, Testeur, DemandeImprimante, Annulation));
 
         var contexte = Assert.Single(assistant.Recus);
         Assert.Equal(new ContexteIncident(null, new FaitAQuestionner("impact", "Personnes touchées", QuestionTypeImpact)), contexte.Incident);
@@ -71,7 +71,7 @@ public sealed class ServiceFichesIncidentTests
             GrilleT1);
         depot.Placer(Brouillon());
 
-        var tour = Valeur(await service.EnvoyerMessage(Id, DemandeImprimante, Annulation));
+        var tour = Valeur(await service.EnvoyerMessage(Id, Testeur, DemandeImprimante, Annulation));
 
         Assert.Null(Assert.Single(assistant.Recus).Incident);
         Assert.Null(depot.FicheDe(Id)!.Qualification);

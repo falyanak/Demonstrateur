@@ -159,7 +159,7 @@ public sealed class ServiceFichesTests
         banc.Depot.Placer(Brouillon());
         banc.Horloge.Pas = TimeSpan.FromSeconds(4);
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, " Bonjour ", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, " Bonjour ", Annulation));
 
         Assert.Equal(MessageComposeAvecPropositions, tour.Message);
         Assert.Equal("Outil de contrôle", tour.Fiche.ChampDe(Rubrique.Application).PropositionEnAttente!.Valeur);
@@ -186,7 +186,7 @@ public sealed class ServiceFichesTests
         var ancien = new Echange(AuteurEchange.IA, "Bienvenue", CreeeLe);
         banc.Depot.Placer(Brouillon(), Historique(ancien));
 
-        Valeur(await banc.Service.EnvoyerMessage(Id, "Bonjour", Annulation));
+        Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Bonjour", Annulation));
 
         Assert.Equal(new[] { ancien }, Assert.Single(banc.Assistant.Recus).Historique.ToArray());
         Assert.Equal(3, banc.Depot.HistoriqueDe(Id).Count);
@@ -198,7 +198,7 @@ public sealed class ServiceFichesTests
         var banc = Monter("pas du json");
         banc.Depot.Placer(Brouillon());
 
-        var resultat = await banc.Service.EnvoyerMessage(Id, "Bonjour", Annulation);
+        var resultat = await banc.Service.EnvoyerMessage(Id, Testeur, "Bonjour", Annulation);
 
         Assert.Equal("reponseIA.jsonInvalide", CodeRefus(resultat));
         Assert.Single(banc.Assistant.Recus);
@@ -213,9 +213,9 @@ public sealed class ServiceFichesTests
         var banc = Monter();
         banc.Depot.Placer(Soumise());
 
-        Assert.Equal("message.vide", CodeRefus(await banc.Service.EnvoyerMessage(Id, "  ", Annulation)));
-        Assert.Equal("fiche.introuvable", CodeRefus(await banc.Service.EnvoyerMessage(IdAbsent, "Bonjour", Annulation)));
-        Assert.Equal("fiche.nonModifiable", CodeRefus(await banc.Service.EnvoyerMessage(Id, "Bonjour", Annulation)));
+        Assert.Equal("message.vide", CodeRefus(await banc.Service.EnvoyerMessage(Id, Testeur, "  ", Annulation)));
+        Assert.Equal("fiche.introuvable", CodeRefus(await banc.Service.EnvoyerMessage(IdAbsent, Testeur, "Bonjour", Annulation)));
+        Assert.Equal("fiche.nonModifiable", CodeRefus(await banc.Service.EnvoyerMessage(Id, Testeur, "Bonjour", Annulation)));
         Assert.Empty(banc.Assistant.Recus);
         Assert.Equal(0, banc.Depot.Enregistrements);
     }
@@ -228,7 +228,7 @@ public sealed class ServiceFichesTests
         banc.Assistant.Panne = new InvalidOperationException("panne simulée");
 
         // Délégué typé : pas d'ambiguïté entre les surcharges Task et ValueTask de ThrowsAsync.
-        Func<Task> appel = async () => await banc.Service.EnvoyerMessage(Id, "Bonjour", Annulation);
+        Func<Task> appel = async () => await banc.Service.EnvoyerMessage(Id, Testeur, "Bonjour", Annulation);
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(appel);
 
         Assert.Equal("panne simulée", exception.Message);
@@ -244,7 +244,7 @@ public sealed class ServiceFichesTests
         var banc = Monter();
         banc.Depot.Placer(Brouillon());
 
-        var fiche = Valeur(await banc.Service.ModifierChamp(Id, "INTITULE", " Titre ", Annulation));
+        var fiche = Valeur(await banc.Service.ModifierChamp(Id, Testeur, "INTITULE", " Titre ", Annulation));
 
         Assert.Equal(new Champ("Titre", Origine.Manuelle, null), fiche.ChampDe(Rubrique.Intitule));
         Assert.Equal(fiche, banc.Depot.FicheDe(Id));
@@ -258,8 +258,8 @@ public sealed class ServiceFichesTests
         var banc = Monter();
         banc.Depot.Placer(Brouillon());
 
-        Assert.Equal("rubrique.inconnue", CodeRefus(await banc.Service.ModifierChamp(Id, "nulle", "x", Annulation)));
-        Assert.Equal("fiche.introuvable", CodeRefus(await banc.Service.ModifierChamp(IdAbsent, "intitule", "x", Annulation)));
+        Assert.Equal("rubrique.inconnue", CodeRefus(await banc.Service.ModifierChamp(Id, Testeur, "nulle", "x", Annulation)));
+        Assert.Equal("fiche.introuvable", CodeRefus(await banc.Service.ModifierChamp(IdAbsent, Testeur, "intitule", "x", Annulation)));
         Assert.Equal(0, banc.Depot.Enregistrements);
     }
 
@@ -269,7 +269,7 @@ public sealed class ServiceFichesTests
         var banc = Monter();
         banc.Depot.Placer(Proposer(Brouillon(), Rubrique.Application, "Outil"));
 
-        var fiche = Valeur(await banc.Service.AccepterProposition(Id, "application", Annulation));
+        var fiche = Valeur(await banc.Service.AccepterProposition(Id, Testeur, "application", Annulation));
 
         Assert.Equal(new Champ("Outil", Origine.AccepteeIA, null), fiche.ChampDe(Rubrique.Application));
         Assert.Equal(fiche, banc.Depot.FicheDe(Id));
@@ -281,7 +281,7 @@ public sealed class ServiceFichesTests
         var banc = Monter();
         banc.Depot.Placer(Proposer(Brouillon(), Rubrique.Application, "Outil"));
 
-        var fiche = Valeur(await banc.Service.RejeterProposition(Id, "application", Annulation));
+        var fiche = Valeur(await banc.Service.RejeterProposition(Id, Testeur, "application", Annulation));
 
         Assert.Equal(Champ.Initial, fiche.ChampDe(Rubrique.Application));
         Assert.Equal(fiche, banc.Depot.FicheDe(Id));
@@ -293,10 +293,10 @@ public sealed class ServiceFichesTests
         var banc = Monter();
         banc.Depot.Placer(Brouillon());
 
-        Assert.Equal("proposition.absente", CodeRefus(await banc.Service.AccepterProposition(Id, "intitule", Annulation)));
-        Assert.Equal("proposition.absente", CodeRefus(await banc.Service.RejeterProposition(Id, "intitule", Annulation)));
-        Assert.Equal("rubrique.inconnue", CodeRefus(await banc.Service.AccepterProposition(Id, "nulle", Annulation)));
-        Assert.Equal("rubrique.inconnue", CodeRefus(await banc.Service.RejeterProposition(Id, "nulle", Annulation)));
+        Assert.Equal("proposition.absente", CodeRefus(await banc.Service.AccepterProposition(Id, Testeur, "intitule", Annulation)));
+        Assert.Equal("proposition.absente", CodeRefus(await banc.Service.RejeterProposition(Id, Testeur, "intitule", Annulation)));
+        Assert.Equal("rubrique.inconnue", CodeRefus(await banc.Service.AccepterProposition(Id, Testeur, "nulle", Annulation)));
+        Assert.Equal("rubrique.inconnue", CodeRefus(await banc.Service.RejeterProposition(Id, Testeur, "nulle", Annulation)));
         Assert.Equal(0, banc.Depot.Enregistrements);
     }
 
@@ -310,7 +310,7 @@ public sealed class ServiceFichesTests
         banc.Depot.DernierImpose = "EB-2026-0042";
         banc.Horloge.Maintenant = VeilleDuNouvelAn;
 
-        var fiche = Valeur(await banc.Service.Soumettre(Id, true, 1, Annulation));
+        var fiche = Valeur(await banc.Service.Soumettre(Id, Testeur, true, 1, Annulation));
 
         Assert.Equal("EB-2027-0001", fiche.Numero);
         Assert.Equal(VeilleDuNouvelAn, fiche.ConfirmeeLe);
@@ -326,7 +326,7 @@ public sealed class ServiceFichesTests
         var banc = Monter();
         banc.Depot.Placer(Brouillon());
 
-        Assert.Equal("soumission.incomplete", CodeRefus(await banc.Service.Soumettre(Id, true, 1, Annulation)));
+        Assert.Equal("soumission.incomplete", CodeRefus(await banc.Service.Soumettre(Id, Testeur, true, 1, Annulation)));
         Assert.Equal(0, banc.Depot.Enregistrements);
         Assert.Empty(banc.Depot.TransitionsDe(Id));
     }
@@ -338,7 +338,7 @@ public sealed class ServiceFichesTests
         banc.Depot.Placer(Soumise());
         banc.Horloge.Maintenant = VeilleDuNouvelAn;
 
-        var fiche = Valeur(await banc.Service.Decider(Id, TypeDecision.Refuser, "hors budget", 1, Annulation));
+        var fiche = Valeur(await banc.Service.Decider(Id, Testeur, TypeDecision.Refuser, "hors budget", 1, Annulation));
 
         Assert.Equal(Statut.Refusee, fiche.Statut);
         Assert.Equal(
@@ -357,12 +357,12 @@ public sealed class ServiceFichesTests
         var aCompleter = Valeur(Cycle.Decider(Soumise(), TypeDecision.DemanderComplements, "Chef Fictif", "préciser", Maintenant));
         banc.Depot.Placer(aCompleter);
 
-        var fiche = Valeur(await banc.Service.Reprendre(Id, 1, Annulation));
+        var fiche = Valeur(await banc.Service.Reprendre(Id, Testeur, 1, Annulation));
 
         Assert.Equal(Statut.Brouillon, fiche.Statut);
         Assert.Null(fiche.ConfirmeeLe);
         Assert.Equal(1, banc.Depot.Enregistrements);
-        Assert.Equal("cycle.transitionInterdite", CodeRefus(await banc.Service.Reprendre(Id, 2, Annulation)));
+        Assert.Equal("cycle.transitionInterdite", CodeRefus(await banc.Service.Reprendre(Id, Testeur, 2, Annulation)));
         Assert.Equal(1, banc.Depot.Enregistrements);
         Assert.Equal(
             new[] { Passage(Statut.ACompleter, Statut.Brouillon, "Agent Fictif", Maintenant) },
@@ -420,26 +420,26 @@ public sealed class ServiceFichesTests
         Assert.Equal(Id, Valeur(await service.CreerBrouillon("agent.fictif", null, Annulation)).Id);
 
         var tour = Valeur(await service.EnvoyerMessage(
-            Id, "contrôle des plates-formes e-commerce et prélèvements à distance", Annulation));
+            Id, Testeur, "contrôle des plates-formes e-commerce et prélèvements à distance", Annulation));
         Assert.Equal(2, Completude.PropositionsEnAttente(tour.Fiche).Length);
-        Valeur(await service.AccepterProposition(Id, "application", Annulation));
-        Valeur(await service.RejeterProposition(Id, "intitule", Annulation));
+        Valeur(await service.AccepterProposition(Id, Testeur, "application", Annulation));
+        Valeur(await service.RejeterProposition(Id, Testeur, "intitule", Annulation));
         foreach (var definition in Catalogue.Toutes)
         {
             if (definition.Obligatoire && definition.Rubrique != Rubrique.Application)
             {
-                Valeur(await service.ModifierChamp(Id, definition.Code, "valeur de " + definition.Code, Annulation));
+                Valeur(await service.ModifierChamp(Id, Testeur, definition.Code, "valeur de " + definition.Code, Annulation));
             }
         }
 
-        Assert.Equal("EB-2026-0001", Valeur(await service.Soumettre(Id, true, banc.Depot.VersionDe(Id), Annulation)).Numero);
+        Assert.Equal("EB-2026-0001", Valeur(await service.Soumettre(Id, Testeur, true, banc.Depot.VersionDe(Id), Annulation)).Numero);
         Assert.Equal(
             Statut.ACompleter,
-            Valeur(await service.Decider(Id, TypeDecision.DemanderComplements, "Préciser les critères", banc.Depot.VersionDe(Id), Annulation)).Statut);
-        Assert.Equal(Statut.Brouillon, Valeur(await service.Reprendre(Id, banc.Depot.VersionDe(Id), Annulation)).Statut);
-        Valeur(await service.ModifierChamp(Id, "criteresReussite", "Délai de contrôle divisé par deux", Annulation));
-        Assert.Equal("EB-2026-0001", Valeur(await service.Soumettre(Id, true, banc.Depot.VersionDe(Id), Annulation)).Numero);
-        Assert.Equal(Statut.Validee, Valeur(await service.Decider(Id, TypeDecision.Valider, null, banc.Depot.VersionDe(Id), Annulation)).Statut);
+            Valeur(await service.Decider(Id, Testeur, TypeDecision.DemanderComplements, "Préciser les critères", banc.Depot.VersionDe(Id), Annulation)).Statut);
+        Assert.Equal(Statut.Brouillon, Valeur(await service.Reprendre(Id, Testeur, banc.Depot.VersionDe(Id), Annulation)).Statut);
+        Valeur(await service.ModifierChamp(Id, Testeur, "criteresReussite", "Délai de contrôle divisé par deux", Annulation));
+        Assert.Equal("EB-2026-0001", Valeur(await service.Soumettre(Id, Testeur, true, banc.Depot.VersionDe(Id), Annulation)).Numero);
+        Assert.Equal(Statut.Validee, Valeur(await service.Decider(Id, Testeur, TypeDecision.Valider, null, banc.Depot.VersionDe(Id), Annulation)).Statut);
 
         Assert.Equal("EB-2026-0001.docx", Valeur(await service.Telecharger(Id, Annulation)).NomFichier);
         var resume = Assert.Single(await service.Lister(Annulation)).Resume;

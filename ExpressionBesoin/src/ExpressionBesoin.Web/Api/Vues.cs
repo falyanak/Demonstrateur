@@ -205,16 +205,29 @@ public sealed record TransitionVue(string Etape, string? Avant, string Apres, st
 }
 
 /// <summary>
-/// <c>GET api/fiches/{id}</c> : fiche, historique du dialogue (DEB-Q21) et cycle de vie, dans l'ordre (DEB-Q77 ; le champ
-/// <c>cycle</c> vient en dernier : le début du contrat est inchangé).
+/// Droits de la personne qui consulte (lot AC2, DEB-Q435) : <c>Modifier</c> décidé par le Domaine
+/// (<see cref="Droits"/>), jamais par le front ; <c>CreePar</c>, login du créateur, déjà rendu par la liste,
+/// <c>null</c> sans login. Ils dépendent de la personne, non de la fiche : <see cref="FicheVue"/> et les cas de sonde n'en
+/// portent rien.
 /// </summary>
-public sealed record ConsultationVue(FicheVue Fiche, ImmutableArray<EchangeVue> Historique, ImmutableArray<TransitionVue> Cycle)
+public sealed record DroitsVue(bool Modifier, string? CreePar)
 {
-    public static ConsultationVue De(FicheConsultee consultee, GrilleObligatoires grille) =>
+    public static DroitsVue De(FicheBesoin fiche, Personne personne) =>
+        new(Droits.PeutModifier(fiche, personne), fiche.EnTete.CreePar);
+}
+
+/// <summary>
+/// <c>GET api/fiches/{id}</c> : fiche, historique du dialogue (DEB-Q21), cycle de vie, dans l'ordre (DEB-Q77), puis droits
+/// de la personne qui consulte (lot AC2), en dernier : le début du contrat est inchangé.
+/// </summary>
+public sealed record ConsultationVue(FicheVue Fiche, ImmutableArray<EchangeVue> Historique, ImmutableArray<TransitionVue> Cycle, DroitsVue Droits)
+{
+    public static ConsultationVue De(FicheConsultee consultee, GrilleObligatoires grille, Personne personne) =>
         new(
             FicheVue.De(consultee.Fiche, grille, consultee.Version),
             EchangeVue.De(consultee.Historique),
-            [.. consultee.Transitions.Select(transition => TransitionVue.De(transition))]);
+            [.. consultee.Transitions.Select(transition => TransitionVue.De(transition))],
+            DroitsVue.De(consultee.Fiche, personne));
 }
 
 public sealed record EcartVue(int Position, string Code, string Motif);

@@ -62,7 +62,7 @@ public sealed class ConcurrenceTests
         depot.Placer(Brouillon());
         depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, fiche => Saisir(fiche, Rubrique.Intitule, "saisi ailleurs")));
 
-        var ecrite = Valeur<FicheVersionnee>(await service.ModifierChamp(Id, "application", "saisie ici", Annulation));
+        var ecrite = Valeur<FicheVersionnee>(await service.ModifierChamp(Id, Testeur, "application", "saisie ici", Annulation));
 
         Assert.Equal(("saisi ailleurs", "saisie ici"), (ecrite.Fiche.ChampDe(Rubrique.Intitule).Valeur, ecrite.Fiche.ChampDe(Rubrique.Application).Valeur));
         Assert.Equal(ecrite, new FicheVersionnee(depot.FicheDe(Id)!, depot.VersionDe(Id)));
@@ -77,7 +77,7 @@ public sealed class ConcurrenceTests
         depot.Placer(Complete());
         depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, _ => Soumise()));
 
-        Assert.Equal("fiche.nonModifiable", CodeRefus(await service.ModifierChamp(Id, "application", "tard", Annulation)));
+        Assert.Equal("fiche.nonModifiable", CodeRefus(await service.ModifierChamp(Id, Testeur, "application", "tard", Annulation)));
         Assert.Equal(Soumise(), depot.FicheDe(Id));
     }
 
@@ -92,7 +92,7 @@ public sealed class ConcurrenceTests
             depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, fiche => Saisir(fiche, Rubrique.Intitule, valeur)));
         }
 
-        Assert.Equal("fiche.modifiee", CodeRefus(await service.ModifierChamp(Id, "application", "ici", Annulation)));
+        Assert.Equal("fiche.modifiee", CodeRefus(await service.ModifierChamp(Id, Testeur, "application", "ici", Annulation)));
         Assert.Equal(3, Concurrence.EssaisMax);
         Assert.Single(depot.AvantEcriture);
         Assert.Equal(0, depot.Enregistrements);
@@ -107,7 +107,7 @@ public sealed class ConcurrenceTests
         depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, fiche => Saisir(fiche, Rubrique.Intitule, "a")));
         depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, fiche => Saisir(fiche, Rubrique.Intitule, "b")));
 
-        Assert.Equal(4L, Valeur<FicheVersionnee>(await service.ModifierChamp(Id, "application", "ici", Annulation)).Version);
+        Assert.Equal(4L, Valeur<FicheVersionnee>(await service.ModifierChamp(Id, Testeur, "application", "ici", Annulation)).Version);
     }
 
     // --- Actions qui engagent : jamais rejouées sur un état que la personne n'a pas vu ---
@@ -119,7 +119,7 @@ public sealed class ConcurrenceTests
         depot.Placer(Complete());
         depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, fiche => Saisir(fiche, Rubrique.Intitule, "changé ailleurs")));
 
-        Assert.Equal("fiche.modifiee", CodeRefus(await service.Soumettre(Id, true, 1, Annulation)));
+        Assert.Equal("fiche.modifiee", CodeRefus(await service.Soumettre(Id, Testeur, true, 1, Annulation)));
         Assert.Equal((Statut.Brouillon, (string?)null), (depot.FicheDe(Id)!.Statut, depot.FicheDe(Id)!.Numero));
         Assert.Empty(depot.TransitionsDe(Id));
     }
@@ -130,16 +130,16 @@ public sealed class ConcurrenceTests
         var (depot, _, _, service) = Monter();
         depot.Placer(Complete());
         depot.EcrireAilleurs(Id, fiche => fiche);
-        Assert.Equal("fiche.modifiee", CodeRefus(await service.Soumettre(Id, true, 1, Annulation)));
+        Assert.Equal("fiche.modifiee", CodeRefus(await service.Soumettre(Id, Testeur, true, 1, Annulation)));
         depot.Placer(Soumise());
         depot.EcrireAilleurs(Id, fiche => fiche);
-        Assert.Equal("fiche.modifiee", CodeRefus(await service.Decider(Id, TypeDecision.Valider, null, 1, Annulation)));
+        Assert.Equal("fiche.modifiee", CodeRefus(await service.Decider(Id, Testeur, TypeDecision.Valider, null, 1, Annulation)));
         depot.Placer(ACompleter());
         depot.EcrireAilleurs(Id, fiche => fiche);
-        Assert.Equal("fiche.modifiee", CodeRefus(await service.Reprendre(Id, 1, Annulation)));
+        Assert.Equal("fiche.modifiee", CodeRefus(await service.Reprendre(Id, Testeur, 1, Annulation)));
         Assert.Equal(0, depot.Enregistrements);
 
-        Assert.Equal(3L, Valeur<FicheVersionnee>(await service.Reprendre(Id, 2, Annulation)).Version);
+        Assert.Equal(3L, Valeur<FicheVersionnee>(await service.Reprendre(Id, Testeur, 2, Annulation)).Version);
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public sealed class ConcurrenceTests
         depot.Placer(Complete());
         depot.AvantEcriture.Enqueue(autre => autre.Placer(Soumise() with { Id = IdAbsent }));
 
-        var soumise = Valeur(await service.Soumettre(Id, true, 1, Annulation));
+        var soumise = Valeur(await service.Soumettre(Id, Testeur, true, 1, Annulation));
 
         Assert.Equal("EB-2026-0002", soumise.Numero);
         Assert.Equal(Maintenant, soumise.ConfirmeeLe);
@@ -166,7 +166,7 @@ public sealed class ConcurrenceTests
         depot.Placer(Brouillon());
         depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, fiche => Saisir(fiche, Rubrique.Difficultes, "saisie pendant le tour")));
 
-        var tour = Valeur(await service.EnvoyerMessage(Id, "Bonjour", Annulation));
+        var tour = Valeur(await service.EnvoyerMessage(Id, Testeur, "Bonjour", Annulation));
 
         Assert.Single(assistant.Recus);
         Assert.Equal("saisie pendant le tour", tour.Fiche.ChampDe(Rubrique.Difficultes).Valeur);
@@ -182,7 +182,7 @@ public sealed class ConcurrenceTests
         depot.Placer(Complete());
         depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, _ => Soumise()));
 
-        Assert.Equal("fiche.modifiee", CodeRefus(await service.EnvoyerMessage(Id, "Bonjour", Annulation)));
+        Assert.Equal("fiche.modifiee", CodeRefus(await service.EnvoyerMessage(Id, Testeur, "Bonjour", Annulation)));
 
         Assert.Single(assistant.Recus);
         Assert.Equal(Soumise(), depot.FicheDe(Id));
@@ -196,7 +196,7 @@ public sealed class ConcurrenceTests
         depot.Placer(Brouillon());
         depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, fiche => fiche, EchangeAilleurs));
 
-        Assert.Equal("fiche.modifiee", CodeRefus(await service.EnvoyerMessage(Id, "Bonjour", Annulation)));
+        Assert.Equal("fiche.modifiee", CodeRefus(await service.EnvoyerMessage(Id, Testeur, "Bonjour", Annulation)));
         Assert.Equal(new[] { EchangeAilleurs }, depot.HistoriqueDe(Id).ToArray());
     }
 
@@ -207,7 +207,7 @@ public sealed class ConcurrenceTests
         depot.Placer(Brouillon());
         depot.AvantEcriture.Enqueue(autre => autre.SupprimerAilleurs(Id));
 
-        Assert.Equal("fiche.introuvable", CodeRefus(await service.EnvoyerMessage(Id, "Bonjour", Annulation)));
+        Assert.Equal("fiche.introuvable", CodeRefus(await service.EnvoyerMessage(Id, Testeur, "Bonjour", Annulation)));
         Assert.Null(depot.FicheDe(Id));
     }
 
@@ -222,7 +222,7 @@ public sealed class ConcurrenceTests
             depot.AvantEcriture.Enqueue(autre => autre.EcrireAilleurs(Id, fiche => Saisir(fiche, Rubrique.Difficultes, valeur)));
         }
 
-        Assert.Equal("fiche.modifiee", CodeRefus(await service.EnvoyerMessage(Id, "Bonjour", Annulation)));
+        Assert.Equal("fiche.modifiee", CodeRefus(await service.EnvoyerMessage(Id, Testeur, "Bonjour", Annulation)));
         Assert.Single(depot.AvantEcriture);
         Assert.Single(assistant.Recus);
         Assert.Equal(0, depot.Enregistrements);

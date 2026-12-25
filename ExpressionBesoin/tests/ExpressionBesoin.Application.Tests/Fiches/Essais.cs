@@ -24,6 +24,9 @@ internal static class Essais
 
     public static readonly Agent AgentFictif = new("agent.fictif", "Agent Fictif", "Bureau 4A", "Chef Fictif");
 
+    /// <summary>Personne qui agit dans les essais (lot AC2) : les fiches sans login lui sont ouvertes, comme à toute autre.</summary>
+    public static readonly Personne Testeur = new(@"ESSAI\testeur");
+
     public static readonly EnTete EnTeteFictif = new("Agent Fictif", "Bureau 4A", "Chef Fictif", CreeeLe);
 
     public static CancellationToken Annulation => TestContext.Current.CancellationToken;

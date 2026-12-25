@@ -144,7 +144,17 @@ public sealed class FicheVueTests
     public void Consultation_de_reference_serialisee_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
         Assert.Equal(
             File.ReadAllBytes(CheminReference("consultation-reference.json")),
-            JsonSerializer.SerializeToUtf8Bytes(ConsultationVue.De(ConsultationReference(), Grille), ContratJson.Options));
+            JsonSerializer.SerializeToUtf8Bytes(ConsultationVue.De(ConsultationReference(), Grille, default), ContratJson.Options));
+
+    /// <summary>Droits de la personne qui consulte (lot AC2) : décidés par le Domaine, créateur rendu dans les deux cas.</summary>
+    [Theory]
+    [InlineData(@"ESSAI\camille", true)]
+    [InlineData(@"ESSAI\dominique", false)]
+    public void Consultation_porte_les_droits_de_la_personne(string login, bool modifier)
+    {
+        var consultee = ConsultationReference() with { Fiche = Reference() with { EnTete = Reference().EnTete with { CreePar = @"ESSAI\camille" } } };
+        Assert.Equal(new DroitsVue(modifier, @"ESSAI\camille"), ConsultationVue.De(consultee, Grille, new Personne(login)).Droits);
+    }
 
     [Fact]
     public void Tour_de_reference_serialise_a_l_octet_comme_le_fichier_partage_avec_Vitest() =>
@@ -205,7 +215,8 @@ public sealed class FicheVueTests
                 new Transition(Statut.Soumise, Statut.Refusee, "V", le),
                 new Transition(Statut.ACompleter, Statut.Brouillon, "A", le),
             ])),
-            Grille);
+            Grille,
+            default);
         Assert.Equal(
             new[] { new EchangeVue("Agent", "Bonjour", le, null), new EchangeVue("IA", "Question ?", le, 0) },
             consultation.Historique.ToArray());

@@ -1,5 +1,5 @@
 import type { DocumentJointVue, ErreurVue, FormatDocument, LimitesDocumentsVue } from "../../core/contrats.ts";
-import type { EtatDialogue } from "./etat.ts";
+import { peutModifier, type EtatDialogue } from "./etat.ts";
 import { milliers } from "./quota.ts";
 
 // Documents joints à l'ouverture d'une fiche (lot PJ3, plan-v5 §3.2) : fonctions PURES, sans DOM. Le serveur seul juge
@@ -82,9 +82,9 @@ export function ecarts(fichiers: readonly FichierPese[], limites: LimitesDocumen
   return resultat;
 }
 
-/** Zone des documents montrée (DEB-Q412) : fiche modifiable dont la conversation est vide. Pure. */
+/** Zone des documents montrée (DEB-Q412) : fiche modifiable, par cette personne (lot AC2), dont la conversation est vide. Pure. */
 export function documentsOfferts(etat: EtatDialogue): boolean {
-  return etat.fiche !== null && etat.fiche.modifiable && etat.conversation.length === 0;
+  return etat.fiche !== null && etat.fiche.modifiable && peutModifier(etat) && etat.conversation.length === 0;
 }
 
 /** Ajouter ou retirer un fichier : zone montrée, aucune requête en cours. Pure. */

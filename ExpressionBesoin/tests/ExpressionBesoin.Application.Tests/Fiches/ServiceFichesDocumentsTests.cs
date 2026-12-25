@@ -84,7 +84,7 @@ public sealed class ServiceFichesDocumentsTests
         var banc = Monter(differe, ClasseMateriel, ReponseAvecPropositions);
         banc.Depot.Placer(Brouillon());
 
-        var tour = Valeur(await banc.Service.JoindreDocuments(Id, [Besoin], Annulation));
+        var tour = Valeur(await banc.Service.JoindreDocuments(Id, Testeur, [Besoin], Annulation));
 
         Assert.Equal(new[] { BesoinEncadre }, banc.Classifieur.Recus.ToArray());
         var contexte = Assert.Single(banc.Assistant.Recus);
@@ -113,9 +113,9 @@ public sealed class ServiceFichesDocumentsTests
     {
         var banc = Monter(differe, ClasseMateriel, ReponseSansProposition, ReponseSansProposition);
         banc.Depot.Placer(Brouillon());
-        Valeur(await banc.Service.JoindreDocuments(Id, [Besoin], Annulation));
+        Valeur(await banc.Service.JoindreDocuments(Id, Testeur, [Besoin], Annulation));
 
-        Valeur(await banc.Service.EnvoyerMessage(Id, "Au service comptable", Annulation));
+        Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Au service comptable", Annulation));
 
         var suivant = banc.Assistant.Recus[1];
         Assert.Null(suivant.Documents);
@@ -133,7 +133,7 @@ public sealed class ServiceFichesDocumentsTests
         var banc = Monter(differe, ClasseIncertain, ReponseSansProposition);
         banc.Depot.Placer(Brouillon());
 
-        var tour = Valeur(await banc.Service.JoindreDocuments(Id, [Besoin], Annulation));
+        var tour = Valeur(await banc.Service.JoindreDocuments(Id, Testeur, [Besoin], Annulation));
 
         Assert.Single(banc.Assistant.Recus);
         Assert.Equal(new Classement(Categorie.ReseauTelephonie, false), tour.Fiche.Classement);
@@ -148,7 +148,7 @@ public sealed class ServiceFichesDocumentsTests
         var banc = Monter(differe, ClasseHorsPerimetre);
         banc.Depot.Placer(Brouillon());
 
-        var tour = Valeur(await banc.Service.JoindreDocuments(Id, [Besoin], Annulation));
+        var tour = Valeur(await banc.Service.JoindreDocuments(Id, Testeur, [Besoin], Annulation));
 
         Assert.Empty(banc.Assistant.Recus);
         Assert.True(tour.HorsPerimetre);
@@ -170,9 +170,9 @@ public sealed class ServiceFichesDocumentsTests
         banc.Depot.Placer(Brouillon());
         banc.Classifieur.Panne = new InvalidOperationException("classifieur injoignable");
 
-        var tour = Valeur(await banc.Service.JoindreDocuments(Id, [Besoin], Annulation));
+        var tour = Valeur(await banc.Service.JoindreDocuments(Id, Testeur, [Besoin], Annulation));
         banc.Classifieur.Panne = null;
-        var suivant = Valeur(await banc.Service.EnvoyerMessage(Id, "Une imprimante qui bourre", Annulation));
+        var suivant = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Une imprimante qui bourre", Annulation));
 
         Assert.StartsWith(Triage.ClassementManquant, tour.Message, StringComparison.Ordinal);
         Assert.Null(tour.Fiche.Classement);
@@ -191,8 +191,8 @@ public sealed class ServiceFichesDocumentsTests
         banc.Depot.Placer(Brouillon(), Historique(new Echange(AuteurEchange.Agent, "Bonjour", CreeeLe)));
         var docx = new FichierRecu("a.docx", new byte[] { 0x50, 0x4B, 0x03, 0x04, 0x00 });
 
-        var absente = await banc.Service.JoindreDocuments(IdAbsent, [docx], Annulation);
-        var dialoguee = await banc.Service.JoindreDocuments(Id, [docx], Annulation);
+        var absente = await banc.Service.JoindreDocuments(IdAbsent, Testeur, [docx], Annulation);
+        var dialoguee = await banc.Service.JoindreDocuments(Id, Testeur, [docx], Annulation);
 
         Assert.Equal("fiche.introuvable", CodeRefus(absente));
         Assert.Equal("document.ficheDialoguee", CodeRefus(dialoguee));
@@ -209,7 +209,7 @@ public sealed class ServiceFichesDocumentsTests
         var banc = Monter(differe, ClasseMateriel);
         banc.Depot.Placer(Brouillon());
 
-        var resultat = await banc.Service.JoindreDocuments(Id, [Texte("long.txt", new string('a', 6001))], Annulation);
+        var resultat = await banc.Service.JoindreDocuments(Id, Testeur, [Texte("long.txt", new string('a', 6001))], Annulation);
 
         Assert.Equal("document.tropLong", CodeRefus(resultat));
         Assert.Empty(banc.Classifieur.Recus);
@@ -224,7 +224,7 @@ public sealed class ServiceFichesDocumentsTests
         var banc = Monter(false, ClasseMateriel, "pas du JSON");
         banc.Depot.Placer(Brouillon());
 
-        var resultat = await banc.Service.JoindreDocuments(Id, [Besoin], Annulation);
+        var resultat = await banc.Service.JoindreDocuments(Id, Testeur, [Besoin], Annulation);
 
         Assert.Equal("reponseIA.jsonInvalide", CodeRefus(resultat));
         Assert.Equal(0, banc.Depot.Enregistrements);
@@ -237,7 +237,7 @@ public sealed class ServiceFichesDocumentsTests
         banc.Depot.Placer(Brouillon());
         banc.Assistant.Panne = new InvalidOperationException("panne simulée");
 
-        Func<Task> appel = async () => await banc.Service.JoindreDocuments(Id, [Besoin], Annulation);
+        Func<Task> appel = async () => await banc.Service.JoindreDocuments(Id, Testeur, [Besoin], Annulation);
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(appel);
 
         Assert.Equal("panne simulée", exception.Message);
@@ -260,7 +260,7 @@ public sealed class ServiceFichesDocumentsTests
             GrilleT1,
             null);
 
-        Func<Task> appel = async () => await service.JoindreDocuments(Id, [Besoin], Annulation);
+        Func<Task> appel = async () => await service.JoindreDocuments(Id, Testeur, [Besoin], Annulation);
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(appel);
 
         Assert.Contains("LectureDocuments", exception.Message, StringComparison.Ordinal);

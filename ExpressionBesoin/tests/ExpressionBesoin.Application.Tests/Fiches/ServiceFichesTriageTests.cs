@@ -50,7 +50,7 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(differe, ClasseMateriel, ReponseSansProposition);
         banc.Depot.Placer(Brouillon());
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, " Il me faudrait une souris ", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, " Il me faudrait une souris ", Annulation));
 
         Assert.Equal(new[] { "Il me faudrait une souris" }, banc.Classifieur.Recus.ToArray());
         var contexte = Assert.Single(banc.Assistant.Recus);
@@ -75,7 +75,7 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(differe, ClasseHorsPerimetre);
         banc.Depot.Placer(Brouillon());
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Ma trottinette de service a un pneu crevé", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Ma trottinette de service a un pneu crevé", Annulation));
 
         Assert.Empty(banc.Assistant.Recus);
         Assert.True(tour.HorsPerimetre);
@@ -101,7 +101,7 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(differe, ClasseIncertain);
         banc.Depot.Placer(Brouillon());
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, DemandeVisio, Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, DemandeVisio, Annulation));
 
         Assert.Empty(banc.Assistant.Recus);
         Assert.False(tour.HorsPerimetre);
@@ -121,7 +121,7 @@ public sealed class ServiceFichesTriageTests
         var fiche = Classee(Categorie.ReseauTelephonie, nette: false);
         banc.Depot.Placer(fiche, Historique(QuestionPosee()));
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Non", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Non", Annulation));
 
         Assert.Empty(banc.Classifieur.Recus);
         Assert.Empty(banc.Assistant.Recus);
@@ -139,7 +139,7 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(differe, ClasseMateriel, ReponseSansProposition);
         banc.Depot.Placer(Classee(Categorie.ReseauTelephonie, nette: false), Historique(QuestionPosee()));
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "oui", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "oui", Annulation));
 
         Assert.Empty(banc.Classifieur.Recus);
         var contexte = Assert.Single(banc.Assistant.Recus);
@@ -156,7 +156,7 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(false, ClasseMateriel, ReponseSansProposition);
         banc.Depot.Placer(Brouillon(), Historique(new Echange(AuteurEchange.Agent, "Bonjour", CreeeLe), new Echange(AuteurEchange.IA, "Bienvenue", CreeeLe)));
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Il me faudrait une souris", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Il me faudrait une souris", Annulation));
 
         Assert.Empty(banc.Classifieur.Recus);
         Assert.Single(banc.Assistant.Recus);
@@ -172,7 +172,7 @@ public sealed class ServiceFichesTriageTests
         banc.Classifieur.Panne = new HttpRequestExceptionFactice("classifieur injoignable");
         banc.Depot.Placer(Brouillon());
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Il me faudrait une souris", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Il me faudrait une souris", Annulation));
 
         Assert.Single(banc.Classifieur.Recus);
         Assert.Equal(10, Assert.Single(banc.Assistant.Recus).Manquantes.Count);
@@ -191,7 +191,7 @@ public sealed class ServiceFichesTriageTests
         banc.Classifieur.Panne = new TaskCanceledException("délai dépassé");
         banc.Depot.Placer(Brouillon());
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Il me faudrait une souris", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Il me faudrait une souris", Annulation));
 
         Assert.Single(banc.Assistant.Recus);
         Assert.Null(tour.Fiche.Classement);
@@ -210,7 +210,7 @@ public sealed class ServiceFichesTriageTests
         banc.Depot.Placer(Brouillon());
 
         // Délégué typé : pas d'ambiguïté entre les surcharges Task et ValueTask de ThrowsAnyAsync.
-        Func<Task> appel = async () => await banc.Service.EnvoyerMessage(Id, "Il me faudrait une souris", source.Token);
+        Func<Task> appel = async () => await banc.Service.EnvoyerMessage(Id, Testeur, "Il me faudrait une souris", source.Token);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(appel);
 
         Assert.Empty(banc.Assistant.Recus);
@@ -241,7 +241,7 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(differe, ClasseMateriel, ReponseSansProposition);
         banc.Depot.Placer(Brouillon(), ApresEchecs(1));
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Pour mon poste", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Pour mon poste", Annulation));
 
         Assert.Equal(new[] { "Il me faudrait une souris" }, banc.Classifieur.Recus.ToArray());
         Assert.Equal(8, Assert.Single(banc.Assistant.Recus).Manquantes.Count);
@@ -258,7 +258,7 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(differe, ClasseIncertain, ReponseSansProposition);
         banc.Depot.Placer(Brouillon(), ApresEchecs(2));
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Pour la salle du conseil", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Pour la salle du conseil", Annulation));
 
         Assert.Single(banc.Classifieur.Recus);
         Assert.Equal(10, Assert.Single(banc.Assistant.Recus).Manquantes.Count);
@@ -274,7 +274,7 @@ public sealed class ServiceFichesTriageTests
         banc.Classifieur.Panne = new HttpRequestExceptionFactice("classifieur injoignable");
         banc.Depot.Placer(Brouillon(), ApresEchecs(2));
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Pour mon poste", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Pour mon poste", Annulation));
 
         Assert.Single(banc.Classifieur.Recus);
         Assert.True(Triage.SignaleClassementManquant(tour.Message));
@@ -287,7 +287,7 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(false, ClasseMateriel, ReponseSansProposition);
         banc.Depot.Placer(Brouillon(), ApresEchecs(3));
 
-        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, "Pour mon poste", Annulation));
+        var tour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Pour mon poste", Annulation));
 
         Assert.Empty(banc.Classifieur.Recus);
         Assert.Single(banc.Assistant.Recus);
@@ -309,7 +309,7 @@ public sealed class ServiceFichesTriageTests
             .Aggregate(Classee(Categorie.ComptesAcces), (courante, rubrique) => Saisir(courante, rubrique, "valeur"));
         banc.Depot.Placer(fiche);
 
-        var soumise = Valeur(await banc.Service.Soumettre(Id, true, 1, Annulation));
+        var soumise = Valeur(await banc.Service.Soumettre(Id, Testeur, true, 1, Annulation));
 
         Assert.Equal(Statut.Soumise, soumise.Statut);
         Assert.Equal(soumise, banc.Depot.FicheDe(Id));
@@ -323,7 +323,7 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(differe, ClasseMateriel);
         banc.Depot.Placer(Classee(Categorie.ReseauTelephonie, nette: false));
 
-        var fiche = Valeur(await banc.Service.ChangerCategorie(Id, "exploitation", Annulation));
+        var fiche = Valeur(await banc.Service.ChangerCategorie(Id, Testeur, "exploitation", Annulation));
 
         Assert.Equal(new Classement(Categorie.Exploitation, true), fiche.Classement);
         Assert.Equal(fiche, banc.Depot.FicheDe(Id));
@@ -337,9 +337,9 @@ public sealed class ServiceFichesTriageTests
         var banc = Monter(false, ClasseMateriel);
         banc.Depot.Placer(Soumise());
 
-        Assert.Equal("categorie.inconnue", CodeRefus(await banc.Service.ChangerCategorie(Id, "aucune", Annulation)));
-        Assert.Equal("fiche.nonModifiable", CodeRefus(await banc.Service.ChangerCategorie(Id, "materiel", Annulation)));
-        Assert.Equal("fiche.introuvable", CodeRefus(await banc.Service.ChangerCategorie(IdAbsent, "materiel", Annulation)));
+        Assert.Equal("categorie.inconnue", CodeRefus(await banc.Service.ChangerCategorie(Id, Testeur, "aucune", Annulation)));
+        Assert.Equal("fiche.nonModifiable", CodeRefus(await banc.Service.ChangerCategorie(Id, Testeur, "materiel", Annulation)));
+        Assert.Equal("fiche.introuvable", CodeRefus(await banc.Service.ChangerCategorie(IdAbsent, Testeur, "materiel", Annulation)));
         Assert.Equal(0, banc.Depot.Enregistrements);
     }
 

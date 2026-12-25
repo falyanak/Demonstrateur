@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.6 du 25/12/2026 (lot AC2 : droits par le créateur, §5.2 ; mesures réelles d'AC1 au §5.1 ; DEB-Q435, qui révise DEB-Q425).
 > Version 6.5 du 25/12/2026 (lot AC1 : AC ouvert, identité et origine, §5.1 ; mesures réelles de JL1 au §4.1 ; essai dans Edge, §6.4 ;
 > DEB-Q432 tranchée, sonde RF0 versionnée ; DEB-Q433, DEB-Q434).
 > Version 6.4 du 25/12/2026 (lot JL1 : journal sans contenu, §4.1 ; DEB-Q429 confirmée, DEB-Q430 à DEB-Q432 ; répétition locale
@@ -26,7 +27,7 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 | --- | --- | --- | --- |
 | 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page, `6f99195`) ; **clos** par CE3 le 25/12/2026 (§3.8) |
 | 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | ouvert le 25/12/2026 par JL1 (journal, `8926b9a`, §4.1) ; JL2 (longueurs) attend RF0 (DEB-Q431) |
-| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | **ouvert** le 25/12/2026 par AC1 (§5.1), avant JL2 qui attend le serveur (DEB-Q434) |
+| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | **ouvert** le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2), avant JL2 qui attend le serveur (DEB-Q434) |
 | 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
 
 Un chantier à la fois (DEB-Q141). Le relevé RF0 fait exception parce qu'il ne touche aucun code et que ses mesures servent aux
@@ -245,7 +246,7 @@ Architecture 57, total 2392, 0 échec ; lignes 5170 sur 5170, branches 2306 sur 
 | Lot | Contenu |
 | --- | --- |
 | AC1 | Identité sur toute l'API sauf `api/sante` ; contrôle d'origine des écritures (§5.1) |
-| AC2 | Droits (DEB-Q425) : décision pure par le login du créateur, 403, page en lecture seule pour les autres |
+| AC2 | Droits (DEB-Q425, révisée par DEB-Q435) : décision pure par le login du créateur, 403, page en lecture seule pour les autres (§5.2) |
 | AC3 | Limite de débit par login ; CSP, `nosniff`, `frame-ancestors`, HSTS ; `AllowedHosts` ; nom de fichier hors de la marque du prompt |
 | AC4 | Documents : mesures, clôture de AC |
 
@@ -267,13 +268,39 @@ xUnit, de Microsoft.Data.Sqlite (sur la vraie bibliothèque SQLite), de `WebAppl
 (`8926b9a`) : 506 cas, 12 échecs dus au banc (chemins Windows, verrou de fichier, `TestServer`). AC1 : 547 cas, les mêmes 12. Vitest 1086
 sur 1086. Mutations M209 à M219, 11 sur 11 ; MF231, 1 sur 1.
 
-**NON vérifié, à constater au poste** : vrais paquets, couverture, et surtout Negotiate réel : Edge sans invite sur l'IIS local, liste et
-dialogue. Comptes ESTIMÉS : Web 547, total 2433 ; Vitest 1086.
+**Constaté le 25/12/2026** (commit `2f0964c`, publié ; « tout est ok pour le lot AC1 », sorties des tests non transmises : comptes ESTIMÉS
+2433, Vitest 1086) : livré sur l'IIS local (`0.1.0+2f0964c…`) ; sans identité, `api/sante` 200, `api/fiches` 401, écriture d'un autre
+site 403 (témoin, JL1 encore servie : 200, 200, 401) ; Edge conforme, Negotiate réel compris.
 
 **Conséquence hors dépôt** : une sonde qui appelle l'API envoie désormais l'identité à CHAQUE requête (`-UseDefaultCredentials`), et non à
 la seule création ; à adapter avant de les rejouer. `Livrer-Executable` et la release ne lisent que `api/sante` : inchangés.
 
 **Ce que AC1 ne fait pas** : toute personne authentifiée peut encore modifier la fiche d'une autre ; c'est l'objet d'AC2.
+
+### 5.2 Lot AC2 (droits), vérifié chez l'assistant le 25/12/2026
+
+| Sur une fiche | Lire, télécharger | Saisir, dialoguer, joindre, classer, soumettre, décider, reprendre |
+| --- | --- | --- |
+| dont on est le créateur | oui | oui |
+| d'une autre personne | oui | non : 403 `fiche.autreAuteur` |
+| sans login (antérieure à Y) | oui | oui, toute personne authentifiée ; elle reste sans créateur |
+
+| Couche | Livré |
+| --- | --- |
+| Domaine | `Droits.PeutModifier`, `Droits.Exiger` (purs), `Personne` (login normalisé) ; casse du login ignorée, comme Windows |
+| Application | `Personne` NON facultative dans les neuf cas d'usage qui écrivent une fiche existante ; droit jugé juste après l'existence, avant la version, la règle métier, l'extraction et l'IA : le quota d'Albert n'est pas entamé |
+| Web | personne lue de l'identité, jamais de `X-Agent` ; `droits` (`modifier`, `creePar`) en dernier de la consultation ; `FicheVue` et cas de sonde inchangés, sans login |
+| Page | bandeau « Lecture seule » avec le créateur ; zone de message, boutons, catégorie et circuit retirés ; refus `fiche.autreAuteur` → fiche relue |
+
+Garde mécanique : `DroitsApiTests` joue TOUTE route d'écriture `{id}` de la table des routes sur la fiche d'une autre ; une route ajoutée
+sans droit échoue. Banc : Domain, Application et Infrastructure 1844 cas, 0 échec (AC1 : 1829) ; Web 555, les 12 échecs du banc déjà là ;
+Vitest 1098 ; mutations M220 à M231 et MF232 à MF242, 23 sur 23. Chromium, deux maquettes, 13 constats sur 13, page ouverte pendant un
+changement de droits comprise ; l'autre créateur y est posé en base.
+
+**NON vérifié** : poste, couverture, Edge ; deux comptes Windows réels. Comptes ESTIMÉS : Domain 713, Application 483, Web 555, total 2456.
+
+**Hors du droit, à dessein** : ménage et dépôt des cas (poste seulement, DEB-Q148) portent sur toutes les fiches. La dictée ne vise aucune
+fiche ; son débit relève d'AC3.
 
 ## 6. Chantier RF — reprise des fiches publiées le 11/12/2026
 
@@ -346,8 +373,9 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q435 | (25/12/2026, développeur : « les fiches d'un autre auteur sont en lecture seule », « pour le poc, le créateur de la fiche peut aussi la valider », « le créateur d'une fiche est son seul valideur en l'état actuel du poc » ; RÉVISE DEB-Q425) La décision du chef, toujours simulée, revient au SEUL créateur de la fiche ; consigner le login du décideur devient sans objet. Fiches sans login : modifiables par toute personne authentifiée. Vaut pour le POC : un usage réel demanderait un agent et un chef distincts (§8) |
 | DEB-Q434 | (25/12/2026, développeur : « oui, on cloisonne avec AC ») AC s'ouvre avant JL2, qui attend le serveur ; découpage en AC1 à AC4 (§5), choix de l'assistant |
-| DEB-Q433 | (25/12/2026, choix de l'assistant dans AC1, à confirmer) Origine d'une écriture jugée sur `Sec-Fetch-Site` (`same-origin` ou `none`), à défaut sur `Origin` comparé à l'hôte, port compris ; ni l'un ni l'autre : admise, car aucune page n'envoie une écriture d'un autre site sans eux (outils et sondes). Écartés : jeton anti-falsification (état et clés Data Protection à gérer, sans gain ici) ; refuser une requête sans en-tête (casserait les sondes sans protéger davantage) |
+| DEB-Q433 | (25/12/2026, choix de l'assistant dans AC1 ; lot validé par le développeur, son application valant accord) Origine d'une écriture jugée sur `Sec-Fetch-Site` (`same-origin` ou `none`), à défaut sur `Origin` comparé à l'hôte, port compris ; ni l'un ni l'autre : admise, car aucune page n'envoie une écriture d'un autre site sans eux (outils et sondes). Écartés : jeton anti-falsification (état et clés Data Protection à gérer, sans gain ici) ; refuser une requête sans en-tête (casserait les sondes sans protéger davantage) |
 | DEB-Q432 | (25/12/2026, « oui » du développeur ; faite par AC1) Versionner la sonde RF0 (`specifications/sondes/RF0/`) : elle ne contient aucune donnée, et sa première version, hors dépôt, s'est perdue |
 | DEB-Q431 | (25/12/2026, « recommandation ok ») JL en deux lots : JL1, journal, sans attendre RF0 ; JL2, longueurs, après RF0 (DEB-Q426 inchangée) |
 | DEB-Q430 | (25/12/2026, « recommandation ok » ; révise DEB-Q114) D'un échange avec l'IA, le journal ne garde que le statut, la classe d'échec, les tailles, le nombre de messages, une empreinte et des identifiants courts (`type`, `code`, `finish_reason`) ; la phrase d'explication d'Albert est perdue. Écartés : l'extrait de 300 caractères (la fuite reste) ; le masquage (aucun n'est sûr sur un texte libre) |
@@ -355,7 +383,7 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 | DEB-Q428 | (SOLDÉE par CE2 le 23/12/2026 : `version` obligatoire) (23/12/2026, choix de l'assistant dans CE1) `version` FACULTATIVE dans `soumettre`, `decision` et `reprendre` jusqu'à CE2, qui la rendra obligatoire avec la page : la rendre obligatoire dès CE1 casserait la page entre les deux lots. Sans elle, la version lue au premier essai fait foi : deux décisions simultanées sont déjà départagées, mais une page restée ouverte sur un ancien état peut encore soumettre |
 | DEB-Q427 | (23/12/2026, « recommandations ok ») Fiches déjà corrompues par DEB-A31 : signalées par RF0, corrigées une à une sur décision du développeur. Écarté : réparation automatique (l'état juste ne se déduit pas toujours des traces) |
 | DEB-Q426 | (23/12/2026, « recommandations ok ») Longueurs maximales de JL fixées après RF0, au-dessus du maximum observé ; une valeur existante plus longue reste lisible |
-| DEB-Q425 | (23/12/2026, « recommandations ok ») Droits (AC) : lecture par toute personne authentifiée ; saisie, dialogue, soumission et reprise par le créateur (`creePar`) seul ; décision du chef toujours simulée (DEB-Q3), ouverte à toute personne authentifiée, son login consigné ; fiche sans login modifiable par toute personne authentifiée |
+| DEB-Q425 | (RÉVISÉE par DEB-Q435 : décision réservée au créateur) (23/12/2026, « recommandations ok ») Droits (AC) : lecture par toute personne authentifiée ; saisie, dialogue, soumission et reprise par le créateur (`creePar`) seul ; décision du chef toujours simulée (DEB-Q3), ouverte à toute personne authentifiée, son login consigné ; fiche sans login modifiable par toute personne authentifiée |
 | DEB-Q424 | (23/12/2026, « recommandations ok ») Conflit traité PAR ACTION (§3.2) : saisie et tour rejoués ; soumission, décision et reprise refusées en 409 si la version affichée n'est plus la bonne |
 | DEB-Q423 | (23/12/2026, « recommandations ok » ; révise DEB-Q26) Concurrence optimiste : colonne `Version` (schéma 5), conflit constaté par l'adaptateur, rejeu de la décision pure, trois essais au plus |
 | DEB-Q422 | (23/12/2026, demande du développeur : « prendre en compte la reprise des fiches publiées en production le 11/12/2026 » ; lecture confirmée, « recommandations ok ») « Reprise » = la base du serveur est gardée en place, migrée, et ses fiches se poursuivent en V6 ; « production » = le serveur où le site a été publié (DEB-Q319). Chantier RF. Autre lecture possible : importer ces fiches dans une AUTRE base ; elle demanderait un outil d'import, avec les numéros à arbitrer |
@@ -368,7 +396,7 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 | --- | --- | --- |
 | DEB-A31 | Écriture sans condition de version : mise à jour perdue, statut et numéro effacés, double décision (§3.1). CLOSE par CE1 et CE2 (§3.8) | CE |
 | DEB-A32 | Réponse vide de l'IA : requête ENTIÈRE au journal (`CorpsRequete.Diagnostic`), texte des documents compris, contre DEB-Q373 ; trois autres chemins trouvés le 25/12/2026. CORRIGÉE par JL1 (§4.1) | JL |
-| DEB-A33 | (identité et origine : AC1, §5.1 ; droits : AC2 ; débit : AC3) API anonyme sauf création et envoi de documents : lecture, saisie, soumission, décision et logins (`creePar`) ouverts à qui atteint le serveur ; quota d'Albert épuisable (500 requêtes, 25 par minute : 20 minutes) | AC |
+| DEB-A33 | (identité et origine : AC1, §5.1 ; droits : AC2, §5.2 ; débit : AC3) API anonyme sauf création et envoi de documents : lecture, saisie, soumission, décision et logins (`creePar`) ouverts à qui atteint le serveur ; quota d'Albert épuisable (500 requêtes, 25 par minute : 20 minutes) | AC |
 | DEB-A34 | Aucune longueur maximale d'un message, d'une rubrique, d'un commentaire (au banc : message de 5 M de caractères remis à l'IA, intitulé de 20 M rendu par la liste) | JL |
 | DEB-A35 | `release.yml` : une copie de la base en échec laisse le site hors ligne (`app_offline.htm` jamais retiré) | RF |
 | DEB-A36 | Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
@@ -380,7 +408,7 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 État du dialogue porté par un type d'échange au lieu du texte des messages ; pagination de la liste (SQL rejoué : environ 90 ms
 pour 5 000 fiches, 360 ms pour 20 000) ; classement des pannes d'Albert remonté au port (Web dépend d'`Infrastructure.IA`) ;
 constructeurs de `ServiceFiches` gardés pour les seuls tests ; audit NuGet bloquant et `packages.lock.json` ; sauvegarde
-périodique de la base, purge et suppression d'une fiche (RGPD).
+périodique de la base, purge et suppression d'une fiche (RGPD) ; séparation de l'agent et du chef de service qui décide (DEB-Q435).
 
 ## 9. Clôture de la V6
 
