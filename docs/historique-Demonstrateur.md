@@ -3107,3 +3107,18 @@
   la seconde décision. Scénario corrigé ; l'écart de la page est réel et antérieur : DEB-A38.
 - Comptes ESTIMÉS : Application 485 → 479, Web 505 → 506, total 2351 → 2346 ; Vitest 1064 → 1083.
 - Numéros pris : DEB-Q429 (à confirmer ; DEB-Q428 soldée) ; DEB-A38 ; mutations M187 à M195, MF213 à MF227.
+
+## 25/12/2026 — Session 20261225-142256 : CE2 validé au poste ; lot CE3 (DEB-A38, clôture de CE)
+
+- Ouverture : 8 pièces conformes (tailles et SHA-256 de `PIECES.txt` ; 379 entrées d'archive, égales aux totaux de `MASQUAGE.txt`,
+  une valeur masquée) ; HEAD `6f99195b6dc1` (CE2), arbre propre ; « 2 point(s) d'ATTENTION » : 1 commit à publier, 1 non sauvegardé.
+- Au poste, ensuite : 2346 tests (702, 479, 602, 506, 57), 0 échec ; couverture 100 / 100 (5138 lignes, 2284 branches) ; `main` à
+  jour avec `origin/main` ; 4 dépôts sauvegardés, Demonstrateur à `6f99195b6dc1` ; Vitest 1083 sur 1083. Edge : non rapporté.
+- Lot CE3 : `etat.ts` (décision remise à sa valeur initiale quand le statut change) et `dialogueEtat.test.ts` (test qui figeait
+  l'ancien comportement aligné, décision gardée à statut égal, parcours complet ajouté) ; plan-v6 v6.3 (§3.8 : **CE clos**, DEB-A31 et
+  DEB-A38 closes) ; prompt de reprise (lignes de la V4 et de la V5 du §3 condensées, taille) ; cette entrée.
+- Recommandations de l'assistant sur DEB-A38 et DEB-Q429 : le développeur a envoyé les sorties sans y répondre. DEB-A38 est livrée,
+  l'application du lot valant accord ; DEB-Q429 reste à confirmer.
+- Vérifié chez l'assistant (Node 22) : `tsc -b`, `vite build`, Vitest 1084 sur 1084 ; banc Chromium, 2 sur 2, témoin en défaut 2 sur 2 ;
+  mutations MF228 à MF230, 3 sur 3. NON vérifié : Edge, poste. Aucun fichier C# modifié : comptes .NET attendus inchangés (2346).
+- Numéros pris : mutations MF228 à MF230.

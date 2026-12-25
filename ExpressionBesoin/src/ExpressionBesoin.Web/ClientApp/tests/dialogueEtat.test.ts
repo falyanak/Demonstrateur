@@ -71,16 +71,23 @@ describe("reduire", () => {
     expect(etat.conversation.map((ligne) => ligne.dureeMs)).toEqual([null, null]);
   });
 
-  it("fiche : brouillon enregistré retiré, autres gardés ; confirmation gardée si le statut ne change pas", () => {
-    const avant: EtatDialogue = { ...ETAT_INITIAL, fiche: fiche(), brouillons: { application: "X", resume: "R" }, confirme: true, commentaire: "c", attente: true, erreur };
+  it("fiche : brouillon enregistré retiré, autres gardés ; confirmation, décision et commentaire gardés si le statut ne change pas", () => {
+    const avant: EtatDialogue = { ...ETAT_INITIAL, fiche: fiche(), brouillons: { application: "X", resume: "R" }, confirme: true, decision: "Refuser", commentaire: "c", attente: true, erreur };
     const etat = reduire(avant, { type: "fiche", fiche: fiche(), enregistree: "application" });
     expect(etat).toEqual({ ...avant, brouillons: { resume: "R" }, attente: false, erreur: null });
   });
 
-  it("fiche : statut changé → confirmation et commentaire remis à zéro (reprise, décision)", () => {
+  it("fiche : statut changé → confirmation, décision et commentaire remis à zéro (reprise, décision ; DEB-A38)", () => {
     const avant: EtatDialogue = { ...ETAT_INITIAL, fiche: fiche("Soumise"), confirme: true, commentaire: "Préciser", decision: "Refuser", attente: true };
     const etat = reduire(avant, { type: "fiche", fiche: fiche("ACompleter") });
-    expect([etat.confirme, etat.commentaire, etat.decision, etat.fiche?.statut]).toEqual([false, "", "Refuser", "ACompleter"]);
+    expect([etat.confirme, etat.commentaire, etat.decision, etat.fiche?.statut]).toEqual([false, "", "Valider", "ACompleter"]);
+  });
+
+  it("compléments demandés, fiche reprise puis soumise de nouveau : « Valider » proposé (DEB-A38)", () => {
+    const relue = (statut: Statut) => ({ type: "relue", consultation: { ...lireConsultation(JSON.parse(referenceConsultation)), fiche: fiche(statut) } }) as const;
+    const choisie = reduire({ ...ETAT_INITIAL, fiche: fiche("Soumise") }, { type: "decision", decision: "DemanderComplements" });
+    const finale = (["ACompleter", "Brouillon", "Soumise"] as const).reduce((etat, statut) => reduire(etat, relue(statut)), choisie);
+    expect([choisie.decision, finale.decision, finale.fiche?.statut]).toEqual(["DemanderComplements", "Valider", "Soumise"]);
   });
 
   it("refus : attente finie, erreur gardée, rien d'autre ne change", () => {

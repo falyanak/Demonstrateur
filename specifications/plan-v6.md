@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.3 du 25/12/2026 (lot CE3 : CE clos, §3.8 ; mesures réelles de CE2 au §3.7 ; DEB-A38 corrigée).
 > Version 6.2 du 23/12/2026 (lot CE2 : page, §3.7 ; mesures réelles de CE1 au §3.6 ; DEB-Q428 soldée, DEB-Q429, DEB-A38).
 > Version 6.1 du 23/12/2026 (lot CE1 : serveur, §3.6 ; DEB-Q422 à DEB-Q427 tranchées, « recommandations ok » ; DEB-Q428).
 > Version 6.0 du 23/12/2026 (lot CE0, qui crée ce plan : ouverture de la V6, « ok pour la V6 » du développeur le 23/12/2026 ;
@@ -19,8 +20,8 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 
 | Ordre | Chantier | Objet | État |
 | --- | --- | --- | --- |
-| 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page) |
-| 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | à ouvrir après CE |
+| 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page, `6f99195`) ; **clos** par CE3 le 25/12/2026 (§3.8) |
+| 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | **prochain** |
 | 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | à ouvrir après JL |
 | 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
 
@@ -89,7 +90,7 @@ ce que la liste permet à tous.
 | CE0 | Documents : ce plan, décisions, anomalies, réflexes ; `Session.Documents` : plan-v6 au lieu de plan-v5 |
 | CE1 | Serveur : schéma 5, port, rejeu, numéro, 409, contrats, tests concurrents |
 | CE2 | Front : version envoyée, 409, relecture ; banc à deux onglets |
-| CE3 | Documents : mesures, clôture de CE |
+| CE3 | Mesures, clôture de CE ; correction de DEB-A38 (page) |
 
 ### 3.5 Erreurs commises et réflexes à prendre (DEB-Q421)
 
@@ -165,11 +166,34 @@ déjà justes depuis CE1.
 Tests : 2257 cas sur substituts, les mêmes 18 échecs du banc qu'avant le lot, aucun autre ; Vitest 1083 sur 1083, `tsc` et
 `vite build` verts. Mutations : M187 à M195, 9 sur 9 ; MF213 à MF227, 15 sur 15.
 
-**NON vérifié, à constater au poste** : compilation et tests réels, couverture, `npm test`, Edge. Comptes ESTIMÉS : Application 479
-(485 − 8 + 2, table de `Attendue` retirée), Web 506, total 2346 ; Vitest 1083.
+**Constaté au poste le 25/12/2026** (commit `6f99195`, publié et sauvegardé) : Domain 702, Application 479, Infrastructure 602,
+Web 506, Architecture 57, total 2346, 0 échec ; lignes 5138 sur 5138, branches 2284 sur 2284 ; Vitest 1083 sur 1083 : égaux aux
+estimations. NON constaté : essai dans Edge.
 
 **Page ouverte pendant la mise à jour du site** : elle n'envoie pas de version ; ses soumissions, décisions et reprises reçoivent
 422 « rechargez la page », rien n'est écrit.
+
+### 3.8 Lot CE3 : DEB-A38 corrigée, clôture de CE (25/12/2026)
+
+**DEB-A38** : `recevoir` (réducteur, pur) remet aussi `decision` à sa valeur initiale quand le statut change, comme la confirmation
+et le commentaire. Un test figeait l'ancien comportement (« Refuser » gardé) : aligné. Banc Chromium (build servi sous
+`/Demonstrateur/`, API imitée, deux maquettes) : compléments demandés, fiche reprise, soumise de nouveau → « Valider » proposé,
+2 sur 2 ; témoin (build de `6f99195`) : « Demander des compléments » gardé, 2 sur 2. Vitest 1084 sur 1084, `tsc` et `vite build`
+verts ; mutations MF228 à MF230, 3 sur 3. Aucun fichier C# modifié.
+
+Critères du §3.3 :
+
+| # | État | Preuve |
+| --- | --- | --- |
+| 1 | tenu, avec l'écart du §3.6 | S1 à S4 et suppression pendant un tour ; témoin : mutations M167 et M170 |
+| 2, 3 | tenus | tests de CE1 (§3.6), rejoués au poste |
+| 4 | tenu sur bases d'essai | migration 4 → 5 (§3.6) ; la vraie base relève de RF (§6.3) |
+| 5 | tenu | contrats partagés ; banc à deux onglets, 16 sur 16, témoin en échec (§3.7) |
+| 6 | tenu | M167 à M195, MF213 à MF227 |
+| 7 | tenu pour CE1 et CE2 | §3.6, §3.7 ; pour CE3 : sortie du poste, à inscrire au lot suivant |
+
+**CE est clos** ; DEB-A31 close. CE1 à CE3 ne vont pas sur le serveur avant RF (§6.1). Reste hors critère : essai dans Edge ;
+confirmation de DEB-Q429.
 
 ## 4. Chantier JL — journal sans contenu, longueurs bornées (cadre)
 
@@ -250,14 +274,14 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 
 | N° | Anomalie | Chantier |
 | --- | --- | --- |
-| DEB-A31 | Écriture sans condition de version : mise à jour perdue, statut et numéro effacés, double décision (§3.1) | CE |
+| DEB-A31 | Écriture sans condition de version : mise à jour perdue, statut et numéro effacés, double décision (§3.1). CLOSE par CE1 et CE2 (§3.8) | CE |
 | DEB-A32 | Réponse vide de l'IA : requête ENTIÈRE au journal (`CorpsRequete.Diagnostic`), texte des documents compris, contre DEB-Q373 | JL |
 | DEB-A33 | API anonyme sauf création et envoi de documents : lecture, saisie, soumission, décision et logins (`creePar`) ouverts à qui atteint le serveur ; quota d'Albert épuisable (500 requêtes, 25 par minute : 20 minutes) | AC |
 | DEB-A34 | Aucune longueur maximale d'un message, d'une rubrique, d'un commentaire (au banc : message de 5 M de caractères remis à l'IA, intitulé de 20 M rendu par la liste) | JL |
 | DEB-A35 | `release.yml` : une copie de la base en échec laisse le site hors ligne (`app_offline.htm` jamais retiré) | RF |
 | DEB-A36 | Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
 | DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré | AC |
-| DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider » | à arbitrer (proposé : CE3) |
+| DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider » . CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
 
 ## 8. Hors de la V6 (reliquat)
 

@@ -189,7 +189,7 @@ export function nettoyerBrouillons(brouillons: Readonly<Record<string, string>>,
   return resultat;
 }
 
-/** Nouvelle fiche reçue : brouillons nettoyés ; confirmation et commentaire remis à zéro quand le statut change. */
+/** Nouvelle fiche reçue : brouillons nettoyés ; confirmation, décision (DEB-A38) et commentaire remis à zéro quand le statut change. */
 function recevoir(etat: EtatDialogue, fiche: FicheVue, enregistree?: string): EtatDialogue {
   const statutChange = etat.fiche?.statut !== fiche.statut;
   return {
@@ -197,6 +197,7 @@ function recevoir(etat: EtatDialogue, fiche: FicheVue, enregistree?: string): Et
     fiche,
     brouillons: nettoyerBrouillons(etat.brouillons, fiche, enregistree),
     confirme: statutChange ? false : etat.confirme,
+    decision: statutChange ? ETAT_INITIAL.decision : etat.decision,
     commentaire: statutChange ? "" : etat.commentaire,
     attente: false,
     erreur: null,
