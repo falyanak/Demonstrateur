@@ -3178,3 +3178,16 @@
   Erreur de l'assistant : « site arrêté » demandé sans dire qu'il s'agit du `dotnet run`, ni de démarrer l'IIS avant de livrer.
 - Lot AC2b (documents seuls) : constats d'AC2, DEB-A39, règle sur l'IIS local ; son HEAD porte AC2 sur l'IIS local. Edge à constater.
 - Numéros pris : DEB-A39.
+
+## 25/12/2026 — Sessions 20261225-173033 et 20261225-192921 ; lot AC3 (débit, nom de fichier)
+
+- AC2b : commit `a26c8a4`, publié ; 2456 tests, 0 échec. Deux ouvertures au même HEAD, 8 pièces conformes chacune, archives identiques (393
+  entrées). Version servie par l'IIS local non transmise.
+- Edge, AC2 : sa propre fiche ok ; fiche d'un autre compte « pas vérifiable en ce moment ».
+- Développeur : « recommandations ok » : découpage AC3 / AC3b, DEB-Q436 à DEB-Q440.
+- Lot AC3 (plan-v6 v6.8, §5.3) : limite de débit par personne (`DecisionsDebit` pure, `CompteurDebit`, 429 `debit.depasse`), section `Debit`
+  des réglages ; nom de fichier retiré de la marque ET de la mention relue dans l'historique (DEB-A37, second chemin trouvé à la lecture).
+- Vérifié chez l'assistant (substituts) : 67 cas C# de plus et 1 cas Vitest, aucun échec nouveau ; mutations 20 sur 20 ; Chromium : refus lisible,
+  message gardé. NON vérifié : poste, couverture, Edge, effet du prompt de documents sur le modèle.
+- Comptes ESTIMÉS : Application 483 → 523, Infrastructure 648 → 652, Web 555 → 578, total 2456 → 2523 ; Vitest 1098 → 1099.
+- Numéros pris : DEB-Q436 à DEB-Q440 ; mutations M232 à M251.

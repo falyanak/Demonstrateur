@@ -361,6 +361,48 @@ public static class DecisionsDocuments
     public static string Mention(EnvoiLu envoi) =>
         string.Join('\n', envoi.Documents.Select(document => $"{PrefixeMention}{document.Nom} ({Nombre(document.Caracteres)} caractères)"));
 
+    private const string FinMention = " caractères)";
+
+    /// <summary>
+    /// Message de l'historique tel que l'IA le lit (lot AC3, DEB-A37, DEB-Q438) : dans la mention d'un envoi, chaque nom de
+    /// fichier est remplacé par le rang du document (« Document joint n° 1 (5 822 caractères) ») ; tout autre message est
+    /// rendu tel quel, y compris celui d'un agent qui commencerait par « Document joint : ». L'historique ENREGISTRÉ et la
+    /// page gardent les noms.
+    /// </summary>
+    public static string PourIA(string texte)
+    {
+        if (!EstMention(texte))
+        {
+            return texte;
+        }
+
+        var lignes = texte.Split('\n');
+        for (var rang = 0; rang < lignes.Length; rang++)
+        {
+            if (TailleMentionnee(lignes[rang]) is not { } taille)
+            {
+                return texte;
+            }
+
+            lignes[rang] = $"Document joint n° {rang + 1}{taille}";
+        }
+
+        return string.Join('\n', lignes);
+    }
+
+    /// <summary>
+    /// Fin « (5 822 caractères) » d'une ligne écrite par <see cref="Mention"/>, espace de tête comprise ; <c>null</c> pour
+    /// toute autre ligne. Cherchée depuis la droite : un nom peut contenir des parenthèses.
+    /// </summary>
+    private static string? TailleMentionnee(string ligne)
+    {
+        var debut = ligne.LastIndexOf(" (", StringComparison.Ordinal);
+        return EstMention(ligne) && debut >= PrefixeMention.Length && ligne.EndsWith(FinMention, StringComparison.Ordinal)
+            && ligne[(debut + 2)..^FinMention.Length].All(caractere => char.IsAsciiDigit(caractere) || caractere == '\u00A0')
+                ? ligne[debut..]
+                : null;
+    }
+
     /// <summary>Vrai pour un message de l'agent qui mentionne un envoi : ce n'est pas une demande à classer (DEB-Q394).</summary>
     public static bool EstMention(string texte) => texte.StartsWith(PrefixeMention, StringComparison.Ordinal);
 

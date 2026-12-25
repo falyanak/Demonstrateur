@@ -80,11 +80,14 @@ public static class PromptFiche
 
     /// <summary>
     /// Messages d'un tour : l'historique dans l'ordre (agent → <see cref="RoleMessage.Agent"/>, IA →
-    /// <see cref="RoleMessage.IA"/>), puis le tour courant (<see cref="Tour"/>).
+    /// <see cref="RoleMessage.IA"/>), puis le tour courant (<see cref="Tour"/>). Une mention de documents joints y perd les
+    /// noms de fichiers (<see cref="DecisionsDocuments.PourIA"/>, lot AC3, DEB-Q438).
     /// </summary>
     public static ListeImmuable<MessageIA> Messages(ContexteTour contexte) =>
         ListeImmuable<MessageIA>.De(contexte.Historique
-            .Select(echange => new MessageIA(echange.Auteur == AuteurEchange.Agent ? RoleMessage.Agent : RoleMessage.IA, echange.Texte))
+            .Select(echange => echange.Auteur == AuteurEchange.Agent
+                ? new MessageIA(RoleMessage.Agent, DecisionsDocuments.PourIA(echange.Texte))
+                : new MessageIA(RoleMessage.IA, echange.Texte))
             .Append(new MessageIA(RoleMessage.Agent, Tour(contexte))));
 
     /// <summary>

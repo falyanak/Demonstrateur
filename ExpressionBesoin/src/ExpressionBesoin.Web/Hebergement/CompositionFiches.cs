@@ -2,6 +2,7 @@ using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Documents;
 using ExpressionBesoin.Application.Fiches;
 using ExpressionBesoin.Domain.Fiches;
+using ExpressionBesoin.Infrastructure.Acces;
 using ExpressionBesoin.Infrastructure.Documents;
 using ExpressionBesoin.Infrastructure.Fiches;
 using ExpressionBesoin.Infrastructure.IA;
@@ -94,6 +95,10 @@ public static class CompositionFiches
         services.AddSingleton(fournisseur => new LectureDocuments(
             fournisseur.GetRequiredService<IExtracteurTexte>(),
             fournisseur.GetRequiredService<LimitesDocuments>()));
+        // Débit par personne (lot AC3, DEB-Q436, DEB-Q437) : limites lues strictement au démarrage ; un seul état pour le site.
+        services.AddSingleton(fournisseur => new CompteurDebit(
+            fournisseur.GetRequiredService<TimeProvider>(),
+            CompositionDebit.Limites(fournisseur.GetRequiredService<IConfiguration>())));
         return services;
     }
 
@@ -148,7 +153,7 @@ public static class CompositionFiches
     /// transport composé (lot G1, même avec l'IA scénarisée : une configuration fautive n'attend pas le changement de
     /// profil), adaptateur IA choisi (configuration de l'IA vérifiée, sans appel réseau), dictée composée (lot S1), dossier
     /// des cas de sonde lu (lot E8), grille du triage contrôlée et classifieur choisi (lot T3), checklist des faits
-    /// contrôlée (lot U3).
+    /// contrôlée (lot U3), limites de débit lues (lot AC3).
     /// </summary>
     public static void Initialiser(IServiceProvider services)
     {
@@ -164,6 +169,7 @@ public static class CompositionFiches
         services.GetRequiredService<IClassifieurDemande>();
         services.GetRequiredService<ChecklistIncident>();
         services.GetRequiredService<LectureDocuments>();
+        services.GetRequiredService<CompteurDebit>();
     }
 
     /// <summary>Chemin configuré, variables d'environnement développées ; absent ou relatif → arrêt explicite.</summary>

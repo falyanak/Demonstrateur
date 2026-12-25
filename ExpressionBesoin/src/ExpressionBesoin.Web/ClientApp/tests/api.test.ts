@@ -36,6 +36,7 @@ describe("interpreter", () => {
     [422, '{"autre":1}', erreurInattendue(422)],
     [401, "", { code: "identite.absente", message: "Votre identité Windows n'a pas été reconnue : rechargez la page, dans Edge de préférence." }],
     [403, '{"code":"origine.refusee","message":"Requête venue d\'un autre site : refusée."}', { code: "origine.refusee", message: "Requête venue d'un autre site : refusée." }],
+    [429, '{"code":"debit.depasse","message":"Trop de dictées : 10 au plus par minute et par personne. Réessayez dans 12 s."}', { code: "debit.depasse", message: "Trop de dictées : 10 au plus par minute et par personne. Réessayez dans 12 s." }],
   ])("échec HTTP %i", async (statut, corps, erreur) => {
     expect(await interpreter(new Response(corps === "" ? null : corps, { status: statut }), lireAgents)).toEqual({ ok: false, statut, erreur });
   });

@@ -17,7 +17,7 @@ public sealed class EncadrementDocumentsTests
     public void Un_document_consigne_cadre_puis_rappel()
     {
         Assert.Equal(
-            "Lis.\n\n<<<DOCUMENT 1 AB12CD34EF56 : a.txt>>>\n| Une\n| \n| Deux\n<<<FIN DOCUMENT 1 AB12CD34EF56>>>\n\n"
+            "Lis.\n\n<<<DOCUMENT 1 AB12CD34EF56>>>\n| Une\n| \n| Deux\n<<<FIN DOCUMENT 1 AB12CD34EF56>>>\n\n"
             + EncadrementDocuments.Rappel + "\n",
             EncadrementDocuments.Encadrer([Document("Une\n\nDeux")], "Lis."));
     }
@@ -30,7 +30,7 @@ public sealed class EncadrementDocumentsTests
     public void Chaque_ligne_du_document_porte_le_prefixe(string texte, int attendues)
     {
         var lignes = EncadrementDocuments.Encadrer([Document(texte)], "Lis.").Split('\n');
-        var ouverture = Array.IndexOf(lignes, "<<<DOCUMENT 1 AB12CD34EF56 : a.txt>>>");
+        var ouverture = Array.IndexOf(lignes, "<<<DOCUMENT 1 AB12CD34EF56>>>");
         var fermeture = Array.IndexOf(lignes, "<<<FIN DOCUMENT 1 AB12CD34EF56>>>");
 
         Assert.Equal(attendues, fermeture - ouverture - 1);
@@ -43,8 +43,8 @@ public sealed class EncadrementDocumentsTests
     {
         var texte = EncadrementDocuments.Encadrer([Document("Un"), Document("Deux", "b.md")], "Lis.");
 
-        Assert.Contains("<<<DOCUMENT 1 AB12CD34EF56 : a.txt>>>\n| Un\n", texte, StringComparison.Ordinal);
-        Assert.Contains("<<<DOCUMENT 2 AB12CD34EF56 : b.md>>>\n| Deux\n", texte, StringComparison.Ordinal);
+        Assert.Contains("<<<DOCUMENT 1 AB12CD34EF56>>>\n| Un\n", texte, StringComparison.Ordinal);
+        Assert.Contains("<<<DOCUMENT 2 AB12CD34EF56>>>\n| Deux\n", texte, StringComparison.Ordinal);
         Assert.Equal(texte.Length - EncadrementDocuments.Rappel.Length - 1, texte.IndexOf(EncadrementDocuments.Rappel, StringComparison.Ordinal));
     }
 }

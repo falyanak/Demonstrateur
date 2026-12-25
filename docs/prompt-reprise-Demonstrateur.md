@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 25/12/2026 par le lot AC2b. Règles génériques : harnais central,
+> Mis à jour le 25/12/2026 par le lot AC3. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,12 +10,12 @@
 
 ## ▶ ÉTAT AU 25/12/2026 (V6 OUVERTE, CHANTIER AC) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (AC2b) : la session qui le reçoit trouve AC2b à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (AC3) : la session qui le reçoit trouve AC3 à HEAD.
 
 **Où on en est** : V1 à V5 closes. **V6 ouverte** (`specifications/plan-v6.md`) : CE (concurrence des écritures, **clos**), JL (journal,
-longueurs), AC (accès à l'API), RF (reprise des fiches du serveur, publiées le 11/12/2026). Derniers lots de code : CE1 à CE3 (concurrence), JL1 (journal sans contenu), AC1 (identité, origine), AC2 (droits) ;
-l'IIS local servait AC1 (`2f0964c`) à la dernière livraison connue, base au schéma 5.
-**Prochaine action** : **AC3** (débit, en-têtes ; plan-v6 §5), une fois AC2 constaté dans Edge. Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
+longueurs), AC (accès à l'API), RF (reprise des fiches du serveur, publiées le 11/12/2026). Derniers lots de code : JL1 (journal), AC1 (identité, origine), AC2 (droits), AC3 (débit par personne, nom de fichier hors du prompt ; §5.3) ;
+IIS local : base au schéma 5. À constater dans Edge : fiche d'un AUTRE compte en lecture seule (AC2).
+**Prochaine action** : **AC3b** (CSP, `nosniff`, `AllowedHosts` ; plan-v6 §5), AC3 constaté ; puis AC4. Sonde de lecture des documents à rejouer (prompt changé). Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
 sur le serveur avant RF (migration sans retour). Réflexes de concurrence : plan-v6 §3.5.
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
@@ -23,8 +23,8 @@ sur le serveur avant RF (migration sans retour). Réflexes de concurrence : plan
     # attendu : « SESSION PRÉPARÉE : 8 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> » ; joindre ces 8
     # pièces ; donner ce compte.
 
-**Décisions récentes** : DEB-Q420 à DEB-Q435 (V6) ; DEB-Q369 à DEB-Q419 (V5, HY6) ; harnais : HAR-Q47.
-**Anomalies ouvertes** : DEB-A33 à DEB-A37, DEB-A39 (V6, plan-v6 §7.2) ; reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29. Hygiène : DEB-HY3 (§6).
+**Décisions récentes** : DEB-Q420 à DEB-Q440 (V6) ; harnais : HAR-Q47.
+**Anomalies ouvertes** : DEB-A34 à DEB-A36, DEB-A39 (V6, plan-v6 §7.2) ; reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29. Hygiène : DEB-HY3 (§6).
 **Questions ouvertes** : DEB-Q312 ; DEB-Q128 ; DEB-Q109, DEB-Q111.
 
 ## §0. Protocole (propre au projet)
@@ -41,7 +41,7 @@ sur le serveur avant RF (migration sans retour). Réflexes de concurrence : plan
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q435, DEB-A1 à DEB-A39 (ouvertes : bloc ÉTAT), DEB-HY1 à DEB-HY3 ; mutations M1 à M231, MF1 à MF242 (PJ2 : M142 à M159, MF186 à MF188 ; PJ2d : M160 à M166 ; PJ3 : MF189 à MF212), MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W (W0 à W3s, W3f), X (X0 à X2d, X2b), U (U0 à U6d ; U5, U5b hors dépôt), Y (Y0 à Y2 ; Y3 porté par W3f), Z (Z0 à Z2), HY4 à HY6 ; K (K0 à K3b en V2 ; repris en V4 : K4 à K7, clos) ; HP (HP0 à HP3, clos ; DEB-Q341 ; ≠ cas « HP-01 » de la V2) ; TC (TC0 à TC3, TC1b, TC1c ; clos ; DEB-Q352) ; GR (GR0 à GR4, clos ; GR4 : clôture de la V4 ; DEB-Q358) ; V5 : PJ (PJ0 à PJ4b, clos ; PJ0b hors dépôt, PJ1 non commité ; DEB-Q369) ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q440, DEB-A1 à DEB-A39 (ouvertes : bloc ÉTAT), DEB-HY1 à DEB-HY3 ; mutations M1 à M251, MF1 à MF242, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP25 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W, X, U, Y, Z, HY4 à HY6 ; K (V2, V4) ; HP (≠ cas « HP-01 » de la V2) ; TC ; GR ; V5 : PJ ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -82,10 +82,10 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V3 : W, X, Y, Z, U | W0 à W3f, X0 à X2b, Y0 à Y2, Z0 à Z2, U0 à U6d | **V3 close** le 17/12/2026 ; plan-v3 §2 à §10 |
 | V4 : K (repris), HP, TC, GR | K4 à K7, HP0 à HP3, TC0 à TC3, GR0 à GR4 | **V4 close** le 20/12/2026 ; plan-v4 §2, §6 |
 | V5 : PJ | PJ0 à PJ4b | **V5 close** le 22/12/2026 ; documents joints à l'ouverture d'une fiche ; plan-v5 §3, §6 |
-| V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC2b | **ouverte** le 23/12/2026 ; CE clos le 25/12/2026 ; plan-v6 §2 |
+| V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC3 | **ouverte** le 23/12/2026 ; CE clos le 25/12/2026 ; plan-v6 §2 |
 
-Dernière mesure (25/12/2026, HEAD `d51e90f`, AC2) : Domain 713, Application 483, Infrastructure 648, Web 555,
-Architecture 57, **total 2456**, 0 échec ; Vitest 1098.
+Dernière mesure (25/12/2026, HEAD `a26c8a4`) : Domain 713, Application 483, Infrastructure 648, Web 555, Architecture 57,
+**total 2456**, 0 échec ; Vitest 1098. ESTIMÉ avec AC3 : 523, 652 et 578, total 2523 ; Vitest 1099.
 
 ## §2. Points ouverts
 
@@ -113,7 +113,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q420 à DEB-Q435 | (23 et 25/12/2026 ; plan-v6 §7.1) V6 : CE, JL, AC, RF ; base du serveur gardée et migrée (Q422) ; version de fiche, conflit rejoué ou 409 selon l'action (Q423, Q424) ; créateur seul à modifier et décider, les autres lisent (Q425, Q435) ; longueurs après RF0 (Q426) ; journal sans contenu, `ResumeCorps` (Q430) ; origine des écritures (Q433). |
+| DEB-Q420 à DEB-Q440 | (23 et 25/12/2026 ; plan-v6 §7.1) V6 : CE, JL, AC, RF ; base du serveur gardée et migrée (Q422) ; version de fiche, conflit rejoué ou 409 selon l'action (Q423, Q424) ; créateur seul à modifier et décider, les autres lisent (Q425, Q435) ; longueurs après RF0 (Q426) ; journal sans contenu, `ResumeCorps` (Q430) ; origine des écritures (Q433) ; débit par personne PUR, 6 tours / min et 60 / 24 h (Q436, Q437) ; nom de fichier jamais envoyé à l'IA (Q438) ; HSTS hors de l'application (Q439) ; `AllowedHosts` (Q440). |
 | DEB-Q369 à DEB-Q419 | (20 au 22/12/2026 ; plan-v5 §4, §3 ; Q419 : HY6, historique) V5, PJ : document = SOURCE lue une fois par l'IA, jamais dans l'historique (mention « Document joint : … ») ; avant le premier message ; txt, md, docx reconnus par les premiers octets ; PDF refusé (Q390) ; réglages `Documents` stricts : 1 Mo, 6 000 caractères et 3 fichiers par envoi, 16 / 16 / 128 Ko par fichier ; dépassement → refus avec le compte, jamais de troncature ; fichier et texte jamais conservés, métadonnées au JSON ; aucune valeur inventée ; 413, 415, 422 ; cadre préfixé ligne à ligne, aussi devant le classifieur (Q408, Q409) ; front : envoi en deux temps (Q405 à Q414, Q418) ; modèle FEB sans sous-titre (Q415), barre « Expression Besoin Informatique » (Q417). |
 | DEB-Q325 à DEB-Q368 | (17 au 20/12/2026 ; plan-v4 §4) V4. K : échec d'appel à Albert classé par une fonction PURE dans `GestionnaireLimiteDebit`, 503 `{ code, message, delaiSecondes, remiseAZero }` à code par classe, reste du JOUR par `GET api/quota` (alerte sous 10 %). HP : marque `Dialogue.HorsPerimetre` dans le message enregistré, disjoncteur PUR, seuil 2 mesuré. TC : somme des durées des bulles, `tempsCumuleMs` en dernier du résumé, filtre « au moins N s ». GR : terminée = `Validee` ou `Refusee`, `GET api/fiches/statistiques`, tableaux HTML et barres CSS sans dépendance, panneau relu à chaque ouverture. |
 | DEB-Q298 à DEB-Q324 (V3, extraits) | (plan-v3 §4) Badge « Priorité » masqué, priorité calculée (Q298) ; W et Y clos sur le serveur (Q319) ; `Hebergement:FichierSecrets` exception `masquage` commentée (Q320) ; parcours U : fait faux non conforme, 2 passes par 24 h, plafond référence + 3 (Q321, Q322, Q324) ; réponse incertaine → fait INCONNU (Q323). |
@@ -153,12 +153,12 @@ ExpressionBesoin/
                                         GrilleObligatoires, Dialogue, Cycle, Numerotation, ReponseIA, ContenuDocument, Transitions,
                                         Qualification, ChecklistIncident, Incidents (U2), ToursHorsPerimetre (HP2)
   src/ExpressionBesoin.Application/     Fiches/ Ports, Modeles, DecisionsFiches, TempsCumule, StatistiquesListe (pures), ServiceFiches (coquille), Menage, Cas ;
-                                        Dictee/ ITranscripteur, DecisionsDictee, ServiceDictee ; Documents/ (PJ1b) LimitesDocuments,
+                                        Acces/ DecisionsDebit (AC3) ; Dictee/ ITranscripteur, DecisionsDictee, ServiceDictee ; Documents/ (PJ1b) LimitesDocuments,
                                         DecisionsDocuments, EncadrementDocuments (pures), LectureDocuments, IExtracteurTexte ; PJ2 : ServiceFiches.JoindreDocuments
   src/ExpressionBesoin.Infrastructure/  Fiches/ CodecFiche, SchemaFiches, DepotFichesSqlite, RessourcesTriage ; Sqlite/ ;
                                         Organisation/ ; Documents/ (FEB ; PJ1b : ExtracteurDocx, ExtracteurTexte) ; IA/ (assistant, classifieur, transcripteur, purs et
                                         coquilles ; K5 : DureeGo, EnTetesQuota, LimiteDebit, PanneAlbert, LimitesAlbert,
-                                        QuotaAlbert) ; Reseau/ ReglageProxy, Contournement, ProxyExplicite, TransportHttp (G1)
+                                        QuotaAlbert) ; Acces/ CompteurDebit (AC3) ; Reseau/ ReglageProxy, Contournement, ProxyExplicite, TransportHttp (G1)
   src/ExpressionBesoin.Web/             Program.cs (composition ; page d'erreur : DEB-A16) ; Sante/ ; Hebergement/ (Composition*, dont CompositionQuota, CompositionDocuments (PJ1b),
                                         EnvironnementExtensions, DepotCas) ; Api/ (PointsQuota, MessagesPanne : K5 ; EnvoiDocuments : PJ2) ; Vite/ ; Controllers/ ; Views/ ;
                                         appsettings.json, appsettings.{Localhost,Development,Staging,Production}.json ; .csproj
@@ -175,7 +175,7 @@ ExpressionBesoin/
 | Réponse de l'IA | plan v1 §2 (`questions` depuis A7) ; tolérances DEB-Q19 ; refus `reponseIA.{jsonInvalide,formeInvalide}` | `ReponseIATests` |
 | Refus du Domaine | `fiche.nonModifiable`, `proposition.absente`, `cycle.transitionInterdite`, `soumission.*`, `decision.commentaireObligatoire`, `numerotation.*` | tests de B1 |
 | Stockage | JSON v1 (DEB-Q28, `classement` puis `qualification` facultatifs, DEB-Q296) ; SQLite `user_version = 5` (CE1, colonne `Version`), tables `Fiches` (colonnes `Categorie`, `CategorieNette` depuis X1, `CreePar` depuis Y1 ; `enTete.creePar` facultatif au JSON), `Echanges`, `Transitions` ; migrations 1 à 4 → 5 | `CodecFicheTests`, `CodecQualificationTests`, `DepotFichesSqliteTests`, `SchemaFichesTests` |
-| API des fiches | plan v1 §5 ; 404 / 409 / 422 ; panne 503 `{ code, message, delaiSecondes, remiseAZero }`, code `panne.technique`, `panne.quota`, `panne.saturation` ou `panne.reseau` (K5) ; `X-Agent` ; ménage, cas, dépôt de cas réservés au poste (`menage.indisponible`, `cas.depotIndisponible`) ; 401 sans identité, 403 `origine.refusee` (AC1) ; `PUT …/categorie`, `GET api/categories` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests`, `AccesApiTests` |
+| API des fiches | plan v1 §5 ; 404 / 409 / 422 ; panne 503 `{ code, message, delaiSecondes, remiseAZero }`, code `panne.technique`, `panne.quota`, `panne.saturation` ou `panne.reseau` (K5) ; `X-Agent` ; ménage, cas, dépôt de cas réservés au poste (`menage.indisponible`, `cas.depotIndisponible`) ; 401 sans identité, 403 `origine.refusee` (AC1) ; 429 `debit.depasse`, `Retry-After` (AC3) ; `PUT …/categorie`, `GET api/categories` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests`, `AccesApiTests`, `DebitApiTests` |
 | `GET api/fiches/statistiques` | `{ total, brouillons, terminees, parStatut [{ statut, nombre }] ×5, parCategorie [{ categorie, libelle, nombre }] ×7 + sans classement, tempsMoyenValideesMs, valideesMesurees }` (GR1, DEB-Q361) | `StatistiquesListeTests`, `FicheVueTests`, `graphiques.test.ts`, `statistiques-reference.json` |
 | `GET api/quota` | `{ etat, requetes, tokens, alerte }`, `etat` `ok` / `indisponible` / `sansQuota`, axe `{ limite, reste }` (K5) | `PointsQuotaTests`, `quota.test.ts`, `quota-reference.json`, `panne-quota-reference.json` |
 | JSON de l'API | `Web/Api/Vues.cs`, camelCase ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement, qualification` (U3) ; `version` en dernier de la fiche (CE1), exigée au retour pour soumettre, décider, reprendre : 422 `version.absente`, 409 `fiche.modifiee` (CE2) ; `cycle` en dernier de la consultation ; échange : `auteur, texte, le, dureeMs` ; tour : `message, horsPerimetre, ecartees, fiche, dureeMs` (Z1) ; résumé de la liste : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement, creePar` (Y1) | `FicheVueTests`, `DureeVueTests`, `contrats.test.ts`, `duree.test.ts`, `qualification.test.ts`, `liste-reference.json` |

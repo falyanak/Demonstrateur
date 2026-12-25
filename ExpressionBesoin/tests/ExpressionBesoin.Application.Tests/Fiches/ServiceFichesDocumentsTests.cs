@@ -28,7 +28,7 @@ public sealed class ServiceFichesDocumentsTests
     /// <summary>Texte reçu par le classifieur (DEB-Q409) : le document encadré ; cadre figé par <c>EnvoiDocumentsTests</c>.</summary>
     private const string BesoinEncadre =
         EncadrementDocuments.ConsigneLecture
-        + "\n\n<<<DOCUMENT 1 4F4062C75281 : besoin.txt>>>\n| Imprimante du 2e étage\n| Elle bourre souvent\n<<<FIN DOCUMENT 1 4F4062C75281>>>\n\n"
+        + "\n\n<<<DOCUMENT 1 4F4062C75281>>>\n| Imprimante du 2e étage\n| Elle bourre souvent\n<<<FIN DOCUMENT 1 4F4062C75281>>>\n\n"
         + EncadrementDocuments.Rappel
         + "\n";
 

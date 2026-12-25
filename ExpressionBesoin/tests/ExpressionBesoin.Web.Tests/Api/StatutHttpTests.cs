@@ -28,6 +28,7 @@ public sealed class StatutHttpTests
     [InlineData("document.encodageInconnu", 422)]
     [InlineData("origine.refusee", 403)]
     [InlineData("fiche.autreAuteur", 403)]
+    [InlineData("debit.depasse", 429)]
     public void Refus_vers_statut(string code, int attendu) => Assert.Equal(attendu, StatutHttp.De(code));
 
     [Theory]

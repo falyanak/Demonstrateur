@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using ExpressionBesoin.Application.Dictee;
 using ExpressionBesoin.Application.Fiches;
+using ExpressionBesoin.Infrastructure.IA;
 using ExpressionBesoin.Web.Hebergement;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Negotiate;
@@ -29,7 +30,8 @@ namespace ExpressionBesoin.Web.Tests;
 /// le serveur de test, il est retiré et remplacé par <see cref="SchemaEssai"/>, qui reconnaît <see cref="Utilisateur"/>
 /// (<see cref="UtilisateurEssai"/> par défaut ; personne s'il est nul). <see cref="UsineNegotiate"/> garde la composition
 /// réelle, sans requête. Proxy sortant (lot G1) : mode explicite sur une adresse d'essai jamais jointe, sans identifiants,
-/// fixé ici pour ne dépendre ni du fichier de <c>Production</c> (sans adresse, DEB-Q245) ni des réglages du poste.
+/// fixé ici pour ne dépendre ni du fichier de <c>Production</c> (sans adresse, DEB-Q245) ni des réglages du poste. Débit
+/// (lot AC3) : large par défaut, l'horloge fixe ne rouvrant jamais une fenêtre ; <see cref="UsineDebit"/> le resserre.
 /// </summary>
 public class UsineWeb : WebApplicationFactory<Program>
 {
@@ -74,6 +76,9 @@ public class UsineWeb : WebApplicationFactory<Program>
     /// <summary>Mode du proxy sortant (lot G1) ; nul : section absente, le démarrage doit s'arrêter.</summary>
     protected virtual string? ModeDuProxy => CompositionReseau.Explicite;
 
+    /// <summary>Limites de débit (lot AC3) : tours par minute, tours par jour, dictées par minute.</summary>
+    protected virtual (int ToursParMinute, int ToursParJour, int DicteesParMinute) Debit => (1000, 1000, 1000);
+
     /// <summary>Dossier temporaire de l'usine, supprimé avec elle.</summary>
     protected string DossierEssai => _dossier;
 
@@ -100,6 +105,9 @@ public class UsineWeb : WebApplicationFactory<Program>
                 [$"{CompositionReseau.CleSection}:{CompositionReseau.Mode}"] = ModeDuProxy,
                 [$"{CompositionReseau.CleSection}:{CompositionReseau.Adresse}"] = ModeDuProxy is null ? null : ProxyEssai,
                 [$"{CompositionReseau.CleSection}:{CompositionReseau.Identifiants}"] = ModeDuProxy is null ? null : CompositionReseau.Aucun,
+                [$"{CompositionDebit.CleSection}:{CompositionDebit.ToursParMinute}"] = $"{Debit.ToursParMinute}",
+                [$"{CompositionDebit.CleSection}:{CompositionDebit.ToursParJour}"] = $"{Debit.ToursParJour}",
+                [$"{CompositionDebit.CleSection}:{CompositionDebit.DicteesParMinute}"] = $"{Debit.DicteesParMinute}",
             }));
         builder.ConfigureTestServices(services =>
         {
@@ -286,6 +294,57 @@ public sealed class UsineDictee : UsineWeb
                 _ => ValueTask.FromResult(Texte),
             };
     }
+}
+
+/// <summary>
+/// Débit resserré (lot AC3, DEB-Q436) : deux tours par minute, trois par jour, une dictée par minute ; horloge avancée par le
+/// test ; IA scénarisée dont les appels sont comptés, dictée simulée.
+/// </summary>
+public sealed class UsineDebit : UsineWeb
+{
+    public HorlogeAvancee Horloge { get; } = new(Maintenant);
+
+    public AssistantCompte Assistant { get; } = new();
+
+    protected override (int ToursParMinute, int ToursParJour, int DicteesParMinute) Debit => (2, 3, 1);
+
+    protected override void Remplacer(IServiceCollection services)
+    {
+        services.AddSingleton<TimeProvider>(Horloge);
+        services.AddSingleton<IAssistantIA>(Assistant);
+        services.AddSingleton(new ServiceDictee(new TranscripteurFixe()));
+    }
+
+    private sealed class TranscripteurFixe : ITranscripteur
+    {
+        public ValueTask<string> Transcrire(ReadOnlyMemory<byte> wav, CancellationToken annulation) => ValueTask.FromResult("Bonjour");
+    }
+}
+
+/// <summary>IA scénarisée qui compte ses appels (lot AC3).</summary>
+public sealed class AssistantCompte : IAssistantIA
+{
+    private readonly AssistantIAScenarise _scenario = new();
+
+    private int _appels;
+
+    public int Appels => Volatile.Read(ref _appels);
+
+    public ValueTask<string> Repondre(ContexteTour contexte, CancellationToken annulation)
+    {
+        Interlocked.Increment(ref _appels);
+        return _scenario.Repondre(contexte, annulation);
+    }
+}
+
+/// <summary>Horloge avancée par le test (lot AC3).</summary>
+public sealed class HorlogeAvancee(DateTimeOffset depart) : TimeProvider
+{
+    private DateTimeOffset _maintenant = depart;
+
+    public void Avancer(TimeSpan duree) => _maintenant += duree;
+
+    public override DateTimeOffset GetUtcNow() => _maintenant;
 }
 
 public sealed class HorlogeFixe(DateTimeOffset maintenant) : TimeProvider

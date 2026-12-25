@@ -32,7 +32,8 @@ public static class EncadrementDocuments
 
     /// <summary>
     /// <paramref name="consigne"/>, puis chaque document entre deux marques qui portent son rang et le début de son
-    /// empreinte SHA-256 (12 caractères, DEB-Q392), ses lignes préfixées, puis <see cref="Rappel"/>. Textes normalisés
+    /// empreinte SHA-256 (12 caractères, DEB-Q392), ses lignes préfixées, puis <see cref="Rappel"/>. Le NOM du fichier n'y est
+    /// pas (lot AC3, DEB-A37, DEB-Q438) : choisi hors de l'application, il se lirait hors du préfixe. Textes normalisés
     /// (<see cref="DecisionsDocuments.Normaliser"/>) : « \n » est leur seule fin de ligne.
     /// </summary>
     public static string Encadrer(IEnumerable<DocumentExtrait> documents, string consigne)
@@ -42,7 +43,7 @@ public static class EncadrementDocuments
         foreach (var document in documents)
         {
             var marque = $"DOCUMENT {++rang} {document.Sha256[..12]}";
-            texte.Append("\n<<<").Append(marque).Append(" : ").Append(document.Nom).Append(">>>\n")
+            texte.Append("\n<<<").Append(marque).Append(">>>\n")
                 .Append(Prefixe).Append(document.Texte.Replace("\n", "\n" + Prefixe, StringComparison.Ordinal))
                 .Append("\n<<<FIN ").Append(marque).Append(">>>\n");
         }

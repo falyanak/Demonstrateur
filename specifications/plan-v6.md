@@ -1,5 +1,7 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.8 du 25/12/2026 (lot AC3 : débit par personne, nom de fichier hors du prompt, §5.3 ; AC3 scindé, AC3b ; essai d'AC2 dans
+> Edge, §5.2 ; DEB-Q436 à DEB-Q440 ; DEB-A37 corrigée).
 > Version 6.7 du 25/12/2026 (lot AC2b, documents : AC2 mesuré, §5.2 ; DEB-A39 ; IIS local démarré pendant une livraison).
 > Version 6.6 du 25/12/2026 (lot AC2 : droits par le créateur, §5.2 ; mesures réelles d'AC1 au §5.1 ; DEB-Q435, qui révise DEB-Q425).
 > Version 6.5 du 25/12/2026 (lot AC1 : AC ouvert, identité et origine, §5.1 ; mesures réelles de JL1 au §4.1 ; essai dans Edge, §6.4 ;
@@ -28,7 +30,7 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 | --- | --- | --- | --- |
 | 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page, `6f99195`) ; **clos** par CE3 le 25/12/2026 (§3.8) |
 | 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | ouvert le 25/12/2026 par JL1 (journal, `8926b9a`, §4.1) ; JL2 (longueurs) attend RF0 (DEB-Q431) |
-| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | **ouvert** le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2, `d51e90f`), avant JL2 qui attend le serveur (DEB-Q434) |
+| 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | **ouvert** le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2, `d51e90f`), AC3 (débit, §5.3), avant JL2 qui attend le serveur (DEB-Q434) |
 | 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
 
 Un chantier à la fois (DEB-Q141). Le relevé RF0 fait exception parce qu'il ne touche aucun code et que ses mesures servent aux
@@ -239,8 +241,8 @@ Architecture 57, total 2392, 0 échec ; lignes 5170 sur 5170, branches 2306 sur 
 - Identité Windows exigée sur tout `/api` sauf `api/sante` (révise DEB-Q166) ; droits par une décision PURE (DEB-Q425).
 - **Dans le même lot**, contrôle d'origine PUR des requêtes qui écrivent (`Origin`, `Sec-Fetch-Site`) : l'identité Windows part
   d'elle-même avec chaque requête ; l'exiger sans ce contrôle ouvrirait une falsification de requête (CSRF).
-- Limite de débit par login sur les routes qui appellent Albert ; CSP, `nosniff`, `frame-ancestors`, HSTS ; `AllowedHosts` par
-  environnement (DEB-A36) ; nom de fichier retiré de la marque du prompt (DEB-A37).
+- Limite de débit par login sur les routes qui appellent Albert (DEB-Q436, DEB-Q437) ; CSP, `nosniff`, `frame-ancestors` ;
+  `AllowedHosts` (DEB-A36, DEB-Q440) ; HSTS laissé au serveur (DEB-Q439) ; nom de fichier hors du prompt (DEB-A37, DEB-Q438).
 - **Critère de fin** : sans identité, 401 partout sauf `api/sante` ; table de vérité des droits ; origine étrangère refusée ; débit
   dépassé → 429 lisible ; Edge sans invite sur l'IIS local ; aucune violation de CSP en console ; critère 7 du §3.3.
 
@@ -248,7 +250,8 @@ Architecture 57, total 2392, 0 échec ; lignes 5170 sur 5170, branches 2306 sur 
 | --- | --- |
 | AC1 | Identité sur toute l'API sauf `api/sante` ; contrôle d'origine des écritures (§5.1) |
 | AC2 | Droits (DEB-Q425, révisée par DEB-Q435) : décision pure par le login du créateur, 403, page en lecture seule pour les autres (§5.2) |
-| AC3 | Limite de débit par login ; CSP, `nosniff`, `frame-ancestors`, HSTS ; `AllowedHosts` ; nom de fichier hors de la marque du prompt |
+| AC3 | Limite de débit par personne ; nom de fichier hors de tout ce que lit l'IA (§5.3) |
+| AC3b | CSP, `nosniff`, `frame-ancestors` ; `AllowedHosts`. À part : un hôte mal réglé fait échouer `api/sante`, donc la livraison. Fin : aucune violation de CSP en console, dictée et .docx compris ; hôte étranger → 400 |
 | AC4 | Documents : mesures, clôture de AC |
 
 ### 5.1 Lot AC1 (identité, origine), vérifié chez l'assistant le 25/12/2026
@@ -300,7 +303,8 @@ changement de droits comprise ; l'autre créateur y est posé en base.
 
 **Constaté au poste le 25/12/2026** (commit `d51e90f`) : Domain 713, Application 483, Infrastructure 648, Web 555, Architecture 57, total
 2456, 0 échec ; Vitest 1098 sur 1098 : égaux aux estimations. Couverture : première mesure manquée (DEB-A39, §7.2), la seconde a permis le
-commit, sortie non transmise. **NON vérifié** : Edge ; deux comptes Windows réels.
+commit, sortie non transmise. **Edge** (développeur, 25/12/2026) : sur sa propre fiche, saisie et décision ouvertes, ok ; fiche d'un AUTRE
+compte Windows : non vérifiable ce jour, reste à constater (« Lecture seule », aucun bouton). AC2b : commit `a26c8a4`, publié.
 
 **Première livraison de `d51e90f` manquée** : site IIS arrêté pendant `Livrer-Executable`, qui n'a pas pu lire `api/sante` et est revenu à
 `2f0964c`. Ce HEAD ne se livre plus (HAR-Q40) : AC2 est servi par le HEAD d'AC2b. Règle : « site arrêté » désigne le `dotnet run` du
@@ -309,6 +313,39 @@ répondre 200 avant une livraison.
 
 **Hors du droit, à dessein** : ménage et dépôt des cas (poste seulement, DEB-Q148) portent sur toutes les fiches. La dictée ne vise aucune
 fiche ; son débit relève d'AC3.
+
+### 5.3 Lot AC3 (débit, nom de fichier), vérifié chez l'assistant le 25/12/2026
+
+**Débit** (DEB-A33). Une limite par minute ne suffit pas : à 6 tours par minute et 2 appels par tour (mesuré dans Edge, plan-v4), une personne
+épuiserait les 500 requêtes du jour en 42 minutes environ. D'où deux fenêtres glissantes :
+
+| Par personne | Par minute | Par 24 heures | Poste (`Localhost`) |
+| --- | --- | --- | --- |
+| Tours (message ou documents) | 6 | 60 | 60 et 2 000 (une passe de sondes ≈ 208 requêtes) |
+| Dictées | 10 | sans limite | 60 par minute |
+
+| Couche | Livré |
+| --- | --- |
+| Application | `DecisionsDebit.Juger`, `Refuser` (purs) : passages, instant et limites en entrée ; un refus n'est pas compté ; la plus longue attente est rendue |
+| Infrastructure | `CompteurDebit` : état en mémoire par login (casse ignorée) et par usage ; horloge, verdict et écriture sous UN verrou (réflexe 5 du §3.5) |
+| Web | `LimiterDebit` sur les trois routes qui appellent Albert, avant le cas d'usage : 429 `debit.depasse`, `Retry-After` en secondes ; section `Debit` lue strictement, arrêt au démarrage ; garde mécanique : `DebitApiTests` |
+| Page | aucun code : le refus s'affiche, le message saisi est gardé |
+
+Limites connues : un recyclage du pool remet les comptes à zéro ; toute requête admise compte, même refusée ensuite (document trop lourd,
+fiche d'une autre) ; cinq personnes au plafond du jour (≈ 120 requêtes chacune) dépassent encore le quota commun (le 503 `panne.quota` de K5 reste le dernier recours).
+
+**Nom de fichier** (DEB-A37), plus large que son énoncé : outre la marque, il partait à CHAQUE tour suivant, dans la mention « Document
+joint : … » relue comme un message de l'agent. Marque réduite au rang et à l'empreinte ; `DecisionsDocuments.PourIA` (pure) rend « Document
+joint n° 1 (5 822 caractères) ». L'historique enregistré, l'API et la page gardent les noms : aucune migration, fiches existantes comprises.
+
+Banc de l'assistant : SDK 10.0.116, vrais tests sur des SUBSTITUTS de xUnit, de `WebApplicationFactory` (vrai Kestrel), de Negotiate, des
+adaptateurs OpenAI et du dépôt (en mémoire ; tests SQLite non joués, code inchangé). Témoin (`a26c8a4`) puis AC3 : Domain 713 et 713 ;
+Application 483 et 523 ; Infrastructure 562 et 566, 6 échecs du banc ; Web 555 et 578, 13 échecs du banc ; les mêmes échecs, aucun
+autre. Vitest 1099 sur 1099, `tsc` et `vite build` verts. Mutations M232 à M251, 20 sur 20. Chromium, limite à 1 par minute : refus
+affiché, message gardé, aucune exception.
+
+**NON vérifié** : poste, couverture, Edge ; effet du nouveau prompt de documents sur le modèle (sonde de lecture `…\PJ2d\Lecture\` à rejouer).
+Comptes ESTIMÉS : Domain 713, Application 523, Infrastructure 652, Web 578, Architecture 57, total 2523 ; Vitest 1099.
 
 ## 6. Chantier RF — reprise des fiches publiées le 11/12/2026
 
@@ -381,6 +418,11 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q440 | (25/12/2026, « recommandations ok » ; à faire par AC3b) `AllowedHosts` = `localhost` par défaut ; le nom du serveur dans le fichier des secrets (`AllowedHosts`), jamais dans le dépôt public. Un oubli → 400, `api/sante` comprise, donc retour arrière de la livraison. À inscrire à la procédure de RF |
+| DEB-Q439 | (25/12/2026, « recommandations ok » ; révise le §5) HSTS NON émis par l'application : il vaut pour tout le nom d'hôte et forcerait HTTPS sur les autres sites du serveur ; à l'administrateur d'en décider |
+| DEB-Q438 | (25/12/2026, « recommandations ok » ; révise DEB-Q392 et DEB-Q395 pour ce que lit l'IA) Nom d'un fichier joint remplacé par le rang du document dans tout ce qui part à l'IA ; gardé en base et à l'écran. Écarté : échapper le nom (aucun échappement n'est sûr face à un modèle) |
+| DEB-Q437 | (25/12/2026, « recommandations ok ») Débit par personne : 6 tours par minute et 60 par 24 heures glissantes, 10 dictées par minute ; plus large en `Localhost` |
+| DEB-Q436 | (25/12/2026, « recommandations ok ») Débit jugé par une décision PURE, état en mémoire du processus. Écartés : `RateLimiter` d'ASP.NET Core (ne prend pas `TimeProvider` : tests liés à l'horloge réelle) ; compte en base (une écriture par tour pour une limite qui ne garantit aucune intégrité) |
 | DEB-Q435 | (25/12/2026, développeur : « les fiches d'un autre auteur sont en lecture seule », « pour le poc, le créateur de la fiche peut aussi la valider », « le créateur d'une fiche est son seul valideur en l'état actuel du poc » ; RÉVISE DEB-Q425) La décision du chef, toujours simulée, revient au SEUL créateur de la fiche ; consigner le login du décideur devient sans objet. Fiches sans login : modifiables par toute personne authentifiée. Vaut pour le POC : un usage réel demanderait un agent et un chef distincts (§8) |
 | DEB-Q434 | (25/12/2026, développeur : « oui, on cloisonne avec AC ») AC s'ouvre avant JL2, qui attend le serveur ; découpage en AC1 à AC4 (§5), choix de l'assistant |
 | DEB-Q433 | (25/12/2026, choix de l'assistant dans AC1 ; lot validé par le développeur, son application valant accord) Origine d'une écriture jugée sur `Sec-Fetch-Site` (`same-origin` ou `none`), à défaut sur `Origin` comparé à l'hôte, port compris ; ni l'un ni l'autre : admise, car aucune page n'envoie une écriture d'un autre site sans eux (outils et sondes). Écartés : jeton anti-falsification (état et clés Data Protection à gérer, sans gain ici) ; refuser une requête sans en-tête (casserait les sondes sans protéger davantage) |
@@ -404,11 +446,11 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 | --- | --- | --- |
 | DEB-A31 | Écriture sans condition de version : mise à jour perdue, statut et numéro effacés, double décision (§3.1). CLOSE par CE1 et CE2 (§3.8) | CE |
 | DEB-A32 | Réponse vide de l'IA : requête ENTIÈRE au journal (`CorpsRequete.Diagnostic`), texte des documents compris, contre DEB-Q373 ; trois autres chemins trouvés le 25/12/2026. CORRIGÉE par JL1 (§4.1) | JL |
-| DEB-A33 | (identité et origine : AC1, §5.1 ; droits : AC2, §5.2 ; débit : AC3) API anonyme sauf création et envoi de documents : lecture, saisie, soumission, décision et logins (`creePar`) ouverts à qui atteint le serveur ; quota d'Albert épuisable (500 requêtes, 25 par minute : 20 minutes) | AC |
+| DEB-A33 | (identité et origine : AC1, §5.1 ; droits : AC2, §5.2 ; débit : AC3, §5.3 : CORRIGÉE) API anonyme sauf création et envoi de documents : lecture, saisie, soumission, décision et logins (`creePar`) ouverts à qui atteint le serveur ; quota d'Albert épuisable (500 requêtes, 25 par minute : 20 minutes) | AC |
 | DEB-A34 | Aucune longueur maximale d'un message, d'une rubrique, d'un commentaire (au banc : message de 5 M de caractères remis à l'IA, intitulé de 20 M rendu par la liste) | JL |
 | DEB-A35 | `release.yml` : une copie de la base en échec laisse le site hors ligne (`app_offline.htm` jamais retiré) | RF |
 | DEB-A36 | Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
-| DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré | AC |
+| DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré. Second chemin trouvé le 25/12/2026 : la mention relue dans l'historique. CORRIGÉE par AC3 (§5.3) | AC |
 | DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider ». CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
 | DEB-A39 | (25/12/2026) Échec intermittent de deux tests SQLite d'Infrastructure (`Remplacer_avec_le_numero_d_une_autre_fiche…`, `Les_colonnes_des_transitions…`), vu une fois, sous la collecte de couverture ; 30 passages sans collecte, 0 échec. Message non relevé, cause NON établie ; hypothèse : `BaseTemporaire.Dispose` supprime le fichier en un seul essai (comme DEB-A20 côté Web). OUVERTE, non bloquante : lire le message à la prochaine occurrence avant de corriger | tests |
 
