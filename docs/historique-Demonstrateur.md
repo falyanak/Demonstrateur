@@ -3282,3 +3282,16 @@
   (l'ancien réglage) à M276, 3 sur 3. NON vérifié : compilation du projet, versions exactes des paquets, couverture, Albert réel.
 - Comptes ESTIMÉS : Infrastructure 652 → 655, total 2563 → 2566 ; Vitest inchangé.
 - Numéros pris : DEB-A40 ; mutations M274 à M276, MP26 à MP29.
+
+## 27/12/2026 — Session 20261227-182658 ; HY9 validé ; lot RF1 (préparation de la release)
+
+- Ouverture : 9 pièces conformes, archive de 410 entrées, HEAD `24ba2c9` (HY9), publié et sauvegardé. `Compter-Tests` : 2566, 0 échec, égal à
+  l'estimation (Infrastructure 655). Couverture de HY9 non transmise.
+- Vitest mesuré chez l'assistant (Node 24.24.0, Linux) : 1107 sur 1107, égal à l'estimation d'AC3b.
+- Développeur : Albert toujours indisponible, « avançons sur des sujets indépendants » (DEB-Q446).
+- Lot RF1 (plan-v6 v6.11, §6.5) : reprise sur erreur de `release.yml` (DEB-A35, plus large que son énoncé) ; base copiée une fois libérée ;
+  banc `specifications/sondes/RF1/` ; procédure de déploiement réécrite pour la V6, exemple des pipelines aligné. Aucun fichier C# ni
+  TypeScript.
+- Banc : 22 sur 22 ; témoin 5 sur 22 ; mutations 12 sur 12. NON vérifié : Windows PowerShell 5.1, IIS, Azure DevOps.
+- Comptes inchangés : 2566 ; Vitest 1107.
+- Numéros pris : DEB-Q446, DEB-Q447 ; mutations M277 à M288.

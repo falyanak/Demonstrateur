@@ -1,7 +1,10 @@
-# Pipeline de RELEASE du Demonstrateur vers l'IIS du serveur de développement (Azure DevOps), lot W3i : squelette.
+# Pipeline de RELEASE du Demonstrateur vers l'IIS du serveur de développement (Azure DevOps), lots W3i, RF1.
 # Consomme les artefacts « site » et « livraison » d'un run de pipelines/build.yml ; lancement MANUEL (choisir le run).
 # Trame commune du modèle de projet §10.1 : version copiée à côté de celle en service, sauvegarde de la base, bascule du
 # chemin physique, recyclage du pool, contrôle de api/sante, retour arrière automatique.
+# Toute erreur, à toute étape, mène à une reprise (RF1, DEB-A35) : site remis en ligne, ou retour arrière. Une seule exception,
+# VOULUE (DEB-Q447) : si la base ou l'ancien dossier ne peut pas être remis, le site reste hors ligne plutôt que de servir une
+# version sur la base d'une autre. Banc : specifications/sondes/RF1/Eprouver-Release.ps1.
 #
 # DEPOT PUBLIC (DEB-D1) : aucune valeur du serveur ici. Variables à définir dans Azure DevOps (pipeline ou groupe de
 # variables), contrôlées au début du déploiement :
@@ -54,6 +57,24 @@ stages:
                     # --- Fonctions sans effet (decisions) ---
                     function Test-Renseignee([string] $valeur) { return [bool]($valeur -and $valeur -notmatch '^\$\(') }
                     function Get-FichiersBase([string] $base) { return @($base, "$base-wal", "$base-shm") }
+                    # Reprise apres une erreur, selon la derniere etape COMMENCEE. Preparation : le site n a pas ete touche. Servie : rien a defaire.
+                    function Get-Reprise([string] $etape) {
+                      switch ($etape) {
+                        'HorsLigne' { return @('RemettreEnLigne', 'Controler') }
+                        'Bascule' { return @('MettreHorsLigne', 'RestaurerBase', 'ReciblerAncien', 'Recycler', 'RemettreEnLigne', 'Controler') }
+                        default { return @() }
+                      }
+                    }
+                    function Test-Bloquante([string] $action) { return ($action -eq 'RestaurerBase' -or $action -eq 'ReciblerAncien') }
+                    function Get-Conclusion([string] $etape, [string] $arret, [string] $retablie, [string[]] $erreurs, [string] $cause) {
+                      if ($arret) { $etat = "RETOUR ARRIERE ARRETE ($arret), SITE LAISSE HORS LIGNE A DESSEIN : procedure de deploiement, par. 8" }
+                      elseif (@($erreurs) -match '^RemettreEnLigne') { $etat = 'SITE HORS LIGNE : supprimer app_offline.htm du dossier en service' }
+                      elseif ($etape -eq 'Bascule') { $etat = "RETOUR ARRIERE FAIT (version retablie controlee : $retablie)" }
+                      elseif ($etape -eq 'HorsLigne') { $etat = "SITE REMIS EN LIGNE SANS BASCULE (version retablie controlee : $retablie)" }
+                      else { $etat = 'SITE NON TOUCHE' }
+                      $suite = if (@($erreurs).Count -gt 0) { ' Erreurs de la reprise : ' + (@($erreurs) -join ' ; ') } else { '' }
+                      return "LIVRAISON EN ECHEC, $etat. Cause : $cause$suite"
+                    }
 
                     # --- Coquille ---
                     function Get-VersionServie([string] $url) {
@@ -77,9 +98,36 @@ stages:
                     function Clear-HorsLigne([string] $dossier) {
                       if ($dossier) { $f = Join-Path $dossier 'app_offline.htm'; if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f } }
                     }
-                    function Set-Cible([string] $appIis, [string] $pool, [string] $dossier) {
-                      Set-ItemProperty -Path "IIS:\Sites\$appIis" -Name physicalPath -Value $dossier
-                      Restart-WebAppPool -Name $pool
+                    function Get-Cible([string] $appIis) { return [Environment]::ExpandEnvironmentVariables([string](Get-Item -Path "IIS:\Sites\$appIis").physicalPath) }
+                    function Set-Cible([string] $appIis, [string] $dossier) {
+                      if ((Get-Cible $appIis) -ne $dossier) { Set-ItemProperty -Path "IIS:\Sites\$appIis" -Name physicalPath -Value $dossier }
+                    }
+                    # app_offline.htm rend 503 aussitot, mais une requete en cours a encore 10 s pour finir (delai d arret du module ASP.NET Core)
+                    # et peut ecrire : attendre au-dela, puis prouver par une ouverture exclusive que plus personne ne tient la base.
+                    function Wait-BaseLibre([string] $base, [int] $delai) {
+                      Start-Sleep -Seconds 15
+                      $fin = (Get-Date).AddSeconds($delai)
+                      foreach ($f in (Get-FichiersBase $base)) {
+                        while (Test-Path -LiteralPath $f) {
+                          try { $flux = [System.IO.File]::Open($f, 'Open', 'Read', 'None'); $flux.Dispose(); break }
+                          catch {
+                            if ((Get-Date) -ge $fin) { throw "Base non liberee en $delai s ($f) : $($_.Exception.Message)" }
+                            Start-Sleep -Seconds 1
+                          }
+                        }
+                      }
+                    }
+                    function Copy-Controlee([string] $de, [string] $vers) {
+                      Copy-Item -LiteralPath $de -Destination $vers -Force
+                      if ((Get-Item -LiteralPath $de).Length -ne (Get-Item -LiteralPath $vers).Length) { throw "Copie de $de incomplete." }
+                    }
+                    function Restore-Base([string] $base, [string] $copie) {
+                      Wait-BaseLibre $base 30
+                      foreach ($f in (Get-FichiersBase $base)) {
+                        $sauve = Join-Path $copie (Split-Path $f -Leaf)
+                        if (Test-Path -LiteralPath $sauve) { Copy-Controlee $sauve $f }
+                        elseif (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+                      }
                     }
 
                     # --- Variables ---
@@ -102,51 +150,62 @@ stages:
 
                     Import-Module WebAdministration
                     if (-not (Test-Path -LiteralPath "IIS:\Sites\$appIis")) { throw "Application IIS introuvable : $appIis" }
-                    $ancien = [Environment]::ExpandEnvironmentVariables([string](Get-Item -Path "IIS:\Sites\$appIis").physicalPath)
+                    $ancien = Get-Cible $appIis
                     $servie = Get-VersionServie $url
                     Write-Host "En service : $servie ($ancien). A livrer : $attendue ($cible)."
                     if ($servie -eq $attendue) { throw 'Version deja en service : rien a livrer.' }
                     if ([string]::Equals($ancien.TrimEnd('\'), $cible.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) { throw 'Le dossier cible est celui en service.' }
 
-                    # 1. Copie a cote de la version en service (cible libre).
-                    if (Test-Path -LiteralPath $cible) { Remove-Item -LiteralPath $cible -Recurse -Force }
-                    New-Item -ItemType Directory -Path $cible -Force | Out-Null
-                    Copy-Item -Path (Join-Path $artefacts 'site\*') -Destination $cible -Recurse
-                    if (-not (Test-Path -LiteralPath (Join-Path $cible 'ExpressionBesoin.Web.dll'))) { throw 'Copie incomplete.' }
-
-                    # 2. Site hors ligne, puis copie de la base (migration sans retour).
-                    Set-HorsLigne $ancien
-                    Start-Sleep -Seconds 5
+                    $etape = 'Preparation'
                     $copie = Join-Path $sauvegardes ((Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss') + '-avant-' + [string]$livraison.dossier)
-                    New-Item -ItemType Directory -Path $copie -Force | Out-Null
-                    foreach ($f in (Get-FichiersBase $base)) {
-                      if (Test-Path -LiteralPath $f) {
-                        Copy-Item -LiteralPath $f -Destination $copie
-                        if ((Get-Item -LiteralPath $f).Length -ne (Get-Item -LiteralPath (Join-Path $copie (Split-Path $f -Leaf))).Length) { throw "Copie de $f incomplete." }
-                      }
-                    }
-                    Write-Host "Base copiee dans $copie."
+                    try {
+                      # 1. Copie a cote de la version en service (cible libre).
+                      if (Test-Path -LiteralPath $cible) { Remove-Item -LiteralPath $cible -Recurse -Force }
+                      New-Item -ItemType Directory -Path $cible -Force | Out-Null
+                      Copy-Item -Path (Join-Path $artefacts 'site\*') -Destination $cible -Recurse
+                      if (-not (Test-Path -LiteralPath (Join-Path $cible 'ExpressionBesoin.Web.dll'))) { throw 'Copie incomplete.' }
+                      New-Item -ItemType Directory -Path $copie -Force | Out-Null
 
-                    # 3. Bascule : chemin physique (IIS relit le web.config du nouveau dossier, W3g), recyclage du pool.
-                    Set-Cible $appIis $pool $cible
-                    Clear-HorsLigne $ancien
-
-                    # 4. Controle ; sinon retour arriere (base remise, ancien dossier, pool recycle).
-                    if (Wait-Version $url $attendue $delai) {
-                      Write-Host "LIVRAISON REUSSIE : $attendue."
-                    } else {
-                      Set-HorsLigne $cible
-                      Start-Sleep -Seconds 5
+                      # 2. Site hors ligne, puis copie de la base (migration sans retour).
+                      $etape = 'HorsLigne'
+                      Set-HorsLigne $ancien
+                      Wait-BaseLibre $base 30
                       foreach ($f in (Get-FichiersBase $base)) {
-                        $sauve = Join-Path $copie (Split-Path $f -Leaf)
-                        if (Test-Path -LiteralPath $sauve) { Copy-Item -LiteralPath $sauve -Destination $f -Force }
-                        elseif (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f }
+                        if (Test-Path -LiteralPath $f) { Copy-Controlee $f (Join-Path $copie (Split-Path $f -Leaf)) }
                       }
-                      Set-Cible $appIis $pool $ancien
-                      Clear-HorsLigne $cible
-                      $retablie = Wait-Version $url $servie $delai
-                      throw ("LIVRAISON EN ECHEC, RETOUR ARRIERE FAIT (version retablie controlee : $retablie).")
+                      Write-Host "Base copiee dans $copie."
+
+                      # 3. Bascule : chemin physique (IIS relit le web.config du nouveau dossier, W3g), recyclage du pool ; puis controle.
+                      $etape = 'Bascule'
+                      Set-Cible $appIis $cible
+                      Restart-WebAppPool -Name $pool
+                      if (-not (Wait-Version $url $attendue $delai)) { throw "api/sante n a pas rendu $attendue en $delai s." }
+                      $etape = 'Servie'
+                      Write-Host "LIVRAISON REUSSIE : $attendue."
+                    } catch {
+                      # 4. Reprise : chaque action est tentee meme si la precedente echoue, sauf apres une action bloquante.
+                      $cause = $_.Exception.Message
+                      $erreurs = @(); $arret = ''; $retablie = 'non lue avant la livraison'
+                      foreach ($action in @(Get-Reprise $etape)) {
+                        try {
+                          switch ($action) {
+                            'MettreHorsLigne' { Set-HorsLigne $cible }
+                            'RestaurerBase' { Restore-Base $base $copie }
+                            'ReciblerAncien' { Set-Cible $appIis $ancien }
+                            'Recycler' { Restart-WebAppPool -Name $pool }
+                            'RemettreEnLigne' { Clear-HorsLigne $ancien }
+                            'Controler' { if ($servie) { $retablie = [string](Wait-Version $url $servie $delai) } }
+                          }
+                          Write-Host "Reprise : $action, fait."
+                        } catch {
+                          $erreurs += "$action : $($_.Exception.Message)"
+                          if (Test-Bloquante $action) { $arret = $action; break }
+                        }
+                      }
+                      Write-Host "Copie de la base : $copie ; dossier d avant : $ancien."
+                      throw (Get-Conclusion $etape $arret $retablie $erreurs $cause)
                     }
+                    try { Clear-HorsLigne $ancien } catch { Write-Host "A FAIRE : supprimer app_offline.htm de $ancien avant tout retour a cette version." }
 
                     # 5. Retention : liste seulement (aucune suppression dans ce squelette).
                     $autres = @(Get-ChildItem -LiteralPath $releases -Directory | Where-Object { $_.FullName.TrimEnd('\') -ne $cible.TrimEnd('\') -and $_.FullName.TrimEnd('\') -ne $ancien.TrimEnd('\') } | Sort-Object LastWriteTime -Descending)

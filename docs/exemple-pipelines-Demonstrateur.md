@@ -5,6 +5,7 @@
 > (domaine `exemple.intra`, suffixe `-fictif`, empreintes inventées), sauf celles marquées « réelle, déjà versionnée ».
 > Les vraies valeurs vont dans Azure DevOps, jamais dans le dépôt (public, DEB-D1 ; DEB-Q245, DEB-Q299). Liste des cases
 > à cocher : `docs/deploiement-serveur-Demonstrateur.md` ; fichier des secrets : `docs/exploitation-fichier-secrets.md`.
+> Retour arrière, schéma et comptes mis à jour par le lot RF1 (27/12/2026).
 > Rien de ce document n'a été exécuté : les lignes de journal sont déduites des scripts des deux YAML.
 
 ## 1. À créer une fois dans Azure DevOps
@@ -37,7 +38,7 @@ d'agents `netcore` est écrit dans le YAML : pool d'AGENTS, sans rapport avec le
 | Variable | Exemple | Secret | Effet |
 | --- | --- | --- | --- |
 | (aucune variable de proxy) | proxy de l'agent lu dans la variable prédéfinie `Agent.ProxyUrl` (W3o, DEB-A23) | — | `HTTPS_PROXY` le temps de `dotnet restore` et de `dotnet publish` ; rien à définir |
-| `TestsAttendus` | **1672**, case « modifiable au lancement » cochée | — | compte exact exigé (606 + 227 + 395 + 387 + 57) ; absente ou 0 = pas de contrôle ; autre chose qu'un entier = échec |
+| `TestsAttendus` | **2566**, case « modifiable au lancement » cochée | — | compte exact exigé (713 + 523 + 655 + 618 + 57) ; absente ou 0 = pas de contrôle ; autre chose qu'un entier = échec |
 
 Les autres variables (`Solution`, `ProjetWeb`, `ClientApp`, `SdkAttendu`, `NodeMajeurs`) sont écrites dans le YAML et ne
 se définissent pas dans Azure DevOps.
@@ -61,15 +62,15 @@ se définissent pas dans Azure DevOps.
 ## 3. Un build fictif
 
 Entrée : commit `1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b` poussé sur `azure/main` (déclencheur `main`), run
-`20261208.1` (`name: $(Date:yyyyMMdd)$(Rev:.r)`), variable `TestsAttendus = 1672`.
+`20261208.1` (`name: $(Date:yyyyMMdd)$(Rev:.r)`), variable `TestsAttendus = 2566`.
 
 | Étape | Ligne attendue au journal |
 | --- | --- |
 | Prérequis de l'agent | `Prerequis : SDK 10.0.404 ; Node v24.13.0` |
 | Restauration NuGet | `Proxy de l agent (Agent.ProxyUrl) applique a dotnet (valeur non affichee).` ou `Agent sans proxy configure : acces direct.` (si `ProxyAgent` est définie) |
 | Compilation Release | sortie de `dotnet build`, dont `tsc -b` et `vite build` (cible `ViteBuild`) |
-| Tests .NET | une ligne `Total: …` par projet, puis `Total : 1672 test(s) dans 5 projet(s).` |
-| Tests du front | `Tests  743 passed (743)` (Vitest) |
+| Tests .NET | une ligne `Total: …` par projet, puis `Total : 2566 test(s) dans 5 projet(s).` |
+| Tests du front | `Tests  1107 passed (1107)` (Vitest) |
 | Publication | sortie de `dotnet publish` (profil `IIS-win-x64`) |
 | Contrôle de l'artefact | `Artefact conforme : 0.1.0-1a2b3c4, version attendue 0.1.0+1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b` |
 
@@ -89,7 +90,7 @@ par `ConvertTo-Json` de Windows PowerShell 5.1) :
 | --- | --- | --- |
 | SDK de l'agent | `SDK 10.0.404 absent pour le dotnet de l agent (global.json, rollForward disable) : …`, précédé des lignes `Diagnostic :` (agent, copies de `dotnet`, SDK de chacune) | installer 10.0.404 sur l'agent désigné, ou aligner `global.json` sur un SDK de l'agent (lot) |
 | Accès NuGet | `dotnet restore en echec (code 1) : acces a api.nuget.org ?` | proxy de l'agent (configuration de l'agent ; 407 = proxy à authentification, non géré), pare-feu de l'agent |
-| Compte de tests | `Compte de tests : 1670 mesures, 1672 attendus.` | un projet n'a pas tourné ou un test a disparu : comparer au poste |
+| Compte de tests | `Compte de tests : 2564 mesures, 2566 attendus.` | un projet n'a pas tourné ou un test a disparu : comparer au poste |
 | Artefact | `Artefact non conforme : web.config sans <remove\s+name="WebDAVModule"` (exemple) | W3g absent du commit construit |
 | Artefact | `Artefact non conforme : appsettings.Localhost.json publie` | profil de publication modifié |
 
@@ -103,9 +104,9 @@ Lancement manuel de `Demonstrateur-release`, ressource « build » = run `202612
 | Variables | les six sont définies (sinon `Variables non definies : Site.Pool, …`) |
 | Relevé | `En service : 0.1.0+9f8e7d6c5b4a39281706f5e4d3c2b1a098765432 (D:\SitesWeb\Versions-fictif\Demonstrateur\0.1.0-9f8e7d6). A livrer : 0.1.0+1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b (D:\SitesWeb\Versions-fictif\Demonstrateur\0.1.0-1a2b3c4).` |
 | 1. Copie | `…\0.1.0-1a2b3c4\` rempli à côté de la version en service ; arrêt si `ExpressionBesoin.Web.dll` manque |
-| 2. Hors ligne, base | `app_offline.htm` dans l'ANCIEN dossier ; `Base copiee dans D:\Sauvegardes-fictif\Demonstrateur\20261208-081502-avant-0.1.0-1a2b3c4.` (horodatage UTC ; `fiches.db` et, s'ils existent, `-wal`, `-shm`) |
-| 3. Bascule | chemin physique de `SiteFictif/Demonstrateur` → `…\0.1.0-1a2b3c4` ; recyclage du pool `DemonstrateurFictif` ; `app_offline.htm` retiré de l'ancien dossier |
-| 4. Contrôle | `LIVRAISON REUSSIE : 0.1.0+1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b.` (au premier démarrage, migration de la base au schéma 4) |
+| 2. Hors ligne, base | `app_offline.htm` dans l'ANCIEN dossier ; 15 s, puis attente que la base soit libérée (30 s au plus) ; `Base copiee dans D:\Sauvegardes-fictif\Demonstrateur\20261208-081502-avant-0.1.0-1a2b3c4.` (horodatage UTC ; `fiches.db` et, s'ils existent, `-wal`, `-shm`) |
+| 3. Bascule | chemin physique de `SiteFictif/Demonstrateur` → `…\0.1.0-1a2b3c4` ; recyclage du pool `DemonstrateurFictif` |
+| 4. Contrôle | `LIVRAISON REUSSIE : 0.1.0+1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b.` (au premier démarrage, migration de la base au schéma 5), puis `app_offline.htm` retiré de l'ancien dossier |
 | 5. Rétention | s'il reste au moins deux autres versions : `Versions anciennes (a supprimer a la main au-dela de 3) : 0.1.0-5c4b3a2, 0.1.0-0f1e2d3` ; rien n'est supprimé |
 
 Arborescence après la release (fictive) :
@@ -117,7 +118,7 @@ D:\SitesWeb\Versions-fictif\Demonstrateur\
 D:\Sauvegardes-fictif\Demonstrateur\
   20261208-081502-avant-0.1.0-1a2b3c4\fiches.db
 D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\
-  data\fiches.db   ← base migrée (schéma 4)
+  data\fiches.db   ← base migrée (schéma 5)
   secrets\secrets.json   ← jamais touché par la release
 ```
 
@@ -125,7 +126,8 @@ D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\
 | --- | --- | --- |
 | Même version | `Version deja en service : rien a livrer.` | rien |
 | Application absente | `Application IIS introuvable : SiteFictif\Demonstrateur` | rien |
-| `api/sante` ne rend pas la version dans `delaiSante` | `api/sante : <lue>, <attendue> attendue.` puis `LIVRAISON EN ECHEC, RETOUR ARRIERE FAIT (version retablie controlee : True).` | base remise depuis la copie, ancien chemin physique, pool recyclé ; la nouvelle version reste dans `Site.Releases` pour diagnostic |
+| `api/sante` ne rend pas la version dans `delaiSante` | `api/sante : <lue>, <attendue> attendue.` puis `LIVRAISON EN ECHEC, RETOUR ARRIERE FAIT (version retablie controlee : True). Cause : …` | base remise depuis la copie, ancien chemin physique, pool recyclé ; la nouvelle version reste dans `Site.Releases` pour diagnostic |
+| Toute autre erreur | `SITE NON TOUCHE`, `SITE REMIS EN LIGNE SANS BASCULE`, `SITE LAISSE HORS LIGNE A DESSEIN`… | tableau du §8.1 de `docs/deploiement-serveur-Demonstrateur.md` |
 
 ## 5. Ensuite, à la main (même passage)
 
@@ -138,6 +140,6 @@ W3f.
 | # | Point | Où le voir |
 | --- | --- | --- |
 | 1 | La release ne fait que recycler le pool après le changement de chemin physique ; le document de déploiement (§5.3) dit « redémarrer le site, puis recycler le pool ». Un changement de chemin physique (et non de cible de jonction, cas de W3g) devrait suffire à IIS pour relire le `web.config` | vérification 6.6 (`PUT` en 200) ; sinon redémarrer le site à la main |
-| 2 | Si le site ne répond pas avant la release (première mise en place), la version « en service » est vide : un retour arrière se conclut alors par `version retablie controlee : False` même s'il a réussi | journal de la release |
+| 2 | Si le site ne répond pas avant la release (première mise en place), la version « en service » est vide : un retour arrière se conclut par `version retablie controlee : non lue avant la livraison` (RF1) : contrôler à la main | journal de la release |
 | 3 | Le contrôle de `api/sante` se fait avec le compte de l'agent d'environnement : le certificat du site doit être approuvé pour ce compte (magasin de l'ordinateur) | `api/sante : , … attendue` alors que le navigateur répond |
-| 4 | Le compte de tests exigé (`TestsAttendus`) suit les lots : 1672 à HEAD `cd06c51a3f97`, à changer quand un lot ajoute des tests | journal du build |
+| 4 | Le compte de tests exigé (`TestsAttendus`) suit les lots : 2566 le 27/12/2026, à changer quand un lot ajoute des tests | journal du build |

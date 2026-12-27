@@ -1,5 +1,7 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.11 du 27/12/2026 (lot RF1 : RF ouvert par sa préparation, release sans site laissé hors ligne, procédure remise à jour, §6.5 ;
+> DEB-Q446, DEB-Q447 ; DEB-A35 corrigée).
 > Version 6.10 du 25/12/2026 (lot AC4, documents : AC clos avec une réserve, §5.5, DEB-Q445 ; AC3b mesuré, §5.4 ; procédure de
 > déploiement à remettre à jour avant RF, §6.3).
 > Version 6.9 du 25/12/2026 (lot AC3b, zip AC3b2, bâti sur `a0fae5f` : CSP, `nosniff`, hôtes admis, §5.4 ; AC3 mesuré, §5.3 ; DEB-Q442 à DEB-Q444 ; DEB-A36 corrigée ;
@@ -35,7 +37,7 @@ s'ajoute que par décision du développeur. Toute idée nouvelle rejoint le reli
 | 1 | **CE** — concurrence des écritures | Aucune écriture perdue sans le dire : version de la fiche, conflit détecté, décision pure rejouée ou 409 (DEB-A31) | ouvert le 23/12/2026 par CE0 (documents, `f70f6d6`) ; CE1 (serveur, `4122c07`) ; CE2 (page, `6f99195`) ; **clos** par CE3 le 25/12/2026 (§3.8) |
 | 2 | **JL** — journal sans contenu, longueurs bornées | DEB-A32, DEB-A34 | ouvert le 25/12/2026 par JL1 (journal, `8926b9a`, §4.1) ; JL2 (longueurs) attend RF0 (DEB-Q431) |
 | 3 | **AC** — accès à l'API | Identité partout, droits, contrôle d'origine, limite de débit, en-têtes (DEB-A33, DEB-A36, DEB-A37) | ouvert le 25/12/2026 par AC1 (§5.1, `2f0964c`), puis AC2 (droits, §5.2, `d51e90f`), AC3 (débit, §5.3, `1dd79ef`), AC3b (en-têtes, hôtes, §5.4, `49109f1`) ; **clos** par AC4 le 25/12/2026, une réserve (§5.5) |
-| 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | relevé RF0 à jouer DÈS MAINTENANT, hors dépôt (§6.2) ; livraison en dernier |
+| 4 | **RF** — reprise des fiches publiées le 11/12/2026 | Les fiches créées sur le serveur depuis cette publication sont gardées, lisibles et poursuivies en V6 (DEB-Q422, DEB-A35) | ouvert le 27/12/2026 par RF1 (préparation, §6.5, DEB-Q446) ; relevé RF0 dès que le serveur est accessible (§6.2) ; livraison en dernier |
 
 Un chantier à la fois (DEB-Q141). Le relevé RF0 fait exception parce qu'il ne touche aucun code et que ses mesures servent aux
 trois autres : état réel de la base, traces de DEB-A31, longueurs observées pour JL, fiches sans login pour AC.
@@ -439,9 +441,8 @@ décision perdue, cycle rompu), c'est-à-dire les traces de DEB-A31. Relever aus
 | 5 | Livraison sur le serveur | `AllowedHosts` (nom du site, celui de `Site.UrlSante` compris) déjà au fichier des secrets (§5.4) ; site arrêté, base copiée et la copie RELUE par RF0, migration, `api/sante` à la version livrée, RF0 rejouée : comptes égaux à ceux d'avant |
 | 6 | Retour arrière répété sur l'IIS local | base au schéma d'avant remise, version précédente servie |
 
-`release.yml` est corrigé avant ce passage (DEB-A35) : `try` / `finally` qui remet le site en ligne si la copie échoue ;
-`download: build` à adapter à Azure DevOps Server (réserve de W3s, DEB-Q312). `docs/deploiement-serveur-Demonstrateur.md` est remis à jour
-de même : il attend encore 1672 et 743 tests et décrit une migration vers le schéma 4.
+`release.yml` et `docs/deploiement-serveur-Demonstrateur.md` : faits par RF1 (§6.5). Reste avant ce passage : `download: build` à
+adapter à Azure DevOps Server (réserve de W3s), une fois sa version connue (DEB-Q312).
 
 ### 6.4 Préparation du 25/12/2026
 
@@ -473,12 +474,36 @@ décochée ; « Valider » proposé après des compléments ; ancien brouillon p
 La copie de la base contient ce que des testeurs ont écrit et leurs logins : hors dépôt, jamais jointe à une session, supprimée à
 la clôture de RF. Seul le rapport RF0 se transmet.
 
+### 6.5 Lot RF1 (préparation de la release), vérifié chez l'assistant le 27/12/2026
+
+**DEB-A35 était plus large que son énoncé** : le script n'avait aucune reprise sur erreur. Toute erreur entre la mise hors ligne et la
+bascule laissait le site en maintenance (sauvegarde refusée, copie en échec ou tronquée, chemin physique refusé) ; une erreur pendant le
+retour arrière aussi. Second défaut, trouvé en écrivant le banc : la base était copiée après une attente fixe de 5 s, alors qu'un tour en
+cours a 10 s pour finir ; son écriture manquait à la copie, donc au retour arrière.
+
+| Pièce | Livré |
+| --- | --- |
+| Décision, pure | `Get-Reprise` (dernière étape commencée → actions), `Test-Bloquante`, `Get-Conclusion` (message) |
+| Coquille | chaque action de reprise est tentée même si la précédente échoue, sauf après une action bloquante ; chemin physique récrit seulement s'il diffère |
+| Copie de la base | 15 s, puis ouverture EXCLUSIVE de chaque fichier (30 s au plus) : preuve que l'application l'a lâché ; taille relue, à l'aller comme au retour |
+| `app_offline.htm` | gardé dans l'ancien dossier jusqu'au verdict |
+| Banc | `specifications/sondes/RF1/Eprouver-Release.ps1` : script extrait du YAML tel quel, faux IIS, fausse base, horloge simulée, une panne à la fois |
+| Documents | procédure de déploiement réécrite pour la V6 (relevé, répétition, retour arrière à la main) ; exemple des pipelines aligné |
+
+Banc (PowerShell 7.4.6) : RF1 22 scénarios conformes sur 22 ; témoin (`24ba2c9`) 5 sur 22, dont 6 où le site reste hors ligne alors qu'il
+pouvait être rétabli. Mutations M277 à M288, 12 sur 12. YAML relu par un analyseur ; aucune expression de modèle.
+
+**NON vérifié** : Windows PowerShell 5.1 (le banc s'y rejoue au poste), vrai IIS, vrai agent, Azure DevOps. **Limite** : une release annulée
+ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de déploiement §8.2.
+
 ## 7. Décisions et anomalies
 
 ### 7.1 Décisions
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q447 | (27/12/2026, choix de l'assistant dans RF1 ; l'application du lot vaut accord) Pendant un retour arrière, si la base ou le chemin d'avant ne peut pas être remis, le site RESTE hors ligne, message à l'appui. Écarté : le remettre en ligne quand même (une version sur la base d'une autre : refus du schéma, ou `-wal` étranger, donc base corrompue) |
+| DEB-Q446 | (27/12/2026, développeur : « avançons sur des sujets indépendants », Albert et le serveur indisponibles ; lot RF1 proposé juste avant) RF s'ouvre par sa seule préparation, JL restant ouvert : exception à DEB-Q141, comme RF0, car rien n'y dépend de JL2 |
 | DEB-Q445 | (25/12/2026, proposée par l'assistant ; l'application d'AC4 vaut accord) AC clos avec une réserve écrite : lecture seule de la fiche d'un autre compte Windows, prouvée par les tests et au banc, non vue dans Edge. Écarté : garder AC ouvert jusqu'à disposer d'un second compte |
 | DEB-Q444 | (25/12/2026, « recommandations ok » ; faite par AC3b) `AllowedHosts` vide ou `*` → arrêt au démarrage. ASP.NET Core lit une valeur vide comme « tous les hôtes », sans rien dire (relevé dans ses sources) |
 | DEB-Q443 | (25/12/2026, « recommandations ok » ; faite par AC3b) Politique de contenu ÉLARGIE à Vite en `Localhost`, jamais émise ailleurs. Écarté : aucune politique au poste (une violation ne se verrait qu'après livraison) |
@@ -514,7 +539,7 @@ la clôture de RF. Seul le rapport RF0 se transmet.
 | DEB-A32 | Réponse vide de l'IA : requête ENTIÈRE au journal (`CorpsRequete.Diagnostic`), texte des documents compris, contre DEB-Q373 ; trois autres chemins trouvés le 25/12/2026. CORRIGÉE par JL1 (§4.1) | JL |
 | DEB-A33 | (identité et origine : AC1, §5.1 ; droits : AC2, §5.2 ; débit : AC3, §5.3 : CORRIGÉE) API anonyme sauf création et envoi de documents : lecture, saisie, soumission, décision et logins (`creePar`) ouverts à qui atteint le serveur ; quota d'Albert épuisable (500 requêtes, 25 par minute : 20 minutes) | AC |
 | DEB-A34 | Aucune longueur maximale d'un message, d'une rubrique, d'un commentaire (au banc : message de 5 M de caractères remis à l'IA, intitulé de 20 M rendu par la liste) | JL |
-| DEB-A35 | `release.yml` : une copie de la base en échec laisse le site hors ligne (`app_offline.htm` jamais retiré) | RF |
+| DEB-A35 | (CORRIGÉE par RF1, §6.5, au banc ; à constater à la livraison de RF) `release.yml` : une copie de la base en échec laisse le site hors ligne (`app_offline.htm` jamais retiré) | RF |
 | DEB-A36 | (CORRIGÉE par AC3b, §5.4 ; HSTS laissé au serveur, DEB-Q439) Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
 | DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré. Second chemin trouvé le 25/12/2026 : la mention relue dans l'historique. CORRIGÉE par AC3 (§5.3) | AC |
 | DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider ». CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
