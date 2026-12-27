@@ -3262,3 +3262,23 @@
 - Ouverture : 9 pièces conformes, archive de 409 entrées ; règles de travail complétées par OT27.
 - Sonde de lecture : absente du dépôt et des pièces, son dossier est demandé au développeur.
 - Lot HY8b : aucun fichier de code. Numéros pris : aucun.
+
+## 27/12/2026 — Même session (20261227-152736) ; HY8b commité ; panne d'Albert ; DEB-A40 ; lot HY9
+
+- HY8b : commit `bc8c9d0`, arbre propre ; 2 fichiers de documents.
+- Sonde de lecture adaptée à AC3, hors dépôt (`C:\Dev\Sondes\Demonstrateur\AC3\Lecture\`) : le nom des fichiers n'est plus une source du
+  jugement ; un nom de fichier cité ou une marque du prompt recopiée est une valeur inventée. Rien à changer pour l'identité, déjà envoyée à
+  chaque requête : consigne d'AC1 reprise à tort par l'assistant. 83 tests sous Pester 3.4 et 4 ; mutations MP26 à MP29, 4 sur 4 ; réponses
+  du 22/12/2026 rejouées par un faux site : 18 sur 18, 0 inventée, 92 sur 98 hors L9.
+- Passage au poste (site `bc8c9d0`) : SANS RÉSULTAT, aucun envoi lu. Quota d'Albert lu en 0,4 s, mais aucun octet du modèle en 30 s (classement)
+  ni en 60 s (rédaction), L1 comme L2. « Bonjour » envoyé à `gemma-4-31b-it` hors de l'application : HTTP 500 après 60,3 s. Panne d'Albert.
+- **DEB-A40** (trouvée au journal de ce passage) : un délai dépassé était rendu `panne.technique` au lieu de `panne.reseau`. Le client OpenAI
+  portait le même délai que le client HTTP, l'armait le premier et levait une `TaskCanceledException` sans `TimeoutException`, seule reconnue par
+  `LimiteDebit.Classer`. Les tests fabriquaient l'exception attendue. Piste pour DEB-A27, non prouvée.
+- Lot HY9 : `NetworkTimeout` infini (réglage prévu par la bibliothèque), le client HTTP seul maître du délai, lecture du corps comprise ;
+  `DelaiDepasseTests` : IA muette, corps jamais terminé, annulation par l'agent. L'attente ne change pas (30 s, puis 60 s).
+- Vérifié chez l'assistant : vraies sources de System.ClientModel (branche principale, 1.19.0-beta.1) et vrais maillons HTTP du projet ; client
+  OpenAI, Microsoft.Extensions.AI et xUnit remplacés. Témoin (`bc8c9d0`) : 2 échecs sur 3, le défaut reproduit ; HY9 : 3 sur 3. Mutations M274
+  (l'ancien réglage) à M276, 3 sur 3. NON vérifié : compilation du projet, versions exactes des paquets, couverture, Albert réel.
+- Comptes ESTIMÉS : Infrastructure 652 → 655, total 2563 → 2566 ; Vitest inchangé.
+- Numéros pris : DEB-A40 ; mutations M274 à M276, MP26 à MP29.

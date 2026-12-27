@@ -13,7 +13,9 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// sans changement : corps nettoyé (<see cref="GestionnaireCorpsRequete"/>, A5b), nouvel essai sur 429
 /// (<see cref="GestionnaireLimiteDebit"/>, DEB-Q87), nouvels essais du client OpenAI désactivés, délai du profil, sur le
 /// transport UNIQUE du site (lot G1, DEB-Q242 : <c>Reseau.TransportHttp</c>, proxy réglé par environnement), que le client
-/// ne libère jamais. Coquille sans décision.
+/// ne libère jamais. Coquille sans décision. Le client HTTP est SEUL maître du délai (DEB-A40) : lui seul marque un délai
+/// dépassé d'une <see cref="TimeoutException"/>, que <see cref="LimiteDebit"/> classe en panne de réseau ; il couvre aussi la
+/// lecture du corps, faite dans <see cref="GestionnaireCorpsRequete"/>.
 /// </summary>
 internal static class ClientCompatibleOpenAI
 {
@@ -45,7 +47,8 @@ internal static class ClientCompatibleOpenAI
                 Endpoint = options.Point,
                 Transport = new HttpClientPipelineTransport(http),
                 RetryPolicy = new ClientRetryPolicy(0),
-                NetworkTimeout = options.Delai,
+                // Un délai ici, armé avant celui du client HTTP, lèverait le premier, sans TimeoutException (DEB-A40).
+                NetworkTimeout = Timeout.InfiniteTimeSpan,
             });
         return (http, client.GetChatClient(options.Modele).AsIChatClient());
     }
