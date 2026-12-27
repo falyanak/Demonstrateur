@@ -3235,3 +3235,18 @@
 - Relevé en passant : `docs/deploiement-serveur-Demonstrateur.md` porte des comptes de tests et un schéma périmés ; à reprendre avant RF (§6.3).
 - Titre de la barre sur « Maquette » à 1 280 px (observé au banc d'AC3b) : question posée, sans réponse ; aucune anomalie ouverte.
 - Numéros pris : DEB-Q445.
+
+## 27/12/2026 — Session 20261225-205934 ; AC4 validé ; lot HY8 (DEB-T001, tests hors du journal de Windows)
+
+- Ouverture : 9 pièces conformes, archive de 407 entrées, HEAD `2e92b9f` (AC4), publié et sauvegardé ; `Compter-Tests` : 2561, 0 échec.
+- Développeur : « poursuivons », sur la recommandation « essai de `Creer-Tickets`, puis HY8 ». L'essai se joue AVANT HY8 : l'état d'un ticket se
+  tire aussi des commits. Résultat à inscrire par le lot suivant.
+- Lot HY8 : `JournalWindows` (tests) retire l'inscription du fournisseur `EventLog` ; appelé une fois, dans `UsineWeb`, dont héritent toutes
+  les usines. Aucun fichier de `src` modifié : rien à livrer sur l'IIS local. DEB-HY3 corrigée.
+- Relevé dans les sources de .NET 10.0.0 : l'hôte par défaut n'inscrit ce fournisseur que sous Windows, à partir du niveau « avertissement »,
+  journal Application, source « .NET Runtime ».
+- Vérifié chez l'assistant (SDK 10.0.116, substitut de xUnit) : les deux fichiers neufs compilés sans avertissement ; les 2 cas joués sur
+  l'hôte par défaut d'ASP.NET Core, `EventLog` ajouté à la main ; mutations 3 sur 3, M273 (appel retiré) sur un substitut de `UsineWeb`. NON
+  vérifié : compilation de `UsineWeb`, suite Web, Windows, journal Application (mesure avant / après au poste).
+- Comptes ESTIMÉS : Web 616 → 618, total 2561 → 2563 ; Vitest inchangé.
+- Numéros pris : mutations M271 à M273.

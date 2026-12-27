@@ -32,6 +32,7 @@ namespace ExpressionBesoin.Web.Tests;
 /// réelle, sans requête. Proxy sortant (lot G1) : mode explicite sur une adresse d'essai jamais jointe, sans identifiants,
 /// fixé ici pour ne dépendre ni du fichier de <c>Production</c> (sans adresse, DEB-Q245) ni des réglages du poste. Débit
 /// (lot AC3) : large par défaut, l'horloge fixe ne rouvrant jamais une fenêtre ; <see cref="UsineDebit"/> le resserre.
+/// Journalisation (lot HY8) : celle de l'application, sans le journal de Windows (<see cref="JournalWindows"/>).
 /// </summary>
 public class UsineWeb : WebApplicationFactory<Program>
 {
@@ -111,6 +112,7 @@ public class UsineWeb : WebApplicationFactory<Program>
             }));
         builder.ConfigureTestServices(services =>
         {
+            JournalWindows.Retirer(services);
             services.AddSingleton<TimeProvider>(new HorlogeFixe(Maintenant));
             if (AuthentificationEssai)
             {
