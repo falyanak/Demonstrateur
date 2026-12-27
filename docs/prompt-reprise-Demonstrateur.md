@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 27/12/2026 par le lot HY8. Règles génériques : harnais central,
+> Mis à jour le 27/12/2026 par le lot HY8b. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,12 +10,12 @@
 
 ## ▶ ÉTAT AU 27/12/2026 (V6 OUVERTE, CE ET AC CLOS) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY8, tests seuls) : la session qui le reçoit trouve HY8 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY8b, documents) : la session qui le reçoit trouve HY8b à HEAD.
 
 **Où on en est** : V1 à V5 closes. **V6 ouverte** (`specifications/plan-v6.md`) : CE (concurrence des écritures, **clos**), JL (journal,
 longueurs ; JL1 fait), AC (accès à l'API, **clos** ; §5.5), RF (reprise des fiches du serveur, publiées le 11/12/2026). IIS local : `49109f1`
 servie, base au schéma 5. Réserve d'AC (DEB-Q445) : fiche d'un AUTRE compte en lecture seule, à voir dans Edge.
-**Prochaine action** : inscrire le résultat de l'essai de `Creer-Tickets` (HAR-T024, joué avant HY8) ; fermer DEB-T001 sur GitHub. Sonde de lecture des documents à rejouer (prompt changé). Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
+**Prochaine action** : sonde de lecture des documents à rejouer (prompt changé par AC3), son dossier `…\PJ2d\Lecture\` JOINT à la session : identité à chaque requête à y porter (AC1). DEB-T001 (HY8 fait) : à fermer sur GitHub par le développeur. Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
 sur le serveur avant RF (migration sans retour ; `AllowedHosts` au fichier des secrets AVANT, sinon 400). Réflexes de concurrence : plan-v6 §3.5.
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
@@ -84,8 +84,8 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V5 : PJ | PJ0 à PJ4b | **V5 close** le 22/12/2026 ; documents joints à l'ouverture d'une fiche ; plan-v5 §3, §6 |
 | V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC4 | **ouverte** le 23/12/2026 ; CE et AC clos le 25/12/2026 ; plan-v6 §2 |
 
-Dernière mesure (25/12/2026, HEAD `49109f1`) : Domain 713, Application 523, Infrastructure 652, Web 616, Architecture 57,
-**total 2561**, 0 échec ; Vitest 1107 ESTIMÉ. HY8 : Web 618, total 2563 ESTIMÉS.
+Dernière mesure (27/12/2026, HEAD `05acf37`) : Domain 713, Application 523, Infrastructure 652, Web 618, Architecture 57,
+**total 2563**, 0 échec ; lignes 5396 / 5396, branches 2430 / 2430 ; Vitest 1107 ESTIMÉ.
 
 ## §2. Points ouverts
 
@@ -192,7 +192,7 @@ Anomalies ouvertes : DEB-A7 (dictée au milieu d'une
 phrase ; DEB-Q135) ; DEB-A13 (Firefox sans authentification Windows automatique vers `localhost` ; DEB-Q168) ;
 DEB-A15 (premier message « incertain » sans catégorie ; DEB-Q246) ; DEB-A27 (503 sur 8,7 % des tours des sondes
 HP0 et HP0b, cause à lire au journal ; plus tard, 19/12/2026 ; plan-v4 §5) ; DEB-A29 (fait « sécurité » relevé « non » sans mention ; plan-v5 §5). Closes : historique.
-**Hygiène** : DEB-HY3 (DEB-T001) corrigée par HY8 : `UsineWeb` retire le fournisseur `EventLog` (`JournalWindows`). **Pour W3** : clés Data
+**Hygiène** : DEB-HY3 (DEB-T001) corrigée par HY8 : `UsineWeb` retire le fournisseur `EventLog` (`JournalWindows`) ; mesuré : 17 entrées, puis 0. **Pour W3** : clés Data
 Protection en mémoire seulement sous l'identité du pool (avertissement au démarrage, sans effet tant qu'aucun jeton
 anti-falsification ni cookie d'authentification n'existe) ; adresse et clé jamais écrites dans un document (DEB-Q245, DEB-Q299).
 **Évolutions** (hors de la liste de la V6 ; reliquat de l'analyse du 23/12/2026 : plan-v6 §8 ; quota de requêtes par testeur et par jour, identité `creePar` (DEB-Q378) ; maquette « document et fiche côte à côte » (DEB-Q376) ; PDF à couche texte (DEB-Q390 ; dernière version de PdfPig PUBLIÉE sur nuget.org à relever) et OCR des PDF scannés (`lightonocr-3-4b`, DEB-Q382) ; incidents et demandes séparés dans les graphiques, DEB-Q363 ; chantier seulement par décision du développeur) : temps d'Albert SEUL par appel (option a de DEB-Q316, colonne au schéma) ; statistique de l'échange (tours, temps cumulé, médiane, min, max, tours hors périmètre ; tokens si `usage` est stocké) ; deux catégories par demande (union des grilles) ;
@@ -206,7 +206,7 @@ des demandes (colonne, schéma 4) et dans le .docx FEB (DEB-Q283). Toute idée n
 
 ## §7. Prochaine session
 
-Pièces : bloc ÉTAT, et, serveur accessible, le rapport de la sonde RF0 (jamais la base).
+Pièces : bloc ÉTAT ; le dossier de la sonde de lecture et son dernier rapport ; serveur accessible, le rapport de la sonde RF0 (jamais la base).
 Leçons : un script de sonde téléchargé se lance après `Unblock-File` (HP2) ; `dotnet` choisit son SDK d'après le `global.json` du dossier COURANT ; le `TargetPath` d'un projet de tests est
 une `.dll`, lancée par `dotnet <dll>` ; `Appliquer-Lot` compile en Release ; un script de plusieurs lignes se livre en
 fichier `.ps1` ; `Lancer-TestsUnitaires` ne compile pas (`dotnet build -c Release` avant) ; aucun VPN au poste pendant

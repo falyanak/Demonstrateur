@@ -3250,3 +3250,15 @@
   vérifié : compilation de `UsineWeb`, suite Web, Windows, journal Application (mesure avant / après au poste).
 - Comptes ESTIMÉS : Web 616 → 618, total 2561 → 2563 ; Vitest inchangé.
 - Numéros pris : mutations M271 à M273.
+
+## 27/12/2026 — Session 20261227-152736 ; HY8 validé ; lot HY8b (documents : mesures de HY8)
+
+- HY8 : commit `05acf37`, publié et sauvegardé ; ses 5 fichiers comparés au zip livré : identiques. 2563 tests, 0 échec, égal à l'estimation ;
+  couverture : lignes 5396 sur 5396, branches 2430 sur 2430.
+- Critère de DEB-T001 tenu : entrées « .NET Runtime » du journal Application pendant `Compter-Tests -Compiler`, 17 avant le lot, 0 après. Les 5
+  du relevé d'origine ne comptaient que les erreurs ; le témoin de 17 compte tous les niveaux. DEB-HY3 close ; ticket à fermer sur GitHub.
+- `Creer-Tickets` (harnais v1.21.0), joué trois fois avant HY8 : « RIEN À CRÉER », DEB-T001 déjà présent dans le suivi. Sa création n'a pas
+  été vue dans une session de ce dépôt ; HAR-T024 se solde dans le harnais.
+- Ouverture : 9 pièces conformes, archive de 409 entrées ; règles de travail complétées par OT27.
+- Sonde de lecture : absente du dépôt et des pièces, son dossier est demandé au développeur.
+- Lot HY8b : aucun fichier de code. Numéros pris : aucun.
