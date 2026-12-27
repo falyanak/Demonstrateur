@@ -35,7 +35,7 @@ W3c, Y et W3g sont sur le serveur depuis le 11/12/2026 (DEB-Q319). La V6 y arriv
 | 1.6 | Authentification **Windows et anonyme** activées sur l'application (pages et API exigent l'identité depuis AC1 ; `api/sante` et la page d'erreur restent anonymes) ; HTTPS | développeur | ☐ |
 | 1.7 | Dossier de la base `D:\SitesWeb\SiteRacine\Demonstrateur-maintenance\data\` (DEB-Q311, lot W3j) : volume local, droit Modification pour `IIS AppPool\<pool>` sur le DOSSIER (SQLite y crée `-wal`, `-shm`) ; variable `Site.Base` de la release = `…\data\fiches.db` | développeur | ☐ |
 | 1.8 | `D:\SitesWeb\SiteRacine` n'est le chemin physique d'aucun site ni application IIS (DEB-Q302) | développeur | ☐ |
-| 1.9 | Version d'Azure DevOps Server relevée (Aide « ? » > À propos, DEB-Q312) et `download: build` de `release.yml` adapté en conséquence : les artefacts sont des artefacts de BUILD (W3s) | développeur, puis un lot | ☐ |
+| 1.9 | Premier lancement de la release : les deux étapes de téléchargement (`site`, `livraison`) vertes. Elles précèdent tout effet : si elles échouent, le site n'est pas touché ; repli dans DEB-Q448 (plan-v6 §7.1) | développeur | ☐ |
 | 1.10 | Banc de la release vert sur le poste : `powershell -NoProfile -File C:\Dev\Demonstrateur\specifications\sondes\RF1\Eprouver-Release.ps1`, attendu « BANC RF1 : 22 conforme(s) sur 22 » | développeur | ☐ |
 
 ## 2. Pipeline de build (artefact)

@@ -3295,3 +3295,10 @@
 - Banc : 22 sur 22 ; témoin 5 sur 22 ; mutations 12 sur 12. NON vérifié : Windows PowerShell 5.1, IIS, Azure DevOps.
 - Comptes inchangés : 2566 ; Vitest 1107.
 - Numéros pris : DEB-Q446, DEB-Q447 ; mutations M277 à M288.
+
+## 27/12/2026 — Même session (20261227-182658) ; RF1 validé ; lot RF1b (documents)
+
+- RF1 : commit `897e1c7`, 7 fichiers ; 2566 tests, 0 échec ; banc 22 sur 22 sous Windows PowerShell 5.1.26100.
+- DEB-Q312 (version d'Azure DevOps Server) : relevée par le développeur, postérieure à 2022. Tranchée par DEB-Q448 : `release.yml` inchangé.
+  L'assistant annonçait que `download: build` risquait d'être refusé : retiré, la documentation dit que ce mot-clé accepte les artefacts de build.
+- Lot RF1b : aucun fichier de code. Numéros pris : DEB-Q448.

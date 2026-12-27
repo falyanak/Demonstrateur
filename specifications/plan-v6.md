@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.12 du 27/12/2026 (lot RF1b, documents : RF1 mesuré, §6.5 ; DEB-Q448, qui tranche DEB-Q312 : `release.yml` inchangé).
 > Version 6.11 du 27/12/2026 (lot RF1 : RF ouvert par sa préparation, release sans site laissé hors ligne, procédure remise à jour, §6.5 ;
 > DEB-Q446, DEB-Q447 ; DEB-A35 corrigée).
 > Version 6.10 du 25/12/2026 (lot AC4, documents : AC clos avec une réserve, §5.5, DEB-Q445 ; AC3b mesuré, §5.4 ; procédure de
@@ -441,8 +442,8 @@ décision perdue, cycle rompu), c'est-à-dire les traces de DEB-A31. Relever aus
 | 5 | Livraison sur le serveur | `AllowedHosts` (nom du site, celui de `Site.UrlSante` compris) déjà au fichier des secrets (§5.4) ; site arrêté, base copiée et la copie RELUE par RF0, migration, `api/sante` à la version livrée, RF0 rejouée : comptes égaux à ceux d'avant |
 | 6 | Retour arrière répété sur l'IIS local | base au schéma d'avant remise, version précédente servie |
 
-`release.yml` et `docs/deploiement-serveur-Demonstrateur.md` : faits par RF1 (§6.5). Reste avant ce passage : `download: build` à
-adapter à Azure DevOps Server (réserve de W3s), une fois sa version connue (DEB-Q312).
+`release.yml` et `docs/deploiement-serveur-Demonstrateur.md` : faits par RF1 (§6.5). `download: build`
+gardé tel quel (DEB-Q448, réserve de W3s levée sur documentation) ; à constater à la première release.
 
 ### 6.4 Préparation du 25/12/2026
 
@@ -493,7 +494,9 @@ cours a 10 s pour finir ; son écriture manquait à la copie, donc au retour arr
 Banc (PowerShell 7.4.6) : RF1 22 scénarios conformes sur 22 ; témoin (`24ba2c9`) 5 sur 22, dont 6 où le site reste hors ligne alors qu'il
 pouvait être rétabli. Mutations M277 à M288, 12 sur 12. YAML relu par un analyseur ; aucune expression de modèle.
 
-**NON vérifié** : Windows PowerShell 5.1 (le banc s'y rejoue au poste), vrai IIS, vrai agent, Azure DevOps. **Limite** : une release annulée
+**Constaté au poste le 27/12/2026** (commit `897e1c7`) : 2566 tests, 0 échec ; banc 22 sur 22 sous Windows PowerShell 5.1.26100.
+
+**NON vérifié** : vrai IIS, vrai agent, Azure DevOps. **Limite** : une release annulée
 ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de déploiement §8.2.
 
 ## 7. Décisions et anomalies
@@ -502,6 +505,7 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q448 | (27/12/2026, version relevée par le développeur, postérieure à 2022 ; l'application de RF1b vaut accord ; TRANCHE DEB-Q312) `release.yml` garde ses ressources `pipelines`, son environnement et `download: build`. D'après la documentation de Microsoft, `download` appelle la tâche des artefacts de BUILD quand l'artefact en est un (W3s) ; seuls les artefacts de PIPELINE sont refusés sur un serveur interne. La réserve de W3s, qui supposait le contraire, est retirée. À constater à la première release : le téléchargement précède tout effet sur le site. Repli s'il échoue : `DownloadBuildArtifacts@1`, `buildId` = `resources.pipeline.build.runID`. Version exacte non écrite ici (dépôt public) |
 | DEB-Q447 | (27/12/2026, choix de l'assistant dans RF1 ; l'application du lot vaut accord) Pendant un retour arrière, si la base ou le chemin d'avant ne peut pas être remis, le site RESTE hors ligne, message à l'appui. Écarté : le remettre en ligne quand même (une version sur la base d'une autre : refus du schéma, ou `-wal` étranger, donc base corrompue) |
 | DEB-Q446 | (27/12/2026, développeur : « avançons sur des sujets indépendants », Albert et le serveur indisponibles ; lot RF1 proposé juste avant) RF s'ouvre par sa seule préparation, JL restant ouvert : exception à DEB-Q141, comme RF0, car rien n'y dépend de JL2 |
 | DEB-Q445 | (25/12/2026, proposée par l'assistant ; l'application d'AC4 vaut accord) AC clos avec une réserve écrite : lecture seule de la fiche d'un autre compte Windows, prouvée par les tests et au banc, non vue dans Edge. Écarté : garder AC ouvert jusqu'à disposer d'un second compte |
