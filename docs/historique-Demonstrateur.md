@@ -3329,3 +3329,35 @@
 - Comptes ESTIMÉS : Infrastructure 655 → 671, Web 618 → 620, total 2566 → 2584 ; Vitest 1107 → 1108. Les comptes des documents de déploiement et
   des pipelines (`TestsAttendus`) restent ceux du 27/12 : à changer sur mesure, avant la release.
 - Numéros pris : DEB-Q449, DEB-A41 ; mutations M289 à M299.
+
+## 28/12/2026 — HY10 validé et livré ; essai de gpt-oss-120b ; DEB-Q450, DEB-A42 ; lot HY10b (documents)
+
+- HY10 constaté au poste (commit `605a3cb`) : Domain 713, Application 523, Infrastructure 671, Web 620, Architecture 57, total 2584, 0 échec ;
+  lignes 5402 sur 5402, branches 2435 sur 2435 ; Vitest 1108 sur 1108 : égaux aux estimations. IIS local : `api/sante` rend
+  `0.1.0+605a3cb…`, démarrage 13:12:33 UTC. NON constaté : le nouveau message affiché dans Edge pendant une vraie panne.
+- Albert, page d'état à 13:07 UTC : modèles de secours mis en service (`openweight-small` = `ministral-3-8b-instruct-2512`, OCR, embeddings,
+  rerank), `openweight-large` rétabli ; `openweight-medium` et `openweight-code` toujours en panne. `gemma-4-31b-it` n'y est pas nommé.
+- Essai de `gpt-oss-120b` au poste, trois fiches jugées sur captures (données fictives) :
+
+| Fiche | Constat |
+| --- | --- |
+| « Mon pc ne s'allume plus », 5 tours | 7 sur 7 ; aucune invention visible ; « Vous-même » en utilisateur concerné ; résumé proposé, valeurs mises bout à bout ; 5,8 s en moyenne |
+| Logiciel de plannings, 9 tours visibles | aucune invention visible ; 9 sur 10, résumé jamais proposé ; 4,1 s en moyenne |
+| Salle de réunion, 3 envois | hors périmètre dès le premier (0,7 s) ; disjoncteur au troisième |
+
+- Les deux motifs du rejet de DEB-Q96 (réponse vide, invention) ne sont pas reproduits avec les consignes actuelles. Trois fiches ne valent
+  pas les sondes.
+- **DEB-A42** (OUVERTE) : « résumé » envoyé deux fois, le modèle l'écrit dans son message sans proposition pour la rubrique ; la relance
+  redemande « résumé » sans fin. Le filet de DEB-Q160 (`Dialogue.ReponseALaQuestion`) exclut le résumé. Contournement : coller le texte
+  dans la rubrique, puis Enregistrer. Correction envisagée : résumé composé par une fonction PURE à partir des valeurs retenues quand l'IA
+  n'en propose pas, soumis à l'agent comme les autres. Aucune trace trouvée avec Gemma.
+- **DEB-Q450** (développeur : « on peut inscrire Gpt-oss comme secours après validation par les sondes ») : `gpt-oss-120b` devient le modèle de
+  secours APRÈS correction de DEB-A42 (condition ajoutée par l'assistant, l'application de HY10b valant accord) et sondes de classement et
+  de parcours conformes. Bascule par la configuration seule (DEB-D8) ; bascule automatique non décidée. DEB-Q96 révisée à ce
+  moment-là seulement ; DEB-Q104 inchangée.
+- Quota affiché pour gpt-oss : 1 000 requêtes et 1 280 000 tokens par jour (Gemma : 500 et 2 460 000, sonde K4). Compteur en retard : 982 requêtes
+  affichées avant et après au moins deux appels, à 12 minutes d'écart ; aucune consommation par tour n'en est déduite.
+- Cosmétique, non numéroté : hors périmètre dit deux fois quand le message de l'IA commence par la marque sans son point
+  (`Dialogue.MarquerHorsPerimetre` compare la phrase, point compris).
+- Comptes des documents de déploiement et des pipelines portés à 2584 et 1108 ; la variable `TestsAttendus` d'Azure DevOps se change à la main.
+- Numéros pris : DEB-Q450, DEB-A42.

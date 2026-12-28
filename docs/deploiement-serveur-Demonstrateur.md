@@ -28,7 +28,7 @@ W3c, Y et W3g sont sur le serveur depuis le 11/12/2026 (DEB-Q319). La V6 y arriv
 
 | # | Préalable | Qui | Fait |
 | --- | --- | --- | --- |
-| 1.1 | HEAD à déployer commité ; `Appliquer-Lot` et `Lancer-Couverture` verts sur le poste (la couverture n'est pas mesurée par le pipeline : harnais central absent de l'agent) ; `npm test` vert (1107) ; poussé sur `azure` (`git ls-remote azure refs/heads/main` = `git rev-parse HEAD`) | développeur | ☐ |
+| 1.1 | HEAD à déployer commité ; `Appliquer-Lot` et `Lancer-Couverture` verts sur le poste (la couverture n'est pas mesurée par le pipeline : harnais central absent de l'agent) ; `npm test` vert (1108) ; poussé sur `azure` (`git ls-remote azure refs/heads/main` = `git rev-parse HEAD`) | développeur | ☐ |
 | 1.2 | Adresse du proxy de la zone réseau du serveur : `http://`, nom DNS complet, `:port` (ni PAC, ni IP) ; jamais dans le dépôt, un journal ni la conversation | développeur | ☐ |
 | 1.3 | Vérifié avec le proxy : identité acceptée par le proxy (compte machine du serveur ou compte de service) ; `albert.api.etalab.gouv.fr:443` autorisé ; inspection TLS (si oui : racine de l'entreprise dans `Cert:\LocalMachine\Root` du serveur) | développeur | ☐ |
 | 1.4 | Clé d'Albert **propre au serveur** (révocable seule) | développeur | ☐ |
@@ -47,8 +47,8 @@ W3c, Y et W3g sont sur le serveur depuis le 11/12/2026 (DEB-Q319). La V6 y arriv
 | 2.2 | SDK .NET **10.0.404** exactement (DEB-Q313) (`global.json`, `rollForward: disable`, garde DEB0001) ; `dotnet` lancé depuis la racine du dépôt | ☐ |
 | 2.3 | Node.js `^24.13.0` ou `^26.13.0` dans le PATH (DEB-Q314) (la cible `ViteBuild` lance `npm run build` pendant le build .NET) | ☐ |
 | 2.4 | Accès de l'agent à `api.nuget.org` (seule source, DEB-Q11), par le proxy si nécessaire | ☐ |
-| 2.5 | Tests .NET en Release lancés par leur `.dll` (`dotnet <dll>`), jamais `dotnet test` ; échec sur code de sortie ≠ 0 ; **2566** attendus (713, 523, 655, 618, 57 ; mesurés le 27/12/2026, à relire au §1 du prompt de reprise) ; même valeur dans `TestsAttendus` | ☐ |
-| 2.6 | `npm test` dans `ExpressionBesoin\src\ExpressionBesoin.Web\ClientApp` : **1107** attendus | ☐ |
+| 2.5 | Tests .NET en Release lancés par leur `.dll` (`dotnet <dll>`), jamais `dotnet test` ; échec sur code de sortie ≠ 0 ; **2584** attendus (713, 523, 671, 620, 57 ; mesurés le 28/12/2026, à relire au §1 du prompt de reprise) ; même valeur dans `TestsAttendus` | ☐ |
+| 2.6 | `npm test` dans `ExpressionBesoin\src\ExpressionBesoin.Web\ClientApp` : **1108** attendus | ☐ |
 | 2.7 | Publication : `dotnet publish ExpressionBesoin\src\ExpressionBesoin.Web\ExpressionBesoin.Web.csproj -c Release -p:PublishProfile=IIS-win-x64` (version informative laissée au SDK : `0.1.0+<SHA complet>`, comme `Livrer-Executable`, plan-v3 §3.6) | ☐ |
 | 2.8 | Contrôles de l'artefact : `web.config` avec les deux `remove` (WebDAVModule, WebDAV) puis `aspNetCore` ; `wwwroot\dist\.vite\manifest.json` présent ; **pas** d'`appsettings.Localhost.json` ; aucun secret ni base | ☐ |
 | 2.9 | Noter la **version** attendue (`0.1.0+<SHA complet>` ; dossier de version `0.1.0-<commit court>`), écrite par le build dans l'artefact `livraison` (`livraison.json`) : c'est elle que doit rendre `api/sante` au §6 | ☐ |
