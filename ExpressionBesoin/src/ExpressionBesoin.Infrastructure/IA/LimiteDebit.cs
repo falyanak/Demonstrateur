@@ -35,6 +35,9 @@ public enum ClassePanne : byte
 
     /// <summary>Albert injoignable : 407 du proxy, exception réseau, délai dépassé.</summary>
     Reseau,
+
+    /// <summary>Albert joint mais en panne : 500, 502, 504, ou 503 sans signe de saturation (DEB-A41, DEB-Q449).</summary>
+    Fournisseur,
 }
 
 /// <summary>
@@ -44,6 +47,8 @@ public enum ClassePanne : byte
 public sealed record EchecAlbert(ClassePanne Classe, TimeSpan? Delai, DateTimeOffset? RemiseAZero)
 {
     public static EchecAlbert Reseau { get; } = new(ClassePanne.Reseau, null, null);
+
+    public static EchecAlbert Fournisseur { get; } = new(ClassePanne.Fournisseur, null, null);
 }
 
 /// <summary>
@@ -86,9 +91,10 @@ public static class LimiteDebit
     }
 
     /// <summary>
-    /// Échec d'une réponse d'Albert, <c>null</c> si son statut n'est pas classé (succès, 500…) : la réponse passe alors
+    /// Échec d'une réponse d'Albert, <c>null</c> si son statut n'est pas classé (succès, 400…) : la réponse passe alors
     /// telle quelle et le client lève comme avant. 407 → réseau ; 429 → quota (fenêtre lue dans le corps, à défaut dans les
-    /// en-têtes) ; 503 « too busy » ou avec <c>Retry-After</c> → saturation.
+    /// en-têtes) ; 503 « too busy » ou avec <c>Retry-After</c> → saturation ; tout autre 503, 500, 502 et 504 → panne du
+    /// fournisseur (DEB-Q449), jamais réessayée : le 28/12/2026, un 500 d'Albert arrivait après 60 s.
     /// </summary>
     public static EchecAlbert? Classer(HttpStatusCode statut, string? corps, TimeSpan? reessayerApres, QuotaLu quota) =>
         statut switch
@@ -102,6 +108,8 @@ public static class LimiteDebit
             },
             HttpStatusCode.ServiceUnavailable when reessayerApres is not null || Sature(corps) =>
                 new EchecAlbert(ClassePanne.Saturation, reessayerApres ?? AttenteParDefaut, null),
+            HttpStatusCode.InternalServerError or HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout =>
+                EchecAlbert.Fournisseur,
             _ => null,
         };
 

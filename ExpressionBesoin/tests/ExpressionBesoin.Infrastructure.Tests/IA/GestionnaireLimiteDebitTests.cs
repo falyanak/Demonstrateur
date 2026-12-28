@@ -216,12 +216,12 @@ public sealed class GestionnaireLimiteDebitTests
     [Fact]
     public async Task Erreur_non_classee_rendue_corps_lisible()
     {
-        var faux = new FauxFournisseurIA(() => FauxFournisseurIA.Reponse(HttpStatusCode.InternalServerError, "{\"detail\":\"erreur\"}"));
+        var faux = new FauxFournisseurIA(() => FauxFournisseurIA.Reponse(HttpStatusCode.BadRequest, "{\"detail\":\"erreur\"}"));
         using var invocateur = Invocateur(faux);
 
         using var reponse = await invocateur.SendAsync(Requete(), Essais.Annulation);
 
-        Assert.Equal(HttpStatusCode.InternalServerError, reponse.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, reponse.StatusCode);
         Assert.Equal("{\"detail\":\"erreur\"}", await reponse.Content.ReadAsStringAsync(Essais.Annulation));
         Assert.Single(faux.Requetes);
     }
@@ -231,13 +231,40 @@ public sealed class GestionnaireLimiteDebitTests
     {
         var faux = new FauxFournisseurIA(
             () => FauxFournisseurIA.Reponse(HttpStatusCode.ServiceUnavailable, "Model is too busy", TimeSpan.FromSeconds(1)),
-            () => FauxFournisseurIA.Reponse(HttpStatusCode.InternalServerError, "{\"detail\":\"erreur\"}"));
+            () => FauxFournisseurIA.Reponse(HttpStatusCode.BadRequest, "{\"detail\":\"erreur\"}"));
         using var invocateur = Invocateur(faux);
 
         using var reponse = await invocateur.SendAsync(Requete(), Essais.Annulation);
 
-        Assert.Equal(HttpStatusCode.InternalServerError, reponse.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, reponse.StatusCode);
         Assert.Equal("{\"detail\":\"erreur\"}", await reponse.Content.ReadAsStringAsync(Essais.Annulation));
         Assert.Equal(new[] { TimeSpan.FromSeconds(1) }, _attentes);
+    }
+
+    /// <summary>Albert en panne (DEB-A41, DEB-Q449) : panne typée au premier échec, sans nouvel essai ni attente.</summary>
+    [Fact]
+    public async Task Panne_du_fournisseur_levee_sans_nouvel_essai()
+    {
+        var faux = new FauxFournisseurIA(() => FauxFournisseurIA.Reponse(HttpStatusCode.BadGateway, "<html>502 Bad Gateway</html>"));
+
+        var panne = await Panne(faux);
+
+        Assert.Same(EchecAlbert.Fournisseur, panne.Echec);
+        Assert.Equal("Albert : Fournisseur (HTTP 502) : corps de 28 caractère(s)", panne.Message);
+        Assert.Single(faux.Requetes);
+        Assert.Empty(_attentes);
+    }
+
+    [Fact]
+    public async Task Saturation_puis_panne_du_fournisseur()
+    {
+        var faux = new FauxFournisseurIA(
+            () => FauxFournisseurIA.Reponse(HttpStatusCode.ServiceUnavailable, "Model is too busy", TimeSpan.FromSeconds(1)),
+            () => FauxFournisseurIA.Reponse(HttpStatusCode.InternalServerError, "{\"detail\":\"erreur\"}"));
+
+        var panne = await Panne(faux);
+
+        Assert.Same(EchecAlbert.Fournisseur, panne.Echec);
+        Assert.Equal(2, faux.Requetes.Count);
     }
 }

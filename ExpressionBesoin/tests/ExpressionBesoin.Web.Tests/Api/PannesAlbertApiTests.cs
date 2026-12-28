@@ -91,9 +91,9 @@ public sealed class PannesAlbertApiTests
 
     /// <summary>Statut non classé : <c>panne.technique</c> inchangé, mêmes quatre champs que toute panne.</summary>
     [Fact]
-    public async Task Erreur_du_serveur_d_albert_panne_technique_inchangee()
+    public async Task Requete_refusee_par_albert_panne_technique_inchangee()
     {
-        using var usine = new UsineAlbertSimulee(_ => UsineAlbertSimulee.Reponse(HttpStatusCode.InternalServerError, "{\"detail\":\"erreur\"}"));
+        using var usine = new UsineAlbertSimulee(_ => UsineAlbertSimulee.Reponse(HttpStatusCode.BadRequest, "{\"detail\":\"erreur\"}"));
 
         var (statut, corps, historique) = await Envoyer(usine);
 
@@ -101,6 +101,27 @@ public sealed class PannesAlbertApiTests
         Assert.Equal(
             "{\"code\":\"panne.technique\",\"message\":\"Service momentanément indisponible ; réessayer.\",\"delaiSecondes\":null,\"remiseAZero\":null}",
             corps);
+    }
+
+    /// <summary>
+    /// Albert en panne (DEB-A41, DEB-Q449) : cas relevé au poste le 28/12/2026, 502 de la façade avec la page d'erreur de
+    /// nginx, 150 caractères ; tour non écrit, classement puis assistant appelés UNE fois chacun.
+    /// </summary>
+    [Fact]
+    public async Task Albert_en_panne_503_panne_fournisseur_tour_non_ecrit()
+    {
+        const string Page = "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n"
+            + "<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n";
+        Assert.Equal(150, Page.Length);
+        using var usine = new UsineAlbertSimulee(_ => UsineAlbertSimulee.Reponse(HttpStatusCode.BadGateway, Page));
+
+        var (statut, corps, historique) = await Envoyer(usine);
+
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, 0), (statut, historique));
+        Assert.Equal(
+            "{\"code\":\"panne.fournisseur\",\"message\":\"Albert est en panne ; votre message est conservé, réessayez plus tard.\",\"delaiSecondes\":null,\"remiseAZero\":null}",
+            corps);
+        Assert.Equal(new[] { "/v1/chat/completions", "/v1/chat/completions" }, usine.Chemins.ToArray());
     }
 
     /// <summary>La dictée passe par le même maillon : son quota épuisé est rendu de même.</summary>

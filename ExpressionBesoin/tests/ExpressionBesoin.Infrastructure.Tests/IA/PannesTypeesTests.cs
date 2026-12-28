@@ -38,6 +38,24 @@ public sealed class PannesTypeesTests
         Assert.DoesNotContain("cle-essai", exception.ToString());
     }
 
+    /// <summary>Albert en panne (DEB-A41) : la classe traverse le client OpenAI, qui enveloppe d'ordinaire les échecs.</summary>
+    [Theory]
+    [InlineData(500)]
+    [InlineData(502)]
+    [InlineData(503)]
+    [InlineData(504)]
+    public async Task Panne_du_fournisseur_retrouvee_par_les_trois_adaptateurs(int statut)
+    {
+        FauxFournisseurIA Faux() => new(() => FauxFournisseurIA.Reponse((HttpStatusCode)statut, "<html></html>"));
+        using var assistant = AssistantIAAlbert.Creer(Options, Faux(), (_, _) => Task.CompletedTask);
+        using var classifieur = ClassifieurDemandeIA.Creer(Options, "Consignes d'essai.", Faux(), (_, _) => Task.CompletedTask);
+        using var transcripteur = TranscripteurWhisper.Creer(Options, "whisper-large-v3", Faux(), (_, _) => Task.CompletedTask);
+
+        Assert.Same(EchecAlbert.Fournisseur, LimiteDebit.Classer(await Record.ExceptionAsync(async () => await assistant.Repondre(Contexte(), Essais.Annulation))));
+        Assert.Same(EchecAlbert.Fournisseur, LimiteDebit.Classer(await Record.ExceptionAsync(async () => await classifieur.Classer("Un deuxième écran.", Essais.Annulation))));
+        Assert.Same(EchecAlbert.Fournisseur, LimiteDebit.Classer(await Record.ExceptionAsync(async () => await transcripteur.Transcrire(Wav, Essais.Annulation))));
+    }
+
     [Fact]
     public async Task Assistant_panne_typee_a_travers_le_client_openai()
     {

@@ -27,6 +27,7 @@ public sealed class MessagesPanneTests
     [InlineData(ClassePanne.Saturation, 20000, null, true, "panne.saturation", "Le modèle d'Albert est saturé ; réessayer dans 20 s.", 20)]
     [InlineData(ClassePanne.Saturation, null, null, true, "panne.saturation", "Le modèle d'Albert est saturé ; réessayer dans quelques instants.", null)]
     [InlineData(ClassePanne.Reseau, null, null, true, "panne.reseau", "Albert est injoignable (réseau ou proxy) ; réessayer.", null)]
+    [InlineData(ClassePanne.Fournisseur, null, null, true, "panne.fournisseur", "Albert est en panne ; votre message est conservé, réessayez plus tard.", null)]
     [InlineData(ClassePanne.Autre, 3000, "2026-11-22T00:00:00+00:00", true, "panne.technique", "Service momentanément indisponible ; réessayer.", null)]
     public void Code_et_message_par_classe(ClassePanne classe, int? delaiMs, string? remise, bool paris, string code, string message, int? delai)
     {
@@ -95,6 +96,6 @@ public sealed class MessagesPanneTests
     [Fact]
     public void Codes() =>
         Assert.Equal(
-            ("panne.quota", "panne.saturation", "panne.reseau", "Service momentanément indisponible ; réessayer."),
-            (MessagesPanne.Quota, MessagesPanne.Saturation, MessagesPanne.Reseau, MessagesPanne.MessageTechnique));
+            ("panne.quota", "panne.saturation", "panne.reseau", "panne.fournisseur", "Service momentanément indisponible ; réessayer."),
+            (MessagesPanne.Quota, MessagesPanne.Saturation, MessagesPanne.Reseau, MessagesPanne.Fournisseur, MessagesPanne.MessageTechnique));
 }

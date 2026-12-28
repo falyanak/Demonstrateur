@@ -7,7 +7,7 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// le corps de la requête part nettoyé par <see cref="CorpsRequete.Nettoyer"/> (DEB-Q113) ; une réponse réussie dont le
 /// contenu est vide (<see cref="CorpsRequete.ContenuVide"/>) est journalisée sans son contenu ni celui de la requête
 /// (<see cref="CorpsRequete.Diagnostic"/>, DEB-Q430). La réponse lue est mise en mémoire : le client la relit. Un statut
-/// d'échec que <see cref="GestionnaireLimiteDebit"/> n'a pas classé (400, 500…) lève ICI (lot JL1, DEB-A32) : rendu au
+/// d'échec que <see cref="GestionnaireLimiteDebit"/> n'a pas classé (400, 422…) lève ICI (lot JL1, DEB-A32) : rendu au
 /// client OpenAI, il deviendrait une exception dont le message cite l'explication du serveur, donc peut-être le texte de
 /// l'agent, écrite au journal par la route. Rendu à l'agent inchangé : 503 <c>panne.technique</c>.
 /// </summary>

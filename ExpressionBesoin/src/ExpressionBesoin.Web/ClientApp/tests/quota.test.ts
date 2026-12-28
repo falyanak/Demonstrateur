@@ -200,6 +200,7 @@ describe("pannes d'Albert (DEB-Q333) : message du serveur affiché tel quel, bro
   it.each([
     ["panne.saturation", "Le modèle d'Albert est saturé ; réessayer dans 7 s.", 7, null],
     ["panne.reseau", "Albert est injoignable (réseau ou proxy) ; réessayer.", null, null],
+    ["panne.fournisseur", "Albert est en panne ; votre message est conservé, réessayez plus tard.", null, null],
     ["panne.technique", "Service momentanément indisponible ; réessayer.", null, null],
   ])("%s : corps à quatre champs lu, message tel quel", async (code, message, delaiSecondes, remiseAZero) => {
     const corps = JSON.stringify({ code, message, delaiSecondes, remiseAZero });

@@ -3302,3 +3302,30 @@
 - DEB-Q312 (version d'Azure DevOps Server) : relevée par le développeur, postérieure à 2022. Tranchée par DEB-Q448 : `release.yml` inchangé.
   L'assistant annonçait que `download: build` risquait d'être refusé : retiré, la documentation dit que ce mot-clé accepte les artefacts de build.
 - Lot RF1b : aucun fichier de code. Numéros pris : DEB-Q448.
+
+## 28/12/2026 — Session 20261227-210537 ; RF1b validé ; panne d'Albert ; DEB-A41 ; lot HY10
+
+- Ouverture : 9 pièces conformes, archive de 411 entrées, HEAD `e31da06` (RF1b), publié et sauvegardé. `Compter-Tests` : 2566, 0 échec.
+- IIS local : `api/sante` rend `0.1.0+e31da06…`. `Livrer-Executable` refusé (HEAD déjà livré) : demandé par l'assistant sans faire lire
+  `api/sante` d'abord, erreur déjà notée en GR3.
+- Serveur : version `9980f3c` déclarée par le développeur dans sa demande de courriel aux testeurs ; `api/sante` non transmise.
+- Panne d'Albert, page d'état lue : vers 09:38 UTC, infrastructure GPU en partie inaccessible, six alias `openweight-*` sans réponse,
+  `openweight-large` en service ; à 11:19 UTC, tout en panne, façade comprise.
+- Essai de `gpt-oss-120b` au poste (`IA__Profils__Albert__Modele`, aucun fichier modifié) : appel direct avec un message de l'assistant dans
+  l'historique et un format imposé, JSON conforme en 4,1 s. La réponse vide de DEB-Q96 (10 sur 10 le 21/11) n'est pas reproduite, sur UN essai
+  aux consignes différentes. `ministral-3-8b-instruct-2512` et `deepseek-v4-flash-0731` : HTTP 500 après 60 s. Invention non rejugée : l'essai
+  dans l'application est tombé pendant la panne générale. DEB-Q96 et DEB-Q104 inchangées ; modèle de secours inscrit au reliquat.
+- **DEB-A41** (journal de cet essai) : quota, classement et rédaction en HTTP 502, corps de 150 caractères, 357 ms en tout ; l'agent lisait
+  « Service momentanément indisponible ; réessayer. ». `LimiteDebit.Classer` ne classait que 407, 429 et le 503 saturé.
+- **DEB-Q449** (« ok pour HY10 » du développeur) : 500, 502, 504 et tout 503 sans signe de saturation → `panne.fournisseur`, « Albert est en
+  panne ; votre message est conservé, réessayez plus tard. » ; jamais réessayé (un 500 arrive après 60 s). Écarté : `panne.reseau`, qui
+  orienterait vers le proxy. Reste `panne.technique` : 400, 401, 403, 404, 422 et tout autre statut.
+- Lot HY10 : `ClassePanne.Fournisseur`, une ligne de décision PURE dans `LimiteDebit.Classer`, un message dans `MessagesPanne` ; ni la page, ni
+  les adaptateurs, ni le contrat à quatre champs ne changent. Quatre tests qui figeaient un 500 non classé passent au 400.
+- Vérifié chez l'assistant (SDK 10.0.116 ; xUnit, client OpenAI, Microsoft.Extensions.AI et Agents remplacés) : tests d'`IA/` et de
+  `MessagesPanne`, témoin (`e31da06`) 401 sur 401, HY10 418 sur 418 ; le cas du 502 ajouté au banc échoue sur le témoin. Mutations M289 à M299,
+  11 sur 11. `tsc` et Vitest 1108 sur 1108 (Node 22). NON vérifié : `PannesAlbertApiTests`, compilé seulement ; vrais paquets,
+  couverture, Edge.
+- Comptes ESTIMÉS : Infrastructure 655 → 671, Web 618 → 620, total 2566 → 2584 ; Vitest 1107 → 1108. Les comptes des documents de déploiement et
+  des pipelines (`TestsAttendus`) restent ceux du 27/12 : à changer sur mesure, avant la release.
+- Numéros pris : DEB-Q449, DEB-A41 ; mutations M289 à M299.

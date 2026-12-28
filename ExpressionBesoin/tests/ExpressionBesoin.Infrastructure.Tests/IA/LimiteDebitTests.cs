@@ -59,10 +59,13 @@ public sealed class LimiteDebitTests
     /// <summary>Statuts non classés : la réponse passe telle quelle, comme avant K5.</summary>
     [Theory]
     [InlineData(200, "{}", null, "jour")]
-    [InlineData(500, "{\"detail\":\"erreur\"}", 3, "jour")]
     [InlineData(400, "Model is too busy", 3, "aucun")]
-    [InlineData(503, "maintenance", null, "jour")]
-    [InlineData(503, null, null, "aucun")]
+    [InlineData(401, "", null, "aucun")]
+    [InlineData(404, "", null, "aucun")]
+    [InlineData(422, "", null, "aucun")]
+    [InlineData(499, "", null, "aucun")]
+    [InlineData(501, "", null, "aucun")]
+    [InlineData(505, "", null, "aucun")]
     public void Statut_non_classe(int statut, string? corps, int? reessayerApres, string quota) =>
         Assert.Null(LimiteDebit.Classer((HttpStatusCode)statut, corps, Secondes(reessayerApres), Quota(quota)));
 
@@ -80,6 +83,12 @@ public sealed class LimiteDebitTests
     [InlineData(503, "{\"detail\":\"Model is too busy\"}", null, "aucun", ClassePanne.Saturation, 2, null)]
     [InlineData(503, "MODEL IS TOO BUSY", 20, "aucun", ClassePanne.Saturation, 20, null)]
     [InlineData(503, "maintenance", 5, "jour", ClassePanne.Saturation, 5, null)]
+    [InlineData(503, "maintenance", null, "jour", ClassePanne.Fournisseur, null, null)]
+    [InlineData(503, null, null, "aucun", ClassePanne.Fournisseur, null, null)]
+    [InlineData(500, "{\"detail\":\"erreur\"}", 3, "jour", ClassePanne.Fournisseur, null, null)]
+    [InlineData(500, "Model is too busy", null, "aucun", ClassePanne.Fournisseur, null, null)]
+    [InlineData(502, null, null, "aucun", ClassePanne.Fournisseur, null, null)]
+    [InlineData(504, "", null, "minute", ClassePanne.Fournisseur, null, null)]
     public void Echec_classe(int statut, string? corps, int? reessayerApres, string quota, ClassePanne classe, int? delai, string? remise) =>
         Echec(classe, delai, remise, LimiteDebit.Classer((HttpStatusCode)statut, corps, Secondes(reessayerApres), Quota(quota)));
 
@@ -119,6 +128,7 @@ public sealed class LimiteDebitTests
     [InlineData(ClassePanne.QuotaJour, 1, null)]
     [InlineData(ClassePanne.QuotaFenetreInconnue, 1, null)]
     [InlineData(ClassePanne.Reseau, 1, null)]
+    [InlineData(ClassePanne.Fournisseur, 1, null)]
     [InlineData(ClassePanne.Autre, 1, null)]
     public void Nouvel_essai_minute_et_saturation_seules(ClassePanne classe, int? delai, int? attendue) =>
         Assert.Equal(Secondes(attendue), LimiteDebit.NouvelEssai(new EchecAlbert(classe, Secondes(delai), null)));

@@ -8,7 +8,7 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// en-têtes <c>x-ratelimit-*</c> lus par <see cref="EnTetesQuota"/>) ; au plus UN nouvel essai, décidé par
 /// <see cref="LimiteDebit.NouvelEssai"/>, sur une copie de la requête (contenu lu une fois, en octets) ; un échec classé
 /// qui demeure lève une <see cref="PanneAlbert"/>, comme une exception réseau (407 du tunnel compris). Une réponse au
-/// statut non classé (succès, 500…) passe telle quelle : le client lève alors comme avant, rendu 503
+/// statut non classé (succès, 400…) passe telle quelle : le client lève alors comme avant, rendu 503
 /// <c>panne.technique</c> (DEB-Q22). <paramref name="attendre"/> est injecté : les tests n'attendent pas réellement.
 /// </summary>
 public sealed class GestionnaireLimiteDebit(Func<TimeSpan, CancellationToken, Task> attendre) : DelegatingHandler

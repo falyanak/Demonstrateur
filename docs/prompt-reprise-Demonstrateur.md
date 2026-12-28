@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 27/12/2026 par le lot RF1b. Règles génériques : harnais central,
+> Mis à jour le 28/12/2026 par le lot HY10. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,14 +8,14 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (cadrage, novembre 2026) ; sonde K4 et son rapport
 > (`C:\Dev\Sondes\Demonstrateur\K4\`, plan-v4 §3.2) ; sonde HP0 et ses rapports (`…\HP0\`, plan-v4 §7.3) ; sonde GR0 (`…\GR0\`, plan-v4 §9.3) ; sondes PJ0 et de lecture, corpus fictifs (`…\PJ0\`, `…\PJ2\Lecture\`, `…\PJ2d\Lecture\`, `…\AC3\Lecture\`, plan-v5 §3.4, §3.7). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 27/12/2026 (V6 OUVERTE, CE ET AC CLOS) — À LIRE D'ABORD
+## ▶ ÉTAT AU 28/12/2026 (V6 OUVERTE, CE ET AC CLOS) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (RF1b, documents) : la session qui le reçoit trouve RF1b à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY10) : la session qui le reçoit trouve HY10 à HEAD.
 
 **Où on en est** : V1 à V5 closes. **V6 ouverte** (`specifications/plan-v6.md`) : CE (concurrence des écritures, **clos**), JL (journal,
-longueurs ; JL1 fait), AC (accès à l'API, **clos** ; §5.5), RF (reprise des fiches du serveur, publiées le 11/12/2026 ; préparé par RF1, §6.5). IIS local : `49109f1`
-servie, base au schéma 5. Réserve d'AC (DEB-Q445) : fiche d'un AUTRE compte en lecture seule, à voir dans Edge.
-**Prochaine action** : sonde de lecture des documents à rejouer (prompt changé par AC3), adaptée dans `…\AC3\Lecture\` (témoin : `…\PJ2d\Lecture\rapports\`), DÈS QU'ALBERT RÉPOND (27/12 : `gemma-4-31b-it` en HTTP 500 après 60 s, hors de l'application) ; livrer HEAD (HY9 compris) sur l'IIS local ; fermer DEB-T001 sur GitHub. Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
+longueurs ; JL1 fait), AC (accès à l'API, **clos** ; §5.5), RF (reprise des fiches du serveur, publiées le 11/12/2026 ; préparé par RF1, §6.5). IIS local : `e31da06`
+servie (28/12), base au schéma 5. Réserve d'AC (DEB-Q445) : fiche d'un AUTRE compte en lecture seule, à voir dans Edge.
+**Prochaine action** : HY10 à mesurer (comptes ESTIMÉS, §1), publier, livrer sur l'IIS local ; sonde de lecture des documents à rejouer (prompt changé par AC3), adaptée dans `…\AC3\Lecture\` (témoin : `…\PJ2d\Lecture\rapports\`), DÈS QUE `gemma-4-31b-it` RÉPOND (28/12 : panne d'Albert, infrastructure GPU, puis 502 partout ; `albert.status.etalab.gouv.fr`) ; fermer DEB-T001 sur GitHub. Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
 sur le serveur avant RF (migration sans retour ; `AllowedHosts` au fichier des secrets AVANT, sinon 400). Réflexes de concurrence : plan-v6 §3.5.
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
@@ -23,7 +23,7 @@ sur le serveur avant RF (migration sans retour ; `AllowedHosts` au fichier des s
     # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> », INVENTAIRE.txt
     # compris ; joindre ces 9 pièces ; donner ce compte.
 
-**Décisions récentes** : DEB-Q420 à DEB-Q440 et DEB-Q442 à DEB-Q448 (V6), DEB-Q441 (tickets).
+**Décisions récentes** : DEB-Q420 à DEB-Q440 et DEB-Q442 à DEB-Q448 (V6), DEB-Q441 (tickets), DEB-Q449 (HY10).
 **Anomalies ouvertes** : DEB-A34, DEB-A39 (V6, plan-v6 §7.2) ; reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29.
 **Questions ouvertes** : DEB-Q128 ; DEB-Q109, DEB-Q111.
 
@@ -41,7 +41,7 @@ sur le serveur avant RF (migration sans retour ; `AllowedHosts` au fichier des s
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec, la ligne de DEB-D9, §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q448, DEB-A1 à DEB-A40, DEB-HY1 à DEB-HY3, DEB-T001 ; mutations M1 à M288, MF1 à MF243, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP29 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W, X, U, Y, Z, HY4 à HY9 ; K (V2, V4) ; HP (≠ cas « HP-01 » de la V2) ; TC ; GR ; V5 : PJ ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q449, DEB-A1 à DEB-A41, DEB-HY1 à DEB-HY3, DEB-T001 ; mutations M1 à M299, MF1 à MF243, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP29 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W, X, U, Y, Z, HY4 à HY10 ; K (V2, V4) ; HP (≠ cas « HP-01 » de la V2) ; TC ; GR ; V5 : PJ ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -84,8 +84,9 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V5 : PJ | PJ0 à PJ4b | **V5 close** le 22/12/2026 ; documents joints à l'ouverture d'une fiche ; plan-v5 §3, §6 |
 | V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC4, RF1, RF1b | **ouverte** le 23/12/2026 ; CE et AC clos le 25/12/2026 ; plan-v6 §2 |
 
-Dernière mesure (27/12/2026, HEAD `24ba2c9`) : Domain 713, Application 523, Infrastructure 655, Web 618, Architecture 57,
-**total 2566**, 0 échec ; couverture 100 / 100 (`05acf37`) ; Vitest 1107 (assistant).
+Dernière mesure (27/12/2026, HEAD `e31da06`) : Domain 713, Application 523, Infrastructure 655, Web 618, Architecture 57,
+**total 2566**, 0 échec ; couverture 100 / 100 (`05acf37`) ; Vitest 1107 (assistant). HY10, ESTIMÉ : Infrastructure 671,
+Web 620, total 2584 ; Vitest 1108 (assistant).
 
 ## §2. Points ouverts
 
@@ -97,14 +98,8 @@ Dernière mesure (27/12/2026, HEAD `24ba2c9`) : Domain 713, Application 523, Inf
    Sauvegarde : `C:\Dev\Sauvegardes` encore « provisoire ».
 3. Profil Claude essayé quand la clé et l'accord arrivent (DEB-Q107, DEB-Q129) ; DEB-Q128 à confirmer.
 4. Harnais central : réserve d'OT12 levée le 06/12/2026, à inscrire par un lot du harnais ; OT2 (`TestsFront`, Vitest à
-   la main en attendant). Leçons (a) à (j) et (m) versées par OT14 ; restent à verser par un lot du harnais : (k) `Publier-Branche` sans proxy : `github.com` non résolu (code 128),
-   dépannage `git push origin main` (W3g) ; (l) `Livrer-Executable` : IIS garde la configuration de l'ancienne cible après
-   la bascule de `current` (W3g, plan-v3 §3.12) ; (n) Windows PowerShell 5.1 : corps d'un 503 d'`Invoke-WebRequest`
-   absent d'`ErrorDetails`, relu sur le flux (HP0b) : l'annexe des règles dit le contraire ; (o) banc : Chromium met en
-   file deux GET identiques, une API imitée envoie ses en-têtes d'abord (GR2) ; (p) une sonde garde le quota du jour sur
-   les 429, pas sur le reste des en-têtes (minute, PJ0) ; (q) un zip livré se contrôle EXTRAIT (PJ0b) ; (r) version d'un
-   paquet relevée sur nuget.org, jamais sur les étiquettes du dépôt source (PJ1) ;
-   (s) concurrence des écritures : erreurs et douze réflexes (plan-v6 §3.5).
+   la main en attendant). Leçons versées aux règles, sauf (l), à verser par un lot du harnais : `Livrer-Executable`,
+   IIS garde la configuration de l'ancienne cible après la bascule de `current` (W3g, plan-v3 §3.12).
 
 ## §3. Décisions ACTÉES — ne pas rouvrir
 
@@ -113,6 +108,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 | N° | Décision |
 | --- | --- |
 | DEB-Q441 | (25/12/2026, HY7) Tickets GitHub publics : un seul, DEB-T001 (DEB-HY3) ; la V6 reste suivie par plan-v6. |
+| DEB-Q449 | (28/12/2026, HY10) Albert joint mais en panne (500, 502, 504, 503 sans signe de saturation) → `panne.fournisseur`, jamais réessayé. |
 | DEB-Q420 à DEB-Q440, DEB-Q442 à DEB-Q448 | (23 et 25/12/2026 ; plan-v6 §7.1) V6 : CE, JL, AC, RF ; base du serveur gardée et migrée (Q422) ; version de fiche, conflit rejoué ou 409 selon l'action (Q423, Q424) ; créateur seul à modifier et décider, les autres lisent (Q425, Q435) ; longueurs après RF0 (Q426) ; journal sans contenu, `ResumeCorps` (Q430) ; origine des écritures (Q433) ; débit par personne PUR, 6 tours / min et 60 / 24 h (Q436, Q437) ; nom de fichier jamais envoyé à l'IA (Q438) ; HSTS hors de l'application (Q439) ; `AllowedHosts` strict, nom du serveur au fichier des secrets (Q440, Q444) ; CSP constante, script du thème par empreinte, élargie à Vite au poste (Q442, Q443) ; AC clos avec réserve (Q445) ; release : site hors ligne plutôt que version et base dépareillées (Q447), `download: build` gardé (Q448). |
 | DEB-Q369 à DEB-Q419 | (20 au 22/12/2026 ; plan-v5 §4, §3 ; Q419 : HY6, historique) V5, PJ : document = SOURCE lue une fois par l'IA, jamais dans l'historique ; avant le premier message ; txt, md, docx reconnus par les premiers octets ; PDF refusé (Q390) ; limites strictes (section `Documents`) ; dépassement → refus avec le compte, jamais de troncature ; fichier et texte jamais conservés, métadonnées au JSON ; aucune valeur inventée ; 413, 415, 422 ; cadre préfixé ligne à ligne, aussi devant le classifieur (Q408, Q409) ; front : envoi en deux temps (Q405 à Q414, Q418) ; modèle FEB sans sous-titre (Q415), barre « Expression Besoin Informatique » (Q417). |
 | DEB-Q325 à DEB-Q368 | (17 au 20/12/2026 ; plan-v4 §4) V4. K : échec d'appel à Albert classé par une fonction PURE dans `GestionnaireLimiteDebit`, 503 `{ code, message, delaiSecondes, remiseAZero }` à code par classe, reste du JOUR par `GET api/quota` (alerte sous 10 %). HP : marque `Dialogue.HorsPerimetre` dans le message enregistré, disjoncteur PUR, seuil 2 mesuré. TC : somme des durées des bulles, `tempsCumuleMs` en dernier du résumé, filtre « au moins N s ». GR : terminée = `Validee` ou `Refusee`, statistiques sans dépendance (§5). |
@@ -175,7 +171,7 @@ ExpressionBesoin/
 | Réponse de l'IA | plan v1 §2 (`questions` depuis A7) ; tolérances DEB-Q19 ; refus `reponseIA.{jsonInvalide,formeInvalide}` | `ReponseIATests` |
 | Refus du Domaine | `fiche.nonModifiable`, `proposition.absente`, `cycle.transitionInterdite`, `soumission.*`, `decision.commentaireObligatoire`, `numerotation.*` | tests de B1 |
 | Stockage | JSON v1 (DEB-Q28, `classement` puis `qualification` facultatifs, DEB-Q296) ; SQLite `user_version = 5` (CE1, colonne `Version`), tables `Fiches` (colonnes `Categorie`, `CategorieNette` depuis X1, `CreePar` depuis Y1 ; `enTete.creePar` facultatif au JSON), `Echanges`, `Transitions` ; migrations 1 à 4 → 5 | `CodecFicheTests`, `CodecQualificationTests`, `DepotFichesSqliteTests`, `SchemaFichesTests` |
-| API des fiches | plan v1 §5 ; 404 / 409 / 422 ; panne 503 `{ code, message, delaiSecondes, remiseAZero }`, code `panne.technique`, `panne.quota`, `panne.saturation` ou `panne.reseau` (K5) ; `X-Agent` ; ménage, cas, dépôt de cas réservés au poste (`menage.indisponible`, `cas.depotIndisponible`) ; 401 sans identité, 403 `origine.refusee` (AC1) ; 429 `debit.depasse`, `Retry-After` (AC3) ; hôte étranger 400, CSP et `nosniff` partout (AC3b) ; `PUT …/categorie`, `GET api/categories` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests`, `AccesApiTests`, `DebitApiTests`, `EnTetesSecuriteTests`, `CompositionHotesTests` |
+| API des fiches | plan v1 §5 ; 404 / 409 / 422 ; panne 503 `{ code, message, delaiSecondes, remiseAZero }`, code `panne.technique`, `panne.quota`, `panne.saturation`, `panne.reseau` (K5) ou `panne.fournisseur` (HY10) ; `X-Agent` ; ménage, cas, dépôt de cas réservés au poste (`menage.indisponible`, `cas.depotIndisponible`) ; 401 sans identité, 403 `origine.refusee` (AC1) ; 429 `debit.depasse`, `Retry-After` (AC3) ; hôte étranger 400, CSP et `nosniff` partout (AC3b) ; `PUT …/categorie`, `GET api/categories` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests`, `AccesApiTests`, `DebitApiTests`, `EnTetesSecuriteTests`, `CompositionHotesTests` |
 | `GET api/fiches/statistiques` | `{ total, brouillons, terminees, parStatut [{ statut, nombre }] ×5, parCategorie [{ categorie, libelle, nombre }] ×7 + sans classement, tempsMoyenValideesMs, valideesMesurees }` (GR1, DEB-Q361) | `StatistiquesListeTests`, `FicheVueTests`, `graphiques.test.ts`, `statistiques-reference.json` |
 | `GET api/quota` | `{ etat, requetes, tokens, alerte }`, `etat` `ok` / `indisponible` / `sansQuota`, axe `{ limite, reste }` (K5) | `PointsQuotaTests`, `quota.test.ts`, `quota-reference.json`, `panne-quota-reference.json` |
 | JSON de l'API | `Web/Api/Vues.cs`, camelCase ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement, qualification` (U3) ; `version` en dernier de la fiche (CE1), exigée au retour pour soumettre, décider, reprendre : 422 `version.absente`, 409 `fiche.modifiee` (CE2) ; `cycle` en dernier de la consultation ; échange : `auteur, texte, le, dureeMs` ; tour : `message, horsPerimetre, ecartees, fiche, dureeMs` (Z1) ; résumé de la liste : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement, creePar` (Y1) | `FicheVueTests`, `DureeVueTests`, `contrats.test.ts`, `duree.test.ts`, `qualification.test.ts`, `liste-reference.json` |
@@ -191,11 +187,11 @@ ExpressionBesoin/
 Anomalies ouvertes : DEB-A7 (dictée au milieu d'une
 phrase ; DEB-Q135) ; DEB-A13 (Firefox sans authentification Windows automatique vers `localhost` ; DEB-Q168) ;
 DEB-A15 (premier message « incertain » sans catégorie ; DEB-Q246) ; DEB-A27 (503 sur 8,7 % des tours des sondes
-HP0 et HP0b, cause à lire au journal ; piste : délais dépassés, DEB-A40 ; plan-v4 §5) ; DEB-A29 (fait « sécurité » relevé « non » sans mention ; plan-v5 §5). Closes : historique (DEB-A40, HY9 : délai dépassé rendu `panne.reseau`).
+HP0 et HP0b, cause à lire au journal ; piste : délais dépassés, DEB-A40 ; plan-v4 §5) ; DEB-A29 (fait « sécurité » relevé « non » sans mention ; plan-v5 §5). Closes : historique (DEB-A40, HY9 ; DEB-A41, HY10).
 **Hygiène** : **pour W3** : clés Data
 Protection en mémoire seulement sous l'identité du pool (avertissement au démarrage, sans effet tant qu'aucun jeton
 anti-falsification ni cookie d'authentification n'existe) ; adresse et clé jamais écrites dans un document (DEB-Q245, DEB-Q299).
-**Évolutions** (hors de la liste de la V6 ; reliquat de l'analyse du 23/12/2026 : plan-v6 §8 ; quota de requêtes par testeur et par jour, identité `creePar` (DEB-Q378) ; maquette « document et fiche côte à côte » (DEB-Q376) ; PDF à couche texte (DEB-Q390 ; dernière version de PdfPig PUBLIÉE sur nuget.org à relever) et OCR des PDF scannés (`lightonocr-3-4b`, DEB-Q382) ; incidents et demandes séparés dans les graphiques, DEB-Q363 ; chantier seulement par décision du développeur) : temps d'Albert SEUL par appel (option a de DEB-Q316, colonne au schéma) ; statistique de l'échange (tours, temps cumulé, médiane, min, max, tours hors périmètre ; tokens si `usage` est stocké) ; deux catégories par demande (union des grilles) ;
+**Évolutions** (hors de la liste de la V6 ; reliquat de l'analyse du 23/12/2026 : plan-v6 §8 ; quota de requêtes par testeur et par jour, identité `creePar` (DEB-Q378) ; maquette « document et fiche côte à côte » (DEB-Q376) ; PDF à couche texte (DEB-Q390 ; dernière version de PdfPig PUBLIÉE sur nuget.org à relever) et OCR des PDF scannés (`lightonocr-3-4b`, DEB-Q382) ; incidents et demandes séparés dans les graphiques, DEB-Q363 ; chantier seulement par décision du développeur) : modèle de SECOURS mesuré d'avance (gpt-oss, ministral, deepseek ; historique, 28/12/2026) ; temps d'Albert SEUL par appel (option a de DEB-Q316, colonne au schéma) ; statistique de l'échange (tours, temps cumulé, médiane, min, max, tours hors périmètre ; tokens si `usage` est stocké) ; deux catégories par demande (union des grilles) ;
 déploiement (synthèse n° 2, hors W par DEB-Q263) : `modulepreload` des imports du manifeste, cache immuable de
 `dist/assets`, compression ; relance groupée (DEB-Q111) ; ponctuation d'une dictée au curseur (DEB-A7) ; courriel au
 chef de service, habilitations, instruction XA / SICCRF, rapprochement de demandes, tableau de bord (hors du périmètre de GR), synthèse CODIR /

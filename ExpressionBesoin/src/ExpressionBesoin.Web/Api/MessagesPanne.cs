@@ -12,7 +12,7 @@ public sealed record PanneVue(string Code, string Message, int? DelaiSecondes, D
 /// <summary>
 /// Code et message d'une panne, choisis par le SERVEUR (DEB-Q50 : aucune règle dans le front), fonctions PURES
 /// (DEB-Q327, DEB-Q331, DEB-Q332) : un code par classe (<c>panne.quota</c>, <c>panne.saturation</c>,
-/// <c>panne.reseau</c> ; <c>panne.technique</c> inchangé pour le reste) ; délai arrondi à la seconde supérieure (au moins
+/// <c>panne.reseau</c>, <c>panne.fournisseur</c> depuis DEB-Q449 ; <c>panne.technique</c> inchangé pour le reste) ; délai arrondi à la seconde supérieure (au moins
 /// 1 s) ; heure de remise à zéro du jour à l'heure de Paris, arrondie à la minute supérieure, pour l'affichage seulement ;
 /// fuseau ou instant inconnu → message sans heure, jamais une heure fausse.
 /// </summary>
@@ -23,6 +23,8 @@ public static class MessagesPanne
     public const string Saturation = "panne.saturation";
 
     public const string Reseau = "panne.reseau";
+
+    public const string Fournisseur = "panne.fournisseur";
 
     public const string MessageTechnique = "Service momentanément indisponible ; réessayer.";
 
@@ -48,6 +50,8 @@ public static class MessagesPanne
                 Vue(Saturation, "Le modèle d'Albert est saturé ; réessayer dans quelques instants.", e),
             { Classe: ClassePanne.Reseau } e =>
                 Vue(Reseau, "Albert est injoignable (réseau ou proxy) ; réessayer.", e),
+            { Classe: ClassePanne.Fournisseur } e =>
+                Vue(Fournisseur, "Albert est en panne ; votre message est conservé, réessayez plus tard.", e),
             _ => new PanneVue(StatutHttp.Panne, MessageTechnique, null, null),
         };
 

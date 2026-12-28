@@ -21,6 +21,7 @@ W3c, Y et W3g sont sur le serveur depuis le 11/12/2026 (DEB-Q319). La V6 y arriv
 | AC3 | débit par personne (6 tours par minute, 60 par 24 heures) | 429 au-delà |
 | AC3b | en-têtes de sécurité, hôtes admis | `AllowedHosts` au fichier des secrets AVANT la livraison (§4.1), sinon 400 partout |
 | HY9 | IA muette : message de panne de réseau | — |
+| HY10 | Albert en panne (500, 502, 503, 504) : message qui le nomme | — |
 | JL2 (à venir) | longueurs maximales | valeurs fixées d'après le relevé RF0 |
 
 ## 1. Préalables
