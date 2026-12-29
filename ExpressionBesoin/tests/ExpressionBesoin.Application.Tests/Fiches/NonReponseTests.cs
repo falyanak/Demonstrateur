@@ -65,6 +65,25 @@ public sealed class NonReponseTests
         Assert.EndsWith(question, issue.Tour.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Lot HY17b (DEB-A52), essai du 29/12/2026 avec gemma : la rubrique passée renseignée dans le dialogue faisait composer un
+    /// résumé que l'agent n'avait pas demandé. Il est invité à le demander, et sa demande va à l'IA.
+    /// </summary>
+    [Fact]
+    public void Rubrique_passee_renseignee_dans_le_dialogue_resume_propose_a_la_demande_seulement()
+    {
+        var passee = Dialogue.Passer(Saisir(Saisir(Complete(), Rubrique.Resume, null), Rubrique.Difficultes, null), Rubrique.Difficultes, "je ne sais pas", false);
+        var historique = Historique(new Echange(AuteurEchange.IA, Dialogue.Relance(passee, ListeImmuable<QuestionCandidate>.Vide), Debut));
+
+        var issue = Tour(passee, historique, "Il n'est plus possible d'imprimer.", """
+            { "message": "C'est ajouté.", "propositions": [ { "rubrique": "difficultes", "valeur": "Plus d'impression", "justification": "dit par l'agent" } ] }
+            """);
+
+        Assert.Equal(Champ.Initial, issue.Fiche.ChampDe(Rubrique.Resume));
+        Assert.Equal("C'est ajouté.\n\n" + Dialogue.RelanceResume, issue.Tour.Message);
+        Assert.True(Valeur(DecisionsFiches.PreparerTour(issue.Fiche, Historique([.. historique, .. issue.Echanges]), Id, "résumé")).Contexte.ResumeDemande);
+    }
+
     /// <summary>Fiche complétée à la main après la relance : « résumé » est l'appel dédié (DEB-Q457), sans détour.</summary>
     [Fact]
     public void Fiche_completee_apres_la_relance_resume_demande_aussitot()

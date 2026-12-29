@@ -279,6 +279,9 @@ internal static class DecisionsFiches
     public static Resultat<IssueTour> ConclureTour(TourPrepare tour, string texteIA, DateTimeOffset debut, DateTimeOffset fin)
     {
         var questionnee = Questionnee(tour.Contexte.Historique);
+        // Résumé composé seulement s'il était déjà la suite AVANT ce message : la réponse qui complète la dernière rubrique passée
+        // n'est pas une demande de résumé (lot HY17b, DEB-A52).
+        var resumeAttendu = Dialogue.ProchaineRubrique(tour.Fiche, tour.Grille) == Rubrique.Resume ? questionnee : null;
         return (tour.Contexte.ResumeDemande ? ReponseIA.LireResume(texteIA) : ReponseIA.Lire(texteIA)).Bind(reponse =>
             Fiche.AppliquerPropositions(
                     tour.Fiche,
@@ -292,7 +295,7 @@ internal static class DecisionsFiches
                     Dialogue.IntituleDeLaDemande(completee, DemandeDeLAgent(tour), tour.Contexte.Message, reponse.HorsPerimetre)))
                 .Bind(intitulee => Fiche.AppliquerPropositions(
                     intitulee,
-                    Dialogue.ResumeDesRubriques(intitulee, questionnee, reponse.HorsPerimetre, tour.Grille)))
+                    Dialogue.ResumeDesRubriques(intitulee, resumeAttendu, reponse.HorsPerimetre, tour.Grille)))
                 .Map(fiche =>
                 {
                     var (message, finale) = Composer(tour, reponse, fiche);

@@ -3510,3 +3510,18 @@
 - DEB-A43 relue, toujours OUVERTE : précision au plan-v6 §7.2.
 - Comptes des documents de déploiement et des pipelines portés à 2652 ; `TestsAttendus` d'Azure DevOps se change à la main.
 - Aucun numéro pris.
+
+## 29/12/2026 — Même session (20261229-152205) ; HY17 livré ; lot HY17b (défaut de HY17, documents)
+
+- Confirmés par le développeur : couverture de HY15 conforme, contournement du proxy retiré de l'IIS local. HY16 (DEB-A43) différé.
+- Relecture critique du code, à sa demande : six défauts, DEB-A46 à DEB-A51 (plan-v6 §7.2) ; DEB-A46 à DEB-A48 rejouées sur le vrai code.
+- Lot HY17 (**DEB-Q458**, DEB-A46), commit `e5b45dc`, publié. Purs : `Incertitude.SansReponse`, `Dialogue.Inexploitable`, `Exploitables`,
+  `Passer`, `ACompleter`, `RelanceACompleter` ; `RubriquesPassees` ; `passees` au codec. Ni schéma, ni API, ni consignes changés. Lot livré sans
+  numéro, faute de document dans le même zip : ils sont pris ici. Vérifié chez l'assistant : Domain 779, Application 558, 149 tests
+  d'Infrastructure, sur un substitut de xUnit (témoin : 740, 553, 141). Mutations M356 à M378, 23 sur 23. Comptes du poste non transmis.
+- Essai du développeur (gemma, IIS local, imprimante en panne) : « je ne sais pas » à « Difficultés rencontrées » → question suivante, puis rubrique
+  réclamée ; complétée dans le dialogue. **DEB-A52** vue sur ses écrans : résumé composé en liste, non demandé. La relance finale de HY17 est
+  reconnue comme celle du résumé, et le message qui complétait la fiche passait pour sa demande.
+- Lot HY17b : résumé composé seulement s'il était déjà la suite avant le message. Application 559, 0 échec ; mutation M379, détectée.
+- Comptes ESTIMÉS : 779, 559, 688, 622, 57, total 2705. Documents de déploiement et des pipelines inchangés (2652) : à changer sur mesure.
+- Numéros pris : DEB-Q458, DEB-A46 à DEB-A52 ; mutations M356 à M379.

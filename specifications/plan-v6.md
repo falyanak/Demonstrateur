@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.18 du 29/12/2026 (lot HY17b, hors V6 : non-réponse de l'agent, DEB-Q458, DEB-A46, DEB-A52 ; relevé DEB-A47 à DEB-A51, §7).
 > Version 6.17 du 29/12/2026 (lot HY15b, documents, hors V6 : HY15 constaté avec l'IA réelle, DEB-Q457).
 > Version 6.16 du 29/12/2026 (lot HY15, hors V6 : résumé demandé à l'IA par un appel dédié ; DEB-Q457, DEB-A45, §7).
 > Version 6.15 du 29/12/2026 (lot HY14, hors V6 : résumé composé des rubriques retenues et proposées ; DEB-Q456, DEB-A44, §7).
@@ -510,6 +511,7 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q458 | (hors V6, 29/12/2026, « oui » du développeur à la correction de DEB-A46 ; formes choisies par l'assistant ; lot HY17) Une non-réponse (« je ne sais pas », « ? ») n'est jamais proposée, même par l'IA. La rubrique est PASSÉE : marque sur la fiche (`passees`, JSON facultatif, sans migration), plus jamais questionnée, toujours obligatoire, nommée avant le résumé. Une réponse incertaine mais porteuse de contenu reste proposée. Écarté : relire la marque dans le texte des messages (fragile, §8) |
 | DEB-Q457 | (hors V6, 29/12/2026, développeur : « le résultat, qq soit le modèle devrait être identique », puis « accord » ; lot HY15 ; CONSTATÉE le 29/12/2026 avec gemma et gpt-oss) « Résumé » envoyé après la relance qui y invite : UN appel, à la place de l'appel ordinaire, au schéma d'un seul champ obligatoire (`resume_fiche`), sur les rubriques retenues, à défaut proposées, sans le dialogue. Message fixe de l'application ; texte dans la seule rubrique Résumé. Résumé vide → composition de DEB-Q456. Tout autre message suit le dialogue ordinaire. Limite : l'emplacement, le message et la forme demandée ne dépendent plus du modèle, la rédaction si. Écarté : durcir les consignes ordinaires (effet propre à chaque modèle, à remesurer par sondes) |
 | DEB-Q456 | (hors V6, 29/12/2026, « accord » du développeur ; lot HY14 ; RÉVISE DEB-Q451) Résumé oublié par l'IA : composé par l'application des valeurs retenues, à défaut des propositions en attente ; l'invitation à accepter d'abord est supprimée. DEB-Q451 les excluait parce que l'agent peut encore les rejeter, mais le résumé rédigé par l'IA les reprend déjà, et l'agent accepte ou corrige le résumé lui-même. Limite : une rubrique corrigée ensuite n'est pas répercutée dans le résumé |
 | DEB-Q453 | (hors V6 : colonne « Modèle » de la liste, lot HY13 ; historique) |
@@ -556,6 +558,13 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 | DEB-A36 | (CORRIGÉE par AC3b, §5.4 ; HSTS laissé au serveur, DEB-Q439) Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
 | DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré. Second chemin trouvé le 25/12/2026 : la mention relue dans l'historique. CORRIGÉE par AC3 (§5.3) | AC |
 | DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider ». CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
+| DEB-A52 | (29/12/2026, essai du développeur avec gemma, défaut de HY17 ; CORRIGÉE par HY17b) Une rubrique passée renseignée dans le dialogue faisait composer le résumé par l'application, en liste, sans que l'agent l'ait demandé | dialogue |
+| DEB-A51 | (29/12/2026, relecture du code, réplique SQLite ; OUVERTE, au reliquat) Version du schéma lue hors de la transaction de migration : de deux processus qui démarrent ensemble sur une base à migrer, le second échoue (« duplicate column name »), données intactes. Correction envisagée : relire la version dans la transaction | base |
+| DEB-A50 | (29/12/2026, relecture ; OUVERTE, au reliquat) Quitter la page pendant un tour perd le message, quota consommé ; à la lecture du code, l'abandon est journalisé en erreur (`FiltrerPannes`). Correction envisagée : ne pas journaliser une annulation du client ; finir le tour malgré l'abandon, à décider | dialogue |
+| DEB-A49 | (29/12/2026, relecture ; OUVERTE, au reliquat) Aucun délai global d'un tour : environ 150 s au pire (classement 30 s, deux appels de 60 s), sans progression ni annulation. Correction envisagée : un budget de temps par tour | dialogue |
+| DEB-A48 | (29/12/2026, rejouée sur le vrai code ; OUVERTE, au reliquat) Un message ne dit pas à quel état il répond : envoyé d'un onglet dépassé, il est rangé dans la rubrique de la question suivante. Correction envisagée : version affichée exigée, comme DEB-Q424 | concurrence |
+| DEB-A47 | (29/12/2026, rejouée ; OUVERTE, au reliquat) « Accepter » et « Rejeter » portent sur la proposition courante, même différente de celle affichée. Correction envisagée : version affichée exigée, avec DEB-A48 | concurrence |
+| DEB-A46 | (29/12/2026, rejouée ; CORRIGÉE par HY17) Une fiche remplie de « je ne sais pas » devenait complète et se soumettait ; « résumé » envoyé trop tôt remplissait une rubrique | dialogue |
 | DEB-A45 | (29/12/2026, essai du développeur avec gpt-oss ; hors V6 ; CORRIGÉE par HY15) Sauts de ligne d'une proposition perdus à l'écran : le résumé composé par l'application se lisait d'un bloc | dialogue |
 | DEB-A44 | (29/12/2026, essai avec gpt-oss ; hors V6 ; CORRIGÉE par HY14) « Résumé » envoyé avant toute acceptation, comme l'application y invite : l'IA l'annonce sans le proposer, l'application refuse de le composer et répète la même invitation | dialogue |
 | DEB-A43 | (29/12/2026, lue dans le code, non constatée ; OUVERTE, au reliquat) Une IA muette jusqu'au délai est annoncée « injoignable (réseau ou proxy) », comme une connexion impossible. Correction envisagée : un message distinct, choisi par `LimiteDebit.Classer`. Relu le 29/12/2026 : le délai de CONNEXION (10 s, `TransportHttp`) devrait lever lui aussi une `TimeoutException`, à prouver par un test ; à typer dans `GestionnaireLimiteDebit`, sinon un proxy muet passerait pour une IA lente | dialogue |
@@ -570,7 +579,7 @@ comme l'application y invite (DEB-Q457).
 
 État du dialogue porté par un type d'échange au lieu du texte des messages ; pagination de la liste (SQL rejoué : environ 90 ms
 pour 5 000 fiches, 360 ms pour 20 000) ; classement des pannes d'Albert remonté au port (Web dépend d'`Infrastructure.IA`) ;
-constructeurs de `ServiceFiches` gardés pour les seuls tests ; audit NuGet bloquant et `packages.lock.json` ; sauvegarde
+constructeurs de `ServiceFiches` gardés pour les seuls tests ; bancs du navigateur non versionnés ; analyseurs C# et ESLint absents ; audit NuGet bloquant et `packages.lock.json` ; sauvegarde
 périodique de la base, purge et suppression d'une fiche (RGPD) ; séparation de l'agent et du chef de service qui décide (DEB-Q435).
 
 ## 9. Clôture de la V6
