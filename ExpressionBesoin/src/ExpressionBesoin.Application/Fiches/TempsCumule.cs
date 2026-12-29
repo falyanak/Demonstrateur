@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using ExpressionBesoin.Domain;
 
 namespace ExpressionBesoin.Application.Fiches;
 
@@ -38,14 +39,21 @@ public static class TempsCumule
 
     /// <summary>
     /// Lignes de la liste, dans l'ordre de <paramref name="resumes"/> : chaque résumé et son temps cumulé, <c>null</c> pour
-    /// une fiche absente de <paramref name="temps"/>.
+    /// une fiche absente de <paramref name="temps"/> ; ses modèles (<see cref="ModelesFiche.Des"/>), liste vide pour une fiche
+    /// absente de <paramref name="modeles"/>.
     /// </summary>
-    public static ImmutableArray<LigneListe> Joindre(ImmutableArray<ResumeFiche> resumes, IReadOnlyDictionary<Guid, long> temps)
+    public static ImmutableArray<LigneListe> Joindre(
+        ImmutableArray<ResumeFiche> resumes,
+        IReadOnlyDictionary<Guid, long> temps,
+        IReadOnlyDictionary<Guid, ListeImmuable<string>> modeles)
     {
         var lignes = ImmutableArray.CreateBuilder<LigneListe>(resumes.Length);
         foreach (var resume in resumes)
         {
-            lignes.Add(new LigneListe(resume, temps.TryGetValue(resume.Id, out var cumul) ? cumul : null));
+            lignes.Add(new LigneListe(
+                resume,
+                temps.TryGetValue(resume.Id, out var cumul) ? cumul : null,
+                modeles.TryGetValue(resume.Id, out var siens) ? siens : ListeImmuable<string>.Vide));
         }
 
         return lignes.MoveToImmutable();

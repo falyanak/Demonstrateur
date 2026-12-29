@@ -88,8 +88,8 @@ public sealed class ServiceFiches(
     public ValueTask<ImmutableArray<Agent>> ListerAgents(CancellationToken annulation) => referentiel.ListerAgents(annulation);
 
     /// <summary>
-    /// Liste des fiches (lire → décider → rendre) : résumés, puis instants des échanges, joints par une décision PURE
-    /// (<see cref="TempsCumule"/>, chantier TC, DEB-Q353, DEB-Q354). Deux lectures successives, sans transaction commune :
+    /// Liste des fiches (lire → décider → rendre) : résumés, puis instants et modèles des échanges, joints par des décisions
+    /// PURES (<see cref="TempsCumule"/>, chantier TC, DEB-Q353, DEB-Q354 ; <see cref="ModelesFiche"/>, lot HY13). Deux lectures successives, sans transaction commune :
     /// un tour écrit entre les deux compte déjà (durée réelle, jamais fausse) ; une fiche créée entre les deux n'apparaît
     /// qu'au chargement suivant.
     /// </summary>
@@ -97,7 +97,7 @@ public sealed class ServiceFiches(
     {
         var resumes = await depot.Lister(annulation);
         var instants = await depot.InstantsEchanges(annulation);
-        return TempsCumule.Joindre(resumes, TempsCumule.Des(instants));
+        return TempsCumule.Joindre(resumes, TempsCumule.Des(instants), ModelesFiche.Des(instants));
     }
 
     /// <summary>
@@ -319,7 +319,7 @@ public sealed class ServiceFiches(
             : null;
         var suite = disjonction ?? DecisionsFiches.Trier(prepare, essai);
         var texte = suite.Arret is null ? await assistant.Repondre(suite.Tour.Contexte, annulation) : "";
-        return new TourDeroule(suite, texte, debut, horloge.GetUtcNow());
+        return new TourDeroule(suite, texte, debut, horloge.GetUtcNow(), DecisionsFiches.ModeleDuTour(suite, essai, assistant.Modele));
     }
 
     /// <summary>

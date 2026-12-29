@@ -33,7 +33,8 @@ public sealed class ConcurrenceSqliteTests
         Assert.Equal("Portail", stockee.Fiche.ChampDe(Rubrique.Liens).PropositionEnAttente!.Valeur);
         Assert.Equal((tour.Fiche, tour.Version), (stockee.Fiche, stockee.Version));
         Assert.Equal(1, assistant.Appels);
-        Assert.Equal(2, (await essai.Depot.LireHistorique(fiche.Id, Annulation)).Count);
+        // Lot HY13 : le modèle de la réponse survit au rejeu, une seule fois.
+        Assert.Equal(new[] { null, "modele-essai" }, (await essai.Depot.LireHistorique(fiche.Id, Annulation)).Select(echange => echange.Modele).ToArray());
         await Coherente(essai, fiche.Id);
     }
 
@@ -187,6 +188,8 @@ public sealed class ConcurrenceSqliteTests
     /// <summary>IA pendant l'appel de laquelle un autre écrivain agit.</summary>
     private sealed class AssistantOccupe(Func<Task> pendant) : IAssistantIA
     {
+        public string? Modele => "modele-essai";
+
         public int Appels { get; private set; }
 
         public async ValueTask<string> Repondre(ContexteTour contexte, CancellationToken annulation)

@@ -22,7 +22,7 @@ function Get-ScriptRelease([string] $yaml) {
 }
 # Schéma lu comme SQLite le ferait : le journal -wal l'emporte sur le fichier principal.
 function Get-Schema([string] $principal, [string] $journal) {
-    if (($principal + '|' + $journal) -match 'schema5') { return 5 } else { return 4 }
+    if (($principal + '|' + $journal) -match 'schema6') { return 6 } else { return 4 }
 }
 function Test-Admise([string] $version, [int] $schema) { return ($version -eq 'neuve' -or $schema -eq 4) }
 
@@ -44,7 +44,7 @@ function Servir {
     $schema = Get-Schema (Lire $W.base) (Lire "$($W.base)-wal")
     if (-not (Test-Admise $version $schema)) { return $null }
     if ($version -eq 'neuve' -and $W.verrouNeuve -and -not $W.verrou) { $W.verrou = Tenir $W.base; $W.verrouJusqua = [double]::MaxValue }
-    if ($version -eq 'neuve') { if ($schema -eq 4) { Ecrire "$($W.base)-wal" 'schema5' }; if ($W.neuveMuette) { return $null } }
+    if ($version -eq 'neuve') { if ($schema -eq 4) { Ecrire "$($W.base)-wal" 'schema6' }; if ($W.neuveMuette) { return $null } }
     if ($version -eq 'ancienne' -and $W.ancienneMuette) { return $null }
     return $version
 }

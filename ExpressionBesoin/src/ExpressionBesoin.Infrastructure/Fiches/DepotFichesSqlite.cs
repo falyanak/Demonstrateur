@@ -109,7 +109,10 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
             {
                 while (lecteur.Read())
                 {
-                    echanges.Add(new Echange((AuteurEchange)lecteur.GetInt32(0), lecteur.GetString(1), Instant(lecteur.GetInt64(2))));
+                    echanges.Add(new Echange((AuteurEchange)lecteur.GetInt32(0), lecteur.GetString(1), Instant(lecteur.GetInt64(2)))
+                    {
+                        Modele = TexteOuNull(lecteur, 3),
+                    });
                 }
             }
             finally
@@ -286,7 +289,10 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
             {
                 while (lecteur.Read())
                 {
-                    instants.Add(new InstantEchange(lecteur.GetGuid(0), (AuteurEchange)lecteur.GetInt32(1), Instant(lecteur.GetInt64(2))));
+                    instants.Add(new InstantEchange(lecteur.GetGuid(0), (AuteurEchange)lecteur.GetInt32(1), Instant(lecteur.GetInt64(2)))
+                    {
+                        Modele = TexteOuNull(lecteur, 3),
+                    });
                 }
             }
             finally
@@ -396,11 +402,13 @@ public sealed class DepotFichesSqlite(OptionsSqlite options) : IDepotFiches
         var auteur = commande.Parameters.Add("$auteur", SqliteType.Integer);
         var texte = commande.Parameters.Add("$texte", SqliteType.Text);
         var le = commande.Parameters.Add("$le", SqliteType.Integer);
+        var modele = commande.Parameters.Add("$modele", SqliteType.Text);
         foreach (var echange in echanges)
         {
             auteur.Value = (int)echange.Auteur;
             texte.Value = echange.Texte;
             le.Value = echange.Le.UtcTicks;
+            modele.Value = (object?)echange.Modele ?? DBNull.Value;
             commande.ExecuteNonQuery();
         }
     }

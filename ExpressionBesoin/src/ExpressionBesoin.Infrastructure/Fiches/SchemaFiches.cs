@@ -16,9 +16,9 @@ internal static class SchemaFiches
     /// <summary>
     /// Version du schéma, <c>PRAGMA user_version</c> : 1 au lot I1, 2 au lot L1 (table <c>Transitions</c>), 3 au lot X1
     /// (colonnes du classement, DEB-Q274), 4 au lot Y1 (colonne du login du créateur, DEB-Q306), 5 au lot CE1 (colonne de la
-    /// version de la fiche, DEB-Q423).
+    /// version de la fiche, DEB-Q423), 6 au lot HY13 (colonne du modèle d'un échange, DEB-Q453).
     /// </summary>
-    public const long Version = 5;
+    public const long Version = 6;
 
     /// <summary>
     /// Tables du schéma 1, INCHANGÉES depuis I1 (une base migrée et une base neuve ont le même schéma, vérifié par test).
@@ -118,30 +118,39 @@ internal static class SchemaFiches
     /// </summary>
     public const string ColonneVersion = "ALTER TABLE Fiches ADD COLUMN Version INTEGER NOT NULL DEFAULT 1;";
 
+    /// <summary>
+    /// Modèle d'IA d'un échange (lot HY13, DEB-Q453, <c>Echange.Modele</c>) : NULL pour un message de l'agent, une réponse sans
+    /// IA et tout échange d'une base migrée (jamais deviné). Lu avec les instants, sans le texte.
+    /// </summary>
+    public const string ColonneModele = "ALTER TABLE Echanges ADD COLUMN Modele TEXT;";
+
     /// <summary>Base neuve : schéma courant complet, par le même chemin que la migration (aucune ligne à remplir).</summary>
     public const string Creation =
-        TablesSchema1 + TableTransitions + ColonnesClassement + ColonneCreePar + ColonneVersion + "PRAGMA user_version = 5;";
+        TablesSchema1 + TableTransitions + ColonnesClassement + ColonneCreePar + ColonneVersion + ColonneModele + "PRAGMA user_version = 6;";
 
-    /// <summary>Base au schéma 4 (lot CE1, DEB-Q423) : colonne de la version ajoutée, aucune donnée réécrite.</summary>
-    public const string Migration4Vers5 = ColonneVersion + "PRAGMA user_version = 5;";
+    /// <summary>Base au schéma 5 (lot HY13, DEB-Q453) : colonne du modèle ajoutée, aucune donnée réécrite.</summary>
+    public const string Migration5Vers6 = ColonneModele + "PRAGMA user_version = 6;";
+
+    /// <summary>Base au schéma 4 (lot CE1, DEB-Q423) : colonne de la version ajoutée, puis la migration 5 → 6, aucune donnée réécrite.</summary>
+    public const string Migration4Vers6 = ColonneVersion + Migration5Vers6;
 
     /// <summary>
     /// Base au schéma 3 (lot Y1, DEB-Q306) : colonne du login ajoutée puis remplie d'après le contenu, puis la migration
-    /// 4 → 5, dans la même transaction, données gardées.
+    /// 4 → 6, dans la même transaction, données gardées.
     /// </summary>
-    public const string Migration3Vers5 = ColonneCreePar + RemplissageCreePar + Migration4Vers5;
+    public const string Migration3Vers6 = ColonneCreePar + RemplissageCreePar + Migration4Vers6;
 
     /// <summary>
     /// Base au schéma 2 (DEB-Q274) : colonnes du classement ajoutées puis remplies d'après le contenu, puis la migration
-    /// 3 → 5, dans la même transaction, données gardées.
+    /// 3 → 6, dans la même transaction, données gardées.
     /// </summary>
-    public const string Migration2Vers5 = ColonnesClassement + RemplissageClassement + Migration3Vers5;
+    public const string Migration2Vers6 = ColonnesClassement + RemplissageClassement + Migration3Vers6;
 
     /// <summary>
     /// Base au schéma 1 (DEB-Q76) : la table du cycle de vie s'ajoute, sans reconstitution des transitions passées (le
-    /// cycle de vie d'une fiche existante commence à la migration), puis la migration 2 → 5, dans la même transaction.
+    /// cycle de vie d'une fiche existante commence à la migration), puis la migration 2 → 6, dans la même transaction.
     /// </summary>
-    public const string Migration1Vers5 = TableTransitions + Migration2Vers5;
+    public const string Migration1Vers6 = TableTransitions + Migration2Vers6;
 
     public const string LectureVersion = "PRAGMA user_version;";
 
@@ -178,11 +187,11 @@ internal static class SchemaFiches
 
     /// <summary>Rang suivant calculé dans la même instruction (un agrégat sans GROUP BY rend toujours une ligne).</summary>
     public const string AjoutEchange = """
-        INSERT INTO Echanges (FicheId, Rang, Auteur, Texte, Le)
-        SELECT $id, COALESCE(MAX(Rang), 0) + 1, $auteur, $texte, $le FROM Echanges WHERE FicheId = $id;
+        INSERT INTO Echanges (FicheId, Rang, Auteur, Texte, Le, Modele)
+        SELECT $id, COALESCE(MAX(Rang), 0) + 1, $auteur, $texte, $le, $modele FROM Echanges WHERE FicheId = $id;
         """;
 
-    public const string Historique = "SELECT Auteur, Texte, Le FROM Echanges WHERE FicheId = $id ORDER BY Rang;";
+    public const string Historique = "SELECT Auteur, Texte, Le, Modele FROM Echanges WHERE FicheId = $id ORDER BY Rang;";
 
     /// <summary>Rang suivant calculé dans la même instruction, comme <see cref="AjoutEchange"/>.</summary>
     public const string AjoutTransition = """
@@ -199,11 +208,11 @@ internal static class SchemaFiches
         """;
 
     /// <summary>
-    /// Instants de tous les échanges, sans le texte (chantier TC, DEB-Q354) : balayage de la clé primaire
+    /// Instants et modèles de tous les échanges, sans le texte (chantier TC, DEB-Q354 ; lot HY13) : balayage de la clé primaire
     /// <c>(FicheId, Rang)</c>, déjà rangée ainsi (table <c>WITHOUT ROWID</c>) : aucun tri ajouté, échanges d'une fiche
     /// contigus et dans l'ordre (précondition de <c>TempsCumule.Des</c>).
     /// </summary>
-    public const string InstantsEchanges = "SELECT FicheId, Auteur, Le FROM Echanges ORDER BY FicheId, Rang;";
+    public const string InstantsEchanges = "SELECT FicheId, Auteur, Le, Modele FROM Echanges ORDER BY FicheId, Rang;";
 
     /// <summary>MAX en collation BINARY : ordre ordinal, comme l'exige <c>IDepotFiches.DernierNumero</c>.</summary>
     public const string DernierNumero = "SELECT MAX(Numero) FROM Fiches;";
@@ -218,7 +227,7 @@ internal static class SchemaFiches
     public const string SuppressionFiches = "DELETE FROM Fiches;";
 
     /// <summary>
-    /// Version lue → mise à niveau (DEB-Q76, DEB-Q274, DEB-Q306, DEB-Q423) : 0 (base neuve) → création, mode WAL ; 1 à 4 →
+    /// Version lue → mise à niveau (DEB-Q76, DEB-Q274, DEB-Q306, DEB-Q423, DEB-Q453) : 0 (base neuve) → création, mode WAL ; 1 à 5 →
     /// migration ; <see cref="Version"/> → rien (<c>null</c>) ; toute autre valeur (base d'une version inconnue, plus
     /// récente par exemple) lève, plutôt que d'écrire dans un schéma inconnu. Suite de tests plutôt qu'un <c>switch</c> (lot A7b) :
     /// sur un <c>long</c>, le compilateur traduit le <c>switch</c> en un contrôle d'intervalle puis une table de saut dont
@@ -233,22 +242,27 @@ internal static class SchemaFiches
 
         if (versionLue == 1)
         {
-            return new PlanSchema(false, Migration1Vers5);
+            return new PlanSchema(false, Migration1Vers6);
         }
 
         if (versionLue == 2)
         {
-            return new PlanSchema(false, Migration2Vers5);
+            return new PlanSchema(false, Migration2Vers6);
         }
 
         if (versionLue == 3)
         {
-            return new PlanSchema(false, Migration3Vers5);
+            return new PlanSchema(false, Migration3Vers6);
         }
 
         if (versionLue == 4)
         {
-            return new PlanSchema(false, Migration4Vers5);
+            return new PlanSchema(false, Migration4Vers6);
+        }
+
+        if (versionLue == 5)
+        {
+            return new PlanSchema(false, Migration5Vers6);
         }
 
         if (versionLue == Version)

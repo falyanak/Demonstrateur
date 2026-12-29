@@ -61,8 +61,8 @@ public interface IDepotFiches
     ValueTask<ImmutableArray<ResumeFiche>> Lister(CancellationToken annulation);
 
     /// <summary>
-    /// Instants de TOUS les échanges, sans leur texte (chantier TC, DEB-Q354) : ceux d'une même fiche CONTIGUS et dans
-    /// l'ordre de son historique (précondition de <see cref="TempsCumule.Des"/>) ; l'ordre des fiches entre elles est libre.
+    /// Instants et modèles de TOUS les échanges, sans leur texte (chantier TC, DEB-Q354 ; lot HY13) : ceux d'une même fiche
+    /// CONTIGUS et dans l'ordre de son historique (précondition de <see cref="TempsCumule.Des"/>) ; l'ordre des fiches entre elles est libre.
     /// </summary>
     ValueTask<ImmutableArray<InstantEchange>> InstantsEchanges(CancellationToken annulation);
 
@@ -86,6 +86,12 @@ public interface IDepotFiches
 /// </summary>
 public interface IAssistantIA
 {
+    /// <summary>
+    /// Nom EXACT du modèle interrogé (lot HY13, DEB-Q453), enregistré avec la réponse ; <c>null</c> sans modèle (IA
+    /// scénarisée). Le classifieur interroge le même : un seul profil d'IA est composé (DEB-Q105).
+    /// </summary>
+    string? Modele { get; }
+
     ValueTask<string> Repondre(ContexteTour contexte, CancellationToken annulation);
 }
 

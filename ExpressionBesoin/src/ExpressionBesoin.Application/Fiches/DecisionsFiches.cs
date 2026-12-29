@@ -32,10 +32,11 @@ internal sealed record EssaiClassement(string? Texte);
 
 /// <summary>
 /// Tour déroulé (lot CE1) : tout ce que ses EFFETS ont rendu (triage, texte brut de l'IA, <c>""</c> pour un tour arrêté,
-/// instants), avant la conclusion pure <see cref="DecisionsFiches.Conclure"/>. C'est lui qui se rejoue sur une fiche relue
-/// après un conflit (<see cref="DecisionsFiches.Rejouer"/>), sans rappeler l'IA.
+/// instants, modèle qui a servi : <see cref="DecisionsFiches.ModeleDuTour"/>), avant la conclusion pure
+/// <see cref="DecisionsFiches.Conclure"/>. C'est lui qui se rejoue sur une fiche relue après un conflit
+/// (<see cref="DecisionsFiches.Rejouer"/>), sans rappeler l'IA.
 /// </summary>
-internal sealed record TourDeroule(SuiteTriage Suite, string TexteIA, DateTimeOffset Debut, DateTimeOffset Fin);
+internal sealed record TourDeroule(SuiteTriage Suite, string TexteIA, DateTimeOffset Debut, DateTimeOffset Fin, string? Modele);
 
 /// <summary>Issue d'un tour à écrire : fiche fusionnée, échanges à ajouter à l'historique, réponse au client.</summary>
 internal sealed record IssueTour(FicheBesoin Fiche, ListeImmuable<Echange> Echanges, TourDialogue Tour);
@@ -304,7 +305,7 @@ internal static class DecisionsFiches
 
     /// <summary>
     /// Issue d'un tour déroulé (lot CE1) : conclusion sur la réponse de l'IA (<see cref="ConclureTour"/>) ou arrêt du triage
-    /// (<see cref="Arreter"/>), classement manquant signalé (<see cref="Signaler"/>).
+    /// (<see cref="Arreter"/>), classement manquant signalé (<see cref="Signaler"/>), modèle posé (<see cref="Attribuer"/>).
     /// </summary>
     public static Resultat<IssueTour> Conclure(TourDeroule deroule)
     {
@@ -312,7 +313,22 @@ internal static class DecisionsFiches
         var conclusion = arret is null
             ? ConclureTour(tour, deroule.TexteIA, deroule.Debut, deroule.Fin)
             : Resultat.Succes(Arreter(tour, arret, deroule.Debut, deroule.Fin));
-        return manquant ? conclusion.Map(issue => Signaler(issue)) : conclusion;
+        return (manquant ? conclusion.Map(issue => Signaler(issue)) : conclusion).Map(issue => Attribuer(issue, deroule.Modele));
+    }
+
+    /// <summary>
+    /// Modèle à enregistrer pour un tour (lot HY13, DEB-Q453) : <paramref name="modele"/> si l'IA a contribué à la réponse, par
+    /// l'assistant (tour non arrêté) ou par un classifieur qui a répondu (arrêt « hors périmètre » ou question fixe) ;
+    /// <c>null</c> pour une réponse décidée sans elle (disjoncteur, réponse à la question fixe).
+    /// </summary>
+    public static string? ModeleDuTour(SuiteTriage suite, EssaiClassement? essai, string? modele) =>
+        suite.Arret is null || essai is { Texte: not null } ? modele : null;
+
+    /// <summary>Modèle posé sur la réponse de l'application, dernier échange du tour ; l'échange de l'agent n'en porte jamais.</summary>
+    public static IssueTour Attribuer(IssueTour issue, string? modele)
+    {
+        var dernier = issue.Echanges.Count - 1;
+        return issue with { Echanges = issue.Echanges.Remplacer(dernier, issue.Echanges[dernier] with { Modele = modele }) };
     }
 
     /// <summary>

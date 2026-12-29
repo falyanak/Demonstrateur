@@ -131,6 +131,30 @@ public sealed class DepotFichesSqliteTests
             instants.ToArray());
     }
 
+    /// <summary>
+    /// Lot HY13 (DEB-Q453) : modèle écrit avec chaque échange d'une même écriture (jamais celui de l'échange précédent), relu
+    /// depuis une autre instance par l'historique et par les instants, NULL en base quand il est absent.
+    /// </summary>
+    [Fact]
+    public async Task Modele_de_chaque_echange_ecrit_et_relu_absent_en_NULL()
+    {
+        using var essai = new BaseTemporaire();
+        var fiche = Brouillon(1, T0);
+        var echanges = Echanges(
+            EchangeIA("a", T0) with { Modele = "gemma-4-31b-it" },
+            EchangeAgent("b", T0.AddSeconds(1)),
+            EchangeIA("c", T0.AddSeconds(2)) with { Modele = "gpt-oss-120b" });
+
+        await essai.Depot.Enregistrer(fiche, echanges, null, Annulation);
+
+        var autre = new DepotFichesSqlite(essai.Options);
+        Assert.Equal(echanges, await autre.LireHistorique(fiche.Id, Annulation));
+        Assert.Equal(
+            echanges.Select(echange => new InstantEchange(fiche.Id, echange.Auteur, echange.Le) { Modele = echange.Modele }).ToArray(),
+            (await autre.InstantsEchanges(Annulation)).ToArray());
+        Assert.Equal("gemma-4-31b-it,(NULL),gpt-oss-120b", essai.Scalaire("SELECT group_concat(m) FROM (SELECT IFNULL(Modele, '(NULL)') AS m FROM Echanges ORDER BY Rang);"));
+    }
+
     // --- Cycle de vie (DEB-Q74, DEB-Q75) ---
 
     [Fact]

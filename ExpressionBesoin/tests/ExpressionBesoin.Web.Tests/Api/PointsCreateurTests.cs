@@ -34,8 +34,9 @@ public sealed class PointsCreateurTests(UsineWeb usine, UsineAnonyme anonyme) : 
         var resume = await Resume(client, fiche.GetProperty("id").GetString()!);
         Assert.Equal(UsineWeb.UtilisateurEssai, resume.GetProperty("creePar").GetString());
         Assert.Equal("Sarah Durand", resume.GetProperty("demandeur").GetString());
-        // Chantier TC (DEB-Q355) : tempsCumuleMs passe après creePar, en dernier ; aucun dialogue, donc nul (écrit, jamais omis).
-        Assert.Equal(new[] { "creePar", "tempsCumuleMs" }, resume.EnumerateObject().Select(propriete => propriete.Name).TakeLast(2).ToArray());
+        // Chantier TC (DEB-Q355), lot HY13 (DEB-Q453) : creePar, tempsCumuleMs, puis modeles en dernier ; aucun dialogue, donc nul et vide.
+        Assert.Equal(new[] { "creePar", "tempsCumuleMs", "modeles" }, resume.EnumerateObject().Select(propriete => propriete.Name).TakeLast(3).ToArray());
+        Assert.Equal(0, resume.GetProperty("modeles").GetArrayLength());
         Assert.Equal(System.Text.Json.JsonValueKind.Null, resume.GetProperty("tempsCumuleMs").ValueKind);
     }
 

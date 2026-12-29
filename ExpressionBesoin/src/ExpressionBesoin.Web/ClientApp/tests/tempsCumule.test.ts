@@ -68,8 +68,9 @@ describe("tempsCumuleMs au contrat de la liste (DEB-Q355)", () => {
     expect(lireResumes(brut()).map((resume) => resume.tempsCumuleMs)).toEqual([5400, null]);
   });
 
-  it("tempsCumuleMs en dernier de chaque résumé, après creePar, comme le sérialise le serveur", () => {
-    expect(brut().map((ligne) => Object.keys(ligne).slice(-2))).toEqual([["creePar", "tempsCumuleMs"], ["creePar", "tempsCumuleMs"]]);
+  it("tempsCumuleMs après creePar, avant modeles (lot HY13), comme le sérialise le serveur", () => {
+    const fin = ["creePar", "tempsCumuleMs", "modeles"];
+    expect(brut().map((ligne) => Object.keys(ligne).slice(-3))).toEqual([fin, fin]);
   });
 
   it.each([null, 0, 125049])("tempsCumuleMs %s accepté", (tempsCumuleMs) => {

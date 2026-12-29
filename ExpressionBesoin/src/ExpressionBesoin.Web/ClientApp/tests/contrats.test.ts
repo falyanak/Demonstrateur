@@ -217,6 +217,7 @@ describe("lireResumes sur la référence de la liste partagée avec xUnit (F3)",
         classement: { categorie: "comptesAcces", libelle: "Comptes et accès", nette: false },
         creePar: "ESSAI\\camille.martin",
         tempsCumuleMs: 5400,
+        modeles: ["gpt-oss-120b", "gemma-4-31b-it"],
       },
       {
         id: "6f1c2b3a-0000-4000-8000-0000000000c2",
@@ -229,6 +230,7 @@ describe("lireResumes sur la référence de la liste partagée avec xUnit (F3)",
         classement: null,
         creePar: null,
         tempsCumuleMs: null,
+        modeles: [],
       },
     ]);
   });

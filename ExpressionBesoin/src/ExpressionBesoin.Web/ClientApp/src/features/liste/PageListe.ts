@@ -3,7 +3,7 @@ import { erreurException } from "../../core/api.ts";
 import { cheminDialogue } from "../../core/chemins.ts";
 import { casExportables, depotOffert, focusMenage, MENAGE_INITIAL, messageDepot, reduireMenage, vueCas, vueMenage, type AvisMenage, type BoutonMenage, type EtatMenage, type EvenementMenage } from "./menage.ts";
 import { CHARGEMENT_STATISTIQUES, STATISTIQUES_INDISPONIBLES, vueDe } from "./graphiques.ts";
-import { ajuster, appliquer, ariaSort, AUCUNE_CORRESPONDANCE, CLE_STOCKAGE, COLONNES, compteur, depuisStockage, FILTRES, indexer, indicateurTri, OPTIONS_STATUT, optionsCategorie, reduireGrille, valeurDuFiltre, versStockage, type ChampTexte, type Colonne, type EtatGrille, type EvenementGrille, type IndexGrille, type OptionGrille } from "./grille.ts";
+import { ajuster, appliquer, ariaSort, AUCUNE_CORRESPONDANCE, CLE_STOCKAGE, COLONNES, compteur, depuisStockage, FILTRES, indexer, indicateurTri, OPTIONS_STATUT, optionsCategorie, optionsModele, reduireGrille, valeurDuFiltre, versStockage, type ChampTexte, type Colonne, type EtatGrille, type EvenementGrille, type IndexGrille, type OptionGrille } from "./grille.ts";
 import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 
 // Page Liste, à l'accueil (F3, DEB-Q59) : COQUILLE sans décision. Les lignes viennent de vue.ts ; ici, seulement le DOM
@@ -21,6 +21,7 @@ import { AUCUNE_FICHE, FUSEAU, lignes, type LigneListe } from "./vue.ts";
 // Colonne « Login Windows » (lot Y2, DEB-Q307) : après Demandeur ; en-tête, filtre et tri viennent de COLONNES.
 // Colonne « Temps de l'assistant » (lot TC2, DEB-Q355, DEB-Q356) : après Login Windows, texte de vue.ts aligné à droite ;
 // champ « au moins N s » (texte, clavier numérique) dont la saisie est gardée telle quelle, jugée par grille.ts.
+// Colonne « Modèle » (lot HY13, DEB-Q453) : après Temps de l'assistant ; liste des modèles présents, jugée par grille.ts.
 // Bouton « Graphiques » (lot GR2, DEB-Q367) : panneau repliable au-dessus du tableau, fermé à chaque chargement de la
 // page (retour arrière compris) ; son module (PanneauGraphiques.ts) chargé à la première ouverture, les statistiques
 // relues à CHAQUE ouverture, la dernière seule affichée ; tout échec (module, réseau, statut, contrat) → « Statistiques
@@ -65,6 +66,7 @@ function ligneTableau(ligne: LigneListe, adresse: (chemin: string) => string, do
     el("td", "", ligne.demandeur),
     el("td", "text-nowrap", ligne.creePar),
     el("td", "text-nowrap text-end", ligne.temps),
+    el("td", "", undefined, ligne.modeles.flatMap((nom) => [el("span", "text-nowrap", nom), new Text(" ")])),
     el("td", "text-nowrap", ligne.creeeLe),
     el("td", "", undefined, [el("span", `badge text-bg-${ligne.badge.couleur}`, ligne.badge.texte)]),
     el("td", "", undefined, [el("span", `badge text-bg-${ligne.categorie.couleur} border`, ligne.categorie.texte)]),
@@ -108,6 +110,8 @@ function filtre(colonne: Colonne, titre: string, etat: EtatGrille, index: IndexG
       return champ(filtreColonne.champ, titre, etat.filtres[filtreColonne.champ], envoyer);
     case "seuil":
       return champSeuil(etat.filtres.seuil, envoyer);
+    case "modele":
+      return choix(optionsModele(index), etat.filtres.modele, "Filtrer la colonne Modèle", (valeur) => envoyer({ type: "modele", valeur }));
     case "statut":
       return choix(OPTIONS_STATUT, etat.filtres.statut, "Filtrer la colonne Statut", (valeur) => envoyer({ type: "statut", valeur }));
     case "categorie":

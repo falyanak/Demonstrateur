@@ -49,6 +49,7 @@ const resume = (rang: number, numero: string | null, intitule: string | null, de
   classement,
   creePar,
   tempsCumuleMs,
+  modeles: [],
 });
 
 const R: readonly ResumeVue[] = [
@@ -115,7 +116,7 @@ describe("reduireGrille", () => {
   });
 
   it("état initial : ordre du serveur, aucun filtre", () => {
-    expect(GRILLE_INITIALE).toEqual({ tri: null, filtres: { numero: "", intitule: "", demandeur: "", creePar: "", seuil: "", statut: "", categorie: "" } });
+    expect(GRILLE_INITIALE).toEqual({ tri: null, filtres: { numero: "", intitule: "", demandeur: "", creePar: "", seuil: "", modele: "", statut: "", categorie: "" } });
   });
 });
 
@@ -240,7 +241,7 @@ describe("index et options", () => {
   });
 
   it("liste vide : aucune entrée, aucune catégorie", () => {
-    expect(indexer([])).toEqual({ entrees: [], categories: [] });
+    expect(indexer([])).toEqual({ entrees: [], categories: [], modeles: [] });
     expect(appliquer(indexer([]), GRILLE_INITIALE)).toEqual([]);
   });
 
@@ -270,13 +271,14 @@ describe("index et options", () => {
   });
 
   it("colonnes et filtres : Login Windows après Demandeur, filtrée par « contient » ; Créée le triée seulement", () => {
-    expect(COLONNES.map((c) => c.titre)).toEqual(["N°", "Intitulé", "Demandeur", "Login Windows", "Temps de l'assistant", "Créée le", "Statut", "Catégorie"]);
+    expect(COLONNES.map((c) => c.titre)).toEqual(["N°", "Intitulé", "Demandeur", "Login Windows", "Temps de l'assistant", "Modèle", "Créée le", "Statut", "Catégorie"]);
     expect(COLONNES.map((c) => FILTRES[c.colonne])).toEqual([
       { type: "texte", champ: "numero" },
       { type: "texte", champ: "intitule" },
       { type: "texte", champ: "demandeur" },
       { type: "texte", champ: "creePar" },
       { type: "seuil" },
+      { type: "modele" },
       null,
       { type: "statut" },
       { type: "categorie" },
@@ -329,7 +331,7 @@ describe("en-têtes et compteur", () => {
 });
 
 describe("stockage de session de l'onglet (lot X2d, DEB-Q277)", () => {
-  const etat = avec({ numero: "0010", intitule: " Écran", demandeur: "zoé", creePar: "ESSAI\\zoé", seuil: " 12x", statut: "Refusee", categorie: CATEGORIE_ABSENTE }, { colonne: "tempsCumule", sens: "decroissant" });
+  const etat = avec({ numero: "0010", intitule: " Écran", demandeur: "zoé", creePar: "ESSAI\\zoé", seuil: " 12x", modele: "gpt-oss-120b", statut: "Refusee", categorie: CATEGORIE_ABSENTE }, { colonne: "tempsCumule", sens: "decroissant" });
   const stocke = (grille: unknown): string => JSON.stringify(grille);
 
   it("aller-retour par le texte stocké : état identique ; clé préfixée par l'application", () => {
@@ -363,17 +365,17 @@ describe("stockage de session de l'onglet (lot X2d, DEB-Q277)", () => {
 
   it("filtres illisibles : chacun reprend sa valeur initiale, les lisibles sont gardés", () => {
     const lu = depuisStockage(stocke({ tri: null, filtres: { numero: 7, intitule: "vpn", demandeur: null, creePar: ["x"], seuil: 30, statut: "Validée", categorie: false } }));
-    expect(lu.filtres).toEqual({ numero: "", intitule: "vpn", demandeur: "", creePar: "", seuil: "", statut: "", categorie: "" });
+    expect(lu.filtres).toEqual({ numero: "", intitule: "vpn", demandeur: "", creePar: "", seuil: "", modele: "", statut: "", categorie: "" });
   });
 
   it("état stocké avant Y2 (sans login) : tri et filtres gardés, login vide", () => {
     const avantY2 = { tri: { colonne: "demandeur", sens: "croissant" }, filtres: { numero: "1", intitule: "a", demandeur: "b", statut: "Soumise", categorie: "materiel" } };
-    expect(depuisStockage(stocke(avantY2))).toEqual({ tri: avantY2.tri, filtres: { ...avantY2.filtres, creePar: "", seuil: "" } });
+    expect(depuisStockage(stocke(avantY2))).toEqual({ tri: avantY2.tri, filtres: { ...avantY2.filtres, creePar: "", seuil: "", modele: "" } });
   });
 
   it("état stocké avant TC2 (sans seuil, DEB-Q356) : relu sans erreur, seuil vide, le reste gardé", () => {
     const avantTC2 = { tri: { colonne: "creePar", sens: "decroissant" }, filtres: { numero: "1", intitule: "a", demandeur: "b", creePar: "c", statut: "Validee", categorie: "-" } };
-    expect(depuisStockage(stocke(avantTC2))).toEqual({ tri: avantTC2.tri, filtres: { ...avantTC2.filtres, seuil: "" } });
+    expect(depuisStockage(stocke(avantTC2))).toEqual({ tri: avantTC2.tri, filtres: { ...avantTC2.filtres, seuil: "", modele: "" } });
   });
 
   it("statut du contrat gardé ; filtres absents : valeurs initiales", () => {
@@ -390,16 +392,16 @@ describe("stockage de session de l'onglet (lot X2d, DEB-Q277)", () => {
 
 describe("Réinitialiser et valeurs des filtres (lot X2d)", () => {
   it("reinitialiser : état initial, tri et filtres compris", () => {
-    const etat = avec({ numero: "1", intitule: "a", demandeur: "b", creePar: "c", seuil: "30", statut: "Soumise", categorie: "materiel" }, { colonne: "tempsCumule", sens: "decroissant" });
+    const etat = avec({ numero: "1", intitule: "a", demandeur: "b", creePar: "c", seuil: "30", modele: "gpt-oss-120b", statut: "Soumise", categorie: "materiel" }, { colonne: "tempsCumule", sens: "decroissant" });
     expect(reduireGrille(etat, { type: "reinitialiser" })).toEqual(GRILLE_INITIALE);
   });
 
   it("valeur affichée par le filtre de chaque colonne filtrée", () => {
-    const filtres = avec({ numero: "n", intitule: "i", demandeur: "d", creePar: "l", seuil: "s", statut: "Validee", categorie: "-" }).filtres;
+    const filtres = avec({ numero: "n", intitule: "i", demandeur: "d", creePar: "l", seuil: "s", modele: "m", statut: "Validee", categorie: "-" }).filtres;
     const valeurs = COLONNES.flatMap(({ colonne }) => {
       const filtre = FILTRES[colonne];
       return filtre === null ? [] : [valeurDuFiltre(filtre, filtres)];
     });
-    expect(valeurs).toEqual(["n", "i", "d", "l", "s", "Validee", "-"]);
+    expect(valeurs).toEqual(["n", "i", "d", "l", "s", "m", "Validee", "-"]);
   });
 });

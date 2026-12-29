@@ -25,6 +25,11 @@ export interface LigneListe {
    * aucun tour mesuré (`null`), distinct d'un « 0,0 s » réel.
    */
   readonly temps: string;
+  /**
+   * Modèles d'IA de la fiche (lot HY13, DEB-Q453), noms exacts, un par morceau INSÉCABLE, virgule comprise (un nom ne se coupe
+   * pas à ses tirets) ; « — » si aucun n'est connu.
+   */
+  readonly modeles: readonly string[];
   /** Date de création, jj/mm/aaaa dans le fuseau. */
   readonly creeeLe: string;
   readonly badge: Badge;
@@ -47,6 +52,7 @@ export function lignes(resumes: readonly ResumeVue[], fuseau: string): LigneList
     demandeur: resume.demandeur,
     creePar: resume.creePar ?? "—",
     temps: resume.tempsCumuleMs === null ? "—" : dureeCumulee(resume.tempsCumuleMs),
+    modeles: resume.modeles.length === 0 ? ["—"] : resume.modeles.map((nom, rang) => (rang < resume.modeles.length - 1 ? `${nom},` : nom)),
     creeeLe: dateCourte(resume.creeeLe, fuseau),
     badge: badgeStatut(resume.statut),
     categorie: badgeClassement(resume.classement),

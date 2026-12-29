@@ -124,9 +124,14 @@ export interface ResumeVue {
   readonly creePar: string | null;
   /**
    * Temps cumulé des réponses de l'assistant, en ms (lot TC1, DEB-Q353, DEB-Q355) : somme des durées des bulles, calculée
-   * par le serveur ; `null` sans aucun tour mesuré (jamais 0 à sa place) ; champ exigé, en dernier.
+   * par le serveur ; `null` sans aucun tour mesuré (jamais 0 à sa place) ; champ exigé.
    */
   readonly tempsCumuleMs: number | null;
+  /**
+   * Modèles d'IA distincts de la fiche (lot HY13, DEB-Q453), noms exacts, dans l'ordre de leur première réponse ; `[]` si
+   * aucun n'est connu (fiche antérieure, IA scénarisée) ; champ exigé, en dernier.
+   */
+  readonly modeles: readonly string[];
 }
 
 export interface ErreurVue { readonly code: string; readonly message: string }
@@ -401,6 +406,12 @@ export function lireAgents(valeur: unknown): AgentVue[] {
   });
 }
 
+/** Élément d'un tableau de noms (lot HY13) : texte non vide, jamais deviné. */
+function lireNom(v: unknown, c: string): string {
+  if (typeof v !== "string" || v === "") throw new ContratInvalide(c, "un texte non vide");
+  return v;
+}
+
 /** Résumés de la liste (GET api/fiches), dans l'ordre du serveur. Pure. */
 export function lireResumes(valeur: unknown): ResumeVue[] {
   if (!Array.isArray(valeur)) throw new ContratInvalide("resumes", "un tableau");
@@ -418,6 +429,7 @@ export function lireResumes(valeur: unknown): ResumeVue[] {
       classement: lireClassement(o["classement"], `${c}.classement`),
       creePar: texteOuNul(o, "creePar", c),
       tempsCumuleMs: dureeOuNul(o, "tempsCumuleMs", c),
+      modeles: tableau(o, "modeles", c, lireNom),
     };
   });
 }

@@ -8,6 +8,9 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// </summary>
 public sealed class AssistantIAScenarise : IAssistantIA
 {
+    /// <summary>Aucun modèle : les réponses viennent du scénario (lot HY13).</summary>
+    public string? Modele => null;
+
     public ValueTask<string> Repondre(ContexteTour contexte, CancellationToken annulation)
     {
         annulation.ThrowIfCancellationRequested();

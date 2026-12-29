@@ -69,7 +69,7 @@ if (lu.fiches === undefined) {
 
 const maintenant = new Date();
 const resultat = {
-  sonde: "RF0c (25/12/2026)",
+  sonde: "RF0d (29/12/2026)",
   releveLe: maintenant.toISOString(),
   fichier: {
     octets: statSync(chemin).size, sha256: avant[0], modeWal, octetsWal,

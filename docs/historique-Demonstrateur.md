@@ -3420,3 +3420,44 @@
 - Comptes ESTIMÉS : Infrastructure 671 → 672, total 2600 → 2601 ; Vitest 1108 → 1111. Documents de déploiement inchangés (2600, 1108) : à
   changer sur mesure.
 - Numéros pris : DEB-Q452, DEB-Q453 ; mutations M314, MF244 à MF249, MP30 à MP38.
+
+## 29/12/2026 — Session 20261229-113724 ; HY12 validé ; modèles de secours mesurés ; lot HY13 (colonne « Modèle »)
+
+- Ouverture : 9 pièces conformes à `PIECES.txt`, archive de 413 entrées, HEAD `9b52df0` (HY12). Note de passation du projet Claude lue
+  d'abord : elle corrigeait le prompt ; son contenu est porté ici et dans le prompt.
+- HY12 constaté au poste (commit `9b52df0`) : Domain 723, Application 529, Infrastructure 672, Web 620, Architecture 57, total 2601, 0 échec ;
+  couverture 100 / 100 ; Vitest 1111 : égaux aux estimations. « Modèle : … » devant le quota non encore confirmé dans Edge.
+- Sondes MS1 terminées, puis ARRÊTÉES par le développeur (rien à relancer sans son accord) : gpt-oss 70/75 sur U1, une demande hors périmètre
+  acceptée à tort sur T1 ; ministral 66/75 sur U1 ; DeepSeek non jugé (HTTP 500). Aucun modèle de secours admis : constat, la recherche reste
+  ouverte. Détail : `specifications/essais-modeles-ia.md` et `decision-modele-ia.md`, qui ne vivaient que dans le projet Claude, versés au dépôt
+  par ce lot après relecture (dépôt public).
+- **DEB-Q454** (décision du développeur du 29/12/2026, numérotée par ce lot) : gemma est l'étalon ; un modèle de secours est admis s'il fait au
+  moins aussi bien que lui, mêmes jeux, mêmes consignes. Précise la condition de DEB-Q450.
+- **DEB-Q455** (POSÉE) : préciser la consigne de classement, qui ne distingue pas un compte bloqué d'une panne collective (U-I01 manqué par
+  les trois modèles). Recommandation : d'abord dans les sondes, avec de nouveaux cas d'essai, gemma remesuré en premier. Attend l'accord de
+  relancer des sondes.
+- **DEB-Q453** (ACCEPTÉE par le développeur le 29/12/2026) : colonne « Modèle » de la liste. Le modèle peut changer au cours d'un dialogue : il est
+  enregistré par RÉPONSE, et la fiche montre tous les siens, dans l'ordre de leur première réponse.
+  - Porté si l'IA a contribué : assistant appelé, ou classifieur qui a répondu (arrêt hors périmètre, question fixe). Absent : message de
+    l'agent, disjoncteur, réponse à la question fixe, IA scénarisée, tout échange antérieur (jamais deviné).
+  - Nom CONFIGURÉ, jamais celui que la réponse annonce : le même que devant le quota (DEB-Q452).
+  - Filtre : une fiche mixte sort pour chacun de ses modèles ; « Sans modèle » offert s'il y a lieu ; tri sur les noms à la suite, absents en fin.
+- Lot HY13 : `Echange.Modele`, `InstantEchange.Modele`, `IAssistantIA.Modele` ; purs : `ModelesFiche.Des`, `DecisionsFiches.ModeleDuTour`,
+  `Attribuer`, `TempsCumule.Joindre` ; schéma 6 (`Echanges.Modele`, `ALTER TABLE`, migrations 1 à 5 → 6, aucune donnée réécrite) ;
+  `ResumeVue.Modeles` en dernier ; front `grille.ts`, `vue.ts`, `PageListe.ts`, `contrats.ts`. Aucune requête ni lecture de plus : le modèle est lu
+  avec les instants des échanges. Sondes : RF0 admet le schéma 6 (RF0d), banc RF1 aligné (4 → 6).
+- **Migration sans retour** : une version antérieure refuse une base au schéma 6. Sur l'IIS local, `Livrer-Executable` migre au premier démarrage :
+  copier `C:\Dev\Demonstrateur-data-iis\fiches.db` (et `-wal`) avant, site arrêté, puis redémarrer
+  le site (il doit répondre pour livrer). La base du profil `Localhost` migre de même au premier lancement.
+- Vérifié chez l'assistant (SDK 10.0.116 ; code réel entier ; vraies sources d'assertions de xUnit, de Microsoft.Data.Sqlite, de
+  `WebApplicationFactory` ; substituts : lanceur de tests, clients d'IA, Negotiate ; SQLite d'Ubuntu). Témoin (`9b52df0`) : 723, 529, 672, 620, 57,
+  soit les comptes du poste, 13 échecs du banc (chemins Windows, valeur masquée, verrou, page d'erreur, SDK). HY13 : 723, 550, 675, 622, 57, les
+  mêmes 13, aucun autre. Vitest 1133 sur 1133 (témoin 1111), `tsc` et `vite build` verts (Node 22). Mutations M315 à M334, 20 sur 20 ; MF250 à
+  MF262, 13 sur 13. Banc RF1 : 22 sur 22 (PowerShell 7.4.6). RF0 : base migrée de 5 à 6 lue, schéma 7 refusé, aucun nom de modèle rendu.
+- Chromium, vrai Kestrel, vraie base, IA imitée changeant de modèle en cours de dialogue : colonne, filtre par modèle (fiche mixte comprise),
+  « Sans modèle », tri dans les deux sens, filtre gardé à l'actualisation, état stocké avant le lot relu ; aucune violation de la politique de
+  contenu. Trouvé au banc, corrigé avant livraison : les noms se coupaient à leurs tirets ; chacun est désormais insécable.
+- NON vérifié : vrais paquets, couverture, Windows, Edge, Albert réel, migration d'une vraie base.
+- Comptes ESTIMÉS : Application 529 → 550, Infrastructure 672 → 675, Web 620 → 622, total 2601 → 2627 ; Vitest 1111 → 1133. Documents de
+  déploiement et des pipelines portés aux mesures de HY12 (2601, 1111) ; ceux de HY13 à changer sur mesure, `TestsAttendus` d'Azure DevOps à la main.
+- Numéros pris : DEB-Q454, DEB-Q455 ; mutations M315 à M334, MF250 à MF262.

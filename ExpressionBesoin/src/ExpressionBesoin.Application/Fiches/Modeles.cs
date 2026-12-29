@@ -15,7 +15,15 @@ public enum AuteurEchange : byte
 }
 
 /// <summary>Échange du dialogue, persisté à part de la fiche (DEB-Q21).</summary>
-public sealed record Echange(AuteurEchange Auteur, string Texte, DateTimeOffset Le);
+public sealed record Echange(AuteurEchange Auteur, string Texte, DateTimeOffset Le)
+{
+    /// <summary>
+    /// Nom EXACT du modèle qui a servi au tour (lot HY13, DEB-Q453), porté par la réponse de l'application ; <c>null</c> pour
+    /// un message de l'agent, une réponse fixe, l'IA scénarisée et tout échange antérieur au schéma 6. Propriété <c>init</c>,
+    /// comme <see cref="ContexteTour.Incident"/>.
+    /// </summary>
+    public string? Modele { get; init; }
+}
 
 /// <summary>
 /// Fiche et version de son enregistrement (lot CE1, DEB-Q423) : donnée de STOCKAGE, inconnue du Domaine et du contenu JSON ;
@@ -28,16 +36,22 @@ public sealed record FicheVersionnee(FicheBesoin Fiche, long Version)
 }
 
 /// <summary>
-/// Échange réduit à ce que demande le temps cumulé (chantier TC, DEB-Q354) : fiche, auteur, instant ; le texte n'est ni
+/// Échange réduit à ce que demande la liste (chantier TC, DEB-Q354) : fiche, auteur, instant, modèle ; le texte n'est ni
 /// lu ni transféré.
 /// </summary>
-public sealed record InstantEchange(Guid FicheId, AuteurEchange Auteur, DateTimeOffset Le);
+public sealed record InstantEchange(Guid FicheId, AuteurEchange Auteur, DateTimeOffset Le)
+{
+    /// <summary>Modèle de l'échange (<see cref="Echange.Modele"/>, lot HY13).</summary>
+    public string? Modele { get; init; }
+}
 
 /// <summary>
 /// Ligne de la liste rendue par <see cref="ServiceFiches.Lister"/> (chantier TC, DEB-Q355) : le résumé du dépôt, inchangé,
 /// et le temps cumulé des réponses de l'assistant (<see cref="TempsCumule"/>), <c>null</c> sans aucune durée de tour.
+/// <c>Modeles</c> en dernier (lot HY13, DEB-Q453) : modèles distincts de la fiche (<see cref="ModelesFiche"/>), liste vide si
+/// aucun n'est connu ; sans valeur par défaut, pour qu'une construction qui l'oublie ne compile pas.
 /// </summary>
-public sealed record LigneListe(ResumeFiche Resume, long? TempsCumuleMs);
+public sealed record LigneListe(ResumeFiche Resume, long? TempsCumuleMs, ListeImmuable<string> Modeles);
 
 /// <summary>
 /// Ligne de la page Liste (plan §6) ; colonnes dénormalisées du dépôt (plan §4, performance). <c>Classement</c> en

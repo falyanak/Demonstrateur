@@ -26,6 +26,7 @@ describe("lignes", () => {
     classement: null,
     creePar: null,
     tempsCumuleMs: null,
+    modeles: [],
     ...autres,
   });
 
@@ -38,6 +39,7 @@ describe("lignes", () => {
         demandeur: "Camille Martin",
         creePar: "ESSAI\\camille.martin",
         temps: "5,4 s",
+        modeles: ["gpt-oss-120b,", "gemma-4-31b-it"],
         creeeLe: "20/11/2026",
         badge: { texte: "À compléter", couleur: "warning" },
         categorie: { texte: "Comptes et accès · à confirmer", couleur: "warning" },
@@ -51,6 +53,7 @@ describe("lignes", () => {
         demandeur: "Claude Petit-Lefèvre",
         creePar: "—",
         temps: "—",
+        modeles: ["—"],
         creeeLe: "21/11/2026",
         badge: { texte: "Brouillon", couleur: "secondary" },
         categorie: { texte: "Sans catégorie", couleur: "secondary" },

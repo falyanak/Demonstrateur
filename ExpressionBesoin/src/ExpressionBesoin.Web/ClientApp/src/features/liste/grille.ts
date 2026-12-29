@@ -10,8 +10,10 @@ import { badgeStatut } from "../../core/statuts.ts";
 // quel, trié et filtré comme N°, Intitulé et Demandeur ; absent (fiche antérieure à Y) : toujours en fin.
 // Colonne « Temps de l'assistant » (lot TC2, DEB-Q355, DEB-Q356) : temps cumulé reçu du serveur (`tempsCumuleMs`), trié
 // sur la valeur reçue (jamais sur son texte), absent en fin ; filtre « au moins N s » : entier saisi, comparé en ms.
+// Colonne « Modèle » (lot HY13, DEB-Q453) : modèles d'IA reçus du serveur (`modeles`), triés sur leurs noms à la suite, absents
+// en fin ; filtre par liste des modèles présents : une fiche passée d'un modèle à l'autre sort pour CHACUN des siens.
 
-export type Colonne = "numero" | "intitule" | "demandeur" | "creePar" | "tempsCumule" | "creeeLe" | "statut" | "categorie";
+export type Colonne = "numero" | "intitule" | "demandeur" | "creePar" | "tempsCumule" | "modele" | "creeeLe" | "statut" | "categorie";
 export type Sens = "croissant" | "decroissant";
 export interface Tri { readonly colonne: Colonne; readonly sens: Sens }
 
@@ -22,6 +24,9 @@ export type ChampTexte = "numero" | "intitule" | "demandeur" | "creePar";
 export const TOUS = "";
 /** Valeur de la liste Catégorie pour les fiches sans classement : jamais un code du catalogue (lettres seules). */
 export const CATEGORIE_ABSENTE = "-";
+/** Valeur de la liste Modèle pour les fiches dont aucun modèle n'est connu : jamais le nom d'un modèle. */
+export const MODELE_ABSENT = "-";
+const SANS_MODELE = "Sans modèle";
 
 export interface Filtres {
   readonly numero: string;
@@ -33,6 +38,8 @@ export interface Filtres {
    * n'est pas un entier ≥ 0, ne filtre rien (`seuilMs`).
    */
   readonly seuil: string;
+  /** `TOUS`, `MODELE_ABSENT` ou le nom d'un modèle présent dans la liste chargée. */
+  readonly modele: string;
   /** `TOUS` ou un statut du contrat. */
   readonly statut: Statut | typeof TOUS;
   /** `TOUS`, `CATEGORIE_ABSENTE` ou un code de catégorie présent dans la liste chargée. */
@@ -51,13 +58,14 @@ export interface EtatGrille {
 
 export const GRILLE_INITIALE: EtatGrille = {
   tri: null,
-  filtres: { numero: "", intitule: "", demandeur: "", creePar: "", seuil: "", statut: TOUS, categorie: TOUS },
+  filtres: { numero: "", intitule: "", demandeur: "", creePar: "", seuil: "", modele: TOUS, statut: TOUS, categorie: TOUS },
 };
 
 export type EvenementGrille =
   | { readonly type: "trier"; readonly colonne: Colonne }
   | { readonly type: "texte"; readonly champ: ChampTexte; readonly valeur: string }
   | { readonly type: "seuil"; readonly valeur: string }
+  | { readonly type: "modele"; readonly valeur: string }
   | { readonly type: "statut"; readonly valeur: string }
   | { readonly type: "categorie"; readonly valeur: string }
   | { readonly type: "reinitialiser" };
@@ -69,15 +77,17 @@ export const COLONNES: readonly { readonly colonne: Colonne; readonly titre: str
   { colonne: "demandeur", titre: "Demandeur" },
   { colonne: "creePar", titre: "Login Windows" },
   { colonne: "tempsCumule", titre: "Temps de l'assistant" },
+  { colonne: "modele", titre: "Modèle" },
   { colonne: "creeeLe", titre: "Créée le" },
   { colonne: "statut", titre: "Statut" },
   { colonne: "categorie", titre: "Catégorie" },
 ];
 
-/** Filtre d'une colonne : « contient » sur un champ, seuil « au moins N s », liste Statut, liste Catégorie, ou aucun. */
+/** Filtre d'une colonne : « contient » sur un champ, seuil « au moins N s », listes Modèle, Statut et Catégorie, ou aucun. */
 export type FiltreColonne =
   | { readonly type: "texte"; readonly champ: ChampTexte }
   | { readonly type: "seuil" }
+  | { readonly type: "modele" }
   | { readonly type: "statut" }
   | { readonly type: "categorie" }
   | null;
@@ -89,6 +99,7 @@ export const FILTRES: Readonly<Record<Colonne, FiltreColonne>> = {
   demandeur: { type: "texte", champ: "demandeur" },
   creePar: { type: "texte", champ: "creePar" },
   tempsCumule: { type: "seuil" },
+  modele: { type: "modele" },
   creeeLe: null,
   statut: { type: "statut" },
   categorie: { type: "categorie" },
@@ -122,6 +133,8 @@ export function reduireGrille(etat: EtatGrille, evenement: EvenementGrille): Eta
       return { ...etat, filtres: { ...etat.filtres, [evenement.champ]: evenement.valeur } };
     case "seuil":
       return { ...etat, filtres: { ...etat.filtres, seuil: evenement.valeur } };
+    case "modele":
+      return { ...etat, filtres: { ...etat.filtres, modele: evenement.valeur } };
     case "statut":
       return { ...etat, filtres: { ...etat.filtres, statut: estStatut(evenement.valeur) ? evenement.valeur : TOUS } };
     case "categorie":
@@ -149,6 +162,8 @@ interface Entree {
   readonly categorie: string | null;
   /** Temps cumulé reçu (ms), comparé au seuil ; `null` : sans temps, exclu dès qu'un seuil est actif (DEB-Q356). */
   readonly temps: number | null;
+  /** Modèles reçus, dans leur ordre ; vide : aucun connu. */
+  readonly modeles: readonly string[];
 }
 
 export interface OptionGrille { readonly valeur: string; readonly libelle: string }
@@ -157,11 +172,26 @@ export interface IndexGrille {
   readonly entrees: readonly Entree[];
   /** Liste Catégorie : catégories PRÉSENTES dans la liste chargée (aucune requête), puis « Sans catégorie » s'il y a lieu. */
   readonly categories: readonly OptionGrille[];
+  /** Liste Modèle (lot HY13) : modèles PRÉSENTS dans la liste chargée, puis « Sans modèle » s'il y a lieu. */
+  readonly modeles: readonly OptionGrille[];
 }
 
 function instant(texte: string): number | null {
   const valeur = Date.parse(texte);
   return Number.isNaN(valeur) ? null : valeur;
+}
+
+/** Texte des modèles d'une fiche (lot HY13), clé du tri : noms séparés par une virgule ; `null` si aucun. Pure. */
+export function texteModeles(modeles: readonly string[]): string | null {
+  return modeles.length === 0 ? null : modeles.join(", ");
+}
+
+/** Options des modèles présents, dans l'ordre alphabétique, puis « Sans modèle » si une fiche n'en a aucun. Pure. */
+function modelesPresents(resumes: readonly ResumeVue[]): OptionGrille[] {
+  const options = [...new Set(resumes.flatMap((resume) => resume.modeles))]
+    .sort(COLLATION.compare)
+    .map((modele) => ({ valeur: modele, libelle: modele }));
+  return resumes.some((resume) => resume.modeles.length === 0) ? [...options, { valeur: MODELE_ABSENT, libelle: SANS_MODELE }] : options;
 }
 
 /** Index des résumés, dans l'ordre du serveur. Pur. */
@@ -174,6 +204,7 @@ export function indexer(resumes: readonly ResumeVue[]): IndexGrille {
       demandeur: resume.demandeur,
       creePar: resume.creePar,
       tempsCumule: resume.tempsCumuleMs,
+      modele: texteModeles(resume.modeles),
       creeeLe: instant(resume.creeeLe),
       statut: badgeStatut(resume.statut).texte,
       categorie: resume.classement?.libelle ?? null,
@@ -187,6 +218,7 @@ export function indexer(resumes: readonly ResumeVue[]): IndexGrille {
     statut: resume.statut,
     categorie: resume.classement?.categorie ?? null,
     temps: resume.tempsCumuleMs,
+    modeles: resume.modeles,
   }));
   const presentes = new Map<string, string>();
   let absente = false;
@@ -197,7 +229,11 @@ export function indexer(resumes: readonly ResumeVue[]): IndexGrille {
   const categories = [...presentes]
     .map(([valeur, libelle]) => ({ valeur, libelle }))
     .sort((a, b) => COLLATION.compare(a.libelle, b.libelle) || (a.valeur < b.valeur ? -1 : a.valeur > b.valeur ? 1 : 0));
-  return { entrees, categories: absente ? [...categories, { valeur: CATEGORIE_ABSENTE, libelle: SANS_CATEGORIE }] : categories };
+  return {
+    entrees,
+    categories: absente ? [...categories, { valeur: CATEGORIE_ABSENTE, libelle: SANS_CATEGORIE }] : categories,
+    modeles: modelesPresents(resumes),
+  };
 }
 
 /** Options de la liste Statut : « Tous », puis les cinq statuts dans l'ordre du cycle de vie. */
@@ -211,14 +247,26 @@ export function optionsCategorie(index: IndexGrille): OptionGrille[] {
   return [{ valeur: TOUS, libelle: "Toutes" }, ...index.categories];
 }
 
+/** Options de la liste Modèle (lot HY13) : « Tous », puis celles de l'index. Pure. */
+export function optionsModele(index: IndexGrille): OptionGrille[] {
+  return [{ valeur: TOUS, libelle: "Tous" }, ...index.modeles];
+}
+
+/** Valeur gardée si la liste l'offre encore, « tous » sinon. */
+function offerte(valeur: string, options: readonly OptionGrille[]): string {
+  return options.some((option) => option.valeur === valeur) ? valeur : TOUS;
+}
+
 /**
- * État gardé après un rechargement (retour arrière, ménage) : une catégorie choisie qui n'est plus dans la liste
- * chargée n'a plus d'option ; le filtre repasse à « Toutes » plutôt que de cacher toutes les lignes. Pure.
+ * État gardé après un rechargement (retour arrière, ménage) : une catégorie ou un modèle choisi qui n'est plus dans la liste
+ * chargée n'a plus d'option ; le filtre repasse à « tous » plutôt que de cacher toutes les lignes. Même état si rien ne
+ * change. Pure.
  */
 export function ajuster(etat: EtatGrille, index: IndexGrille): EtatGrille {
-  const categorie = etat.filtres.categorie;
-  if (categorie === TOUS || index.categories.some((option) => option.valeur === categorie)) return etat;
-  return { ...etat, filtres: { ...etat.filtres, categorie: TOUS } };
+  const categorie = offerte(etat.filtres.categorie, index.categories);
+  const modele = offerte(etat.filtres.modele, index.modeles);
+  if (categorie === etat.filtres.categorie && modele === etat.filtres.modele) return etat;
+  return { ...etat, filtres: { ...etat.filtres, categorie, modele } };
 }
 
 /**
@@ -232,6 +280,11 @@ export function seuilMs(saisie: string): number | null {
 
 function contient(cible: string | null, requete: string): boolean {
   return requete === "" || (cible !== null && cible.includes(requete));
+}
+
+/** Une fiche mixte est retenue pour chacun de ses modèles ; `MODELE_ABSENT` : aucun modèle connu. */
+function porteModele(modeles: readonly string[], filtre: string): boolean {
+  return filtre === TOUS || (filtre === MODELE_ABSENT ? modeles.length === 0 : modeles.includes(filtre));
 }
 
 function comparerCles(a: string | number, b: string | number): number {
@@ -257,6 +310,7 @@ export function appliquer(index: IndexGrille, etat: EtatGrille): number[] {
     && contient(entree.cherche.demandeur, requetes.demandeur)
     && contient(entree.cherche.creePar, requetes.creePar)
     && (seuil === null || (entree.temps !== null && entree.temps >= seuil))
+    && porteModele(entree.modeles, filtres.modele)
     && (filtres.statut === TOUS || entree.statut === filtres.statut)
     && (filtres.categorie === TOUS || (entree.categorie ?? CATEGORIE_ABSENTE) === filtres.categorie));
   if (tri === null) return retenues.map((entree) => entree.rang);
@@ -298,8 +352,8 @@ export function versStockage(etat: EtatGrille): string {
 
 /**
  * Grille relue du stockage de session (`null` : rien de stocké) : texte illisible, ou toute partie absente ou
- * illisible, reprend sa valeur initiale, jamais d'exception ; la catégorie est contrôlée ensuite par `ajuster`. Un état
- * écrit avant TC2 (sans seuil) se relit avec un seuil vide (DEB-Q356). Pure.
+ * illisible, reprend sa valeur initiale, jamais d'exception ; la catégorie et le modèle sont contrôlés ensuite par `ajuster`. Un état
+ * écrit avant TC2 (sans seuil) se relit avec un seuil vide (DEB-Q356), avant HY13 (sans modèle) sur « Tous ». Pure.
  */
 export function depuisStockage(stocke: string | null): EtatGrille {
   let grille: unknown;
@@ -322,6 +376,7 @@ export function depuisStockage(stocke: string | null): EtatGrille {
       demandeur: texte(filtres["demandeur"]),
       creePar: texte(filtres["creePar"]),
       seuil: texte(filtres["seuil"]),
+      modele: texte(filtres["modele"]),
       statut: estStatut(statut) ? statut : TOUS,
       categorie: texte(filtres["categorie"]),
     },
@@ -335,6 +390,8 @@ export function valeurDuFiltre(filtre: NonNullable<FiltreColonne>, filtres: Filt
       return filtres[filtre.champ];
     case "seuil":
       return filtres.seuil;
+    case "modele":
+      return filtres.modele;
     case "statut":
       return filtres.statut;
     case "categorie":

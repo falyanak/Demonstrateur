@@ -252,8 +252,9 @@ public sealed record TourVue(string Message, bool HorsPerimetre, ImmutableArray<
 /// Ligne de la liste (<c>GET api/fiches</c>, page Liste au lot F3) ; <c>Classement</c> en dernier (lot X1, DEB-Q274), de
 /// la forme de <see cref="ClassementVue"/>, <c>null</c> sans classement : le début du contrat est inchangé. <c>CreePar</c>
 /// après lui (lot Y1, DEB-Q306) : login Windows du créateur, <c>null</c> pour une fiche antérieure à Y.
-/// <c>TempsCumuleMs</c> en dernier (chantier TC, DEB-Q355) : temps cumulé des réponses de l'assistant, entier ≥ 0,
-/// <c>null</c> sans aucune durée de tour.
+/// <c>TempsCumuleMs</c> après lui (chantier TC, DEB-Q355) : temps cumulé des réponses de l'assistant, entier ≥ 0,
+/// <c>null</c> sans aucune durée de tour. <c>Modeles</c> en dernier (lot HY13, DEB-Q453) : modèles d'IA distincts de la
+/// fiche, dans l'ordre de leur première réponse ; liste vide, jamais <c>null</c>, si aucun n'est connu.
 /// </summary>
 public sealed record ResumeVue(
     Guid Id,
@@ -265,7 +266,8 @@ public sealed record ResumeVue(
     DateTimeOffset? ConfirmeeLe,
     ClassementVue? Classement,
     string? CreePar,
-    long? TempsCumuleMs)
+    long? TempsCumuleMs,
+    ListeImmuable<string> Modeles)
 {
     public static ResumeVue De(LigneListe ligne)
     {
@@ -280,7 +282,8 @@ public sealed record ResumeVue(
             resume.ConfirmeeLe,
             ClassementVue.De(resume.Classement),
             resume.CreePar,
-            ligne.TempsCumuleMs);
+            ligne.TempsCumuleMs,
+            ligne.Modeles);
     }
 }
 

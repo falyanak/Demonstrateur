@@ -34,7 +34,7 @@ public sealed class StatistiquesListeTests
                     : new Classement((Categorie)int.Parse(parties[1].TrimEnd('n'), CultureInfo.InvariantCulture), parties[1].EndsWith('n'));
                 long? temps = parties[2] == "-" ? null : long.Parse(parties[2], CultureInfo.InvariantCulture);
                 var resume = new ResumeFiche(new Guid(rang + 1, 0, 0, new byte[8]), null, null, "Agent", statut, Le, null, classement, null);
-                return new LigneListe(resume, temps);
+                return new LigneListe(resume, temps, ListeImmuable<string>.Vide);
             })];
 
     /// <summary>Statistiques rendues en texte : chaque champ lu, dans l'ordre du record.</summary>

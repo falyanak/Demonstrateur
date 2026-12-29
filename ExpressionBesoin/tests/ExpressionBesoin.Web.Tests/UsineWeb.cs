@@ -256,6 +256,8 @@ public sealed class UsinePanne : UsineWeb
 
     private sealed class AssistantEnPanne : IAssistantIA
     {
+        public string? Modele => null;
+
         public ValueTask<string> Repondre(ContexteTour contexte, CancellationToken annulation) =>
             throw new HttpRequestException("Fournisseur d'IA injoignable (essai).");
     }
@@ -331,6 +333,8 @@ public sealed class AssistantCompte : IAssistantIA
     private int _appels;
 
     public int Appels => Volatile.Read(ref _appels);
+
+    public string? Modele => _scenario.Modele;
 
     public ValueTask<string> Repondre(ContexteTour contexte, CancellationToken annulation)
     {

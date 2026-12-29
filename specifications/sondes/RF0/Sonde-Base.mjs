@@ -2,7 +2,7 @@
 // Le rapport ne porte que des comptes, des longueurs, des dates agrégées, des GUID et des numéros de fiche :
 // jamais un contenu, un nom, un login ni le message d'une erreur de lecture (il citerait le contenu).
 
-export const SCHEMAS = [1, 2, 3, 4, 5];
+export const SCHEMAS = [1, 2, 3, 4, 5, 6];
 export const STATUTS = ["Brouillon", "Soumise", "Validee", "ACompleter", "Refusee"];
 const RUBRIQUES = [
   "application", "intitule", "resume", "situationActuelle", "difficultes", "exempleRepresentatif", "resultatRecherche",

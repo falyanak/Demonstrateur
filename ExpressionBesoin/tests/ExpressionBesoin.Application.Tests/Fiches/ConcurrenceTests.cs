@@ -248,7 +248,7 @@ public sealed class ConcurrenceTests
         var courante = Saisir(avant, Rubrique.Intitule, "saisi");
         courante = choisie ? courante with { Classement = new Classement(Categorie.Applications, true) } : courante;
 
-        var rejoue = Valeur(DecisionsFiches.Rejouer(new TourDeroule(suite, "", Maintenant, Maintenant), avant, courante, Id, ListeImmuable<Echange>.Vide));
+        var rejoue = Valeur(DecisionsFiches.Rejouer(new TourDeroule(suite, "", Maintenant, Maintenant, null), avant, courante, Id, ListeImmuable<Echange>.Vide));
 
         var attendu = courante with { Classement = new Classement(attendue, true) };
         Assert.Equal(attendu, rejoue.Suite.Tour.Fiche);

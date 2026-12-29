@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.14 du 29/12/2026 (lot HY13, hors V6 : schéma 6, colonne « Modèle », §6.1 ; DEB-Q453 renvoyée à l'historique).
 > Version 6.13 du 28/12/2026 (lot HY10, hors V6 : version du serveur DÉCLARÉE par le développeur, §6.1 ; DEB-Q449 renvoyée à l'historique).
 > Version 6.12 du 27/12/2026 (lot RF1b, documents : RF1 mesuré, §6.5 ; DEB-Q448, qui tranche DEB-Q312 : `release.yml` inchangé).
 > Version 6.11 du 27/12/2026 (lot RF1 : RF ouvert par sa préparation, release sans site laissé hors ligne, procédure remise à jour, §6.5 ;
@@ -420,9 +421,9 @@ serveur (relevé RF0, §6.2).
 | Date | 11/12/2026 selon le développeur (23/12/2026) ; le dépôt n'a que la déclaration du 12/12/2026 (DEB-Q319) |
 | Lieu | développeur : « en production » ; le dépôt ne connaît que le serveur dit « de développement » (`appsettings.Development.json`) : lu comme le même (DEB-Q422) |
 | Version servie | `9980f3c` selon le développeur (28/12/2026), donc schéma 4 ; à constater par `api/sante` et RF0 (jamais relevée jusque-là, DEB-Q319) |
-| Écarts de cette version à la V6 | JSON v1 inchangé, champs ajoutés tous facultatifs (`documents`, depuis PJ2) ; schéma 4 → 5 (CE) |
+| Écarts de cette version à la V6 | JSON v1 inchangé, champs ajoutés tous facultatifs (`documents`, depuis PJ2) ; schéma 4 → 6 en un démarrage : 5 (CE, colonne `Version`), 6 (HY13, colonne `Echanges.Modele`, vide pour les échanges antérieurs) |
 | Texte relu comme un état | `Triage.QuestionPerimetre`, `Triage.ClassementManquant`, `Dialogue.HorsPerimetre`, questions du catalogue : relus dans les messages ENREGISTRÉS ; les reformuler casserait les dialogues en cours. FIGÉS pendant la V6 |
-| Retour arrière | une version antérieure refuse une base au schéma 5 : il faut remettre la copie d'avant, donc perdre les fiches créées depuis |
+| Retour arrière | une version antérieure refuse une base au schéma 6 : il faut remettre la copie d'avant, donc perdre les fiches créées depuis |
 
 ### 6.2 Relevé RF0, hors dépôt, avant tout code
 
@@ -506,6 +507,7 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q453 | (hors V6 : colonne « Modèle » de la liste, lot HY13 ; historique) |
 | DEB-Q449 | (hors V6 : Albert en panne, lot HY10 ; historique) |
 | DEB-Q448 | (27/12/2026, version relevée par le développeur, postérieure à 2022 ; l'application de RF1b vaut accord ; TRANCHE DEB-Q312) `release.yml` garde ses ressources `pipelines`, son environnement et `download: build`. D'après la documentation de Microsoft, `download` appelle la tâche des artefacts de BUILD quand l'artefact en est un (W3s) ; seuls les artefacts de PIPELINE sont refusés sur un serveur interne. La réserve de W3s, qui supposait le contraire, est retirée. À constater à la première release : le téléchargement précède tout effet sur le site. Repli s'il échoue : `DownloadBuildArtifacts@1`, `buildId` = `resources.pipeline.build.runID`. Version exacte non écrite ici (dépôt public) |
 | DEB-Q447 | (27/12/2026, choix de l'assistant dans RF1 ; l'application du lot vaut accord) Pendant un retour arrière, si la base ou le chemin d'avant ne peut pas être remis, le site RESTE hors ligne, message à l'appui. Écarté : le remettre en ligne quand même (une version sur la base d'une autre : refus du schéma, ou `-wal` étranger, donc base corrompue) |

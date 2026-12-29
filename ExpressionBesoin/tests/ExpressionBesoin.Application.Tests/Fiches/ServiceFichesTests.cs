@@ -74,7 +74,11 @@ public sealed class ServiceFichesTests
         var lignes = await banc.Service.Lister(Annulation);
 
         Assert.Equal(
-            new[] { new LigneListe(ResumeFiche.De(avecDialogue), 5400L), new LigneListe(ResumeFiche.De(sansDialogue), null) },
+            new[]
+            {
+                new LigneListe(ResumeFiche.De(avecDialogue), 5400L, ListeImmuable<string>.Vide),
+                new LigneListe(ResumeFiche.De(sansDialogue), null, ListeImmuable<string>.Vide),
+            },
             lignes.OrderBy(ligne => ligne.TempsCumuleMs is null).ToArray());
     }
 

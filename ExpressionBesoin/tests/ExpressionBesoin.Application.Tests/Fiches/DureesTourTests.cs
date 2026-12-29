@@ -134,6 +134,8 @@ public sealed class DureesTourTests
 
     private sealed class AssistantQuiDure(HorlogeReglee horloge, TimeSpan duree, string reponse) : IAssistantIA
     {
+        public string? Modele => null;
+
         public int Appels { get; private set; }
 
         public ValueTask<string> Repondre(ContexteTour contexte, CancellationToken annulation)

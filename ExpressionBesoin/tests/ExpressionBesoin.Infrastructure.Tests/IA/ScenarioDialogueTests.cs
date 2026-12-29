@@ -186,6 +186,7 @@ public sealed class ScenarioDialogueTests
     {
         var contexte = Contexte(Message, "application");
         Assert.Equal(ScenarioDialogue.Repondre(contexte), await new AssistantIAScenarise().Repondre(contexte, Essais.Annulation));
+        Assert.Null(new AssistantIAScenarise().Modele);
         await Assert.ThrowsAsync<OperationCanceledException>(async () =>
             await new AssistantIAScenarise().Repondre(contexte, new CancellationToken(canceled: true)));
     }

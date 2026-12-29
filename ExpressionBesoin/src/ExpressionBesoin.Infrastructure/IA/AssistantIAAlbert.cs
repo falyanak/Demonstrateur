@@ -45,6 +45,9 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
         _options = options;
     }
 
+    /// <summary>Modèle du profil, tel que configuré (lot HY13) : celui de la requête, jamais celui que la réponse annonce.</summary>
+    public string? Modele => _options.Modele;
+
     /// <summary>
     /// Assemblage sur <paramref name="transport"/>, le transport unique du site (lot G1, DEB-Q242 : proxy réglé par
     /// environnement, identifiants Windows remis au seul proxy) ou un faux réseau (tests) ; jamais libéré par l'adaptateur.

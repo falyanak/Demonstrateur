@@ -153,10 +153,10 @@ internal sealed class BaseTemporaire : IDisposable
     /// <paramref name="schema"/> : <see cref="SchemaFiches.Version"/> → base neuve par <see cref="DepotFichesSqlite.Initialiser"/> ;
     /// 1 → base du lot I1 (tables d'origine) ; 2 → base du lot L1 (table <c>Transitions</c> en plus, sans les colonnes du
     /// classement de X1) ; 3 → base du lot X1 (colonnes du classement, sans celle du login de Y1) ; 4 → base du lot Y1 (sans la
-    /// colonne de la version de CE1). Une base ancienne est
+    /// colonne de la version de CE1) ; 5 → base du lot CE1 (sans la colonne du modèle de HY13). Une base ancienne est
     /// écrite en mode WAL SANS <see cref="DepotFichesSqlite.Initialiser"/> : point de départ d'une migration (DEB-Q76,
     /// DEB-Q274, DEB-Q306) ; ses fiches s'écrivent par <see cref="EcrireCommeAvantX1"/> (schémas 1 et 2) ou
-    /// <see cref="EcrireCommeAvantY1"/> (schémas 3 et 4).
+    /// <see cref="EcrireCommeAvantY1"/> (schémas 3 à 5).
     /// </summary>
     public BaseTemporaire(long schema)
     {
@@ -175,7 +175,9 @@ internal sealed class BaseTemporaire : IDisposable
             3 => SchemaFiches.TablesSchema1 + SchemaFiches.TableTransitions + SchemaFiches.ColonnesClassement + "PRAGMA user_version = 3;",
             4 => SchemaFiches.TablesSchema1 + SchemaFiches.TableTransitions + SchemaFiches.ColonnesClassement + SchemaFiches.ColonneCreePar
                 + "PRAGMA user_version = 4;",
-            _ => throw new ArgumentOutOfRangeException(nameof(schema), schema, "Base ancienne : schéma 1 à 4."),
+            5 => SchemaFiches.TablesSchema1 + SchemaFiches.TableTransitions + SchemaFiches.ColonnesClassement + SchemaFiches.ColonneCreePar
+                + SchemaFiches.ColonneVersion + "PRAGMA user_version = 5;",
+            _ => throw new ArgumentOutOfRangeException(nameof(schema), schema, "Base ancienne : schéma 1 à 5."),
         });
     }
 
@@ -202,10 +204,22 @@ internal sealed class BaseTemporaire : IDisposable
             resume.ConfirmeeLe is { } confirmeeLe ? confirmeeLe.UtcTicks : DBNull.Value;
         commande.Parameters.Add("$contenu", SqliteType.Text).Value = CodecFiche.Encoder(fiche);
         commande.ExecuteNonQuery();
+        EcrireEchangesCommeAvantHY13(fiche.Id, echanges);
+    }
 
+    /// <summary>
+    /// Écriture d'échanges telle que la faisaient les versions d'avant HY13 (schémas 1 à 5) : requête d'alors, recopiée ici
+    /// (celle de <see cref="SchemaFiches.AjoutEchange"/> nomme désormais la colonne du modèle).
+    /// </summary>
+    public void EcrireEchangesCommeAvantHY13(Guid id, params Echange[] echanges)
+    {
+        using var connexion = Brute();
         using var ajout = connexion.CreateCommand();
-        ajout.CommandText = SchemaFiches.AjoutEchange;
-        ajout.Parameters.Add("$id", SqliteType.Blob).Value = fiche.Id;
+        ajout.CommandText = """
+            INSERT INTO Echanges (FicheId, Rang, Auteur, Texte, Le)
+            SELECT $id, COALESCE(MAX(Rang), 0) + 1, $auteur, $texte, $le FROM Echanges WHERE FicheId = $id;
+            """;
+        ajout.Parameters.Add("$id", SqliteType.Blob).Value = id;
         var auteur = ajout.Parameters.Add("$auteur", SqliteType.Integer);
         var texte = ajout.Parameters.Add("$texte", SqliteType.Text);
         var le = ajout.Parameters.Add("$le", SqliteType.Integer);

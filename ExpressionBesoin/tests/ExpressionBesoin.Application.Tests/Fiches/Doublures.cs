@@ -150,7 +150,7 @@ internal sealed class DepotEnMemoire(bool differe = false) : IDepotFiches
     public async ValueTask<ImmutableArray<InstantEchange>> InstantsEchanges(CancellationToken annulation)
     {
         await Attendre();
-        return [.. _historiques.SelectMany(paire => paire.Value.Select(echange => new InstantEchange(paire.Key, echange.Auteur, echange.Le)))];
+        return [.. _historiques.SelectMany(paire => paire.Value.Select(echange => new InstantEchange(paire.Key, echange.Auteur, echange.Le) { Modele = echange.Modele }))];
     }
 
     public async ValueTask<string?> DernierNumero(CancellationToken annulation)
@@ -189,6 +189,9 @@ internal sealed class AssistantScenarise(bool differe, params string[] reponses)
     private readonly Queue<string> _reponses = new(reponses);
 
     public List<ContexteTour> Recus { get; } = [];
+
+    /// <summary>Modèle annoncé (lot HY13), changé en cours d'essai comme par un redémarrage sur un autre profil ; aucun par défaut.</summary>
+    public string? Modele { get; set; }
 
     /// <summary>Panne simulée : levée à l'appel, après réception du contexte.</summary>
     public Exception? Panne { get; set; }

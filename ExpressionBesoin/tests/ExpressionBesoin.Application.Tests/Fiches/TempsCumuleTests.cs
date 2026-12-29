@@ -104,14 +104,30 @@ public sealed class TempsCumuleTests
         var troisieme = ResumeFiche.De(Validee() with { Id = IdFiche('3') });
         var temps = new Dictionary<Guid, long> { [IdFiche('3')] = 0L, [IdFiche('1')] = 5400L, [IdFiche('9')] = 7L };
 
-        var lignes = TempsCumule.Joindre(ImmutableArray.Create(premier, second, troisieme), temps);
+        // Lot HY13 : modèles joints de même, indépendamment du temps ; liste vide pour une fiche sans modèle connu.
+        var modeles = new Dictionary<Guid, ListeImmuable<string>>
+        {
+            [IdFiche('2')] = ListeImmuable<string>.De(["m1", "m2"]),
+            [IdFiche('3')] = ListeImmuable<string>.De(["m2"]),
+            [IdFiche('9')] = ListeImmuable<string>.De(["m9"]),
+        };
+
+        var lignes = TempsCumule.Joindre(ImmutableArray.Create(premier, second, troisieme), temps, modeles);
 
         Assert.Equal(
-            new[] { new LigneListe(premier, 5400L), new LigneListe(second, null), new LigneListe(troisieme, 0L) },
+            new[]
+            {
+                new LigneListe(premier, 5400L, ListeImmuable<string>.Vide),
+                new LigneListe(second, null, ListeImmuable<string>.De(["m1", "m2"])),
+                new LigneListe(troisieme, 0L, ListeImmuable<string>.De(["m2"])),
+            },
             lignes.ToArray());
     }
 
     [Fact]
     public void Joindre_sans_resume_rend_une_liste_vide() =>
-        Assert.Empty(TempsCumule.Joindre(ImmutableArray<ResumeFiche>.Empty, new Dictionary<Guid, long> { [IdFiche('1')] = 1L }));
+        Assert.Empty(TempsCumule.Joindre(
+            ImmutableArray<ResumeFiche>.Empty,
+            new Dictionary<Guid, long> { [IdFiche('1')] = 1L },
+            new Dictionary<Guid, ListeImmuable<string>> { [IdFiche('1')] = ListeImmuable<string>.De(["m1"]) }));
 }
