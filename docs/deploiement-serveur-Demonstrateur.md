@@ -49,7 +49,7 @@ W3c, Y et W3g sont sur le serveur depuis le 11/12/2026 (DEB-Q319). La V6 y arriv
 | 2.2 | SDK .NET **10.0.404** exactement (DEB-Q313) (`global.json`, `rollForward: disable`, garde DEB0001) ; `dotnet` lancé depuis la racine du dépôt | ☐ |
 | 2.3 | Node.js `^24.13.0` ou `^26.13.0` dans le PATH (DEB-Q314) (la cible `ViteBuild` lance `npm run build` pendant le build .NET) | ☐ |
 | 2.4 | Accès de l'agent à `api.nuget.org` (seule source, DEB-Q11), par le proxy si nécessaire | ☐ |
-| 2.5 | Tests .NET en Release lancés par leur `.dll` (`dotnet <dll>`), jamais `dotnet test` ; échec sur code de sortie ≠ 0 ; **2626** attendus (721, 550, 676, 622, 57 ; mesurés le 29/12/2026, à relire au §1 du prompt de reprise) ; même valeur dans `TestsAttendus` | ☐ |
+| 2.5 | Tests .NET en Release lancés par leur `.dll` (`dotnet <dll>`), jamais `dotnet test` ; échec sur code de sortie ≠ 0 ; **2652** attendus (740, 553, 680, 622, 57 ; mesurés le 29/12/2026, à relire au §1 du prompt de reprise) ; même valeur dans `TestsAttendus` | ☐ |
 | 2.6 | `npm test` dans `ExpressionBesoin\src\ExpressionBesoin.Web\ClientApp` : **1133** attendus | ☐ |
 | 2.7 | Publication : `dotnet publish ExpressionBesoin\src\ExpressionBesoin.Web\ExpressionBesoin.Web.csproj -c Release -p:PublishProfile=IIS-win-x64` (version informative laissée au SDK : `0.1.0+<SHA complet>`, comme `Livrer-Executable`, plan-v3 §3.6) | ☐ |
 | 2.8 | Contrôles de l'artefact : `web.config` avec les deux `remove` (WebDAVModule, WebDAV) puis `aspNetCore` ; `wwwroot\dist\.vite\manifest.json` présent ; **pas** d'`appsettings.Localhost.json` ; aucun secret ni base | ☐ |

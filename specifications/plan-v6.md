@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.17 du 29/12/2026 (lot HY15b, documents, hors V6 : HY15 constaté avec l'IA réelle, DEB-Q457).
 > Version 6.16 du 29/12/2026 (lot HY15, hors V6 : résumé demandé à l'IA par un appel dédié ; DEB-Q457, DEB-A45, §7).
 > Version 6.15 du 29/12/2026 (lot HY14, hors V6 : résumé composé des rubriques retenues et proposées ; DEB-Q456, DEB-A44, §7).
 > Version 6.14 du 29/12/2026 (lot HY13, hors V6 : schéma 6, colonne « Modèle », §6.1 ; DEB-Q453 renvoyée à l'historique).
@@ -509,7 +510,7 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 
 | N° | Décision |
 | --- | --- |
-| DEB-Q457 | (hors V6, 29/12/2026, développeur : « le résultat, qq soit le modèle devrait être identique », puis « accord » ; lot HY15) « Résumé » envoyé après la relance qui y invite : UN appel, à la place de l'appel ordinaire, au schéma d'un seul champ obligatoire (`resume_fiche`), sur les rubriques retenues, à défaut proposées, sans le dialogue. Message fixe de l'application ; texte dans la seule rubrique Résumé. Résumé vide → composition de DEB-Q456. Tout autre message suit le dialogue ordinaire. Limite : l'emplacement, le message et la forme demandée ne dépendent plus du modèle, la rédaction si. Écarté : durcir les consignes ordinaires (effet propre à chaque modèle, à remesurer par sondes) |
+| DEB-Q457 | (hors V6, 29/12/2026, développeur : « le résultat, qq soit le modèle devrait être identique », puis « accord » ; lot HY15 ; CONSTATÉE le 29/12/2026 avec gemma et gpt-oss) « Résumé » envoyé après la relance qui y invite : UN appel, à la place de l'appel ordinaire, au schéma d'un seul champ obligatoire (`resume_fiche`), sur les rubriques retenues, à défaut proposées, sans le dialogue. Message fixe de l'application ; texte dans la seule rubrique Résumé. Résumé vide → composition de DEB-Q456. Tout autre message suit le dialogue ordinaire. Limite : l'emplacement, le message et la forme demandée ne dépendent plus du modèle, la rédaction si. Écarté : durcir les consignes ordinaires (effet propre à chaque modèle, à remesurer par sondes) |
 | DEB-Q456 | (hors V6, 29/12/2026, « accord » du développeur ; lot HY14 ; RÉVISE DEB-Q451) Résumé oublié par l'IA : composé par l'application des valeurs retenues, à défaut des propositions en attente ; l'invitation à accepter d'abord est supprimée. DEB-Q451 les excluait parce que l'agent peut encore les rejeter, mais le résumé rédigé par l'IA les reprend déjà, et l'agent accepte ou corrige le résumé lui-même. Limite : une rubrique corrigée ensuite n'est pas répercutée dans le résumé |
 | DEB-Q453 | (hors V6 : colonne « Modèle » de la liste, lot HY13 ; historique) |
 | DEB-Q449 | (hors V6 : Albert en panne, lot HY10 ; historique) |
@@ -557,7 +558,7 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 | DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider ». CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
 | DEB-A45 | (29/12/2026, essai du développeur avec gpt-oss ; hors V6 ; CORRIGÉE par HY15) Sauts de ligne d'une proposition perdus à l'écran : le résumé composé par l'application se lisait d'un bloc | dialogue |
 | DEB-A44 | (29/12/2026, essai avec gpt-oss ; hors V6 ; CORRIGÉE par HY14) « Résumé » envoyé avant toute acceptation, comme l'application y invite : l'IA l'annonce sans le proposer, l'application refuse de le composer et répète la même invitation | dialogue |
-| DEB-A43 | (29/12/2026, lue dans le code, non constatée ; OUVERTE, au reliquat) Une IA muette jusqu'au délai est annoncée « injoignable (réseau ou proxy) », comme une connexion impossible. Correction envisagée : un message distinct, choisi par `LimiteDebit.Classer` | dialogue |
+| DEB-A43 | (29/12/2026, lue dans le code, non constatée ; OUVERTE, au reliquat) Une IA muette jusqu'au délai est annoncée « injoignable (réseau ou proxy) », comme une connexion impossible. Correction envisagée : un message distinct, choisi par `LimiteDebit.Classer`. Relu le 29/12/2026 : le délai de CONNEXION (10 s, `TransportHttp`) devrait lever lui aussi une `TimeoutException`, à prouver par un test ; à typer dans `GestionnaireLimiteDebit`, sinon un proxy muet passerait pour une IA lente | dialogue |
 | DEB-A39 | (25/12/2026) Échec intermittent de deux tests SQLite d'Infrastructure (`Remplacer_avec_le_numero_d_une_autre_fiche…`, `Les_colonnes_des_transitions…`), vu une fois, sous la collecte de couverture ; 30 passages sans collecte, 0 échec. Message non relevé, cause NON établie ; hypothèse : `BaseTemporaire.Dispose` supprime le fichier en un seul essai (comme DEB-A20 côté Web). OUVERTE, non bloquante : lire le message à la prochaine occurrence avant de corriger | tests |
 
 ## 8. Hors de la V6 (reliquat)

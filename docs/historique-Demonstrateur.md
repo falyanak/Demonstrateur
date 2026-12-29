@@ -3496,3 +3496,17 @@
 - Comptes ESTIMÉS : Domain 721 → 740, Application 550 → 553, Infrastructure 676 → 680, total 2626 → 2652 ; Vitest inchangé (1133). Documents de
   déploiement et des pipelines portés à la mesure de HY14 (2626).
 - Numéros pris : DEB-Q456, DEB-Q457, DEB-A43 à DEB-A45 ; mutations M335 à M355.
+
+## 29/12/2026 — Session 20261229-152205 ; HY15 validé ; lot HY15b (documents)
+
+- Ouverture : 9 pièces conformes à `PIECES.txt`, archive de 421 entrées, HEAD `65edcaf` (HY15).
+- HY15 constaté au poste : Domain 740, Application 553, Infrastructure 680, Web 622, Architecture 57, total 2652, 0 échec : égaux aux
+  estimations. Sorties de la couverture et de Vitest non transmises.
+- Publié et livré sur l'IIS local, DEB-T001 fermé (développeur). `api/sante` non transmise ; le message fixe de HY15 à l'écran de l'IIS le prouve.
+  L'IIS local joint Albert ; retrait du contournement du proxy non confirmé en toutes lettres.
+- Essai réel, même demande (véhicules de service) : gemma sur l'IIS local, gpt-oss au poste. Verdict du développeur : résumé conforme, à une
+  question pertinente près, que gemma pose en plus (critères de réussite). DEB-Q457 atteinte : elle ne portait que sur le résumé. Contenu de
+  cette rubrique chez gpt-oss non relevé ; aucune conclusion sur son admission (DEB-Q454).
+- DEB-A43 relue, toujours OUVERTE : précision au plan-v6 §7.2.
+- Comptes des documents de déploiement et des pipelines portés à 2652 ; `TestsAttendus` d'Azure DevOps se change à la main.
+- Aucun numéro pris.

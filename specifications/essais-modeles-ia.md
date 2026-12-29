@@ -96,6 +96,9 @@ demande complète en un message, neuf rubriques proposées en 8,5 s ; « résum�
 proposé (2,8 s, DEB-A44). Un autre essai du même jour l'avait vu proposer son résumé. Gemma le propose directement (constat du développeur).
 Depuis HY14, l'application compense cet oubli. Constaté au poste avec gpt-oss : résumé écrit dans le dialogue, et liste « libellé : valeur » dans
 la rubrique, là où gemma y rédige un texte. Depuis HY15 (DEB-Q457), le résumé demandé fait l'objet d'un appel dédié, le même pour tous les modèles.
+**Constaté le 29/12/2026 après HY15** (développeur : conforme) : même message, résumé rédigé en phrases dans la seule rubrique, en 3,0 s avec
+gpt-oss et 3,7 s avec gemma. Écart restant, hors du résumé : gemma a demandé les critères de réussite avant la relance ; gpt-oss a tenu les
+obligatoires pour renseignées dès le premier message. Un essai par modèle ; ce que gpt-oss a mis dans cette rubrique n'a pas été relevé.
 
 **À savoir avant de rejouer les parcours** : les sondes envoient « résumé » ; la réponse à ce tour vient désormais de l'appel dédié. Les
 mesures antérieures de ce tour, gemma compris, ne sont donc plus comparables : le remesurer d'abord.
