@@ -3385,3 +3385,16 @@
 - Comptes ESTIMÉS : Domain 713 → 723, Application 523 → 529, total 2584 → 2600 ; Vitest inchangé. Les comptes des documents de déploiement et
   des pipelines (`TestsAttendus`) restent à 2584 : à changer sur mesure.
 - Numéros pris : DEB-Q451 ; mutations M300 à M313.
+
+## 29/12/2026 — Même session (20261228-143446) ; HY11 validé ; lot HY11b (documents)
+
+- HY11 constaté au poste (commit `1a505f8`) : Domain 723, Application 529, Infrastructure 671, Web 620, Architecture 57, total 2600, 0 échec ;
+  lignes 5423 sur 5423, branches 2449 sur 2449 : égaux aux estimations. Vitest non rejoué : aucun fichier du front dans le lot.
+- Essai au poste avec Albert (profil `Localhost`, quota affiché de 1 000 requêtes, celui de gpt-oss), fiche « gestion des plannings » (données
+  fictives, capture) : demande complète en un message, neuf rubriques proposées en 6,5 s, « résumé » en 2,5 s, résumé accepté, 10 sur 10.
+  Le résumé est RÉDIGÉ, sans lignes « libellé : valeur » : l'IA l'a proposé elle-même, le filet de HY11 n'a pas servi. Il reste prouvé par les
+  tests seuls ; son effet avec une IA qui oublie le résumé n'a pas été vu en réel. DEB-A42 close sur les tests.
+- Quota affiché après cet essai : 997 requêtes sur 1 000, 1 271 396 tokens sur 1 280 000, soit 3 requêtes et 8 604 tokens (compteur parfois en
+  retard, §28/12).
+- Comptes des documents de déploiement et des pipelines portés à 2600 ; la variable `TestsAttendus` d'Azure DevOps se change à la main.
+- Aucun numéro pris.

@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 28/12/2026 par le lot HY11. Règles génériques : harnais central,
+> Mis à jour le 29/12/2026 par le lot HY11b. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -8,14 +8,14 @@
 > `Expression_de_besoin_demonstrateur_IA_SICCRF.docx` (cadrage, novembre 2026) ; sonde K4 et son rapport
 > (`C:\Dev\Sondes\Demonstrateur\K4\`, plan-v4 §3.2) ; sonde HP0 et ses rapports (`…\HP0\`, plan-v4 §7.3) ; sonde GR0 (`…\GR0\`, plan-v4 §9.3) ; sondes PJ0 et de lecture, corpus fictifs (`…\PJ0\`, `…\PJ2\Lecture\`, `…\PJ2d\Lecture\`, `…\AC3\Lecture\`, plan-v5 §3.4, §3.7) ; `decision-modele-ia.md` (projet Claude, fait foi sur le modèle d'IA). Le modèle `FEB.docx` est versionné depuis I2, nettoyé (DEB-Q9, DEB-Q33).
 
-## ▶ ÉTAT AU 28/12/2026 (V6 OUVERTE, CE ET AC CLOS) — À LIRE D'ABORD
+## ▶ ÉTAT AU 29/12/2026 (V6 OUVERTE, CE ET AC CLOS) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY11) : la session qui le reçoit trouve HY11 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY11b, documents) : la session qui le reçoit trouve HY11b à HEAD.
 
 **Où on en est** : V1 à V5 closes. **V6 ouverte** (`specifications/plan-v6.md`) : CE (concurrence des écritures, **clos**), JL (journal,
 longueurs ; JL1 fait), AC (accès à l'API, **clos** ; §5.5), RF (reprise des fiches du serveur, publiées le 11/12/2026 ; préparé par RF1, §6.5). IIS local : `605a3cb`
 (HY10) servie (28/12), base au schéma 5 ; HY11 à livrer. Réserve d'AC (DEB-Q445) : fiche d'un AUTRE compte en lecture seule, à voir dans Edge.
-**Prochaine action** : essayer HY11 avec gpt-oss (« résumé »), puis ses sondes de classement et de parcours (DEB-Q450) ; sonde de lecture des documents à rejouer (prompt changé par AC3), adaptée dans `…\AC3\Lecture\` (témoin : `…\PJ2d\Lecture\rapports\`), DÈS QUE `gemma-4-31b-it` RÉPOND (28/12 : HTTP 500 en 60 s ; ligne `openweight-medium` de `albert.status.etalab.gouv.fr`) ; fermer DEB-T001 sur GitHub. Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
+**Prochaine action** : sondes de classement et de parcours sur gpt-oss (DEB-Q450) ; sonde de lecture des documents à rejouer (prompt changé par AC3), adaptée dans `…\AC3\Lecture\` (témoin : `…\PJ2d\Lecture\rapports\`), DÈS QUE `gemma-4-31b-it` RÉPOND (28/12 : HTTP 500 en 60 s ; ligne `openweight-medium` de `albert.status.etalab.gouv.fr`) ; fermer DEB-T001 sur GitHub. Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
 sur le serveur avant RF (migration sans retour ; `AllowedHosts` au fichier des secrets AVANT, sinon 400). Réflexes de concurrence : plan-v6 §3.5.
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
@@ -84,8 +84,8 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V5 : PJ | PJ0 à PJ4b | **V5 close** le 22/12/2026 ; documents joints à l'ouverture d'une fiche ; plan-v5 §3, §6 |
 | V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC4, RF1, RF1b | **ouverte** le 23/12/2026 ; CE et AC clos le 25/12/2026 ; plan-v6 §2 |
 
-Dernière mesure (28/12/2026, HEAD `605a3cb`) : Domain 713, Application 523, Infrastructure 671, Web 620, Architecture 57,
-**total 2584**, 0 échec ; couverture 100 / 100 ; Vitest 1108. HY11, ESTIMÉ : Domain 723, Application 529, total 2600.
+Dernière mesure (29/12/2026, HEAD `1a505f8`) : Domain 723, Application 529, Infrastructure 671, Web 620, Architecture 57,
+**total 2600**, 0 échec ; couverture 100 / 100 ; Vitest 1108 (28/12).
 
 ## §2. Points ouverts
 
