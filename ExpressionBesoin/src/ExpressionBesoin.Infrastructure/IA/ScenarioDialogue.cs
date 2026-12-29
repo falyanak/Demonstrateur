@@ -35,12 +35,12 @@ public static class ScenarioDialogue
 
     public const string MessageResume = "Voici un résumé tiré des rubriques retenues : acceptez-le ou corrigez-le.";
 
-    public const string MessageResumeImpossible =
-        "Acceptez ou corrigez d'abord les propositions en attente : le résumé ne reprend que les rubriques retenues.";
+    /// <summary>Texte de l'application, repris tel quel : elle ne l'ajoute pas une seconde fois (lot HY11).</summary>
+    public const string MessageResumeImpossible = Dialogue.InvitationAccepter;
 
     public const string JustificationReprise = "Reprend les mots de l'agent.";
 
-    public const string JustificationResume = "Synthèse des rubriques retenues, sans ajout.";
+    public const string JustificationResume = Dialogue.JustificationResume;
 
     private static readonly JsonWriterOptions Ecriture = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 

@@ -3361,3 +3361,27 @@
   (`Dialogue.MarquerHorsPerimetre` compare la phrase, point compris).
 - Comptes des documents de déploiement et des pipelines portés à 2584 et 1108 ; la variable `TestsAttendus` d'Azure DevOps se change à la main.
 - Numéros pris : DEB-Q450, DEB-A42.
+
+## 28/12/2026 — Session 20261228-143446 ; HY10b validé ; état d'Albert ; lot HY11 (DEB-A42)
+
+- Ouverture : 9 pièces conformes, archive de 411 entrées, HEAD `2004a05` (HY10b), publié et sauvegardé. `Compter-Tests` : 2584, 0 échec.
+- Projet Claude : prompt de reprise remplacé par celui de HY10b ; `decision-modele-ia.md` complété (essai de gpt-oss, DEB-Q450, alias). Ce
+  document ne vit que là ; le prompt le nomme désormais.
+- Albert à 13:42 UTC : `openweight-medium` et `openweight-code` en panne depuis trois heures au moins, les autres alias en service. Alias relevés par
+  le développeur (`GET /v1/models`) : `openweight-medium` = `gemma-4-31b-it`, `openweight-code` = `deepseek-v4-flash-0731`. « Bonjour » à Gemma :
+  HTTP 500 après 59,6 s. La page d'état ne nomme que les alias : suivre la ligne `openweight-medium`.
+- **DEB-Q451** (« HY11 : ok » du développeur) : résumé demandé que l'IA ne propose pas → l'application le propose, une ligne « libellé : valeur » par
+  rubrique obligatoire RETENUE (saisie ou acceptée), selon la grille de la catégorie ; aucune retenue → phrase fixe qui invite à accepter d'abord
+  (choix de l'assistant, annoncé avant l'accord : sans elle, la boucle demeurait). Seulement si le résumé est la seule rubrique encore à
+  questionner. Écartés : reprendre le texte du message de l'IA (rien ne garantit qu'il ne contient que le résumé ni qu'il n'invente rien) ; y
+  mettre les propositions en attente (l'agent peut encore les rejeter).
+- Lot HY11 : `Dialogue.ResumeDesRubriques`, `Dialogue.InviterAAccepter` (purs, Domaine), appelés par `DecisionsFiches.ConclureTour` ;
+  `ScenarioDialogue` reprend les deux textes du Domaine, valeurs inchangées. Ni les consignes de l'IA, ni le contrat, ni la base, ni la page ne
+  changent. **DEB-A42 close** par ce lot, sous réserve de l'essai avec gpt-oss.
+- Vérifié chez l'assistant (SDK 10.0.116 ; vraies assertions de xUnit, lanceur remplacé) : témoin (`2004a05`) Domain 713, Application 523,
+  `ScenarioDialogueTests` 17, 0 échec ; HY11 : 723, 529, 17, 0 échec. Tests de `BoucleResumeTests` joués sur le témoin : 3 échecs, dont les deux
+  « résumé » de suite. Mutations M300 à M313, 14 sur 14, dont M313 (grille du tour non transmise) après ajout d'un test. NON vérifié :
+  Infrastructure (hors `ScenarioDialogue`), Web, vrais paquets, couverture, gpt-oss réel.
+- Comptes ESTIMÉS : Domain 713 → 723, Application 523 → 529, total 2584 → 2600 ; Vitest inchangé. Les comptes des documents de déploiement et
+  des pipelines (`TestsAttendus`) restent à 2584 : à changer sur mesure.
+- Numéros pris : DEB-Q451 ; mutations M300 à M313.

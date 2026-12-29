@@ -270,28 +270,37 @@ internal static class DecisionsFiches
     /// proposée pour la rubrique questionnée restée vide (lot A8, DEB-A9, <see cref="Dialogue.ReponseALaQuestion"/>) : la
     /// même question n'est jamais reposée parce que l'IA a rangé la réponse ailleurs. Au premier message, une demande
     /// courte est proposée comme intitulé si l'IA n'en propose pas (lot A8c, DEB-A11, <see cref="Dialogue.IntituleDeLaDemande"/>) ;
-    /// jamais la mention d'un envoi de documents (DEB-Q391).
+    /// jamais la mention d'un envoi de documents (DEB-Q391). Résumé demandé mais oublié par l'IA (lot HY11, DEB-A42) :
+    /// composé des rubriques retenues (<see cref="Dialogue.ResumeDesRubriques"/>) ; aucune retenue → l'agent est invité à
+    /// accepter d'abord (<see cref="Dialogue.InviterAAccepter"/>).
     /// </summary>
-    public static Resultat<IssueTour> ConclureTour(TourPrepare tour, string texteIA, DateTimeOffset debut, DateTimeOffset fin) =>
-        ReponseIA.Lire(texteIA).Bind(reponse =>
+    public static Resultat<IssueTour> ConclureTour(TourPrepare tour, string texteIA, DateTimeOffset debut, DateTimeOffset fin)
+    {
+        var questionnee = Questionnee(tour.Contexte.Historique);
+        return ReponseIA.Lire(texteIA).Bind(reponse =>
             Fiche.AppliquerPropositions(
                     tour.Fiche,
                     reponse.HorsPerimetre ? ListeImmuable<PropositionRubrique>.Vide : reponse.Propositions)
                 .Bind(fusionnee => Fiche.AppliquerPropositions(
                     fusionnee,
-                    Dialogue.ReponseALaQuestion(fusionnee, Questionnee(tour.Contexte.Historique), tour.Contexte.Message, reponse.HorsPerimetre)))
+                    Dialogue.ReponseALaQuestion(fusionnee, questionnee, tour.Contexte.Message, reponse.HorsPerimetre)))
                 .Bind(completee => Fiche.AppliquerPropositions(
                     completee,
                     Dialogue.IntituleDeLaDemande(completee, DemandeDeLAgent(tour), tour.Contexte.Message, reponse.HorsPerimetre)))
+                .Bind(intitulee => Fiche.AppliquerPropositions(
+                    intitulee,
+                    Dialogue.ResumeDesRubriques(intitulee, questionnee, reponse.HorsPerimetre, tour.Grille)))
                 .Map(fiche =>
                 {
-                    var (message, finale) = Composer(tour, reponse, fiche);
+                    var invite = Dialogue.InviterAAccepter(reponse.Message, fiche, questionnee, reponse.HorsPerimetre, tour.Grille);
+                    var (message, finale) = Composer(tour, reponse with { Message = invite }, fiche);
                     var echanges = Echanges(tour.Contexte.Message, message, debut, fin);
                     return new IssueTour(
                         finale,
                         echanges,
                         new TourDialogue(message, reponse.HorsPerimetre, reponse.Ecartees, finale, DureeDuTour(echanges)));
                 }));
+    }
 
     /// <summary>
     /// Issue d'un tour déroulé (lot CE1) : conclusion sur la réponse de l'IA (<see cref="ConclureTour"/>) ou arrêt du triage

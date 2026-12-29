@@ -46,6 +46,13 @@ public static class Dialogue
     /// <summary>Justification de l'intitulé repris de la première demande (lot A8c, DEB-Q162).</summary>
     public const string JustificationIntitule = "Reprend la demande de l'agent.";
 
+    /// <summary>Justification du résumé composé par l'application (lot HY11, DEB-Q451).</summary>
+    public const string JustificationResume = "Synthèse des rubriques retenues, sans ajout.";
+
+    /// <summary>Invitation de l'application quand le résumé est demandé sans aucune rubrique retenue (lot HY11, DEB-Q451).</summary>
+    public const string InvitationAccepter =
+        "Acceptez ou corrigez d'abord les propositions en attente : le résumé ne reprend que les rubriques retenues.";
+
     /// <summary>
     /// Rubrique à questionner ensuite : la première, dans l'ordre de questionnement, qui est vide et sans proposition
     /// en attente ; <c>null</c> quand il n'y a plus de question à poser. Mode dégradé (dix rubriques, DEB-Q201).
@@ -201,8 +208,8 @@ public static class Dialogue
     /// propositions de l'IA, si <paramref name="questionnee"/> (dernière question de l'application,
     /// <see cref="RubriqueQuestionnee"/>) est encore vide et sans proposition, la réponse de l'agent, rognée, lui est
     /// proposée avec <see cref="JustificationReponse"/> : l'agent accepte ou rejette (DEB-Q15), le questionnement avance.
-    /// Aucune proposition hors périmètre, sans rubrique questionnée, pour le résumé (« résumé » n'en est pas un) ni pour
-    /// une réponse blanche. Pure.
+    /// Aucune proposition hors périmètre, sans rubrique questionnée, pour le résumé (« résumé » n'en est pas un :
+    /// <see cref="ResumeDesRubriques"/>) ni pour une réponse blanche. Pure.
     /// </summary>
     public static ListeImmuable<PropositionRubrique> ReponseALaQuestion(FicheBesoin fiche, Rubrique? questionnee, string reponse, bool horsPerimetre)
     {
@@ -218,6 +225,44 @@ public static class Dialogue
             ? ListeImmuable<PropositionRubrique>.Vide.Ajouter(new PropositionRubrique(rubrique, new Proposition(texte, JustificationReponse)))
             : ListeImmuable<PropositionRubrique>.Vide;
     }
+
+    /// <summary>
+    /// Garde-fou contre la relance du résumé en boucle (lot HY11, DEB-A42, DEB-Q451) : l'agent a demandé le résumé et l'IA
+    /// ne l'a pas proposé (<see cref="ResumeOublie"/>). L'application le compose alors des seules valeurs RETENUES (saisies
+    /// ou acceptées) des rubriques obligatoires pour la fiche, dans l'ordre de questionnement, une ligne « libellé : valeur »
+    /// chacune ; l'agent accepte ou rejette (DEB-Q15). Les propositions en attente n'y sont pas : l'agent peut encore les
+    /// rejeter. Aucune valeur retenue → rien (<see cref="InviterAAccepter"/>). Pure.
+    /// </summary>
+    public static ListeImmuable<PropositionRubrique> ResumeDesRubriques(FicheBesoin fiche, Rubrique? questionnee, bool horsPerimetre, GrilleObligatoires grille)
+    {
+        if (!ResumeOublie(fiche, questionnee, horsPerimetre, grille))
+        {
+            return ListeImmuable<PropositionRubrique>.Vide;
+        }
+
+        var resume = string.Join('\n', Catalogue.OrdreQuestionnement
+            .Where(rubrique => fiche.ChampDe(rubrique).Valeur is not null && grille.EstObligatoire(fiche.Classement, rubrique))
+            .Select(rubrique => Catalogue.Definition(rubrique).Libelle + SeparateurLibelle + fiche.ChampDe(rubrique).Valeur));
+        return resume.Length == 0
+            ? ListeImmuable<PropositionRubrique>.Vide
+            : ListeImmuable<PropositionRubrique>.Vide.Ajouter(new PropositionRubrique(Rubrique.Resume, new Proposition(resume, JustificationResume)));
+    }
+
+    /// <summary>
+    /// Message de l'IA suivi d'<see cref="InvitationAccepter"/> quand le résumé demandé manque encore APRÈS
+    /// <see cref="ResumeDesRubriques"/> (lot HY11, DEB-Q451), donc quand aucune valeur n'est retenue : sans elle, la même
+    /// relance reviendrait sans dire quoi faire. Message inchangé sinon, ou s'il porte déjà l'invitation (IA scénarisée). Pure.
+    /// </summary>
+    public static string InviterAAccepter(string messageIA, FicheBesoin fiche, Rubrique? questionnee, bool horsPerimetre, GrilleObligatoires grille) =>
+        !ResumeOublie(fiche, questionnee, horsPerimetre, grille) || messageIA.Contains(InvitationAccepter, StringComparison.Ordinal) ? messageIA
+        : messageIA + Separateur + InvitationAccepter;
+
+    /// <summary>
+    /// Résumé demandé et toujours attendu : la relance du tour précédent portait sur lui et reviendrait à l'identique (seule
+    /// rubrique encore à questionner). Une autre rubrique redevenue vide entre-temps est questionnée d'abord.
+    /// </summary>
+    private static bool ResumeOublie(FicheBesoin fiche, Rubrique? questionnee, bool horsPerimetre, GrilleObligatoires grille) =>
+        !horsPerimetre && questionnee == Rubrique.Resume && ProchaineRubrique(fiche, grille) == Rubrique.Resume;
 
     /// <summary>
     /// Intitulé tiré de la demande (lot A8c, DEB-A11, DEB-Q162) : au premier message de l'agent, une demande claire et
