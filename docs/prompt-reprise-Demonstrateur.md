@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 29/12/2026 par le lot HY13. Règles génériques : harnais central,
+> Mis à jour le 29/12/2026 par le lot HY13b. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt, joints
@@ -10,13 +10,13 @@
 
 ## ▶ ÉTAT AU 29/12/2026 (V6 OUVERTE, CE ET AC CLOS) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY13) : la session qui le reçoit trouve HY13 à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY13b, documents) : la session qui le reçoit trouve HY13b à HEAD.
 
 **Où on en est** : V1 à V5 closes. **V6 ouverte** (`specifications/plan-v6.md`) : CE (concurrence, **clos**), JL (journal, longueurs ; JL1 fait),
 AC (accès à l'API, **clos**, §5.5), RF (reprise des fiches du serveur, publiées le 11/12/2026 ; préparé par RF1, §6.5). IIS local : `605a3cb` (HY10)
 servie, base au schéma 5 ; HY11 à HY13 à livrer (**HY13 migre la base au schéma 6, sans retour**). Réserve d'AC (DEB-Q445) : fiche d'un AUTRE compte en lecture seule, à voir dans Edge.
 **Modèle d'IA** : gemma en service ; aucun modèle de secours admis, recherche ouverte (DEB-Q454). Sondes ARRÊTÉES par le développeur : ne rien relancer sans son accord.
-**Prochaine action** : sortie d'`Appliquer-Lot HY13`, puis mesures inscrites ; voir dans Edge la colonne « Modèle » et « Modèle : … » devant le quota (HY12) ;
+**Prochaine action** : livrer sur l'IIS local (base copiée avant) ; voir dans Edge la colonne « Modèle » et « Modèle : … » devant le quota (HY12) ;
 fermer DEB-T001 sur GitHub. Avec l'accord du développeur, gemma stable : sonde de lecture des documents (`…\AC3\Lecture\`, témoin `…\PJ2d\Lecture\rapports\`). Serveur
 accessible : sonde RF0 (plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré sur le serveur avant RF (migration sans retour ;
 `AllowedHosts` au fichier des secrets AVANT, sinon 400). Réflexes de concurrence : plan-v6 §3.5.
@@ -87,8 +87,8 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V5 : PJ | PJ0 à PJ4b | **V5 close** le 22/12/2026 ; documents joints à l'ouverture d'une fiche ; plan-v5 §3, §6 |
 | V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC4, RF1, RF1b | **ouverte** le 23/12/2026 ; CE et AC clos le 25/12/2026 ; plan-v6 §2 |
 
-Dernière mesure (29/12/2026, HEAD `9b52df0`) : Domain 723, Application 529, Infrastructure 672, Web 620, Architecture 57,
-**total 2601**, 0 échec ; couverture 100 / 100 ; Vitest 1111. HY13, ESTIMÉ : Application 550, Infrastructure 675, Web 622, total 2627, Vitest 1133.
+Dernière mesure (29/12/2026, HEAD `a6fe732`) : Domain 723, Application 550, Infrastructure 675, Web 622, Architecture 57,
+**total 2627**, 0 échec ; couverture 100 / 100 (5472 lignes, 2473 branches) ; Vitest 1133.
 
 ## §2. Points ouverts
 

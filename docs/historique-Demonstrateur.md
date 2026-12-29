@@ -3461,3 +3461,13 @@
 - Comptes ESTIMÉS : Application 529 → 550, Infrastructure 672 → 675, Web 620 → 622, total 2601 → 2627 ; Vitest 1111 → 1133. Documents de
   déploiement et des pipelines portés aux mesures de HY12 (2601, 1111) ; ceux de HY13 à changer sur mesure, `TestsAttendus` d'Azure DevOps à la main.
 - Numéros pris : DEB-Q454, DEB-Q455 ; mutations M315 à M334, MF250 à MF262.
+
+## 29/12/2026 — Même session (20261229-113724) ; HY13 validé ; lot HY13b (documents)
+
+- HY13 constaté au poste (commit `a6fe732`) : Domain 723, Application 550, Infrastructure 675, Web 622, Architecture 57, total 2627, 0 échec ;
+  lignes 5472 sur 5472, branches 2473 sur 2473 ; Vitest 1133 sur 1133 : égaux aux estimations. DEB-Q453 faite. NON constaté : Edge, migration
+  d'une vraie base.
+- Relevé, sans suite : dans `maquettes.test.ts`, le premier chargement à la demande a pris 12,0 s au poste. Lenteur connue (DEB-A24 : graphe de la
+  page Dialogue transformé à froid), sous le délai explicite du test ; à surveiller s'il s'en approche.
+- Comptes des documents de déploiement et des pipelines portés à 2627 et 1133 ; `TestsAttendus` d'Azure DevOps se change à la main.
+- Aucun numéro pris.
