@@ -19,6 +19,7 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// rubrique du contexte.
 /// <list type="number">
 /// <item>Résumé demandé (lot HY15, <see cref="ContexteTour.ResumeDemande"/>) : <c>{ "resume": … }</c>, la synthèse ci-dessous.</item>
+/// <item>Non-réponse ou « résumé » envoyé trop tôt (lot HY17, <see cref="Dialogue.Inexploitable"/>) : rien à proposer.</item>
 /// <item>Premier tour : la demande initiale est proposée comme intitulé.</item>
 /// <item>Rubrique questionnée = résumé : synthèse des rubriques obligatoires retenues, à défaut proposées, une ligne « libellé : valeur »
 /// chacune (lot HY14, DEB-Q456) ; aucune → rien à proposer.</item>
@@ -55,6 +56,11 @@ public static class ScenarioDialogue
 
         var cible = contexte.ProchaineRubrique;
         if (cible is null)
+        {
+            return Json(MessageRien, []);
+        }
+
+        if (cible != CodeResume && Dialogue.Inexploitable(Source(contexte)))
         {
             return Json(MessageRien, []);
         }

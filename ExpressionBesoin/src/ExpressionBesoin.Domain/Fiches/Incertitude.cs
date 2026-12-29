@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
@@ -52,6 +53,52 @@ public static class Incertitude
 
         return false;
     }
+
+    /// <summary>Mots sans contenu, ignorés pour reconnaître une non-réponse (lot HY17), forme normalisée.</summary>
+    private static readonly FrozenSet<string> MotsVides = FrozenSet.ToFrozenSet(
+        [
+            "a", "ai", "bonjour", "ce", "d", "desole", "desolee", "du", "en", "encore", "euh", "honnetement", "instant", "j", "je", "l", "le",
+            "merci", "moment", "n", "ne", "non", "on", "pour", "stade", "tout", "trop", "vraiment",
+        ],
+        StringComparer.Ordinal);
+
+    /// <summary>
+    /// Non-réponse (lot HY17) : <paramref name="reponse"/> ne dit RIEN d'autre que l'ignorance (« je ne sais pas encore,
+    /// désolé »), ou n'a ni lettre ni chiffre (« ? », blancs). Une réponse incertaine qui porte un contenu (« ça dépend des
+    /// jours », « je ne sais pas qui d'autre l'utilise ») n'en est pas une : l'agent en juge. Pure.
+    /// </summary>
+    public static bool SansReponse(string reponse)
+    {
+        var texte = Normaliser(reponse);
+        if (texte.AsSpan().IndexOfAnyExcept(' ', '-') < 0)
+        {
+            return true;
+        }
+
+        var mots = texte.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(mot => !MotsVides.Contains(mot)).ToArray();
+        var rang = 0;
+        while (rang < mots.Length)
+        {
+            var longueur = LongueurAveu(mots.AsSpan(rang));
+            if (longueur == 0)
+            {
+                return false;
+            }
+
+            rang += longueur;
+        }
+
+        return rang > 0;
+    }
+
+    /// <summary>Nombre de mots de l'aveu d'ignorance qui ouvre <paramref name="mots"/> (non vide) ; 0 : aucun.</summary>
+    private static int LongueurAveu(ReadOnlySpan<string> mots) => mots switch
+    {
+        ["ignore", ..] => 1,
+        ["sais" or "sait", "pas" or "plus" or "rien", ..] => 2,
+        ["aucune" or "pas", "idee", ..] => 2,
+        _ => 0,
+    };
 
     /// <summary>
     /// Forme de comparaison : décomposition canonique sans marques diacritiques (« ça » → « ca »), minuscules

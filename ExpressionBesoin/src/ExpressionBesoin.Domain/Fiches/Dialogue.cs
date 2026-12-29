@@ -21,6 +21,12 @@ public static class Dialogue
     public const string RelanceFin = "Relisez la fiche, acceptez ou corrigez les propositions, puis confirmez et soumettez.";
 
     /// <summary>
+    /// Fin de la relance quand il ne reste que des rubriques passées (lot HY17, <see cref="RelanceACompleter"/>) : reconnue comme
+    /// celle du résumé (<see cref="RubriqueQuestionnee"/>), que l'agent demande une fois la fiche complétée.
+    /// </summary>
+    public const string FinACompleter = "Complétez la fiche quand vous le pourrez, puis envoyez « résumé ».";
+
+    /// <summary>
     /// Marque d'un tour hors périmètre (chantier HP, DEB-Q342) : en tête du message ENREGISTRÉ de tout tour que l'IA dit
     /// hors périmètre (<see cref="MarquerHorsPerimetre"/>), message entier des arrêts du triage ; reconnue dans l'historique
     /// par <see cref="ToursHorsPerimetre.Noter"/>. Seule, elle est aussi le message d'une réponse hors périmètre dont il ne
@@ -74,21 +80,40 @@ public static class Dialogue
     /// <summary>
     /// Comme <see cref="ProchaineRubrique(FicheBesoin)"/>, parmi les seules rubriques obligatoires pour la fiche selon
     /// <paramref name="grille"/> et son classement (chantier T, DEB-Q194) : une rubrique que la grille retire n'est
-    /// jamais questionnée, elle reste saisissable et proposable (DEB-Q199).
+    /// jamais questionnée, elle reste saisissable et proposable (DEB-Q199). Une rubrique passée (lot HY17) n'est plus
+    /// questionnée ; tant qu'il en reste une vide, le résumé attend : <c>null</c>.
     /// </summary>
     public static Rubrique? ProchaineRubrique(FicheBesoin fiche, GrilleObligatoires grille)
     {
+        var aCompleter = false;
         foreach (var rubrique in Catalogue.OrdreQuestionnement)
         {
-            var champ = fiche.ChampDe(rubrique);
-            if (champ.Origine == Origine.Vide && champ.PropositionEnAttente is null && grille.EstObligatoire(fiche.Classement, rubrique))
+            if (!EstLibre(fiche, rubrique) || !grille.EstObligatoire(fiche.Classement, rubrique))
             {
-                return rubrique;
+                continue;
             }
+
+            if (!fiche.Passees.Contient(rubrique))
+            {
+                return rubrique == Rubrique.Resume && aCompleter ? null : rubrique;
+            }
+
+            aCompleter = true;
         }
 
         return null;
     }
+
+    /// <summary>Rubriques passées encore vides et obligatoires, dans l'ordre de questionnement (lot HY17). Pure.</summary>
+    public static ImmutableArray<Rubrique> ACompleter(FicheBesoin fiche, GrilleObligatoires grille) =>
+    [
+        .. Catalogue.OrdreQuestionnement.Where(rubrique =>
+            fiche.Passees.Contient(rubrique) && EstLibre(fiche, rubrique) && grille.EstObligatoire(fiche.Classement, rubrique)),
+    ];
+
+    /// <summary>Ni valeur retenue ni proposition en attente.</summary>
+    private static bool EstLibre(FicheBesoin fiche, Rubrique rubrique) =>
+        fiche.ChampDe(rubrique) is { Origine: Origine.Vide, PropositionEnAttente: null };
 
     /// <summary>
     /// Rubriques à questionner, dans l'ordre de questionnement, sans le résumé (proposé à la demande, DEB-Q102) : celles
@@ -102,17 +127,14 @@ public static class Dialogue
     public static ImmutableArray<Rubrique> AQuestionner(FicheBesoin fiche, GrilleObligatoires grille) =>
     [
         .. Catalogue.OrdreQuestionnement.Where(rubrique =>
-        {
-            var champ = fiche.ChampDe(rubrique);
-            return rubrique != Rubrique.Resume && champ.Origine == Origine.Vide && champ.PropositionEnAttente is null
-                && grille.EstObligatoire(fiche.Classement, rubrique);
-        }),
+            rubrique != Rubrique.Resume && !fiche.Passees.Contient(rubrique) && EstLibre(fiche, rubrique)
+            && grille.EstObligatoire(fiche.Classement, rubrique)),
     ];
 
     /// <summary>
     /// Relance de l'application pour <paramref name="fiche"/> (DEB-Q102) : question de la prochaine rubrique
-    /// (<see cref="Question"/>) ; <see cref="RelanceResume"/> s'il ne reste que le résumé ; <see cref="RelanceFin"/> s'il
-    /// ne reste rien. Une candidate de l'IA pour une autre rubrique, ou pour le résumé, n'est jamais posée (DEB-Q117).
+    /// (<see cref="Question"/>) ; <see cref="RelanceResume"/> s'il ne reste que le résumé ; <see cref="RelanceACompleter"/> s'il
+    /// ne reste que des rubriques passées (lot HY17) ; <see cref="RelanceFin"/> s'il ne reste rien. Une candidate de l'IA pour une autre rubrique, ou pour le résumé, n'est jamais posée (DEB-Q117).
     /// </summary>
     public static string Relance(FicheBesoin fiche, ListeImmuable<QuestionCandidate> questions) =>
         Relance(fiche, questions, GrilleObligatoires.Aucune);
@@ -120,10 +142,15 @@ public static class Dialogue
     /// <summary>Comme <see cref="Relance(FicheBesoin, ListeImmuable{QuestionCandidate})"/>, la prochaine rubrique choisie selon <paramref name="grille"/> (chantier T).</summary>
     public static string Relance(FicheBesoin fiche, ListeImmuable<QuestionCandidate> questions, GrilleObligatoires grille) => ProchaineRubrique(fiche, grille) switch
     {
-        null => RelanceFin,
+        null => ACompleter(fiche, grille) is { IsEmpty: false } restantes ? RelanceACompleter(restantes) : RelanceFin,
         Rubrique.Resume => RelanceResume,
         Rubrique rubrique => Question(rubrique, questions),
     };
+
+    /// <summary>Relance qui nomme les rubriques passées encore vides (lot HY17), close par <see cref="FinACompleter"/>. Pure.</summary>
+    internal static string RelanceACompleter(ImmutableArray<Rubrique> restantes) =>
+        "Il reste à compléter : " + string.Join(", ", restantes.Select(rubrique => "« " + Catalogue.Definition(rubrique).Libelle + " »"))
+        + ". " + FinACompleter;
 
     /// <summary>
     /// Question posée pour <paramref name="rubrique"/> : libellé, <see cref="SeparateurLibelle"/>, puis la première
@@ -221,22 +248,41 @@ public static class Dialogue
     /// <see cref="RubriqueQuestionnee"/>) est encore vide et sans proposition, la réponse de l'agent, rognée, lui est
     /// proposée avec <see cref="JustificationReponse"/> : l'agent accepte ou rejette (DEB-Q15), le questionnement avance.
     /// Aucune proposition hors périmètre, sans rubrique questionnée, pour le résumé (« résumé » n'en est pas un :
-    /// <see cref="ResumeDesRubriques"/>) ni pour une réponse blanche. Pure.
+    /// <see cref="ResumeDesRubriques"/>) ni pour un texte <see cref="Inexploitable"/> (lot HY17). Pure.
     /// </summary>
     public static ListeImmuable<PropositionRubrique> ReponseALaQuestion(FicheBesoin fiche, Rubrique? questionnee, string reponse, bool horsPerimetre)
     {
         var texte = reponse.Trim();
-        if (horsPerimetre || questionnee is null || questionnee == Rubrique.Resume || texte.Length == 0)
+        if (horsPerimetre || questionnee is null || questionnee == Rubrique.Resume || Inexploitable(texte))
         {
             return ListeImmuable<PropositionRubrique>.Vide;
         }
 
         var rubrique = questionnee.Value;
-        var champ = fiche.ChampDe(rubrique);
-        return champ.Origine == Origine.Vide && champ.PropositionEnAttente is null
+        return EstLibre(fiche, rubrique)
             ? ListeImmuable<PropositionRubrique>.Vide.Ajouter(new PropositionRubrique(rubrique, new Proposition(texte, JustificationReponse)))
             : ListeImmuable<PropositionRubrique>.Vide;
     }
+
+    /// <summary>
+    /// Texte qui n'est la valeur d'aucune rubrique (lot HY17) : non-réponse (<see cref="Incertitude.SansReponse"/>) ou mot
+    /// « résumé » envoyé trop tôt (<see cref="DemandeLeResume"/>). Pure.
+    /// </summary>
+    public static bool Inexploitable(string texte) => Incertitude.SansReponse(texte) || DemandeLeResume(texte);
+
+    /// <summary>Propositions de l'IA sans celles dont la valeur est <see cref="Inexploitable"/> (lot HY17). Pure.</summary>
+    public static ListeImmuable<PropositionRubrique> Exploitables(ListeImmuable<PropositionRubrique> propositions) =>
+        ListeImmuable<PropositionRubrique>.De(propositions.Where(proposition => !Inexploitable(proposition.Proposition.Valeur)));
+
+    /// <summary>
+    /// Rubrique questionnée notée comme passée (lot HY17) quand l'agent dit ne pas savoir et qu'elle est restée vide : la
+    /// question suivante est posée, sans boucle ni valeur inventée. « résumé » envoyé trop tôt n'en passe aucune : la même
+    /// question revient. Pure.
+    /// </summary>
+    public static FicheBesoin Passer(FicheBesoin fiche, Rubrique? questionnee, string reponse, bool horsPerimetre) =>
+        !horsPerimetre && questionnee is { } rubrique && rubrique != Rubrique.Resume && EstLibre(fiche, rubrique) && Incertitude.SansReponse(reponse)
+            ? fiche with { Passees = fiche.Passees.Avec(rubrique) }
+            : fiche;
 
     /// <summary>
     /// Garde-fou contre la relance du résumé en boucle (lot HY11, DEB-A42 ; lot HY14, DEB-A44, DEB-Q456, qui révise DEB-Q451) :
@@ -278,32 +324,31 @@ public static class Dialogue
     /// <see cref="JustificationIntitule"/> (comme l'IA scénarisée, DEB-Q41) ; l'agent accepte ou rejette (DEB-Q15), et
     /// la question de l'intitulé n'est plus posée. Seulement pour une demande d'une ligne de
     /// <see cref="LongueurMaxIntitule"/> caractères au plus (un récit ferait un mauvais titre : la question reste
-    /// posée) ; jamais hors périmètre ni après le premier message. Pure.
+    /// posée) ; jamais hors périmètre, ni après le premier message, ni pour un texte <see cref="Inexploitable"/>. Pure.
     /// </summary>
     public static ListeImmuable<PropositionRubrique> IntituleDeLaDemande(FicheBesoin fiche, bool premierMessage, string message, bool horsPerimetre)
     {
         var texte = message.Trim();
-        if (horsPerimetre || !premierMessage || texte.Length == 0 || texte.Length > LongueurMaxIntitule || texte.AsSpan().IndexOfAny('\r', '\n') >= 0)
+        if (horsPerimetre || !premierMessage || Inexploitable(texte) || texte.Length > LongueurMaxIntitule || texte.AsSpan().IndexOfAny('\r', '\n') >= 0)
         {
             return ListeImmuable<PropositionRubrique>.Vide;
         }
 
-        var champ = fiche.ChampDe(Rubrique.Intitule);
-        return champ.Origine == Origine.Vide && champ.PropositionEnAttente is null
+        return EstLibre(fiche, Rubrique.Intitule)
             ? ListeImmuable<PropositionRubrique>.Vide.Ajouter(new PropositionRubrique(Rubrique.Intitule, new Proposition(texte, JustificationIntitule)))
             : ListeImmuable<PropositionRubrique>.Vide;
     }
 
     /// <summary>
     /// Rubrique sur laquelle portait le dernier message de l'application : le résumé s'il se termine par
-    /// <see cref="RelanceResume"/> ; celle dont le libellé, suivi de <see cref="SeparateurLibelle"/>, ouvre la dernière
+    /// <see cref="RelanceResume"/> ou <see cref="FinACompleter"/> ; celle dont le libellé, suivi de <see cref="SeparateurLibelle"/>, ouvre la dernière
     /// ligne terminée par « ? » (lot A7, DEB-Q118) ; à défaut, celle dont la question type le termine (messages des lots
     /// A5 à A7) ; <c>null</c> sinon (relance de fin, message hors périmètre, message antérieur au lot A5). Seules les
     /// rubriques de l'ordre de questionnement sont reconnues.
     /// </summary>
     public static Rubrique? RubriqueQuestionnee(string messageIA)
     {
-        if (messageIA.EndsWith(RelanceResume, StringComparison.Ordinal))
+        if (messageIA.EndsWith(RelanceResume, StringComparison.Ordinal) || messageIA.EndsWith(FinACompleter, StringComparison.Ordinal))
         {
             return Rubrique.Resume;
         }

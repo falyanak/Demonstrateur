@@ -61,6 +61,17 @@ public sealed record EnTete(string Demandeur, string Bureau, string Valideur, Da
 public sealed record Decision(TypeDecision Type, string Auteur, DateTimeOffset Le, string? Commentaire);
 
 /// <summary>
+/// Rubriques passées (lot HY17) : questionnées une fois, l'agent a dit ne pas savoir. Un bit par <see cref="Rubrique"/>, sans
+/// allocation ; <c>default</c> : aucune.
+/// </summary>
+public readonly record struct RubriquesPassees(uint Masque)
+{
+    public bool Contient(Rubrique rubrique) => (Masque & (1u << (int)rubrique)) != 0;
+
+    public RubriquesPassees Avec(Rubrique rubrique) => new(Masque | (1u << (int)rubrique));
+}
+
+/// <summary>
 /// Fiche d'expression de besoin, immuable. <paramref name="Champs"/> : un champ par rubrique, indexé par l'ordinal de
 /// <see cref="Rubrique"/> (<see cref="ChampDe"/>). <paramref name="Numero"/> : attribué à la première soumission.
 /// </summary>
@@ -92,6 +103,13 @@ public sealed record FicheBesoin(
     /// par un message, ou antérieure à PJ2). Propriété <c>init</c> hors du constructeur, comme <see cref="Classement"/>.
     /// </summary>
     public ListeImmuable<DocumentJoint>? Documents { get; init; }
+
+    /// <summary>
+    /// Rubriques que l'agent a dit ne pas savoir renseigner (lot HY17, <see cref="Dialogue.Passer"/>) : plus jamais questionnées,
+    /// toujours obligatoires, donc à compléter avant de soumettre. Sans effet dès que la rubrique a une valeur ou une
+    /// proposition. Propriété <c>init</c> hors du constructeur, comme <see cref="Classement"/>.
+    /// </summary>
+    public RubriquesPassees Passees { get; init; }
 
     /// <summary>Nature de la fiche (DEB-Q280) : incident si elle porte une qualification ; un état incohérent est impossible.</summary>
     public Nature Nature => Qualification is null ? Nature.Demande : Nature.Incident;

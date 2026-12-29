@@ -273,7 +273,8 @@ internal static class DecisionsFiches
     /// courte est proposée comme intitulé si l'IA n'en propose pas (lot A8c, DEB-A11, <see cref="Dialogue.IntituleDeLaDemande"/>) ;
     /// jamais la mention d'un envoi de documents (DEB-Q391). Résumé demandé mais oublié par l'IA (lots HY11,
     /// HY14) : composé des rubriques retenues et proposées (<see cref="Dialogue.ResumeDesRubriques"/>). Résumé
-    /// demandé (lot HY15) : réponse relue par <see cref="ReponseIA.LireResume"/>.
+    /// demandé (lot HY15) : réponse relue par <see cref="ReponseIA.LireResume"/>. Une non-réponse de l'agent n'est jamais
+    /// proposée, même par l'IA ; la rubrique questionnée est passée (lot HY17, <see cref="Dialogue.Passer"/>).
     /// </summary>
     public static Resultat<IssueTour> ConclureTour(TourPrepare tour, string texteIA, DateTimeOffset debut, DateTimeOffset fin)
     {
@@ -281,10 +282,11 @@ internal static class DecisionsFiches
         return (tour.Contexte.ResumeDemande ? ReponseIA.LireResume(texteIA) : ReponseIA.Lire(texteIA)).Bind(reponse =>
             Fiche.AppliquerPropositions(
                     tour.Fiche,
-                    reponse.HorsPerimetre ? ListeImmuable<PropositionRubrique>.Vide : reponse.Propositions)
+                    reponse.HorsPerimetre ? ListeImmuable<PropositionRubrique>.Vide : Dialogue.Exploitables(reponse.Propositions))
                 .Bind(fusionnee => Fiche.AppliquerPropositions(
                     fusionnee,
                     Dialogue.ReponseALaQuestion(fusionnee, questionnee, tour.Contexte.Message, reponse.HorsPerimetre)))
+                .Map(completee => Dialogue.Passer(completee, questionnee, tour.Contexte.Message, reponse.HorsPerimetre))
                 .Bind(completee => Fiche.AppliquerPropositions(
                     completee,
                     Dialogue.IntituleDeLaDemande(completee, DemandeDeLAgent(tour), tour.Contexte.Message, reponse.HorsPerimetre)))

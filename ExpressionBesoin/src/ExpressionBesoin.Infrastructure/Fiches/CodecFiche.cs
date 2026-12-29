@@ -20,7 +20,9 @@ namespace ExpressionBesoin.Infrastructure.Fiches;
 /// sans migration. Login du créateur (lot Y1, DEB-Q306) facultatif, en dernier de l'en-tête (<c>enTete.creePar</c>) :
 /// absent pour toute fiche antérieure à Y, lue sans lui, sans migration du contenu. Documents joints (lot PJ2, DEB-Q373,
 /// DEB-Q396) facultatifs, en dernier : métadonnées seules (<c>nom</c>, <c>format</c>, <c>octets</c>, <c>sha256</c>,
-/// <c>caracteres</c>), jamais le texte ; absents pour toute fiche ouverte par un message ou antérieure à PJ2. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
+/// <c>caracteres</c>), jamais le texte ; absents pour toute fiche ouverte par un message ou antérieure à PJ2.
+/// Rubriques passées (lot HY17) facultatives, en dernier (<c>passees</c>) : leurs codes, dans l'ordre du catalogue ; absentes s'il n'y
+/// en a aucune, ignorées d'une version antérieure du site. Écriture et lecture à la main (<see cref="Utf8JsonWriter"/>,
 /// <see cref="JsonDocument"/>) : ni réflexion, ni code généré à couvrir.
 /// </summary>
 public static class CodecFiche
@@ -142,6 +144,11 @@ public static class CodecFiche
             EcrireDocuments(ecrivain, documents);
         }
 
+        if (fiche.Passees != default)
+        {
+            EcrirePassees(ecrivain, fiche.Passees);
+        }
+
         ecrivain.WriteEndObject();
     }
 
@@ -158,6 +165,21 @@ public static class CodecFiche
             ecrivain.WriteString("sha256", document.Sha256);
             ecrivain.WriteNumber("caracteres", document.Caracteres);
             ecrivain.WriteEndObject();
+        }
+
+        ecrivain.WriteEndArray();
+    }
+
+    /// <summary>Rubriques passées (lot HY17) : codes du catalogue, dans son ordre.</summary>
+    private static void EcrirePassees(Utf8JsonWriter ecrivain, RubriquesPassees passees)
+    {
+        ecrivain.WriteStartArray("passees");
+        foreach (var definition in Catalogue.Toutes)
+        {
+            if (passees.Contient(definition.Rubrique))
+            {
+                ecrivain.WriteStringValue(definition.Code);
+            }
         }
 
         ecrivain.WriteEndArray();
@@ -271,7 +293,22 @@ public static class CodecFiche
             Classement = racine.TryGetProperty("classement", out var classement) ? LireClassement(classement) : null,
             Qualification = racine.TryGetProperty("qualification", out var qualification) ? LireQualification(qualification) : null,
             Documents = racine.TryGetProperty("documents", out var documents) ? LireDocuments(documents) : null,
+            Passees = racine.TryGetProperty("passees", out var passees) ? LirePassees(passees) : default,
         };
+    }
+
+    /// <summary>Rubriques passées (lot HY17) par leur code, comme les champs ; code inconnu → exception (panne du stockage).</summary>
+    private static RubriquesPassees LirePassees(JsonElement element)
+    {
+        var passees = default(RubriquesPassees);
+        foreach (var code in element.EnumerateArray())
+        {
+            passees = Catalogue.EssayerTrouver(Texte(code), out var rubrique)
+                ? passees.Avec(rubrique)
+                : throw new FormatException($"rubrique passée « {code} » inconnue.");
+        }
+
+        return passees;
     }
 
     /// <summary>

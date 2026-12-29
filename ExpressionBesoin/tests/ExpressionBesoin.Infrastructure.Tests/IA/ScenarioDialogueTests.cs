@@ -214,4 +214,32 @@ public sealed class ScenarioDialogueTests
         await Assert.ThrowsAsync<OperationCanceledException>(async () =>
             await new AssistantIAScenarise().Repondre(contexte, new CancellationToken(canceled: true)));
     }
+
+    /// <summary>Lot HY17 : une non-réponse, ou « résumé » envoyé trop tôt, ne remplit aucune rubrique.</summary>
+    [Theory]
+    [InlineData("je ne sais pas")]
+    [InlineData("résumé")]
+    public void Non_reponse_rien_n_est_propose(string message)
+    {
+        var json = ScenarioDialogue.Repondre(new ContexteTour(
+            message, ListeImmuable<Echange>.Vide, ListeImmuable<EtatRubrique>.Vide, ListeImmuable<string>.Vide, "application", ListeImmuable<string>.Vide));
+
+        Assert.Contains(ScenarioDialogue.MessageRien, json, StringComparison.Ordinal);
+        Assert.Contains("\"propositions\":[]", json, StringComparison.Ordinal);
+    }
+
+    /// <summary>Lot HY17 : quand il ne reste que le résumé, « résumé » le demande bien, même hors de l'appel dédié.</summary>
+    [Fact]
+    public void Resume_attendu_propose()
+    {
+        var json = ScenarioDialogue.Repondre(new ContexteTour(
+            "résumé",
+            ListeImmuable<Echange>.Vide.Ajouter(UnEchange),
+            ListeImmuable<EtatRubrique>.Vide.Ajouter(new EtatRubrique("application", "Application", true, "Messagerie", null)),
+            ListeImmuable<string>.Vide,
+            "resume",
+            ListeImmuable<string>.Vide));
+
+        Assert.Contains("Application : Messagerie", json, StringComparison.Ordinal);
+    }
 }
