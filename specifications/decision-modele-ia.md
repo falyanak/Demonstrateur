@@ -159,6 +159,9 @@ résumé elle-même : le filet n'a pas encore servi en réel.
 alors que rien n'était encore accepté ; le filet, limité aux valeurs retenues, n'avait rien à composer. Il reprend désormais aussi les
 propositions en attente, comme le résumé rédigé par gemma.
 
+**DEB-Q457 (HY15)** : le résultat ne doit pas dépendre du modèle. Le résumé demandé fait l'objet d'un appel dédié, à un seul champ obligatoire ;
+le message est celui de l'application. La rédaction, elle, reste propre à chaque modèle : à juger sur l'IA réelle.
+
 **Quota affiché** pour gpt-oss : 1 000 requêtes et 1 280 000 tokens par jour, soit deux fois plus de requêtes que gemma mais
 environ moitié moins de tokens. Relevé du 29/12/2026 : 8 604 tokens pour 3 requêtes de dialogue (environ 2 900 par requête : à ce
 rythme, les tokens s'épuisent vers 450 requêtes, avant les 1 000 requêtes) ; environ 500 par requête de classement.

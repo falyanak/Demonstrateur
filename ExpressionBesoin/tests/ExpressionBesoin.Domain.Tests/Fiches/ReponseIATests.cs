@@ -246,4 +246,38 @@ public sealed class ReponseIATests
         Assert.Equal("Contrôles sur place, par échantillon.", apres.ChampDe(Rubrique.SituationActuelle).PropositionEnAttente!.Valeur);
         Assert.True(apres.ChampDe(Rubrique.Difficultes).EstProposee);
     }
+
+    // --- Demande de résumé (lot HY15, DEB-Q457) ---
+
+    [Fact]
+    public void Resume_lu_en_proposition_avec_le_message_de_l_application()
+    {
+        var reponse = Essais.Valeur(ReponseIA.LireResume("```json\n{ \"resume\": \"  Un outil de réservation.  \", \"message\": \"ignoré\" }\n```"));
+
+        Assert.Equal("Voici le résumé de votre demande : relisez-le, acceptez-le ou corrigez-le.", reponse.Message);
+        Assert.Equal(
+            new PropositionRubrique(Rubrique.Resume, new Proposition("Un outil de réservation.", "Synthèse des rubriques retenues et proposées, sans ajout.")),
+            Assert.Single(reponse.Propositions));
+        Assert.False(reponse.HorsPerimetre);
+        Assert.Empty(reponse.Ecartees);
+        Assert.Empty(reponse.Questions);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{ \"resume\": \"   \" }")]
+    [InlineData("{ \"resume\": null }")]
+    [InlineData("{ \"message\": \"Voici le résumé.\", \"propositions\": [] }")]
+    public void Resume_absent_ou_vide_aucune_proposition_jamais_un_refus(string json)
+    {
+        Assert.Empty(Essais.Valeur(ReponseIA.LireResume(json)).Propositions);
+    }
+
+    [Theory]
+    [InlineData("Voici le résumé", "reponseIA.jsonInvalide")]
+    [InlineData("[]", "reponseIA.formeInvalide")]
+    public void Resume_illisible_refuse(string texte, string code)
+    {
+        Assert.Equal(code, ReponseIA.LireResume(texte).Match(_ => "", refus => refus.Code));
+    }
 }

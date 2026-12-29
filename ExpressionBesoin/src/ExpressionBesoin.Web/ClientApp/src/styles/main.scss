@@ -197,8 +197,9 @@ fieldset:disabled .btn {
   background-color: var(--bs-body-bg); // E1e : bulle blanche sur le fond de la colonne Dialogue
 }
 
-.dialogue-texte {
-  white-space: pre-wrap;
+.dialogue-texte,
+.proposition-valeur {
+  white-space: pre-wrap; // HY15 (DEB-A45) : un résumé composé a une ligne par rubrique
 }
 
 // Documents joints (lot PJ3) : zone au-dessus du message, bordure en tirets d'au moins 3:1 (variables du thème) ; toute la

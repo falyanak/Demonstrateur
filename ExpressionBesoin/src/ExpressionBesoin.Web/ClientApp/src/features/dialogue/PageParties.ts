@@ -224,7 +224,7 @@ export function rendreRubriques(a: Atelier, fiche: FicheVue): HTMLElement[] {
       if (rubrique.proposition !== null) {
         champ.append(
           el("div", "proposition border-start border-warning border-3 ps-2 mt-1 small", undefined, {}, [
-            el("div", "", undefined, {}, [el("span", "fw-semibold", "Proposition : "), document.createTextNode(rubrique.proposition.valeur)]),
+            el("div", "proposition-valeur", undefined, {}, [el("span", "fw-semibold", "Proposition : "), document.createTextNode(rubrique.proposition.valeur)]),
             el("div", "text-body-secondary", rubrique.proposition.justification),
             ...(lectureSeule ? [] : [el("div", "d-flex gap-1 mt-1", undefined, {}, [
               a.commande(bouton("✓ Accepter", "btn-sm btn-outline-success", () => void a.executer(() => a.client.accepter(a.id, rubrique.code), (f) => ({ type: "fiche", fiche: f }))), (e) => actions(e).editer),

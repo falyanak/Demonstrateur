@@ -27,6 +27,25 @@ public sealed class ResumeDesRubriquesTests
     private static ListeImmuable<PropositionRubrique> Composer(FicheBesoin fiche, Rubrique? questionnee = Rubrique.Resume, bool horsPerimetre = false) =>
         Dialogue.ResumeDesRubriques(fiche, questionnee, horsPerimetre, GrilleObligatoires.Aucune);
 
+    /// <summary>Lot HY15 (DEB-Q457) : le mot seul, tel que la relance le demande ; tout autre message suit le dialogue.</summary>
+    [Theory]
+    [InlineData("résumé", true)]
+    [InlineData("resume", true)]
+    [InlineData("RÉSUMÉ", true)]
+    [InlineData("re\u0301sume\u0301", true)]
+    [InlineData(" « résumé ». ", true)]
+    [InlineData("«\u00A0Résumé\u00A0» !", true)]
+    [InlineData("\"resumé\"\n", true)]
+    [InlineData("", false)]
+    [InlineData("résumé plus court", false)]
+    [InlineData("le résumé", false)]
+    [InlineData("résumés", false)]
+    [InlineData("résumé ?", false)]
+    public void Demande_du_resume_reconnue_au_mot_seul(string message, bool attendu)
+    {
+        Assert.Equal(attendu, Dialogue.DemandeLeResume(message));
+    }
+
     [Fact]
     public void Resume_demande_compose_une_ligne_par_rubrique_obligatoire()
     {

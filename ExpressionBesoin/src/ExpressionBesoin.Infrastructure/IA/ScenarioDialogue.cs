@@ -18,6 +18,7 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// rubrique suivante après la fusion (<see cref="Dialogue.Composer"/>). La rubrique questionnée est la prochaine
 /// rubrique du contexte.
 /// <list type="number">
+/// <item>Résumé demandé (lot HY15, <see cref="ContexteTour.ResumeDemande"/>) : <c>{ "resume": … }</c>, la synthèse ci-dessous.</item>
 /// <item>Premier tour : la demande initiale est proposée comme intitulé.</item>
 /// <item>Rubrique questionnée = résumé : synthèse des rubriques obligatoires retenues, à défaut proposées, une ligne « libellé : valeur »
 /// chacune (lot HY14, DEB-Q456) ; aucune → rien à proposer.</item>
@@ -47,6 +48,11 @@ public static class ScenarioDialogue
 
     public static string Repondre(ContexteTour contexte)
     {
+        if (contexte.ResumeDemande)
+        {
+            return JsonResume(Synthese(contexte));
+        }
+
         var cible = contexte.ProchaineRubrique;
         if (cible is null)
         {
@@ -88,6 +94,8 @@ public static class ScenarioDialogue
 
     private static bool EstLibre(ContexteTour contexte, string code) =>
         Etat(contexte, code) is { Valeur: null, PropositionEnAttente: null };
+
+    private static string JsonResume(string resume) => $"{{\"resume\":{JsonSerializer.Serialize(resume)}}}";
 
     private static string Json(string message, (string Rubrique, string Valeur, string Justification)[] propositions)
     {

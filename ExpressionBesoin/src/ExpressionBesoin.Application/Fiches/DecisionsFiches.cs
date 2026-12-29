@@ -272,12 +272,13 @@ internal static class DecisionsFiches
     /// même question n'est jamais reposée parce que l'IA a rangé la réponse ailleurs. Au premier message, une demande
     /// courte est proposée comme intitulé si l'IA n'en propose pas (lot A8c, DEB-A11, <see cref="Dialogue.IntituleDeLaDemande"/>) ;
     /// jamais la mention d'un envoi de documents (DEB-Q391). Résumé demandé mais oublié par l'IA (lots HY11,
-    /// HY14) : composé des rubriques retenues et proposées (<see cref="Dialogue.ResumeDesRubriques"/>).
+    /// HY14) : composé des rubriques retenues et proposées (<see cref="Dialogue.ResumeDesRubriques"/>). Résumé
+    /// demandé (lot HY15) : réponse relue par <see cref="ReponseIA.LireResume"/>.
     /// </summary>
     public static Resultat<IssueTour> ConclureTour(TourPrepare tour, string texteIA, DateTimeOffset debut, DateTimeOffset fin)
     {
         var questionnee = Questionnee(tour.Contexte.Historique);
-        return ReponseIA.Lire(texteIA).Bind(reponse =>
+        return (tour.Contexte.ResumeDemande ? ReponseIA.LireResume(texteIA) : ReponseIA.Lire(texteIA)).Bind(reponse =>
             Fiche.AppliquerPropositions(
                     tour.Fiche,
                     reponse.HorsPerimetre ? ListeImmuable<PropositionRubrique>.Vide : reponse.Propositions)
@@ -556,6 +557,16 @@ internal static class DecisionsFiches
     internal static ListeImmuable<string> AQuestionner(FicheBesoin fiche, GrilleObligatoires grille) =>
         ListeImmuable<string>.De(Dialogue.AQuestionner(fiche, grille).Select(rubrique => Catalogue.Definition(rubrique).Code));
 
+    /// <summary>
+    /// Tour qui ne demande que le résumé (lot HY15, DEB-Q457) : la dernière relance portait sur lui, il est encore la seule
+    /// rubrique à remplir, et le message est ce mot (<see cref="Dialogue.DemandeLeResume"/>). Jamais au premier message ni pour
+    /// un envoi de documents, qui n'ont pas de relance avant eux.
+    /// </summary>
+    internal static bool DemandeDeResume(FicheBesoin fiche, string message, ListeImmuable<Echange> historique, GrilleObligatoires grille) =>
+        Questionnee(historique) == Rubrique.Resume
+        && Dialogue.ProchaineRubrique(fiche, grille) == Rubrique.Resume
+        && Dialogue.DemandeLeResume(message);
+
     private static TourPrepare Preparer(
         FicheBesoin fiche,
         string message,
@@ -575,6 +586,7 @@ internal static class DecisionsFiches
             {
                 Incident = ContexteIncidentDe(fiche, historique, checklist),
                 Documents = documents,
+                ResumeDemande = DemandeDeResume(fiche, message, historique, grille),
             },
             grille,
             checklist);

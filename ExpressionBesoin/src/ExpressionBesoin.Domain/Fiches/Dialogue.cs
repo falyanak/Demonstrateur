@@ -50,6 +50,22 @@ public static class Dialogue
     public const string JustificationResume = "Synthèse des rubriques retenues et proposées, sans ajout.";
 
     /// <summary>
+    /// Message de l'application pour un résumé demandé (lot HY15, DEB-Q457) : le même quel que soit le modèle, qui n'écrit que
+    /// le résumé, dans sa rubrique.
+    /// </summary>
+    public const string MessageResume = "Voici le résumé de votre demande : relisez-le, acceptez-le ou corrigez-le.";
+
+    /// <summary>Bords ignorés autour du mot « résumé » : blancs, guillemets recopiés de la relance, ponctuation finale.</summary>
+    private static readonly char[] BordsDemande = [' ', '\t', '\r', '\n', '\u00A0', '\u202F', '«', '»', '"', '“', '”', '\'', '.', '!'];
+
+    /// <summary>
+    /// Le message est-il la demande attendue par <see cref="RelanceResume"/> (lot HY15, DEB-Q457) ? Le mot « résumé » seul, casse
+    /// et accents ignorés. Tout autre message suit le dialogue ordinaire. Pure.
+    /// </summary>
+    public static bool DemandeLeResume(string message) =>
+        message.Trim(BordsDemande).Normalize(NormalizationForm.FormC).ToLowerInvariant().Replace('é', 'e') == "resume";
+
+    /// <summary>
     /// Rubrique à questionner ensuite : la première, dans l'ordre de questionnement, qui est vide et sans proposition
     /// en attente ; <c>null</c> quand il n'y a plus de question à poser. Mode dégradé (dix rubriques, DEB-Q201).
     /// </summary>

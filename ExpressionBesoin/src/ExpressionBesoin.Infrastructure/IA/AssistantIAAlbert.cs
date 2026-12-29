@@ -14,7 +14,9 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// le texte rendu est relu par <c>ReponseIA.Lire</c>. Une panne (réseau, délai, statut d'échec, deux réponses vides de
 /// suite : DEB-A5, DEB-Q112) lève une exception : 503 (DEB-Q22). Lot U3 : un second agent porte les consignes d'un
 /// incident (<see cref="PromptFiche.ConsignesIncident"/>) ; le contexte du tour choisit l'agent et le schéma, sans décision
-/// ici (<see cref="ContexteTour.Incident"/> posé par l'Application).
+/// ici (<see cref="ContexteTour.Incident"/> posé par l'Application). Lot HY15 (DEB-Q457) : de même, un troisième agent pour un
+/// tour qui ne demande que le résumé (<see cref="ContexteTour.ResumeDemande"/>, <see cref="PromptResume"/>), à la place de l'appel
+/// ordinaire : même nombre de requêtes.
 /// </summary>
 public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
 {
@@ -35,13 +37,16 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
 
     private readonly ChatClientAgent _agentIncident;
 
+    private readonly ChatClientAgent _agentResume;
+
     private readonly OptionsIA _options;
 
-    private AssistantIAAlbert(HttpClient http, ChatClientAgent agent, ChatClientAgent agentIncident, OptionsIA options)
+    private AssistantIAAlbert(HttpClient http, ChatClientAgent agent, ChatClientAgent agentIncident, ChatClientAgent agentResume, OptionsIA options)
     {
         _http = http;
         _agent = agent;
         _agentIncident = agentIncident;
+        _agentResume = agentResume;
         _options = options;
     }
 
@@ -64,7 +69,8 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
         var (http, chat) = ClientCompatibleOpenAI.Creer(options, transport, attendre, journal);
         var agent = new ChatClientAgent(chat, PromptFiche.Consignes, NomAgent);
         var agentIncident = new ChatClientAgent(chat, PromptFiche.ConsignesIncident, NomAgent);
-        return new AssistantIAAlbert(http, agent, agentIncident, options);
+        var agentResume = new ChatClientAgent(chat, PromptResume.Consignes, NomAgent);
+        return new AssistantIAAlbert(http, agent, agentIncident, agentResume, options);
     }
 
     /// <summary>
@@ -74,12 +80,15 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
     public async ValueTask<string> Repondre(ContexteTour contexte, CancellationToken annulation)
     {
         var incident = contexte.Incident is not null;
-        var agent = incident ? _agentIncident : _agent;
+        var agent = contexte.ResumeDemande ? _agentResume : incident ? _agentIncident : _agent;
         for (var appel = 1; appel <= AppelsParTour; appel++)
         {
             // Messages et options neufs à chaque appel : le nouvel essai envoie la même requête.
-            List<ChatMessage> messages = [.. PromptFiche.Messages(contexte).Select(Convertir)];
-            var reponse = await agent.RunAsync(messages, null, new ChatClientAgentRunOptions(OptionsTour(_options, incident)), annulation)
+            List<ChatMessage> messages = contexte.ResumeDemande
+                ? [new ChatMessage(ChatRole.User, PromptResume.Demande(contexte))]
+                : [.. PromptFiche.Messages(contexte).Select(Convertir)];
+            var options = contexte.ResumeDemande ? OptionsResume(_options) : OptionsTour(_options, incident);
+            var reponse = await agent.RunAsync(messages, null, new ChatClientAgentRunOptions(options), annulation)
                 .ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(reponse.Text))
             {
@@ -98,13 +107,20 @@ public sealed class AssistantIAAlbert : IAssistantIA, IDisposable
 
     /// <summary>Comme <see cref="OptionsTour(OptionsIA)"/>, le schéma d'un incident pour <paramref name="incident"/> (lot U3).</summary>
     internal static ChatOptions OptionsTour(OptionsIA options, bool incident) =>
+        Options(options, incident
+            ? ChatResponseFormat.ForJsonSchema(PromptFiche.SchemaIncident, PromptFiche.NomSchemaIncident)
+            : ChatResponseFormat.ForJsonSchema(PromptFiche.Schema, PromptFiche.NomSchema));
+
+    /// <summary>Options d'une demande de résumé (lot HY15) : celles d'un tour, au schéma d'un seul champ obligatoire.</summary>
+    internal static ChatOptions OptionsResume(OptionsIA options) =>
+        Options(options, ChatResponseFormat.ForJsonSchema(PromptResume.Schema, PromptResume.NomSchema));
+
+    private static ChatOptions Options(OptionsIA options, ChatResponseFormat format) =>
         new()
         {
             Temperature = options.Temperature,
             MaxOutputTokens = options.JetonsMax,
-            ResponseFormat = incident
-                ? ChatResponseFormat.ForJsonSchema(PromptFiche.SchemaIncident, PromptFiche.NomSchemaIncident)
-                : ChatResponseFormat.ForJsonSchema(PromptFiche.Schema, PromptFiche.NomSchema),
+            ResponseFormat = format,
             AdditionalProperties = new() { [CleStrict] = true },
         };
 

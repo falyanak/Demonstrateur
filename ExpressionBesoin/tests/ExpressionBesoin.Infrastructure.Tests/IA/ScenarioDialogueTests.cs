@@ -151,6 +151,18 @@ public sealed class ScenarioDialogueTests
         Assert.Equal("Application ou service concerné : SICCRF\nIntitulé court : retenu", Assert.Single(reponse.Propositions).Proposition.Valeur);
     }
 
+    /// <summary>Lot HY15 : le contrat du résumé, relu par <see cref="ReponseIA.LireResume"/> ; caractères spéciaux et lignes gardés.</summary>
+    [Fact]
+    public void Resume_demande_rendu_au_contrat_du_resume()
+    {
+        var contexte = Contexte("résumé", "resume", echanges: 2, valeurs: new Dictionary<string, string> { ["application"] = "\"SORA\" <v2>", ["intitule"] = "Relevés" });
+
+        var reponse = Essais.Valeur(ReponseIA.LireResume(ScenarioDialogue.Repondre(contexte with { ResumeDemande = true })));
+
+        Assert.Equal(Dialogue.MessageResume, reponse.Message);
+        Assert.Equal("Application ou service concerné : \"SORA\" <v2>\nIntitulé court : Relevés", Assert.Single(reponse.Propositions).Proposition.Valeur);
+    }
+
     [Fact]
     public void Resume_sans_valeur_ni_proposition_rien_a_proposer()
     {

@@ -65,7 +65,17 @@ public sealed record ReponseIA(
     /// tableau → aucune question ; un élément qui n'est pas un objet, sans rubrique connue ou sans texte est ignoré ; la
     /// première question d'une rubrique est gardée.
     /// </summary>
-    public static Resultat<ReponseIA> Lire(string texte)
+    public static Resultat<ReponseIA> Lire(string texte) => Lire(texte, Interpreter);
+
+    /// <summary>
+    /// Lecture de la réponse à une demande de résumé (lot HY15, DEB-Q457) : <c>{ "resume": texte }</c>, seul champ exigé de l'IA.
+    /// Rendue comme une réponse ordinaire : message de l'application (<see cref="Dialogue.MessageResume"/>), une proposition pour
+    /// la rubrique Résumé. <c>resume</c> absent ou vide → aucune proposition, l'application le compose
+    /// (<see cref="Dialogue.ResumeDesRubriques"/>). JSON invalide ou racine non objet → mêmes refus que <see cref="Lire(string)"/>.
+    /// </summary>
+    public static Resultat<ReponseIA> LireResume(string texte) => Lire(texte, InterpreterResume);
+
+    private static Resultat<ReponseIA> Lire(string texte, Func<JsonElement, Resultat<ReponseIA>> interpreter)
     {
         JsonDocument document;
         try
@@ -79,7 +89,7 @@ public sealed record ReponseIA(
 
         try
         {
-            return Interpreter(document.RootElement);
+            return interpreter(document.RootElement);
         }
         finally
         {
@@ -111,6 +121,24 @@ public sealed record ReponseIA(
         }
 
         return interieur[(finEtiquette + 1)..].Trim().ToString();
+    }
+
+    private static Resultat<ReponseIA> InterpreterResume(JsonElement racine)
+    {
+        if (racine.ValueKind != JsonValueKind.Object)
+        {
+            return FormeInvalide("la racine n'est pas un objet");
+        }
+
+        var propositions = Texte(racine, "resume") is { } resume
+            ? ListeImmuable<PropositionRubrique>.Vide.Ajouter(new PropositionRubrique(Rubrique.Resume, new Proposition(resume, Dialogue.JustificationResume)))
+            : ListeImmuable<PropositionRubrique>.Vide;
+        return Resultat.Succes(new ReponseIA(
+            Dialogue.MessageResume,
+            propositions,
+            ListeImmuable<PropositionEcartee>.Vide,
+            false,
+            ListeImmuable<QuestionCandidate>.Vide));
     }
 
     private static Resultat<ReponseIA> Interpreter(JsonElement racine)

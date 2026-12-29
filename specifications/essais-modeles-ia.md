@@ -94,7 +94,11 @@ non décidé ; il faudrait de nouvelles demandes d'essai et remesurer gemma.
 **Essai à la main du 29/12/2026, `gpt-oss-120b`** (application, profil `Localhost`, données fictives ; hors sonde, ne compte pas pour l'admission) :
 demande complète en un message, neuf rubriques proposées en 8,5 s ; « résumé » envoyé avant toute acceptation : annoncé dans le message, NON
 proposé (2,8 s, DEB-A44). Un autre essai du même jour l'avait vu proposer son résumé. Gemma le propose directement (constat du développeur).
-Depuis HY14, l'application compense cet oubli ; il reste un écart du modèle à relever dans les parcours.
+Depuis HY14, l'application compense cet oubli. Constaté au poste avec gpt-oss : résumé écrit dans le dialogue, et liste « libellé : valeur » dans
+la rubrique, là où gemma y rédige un texte. Depuis HY15 (DEB-Q457), le résumé demandé fait l'objet d'un appel dédié, le même pour tous les modèles.
+
+**À savoir avant de rejouer les parcours** : les sondes envoient « résumé » ; la réponse à ce tour vient désormais de l'appel dédié. Les
+mesures antérieures de ce tour, gemma compris, ne sont donc plus comparables : le remesurer d'abord.
 
 ## 5. Suspendu : `deepseek-v4-flash-0731`
 

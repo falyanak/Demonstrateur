@@ -114,6 +114,13 @@ public sealed record ContexteTour(
     /// <c>null</c> pour un tour ordinaire. Propriété <c>init</c>, comme <see cref="Incident"/>.
     /// </summary>
     public ListeImmuable<DocumentExtrait>? Documents { get; init; }
+
+    /// <summary>
+    /// L'agent demande le résumé, que l'application vient de lui proposer (lot HY15, DEB-Q457 ;
+    /// <see cref="DecisionsFiches.DemandeDeResume"/>) : l'IA ne rend que lui, <c>{ "resume": texte }</c>, relu par
+    /// <see cref="ReponseIA.LireResume"/>.
+    /// </summary>
+    public bool ResumeDemande { get; init; }
 }
 
 /// <summary>Fait à demander au tour (lot U3) : code des consignes de relevé, libellé et question type de la checklist.</summary>

@@ -3471,3 +3471,28 @@
   page Dialogue transformé à froid), sous le délai explicite du test ; à surveiller s'il s'en approche.
 - Comptes des documents de déploiement et des pipelines portés à 2627 et 1133 ; `TestsAttendus` d'Azure DevOps se change à la main.
 - Aucun numéro pris.
+
+## 29/12/2026 — Même session (20261229-113724) ; HY14 validé ; lot HY15 (résumé demandé par un appel dédié)
+
+- Écran de HY12 et HY13 confirmé par le développeur (modèle devant le quota ; colonne « Modèle », filtre gpt-oss : 2 fiches sur 91). Base du
+  poste au schéma 6.
+- Incident du matin, « Albert est injoignable » : noms non résolus au poste, à cause d'un contournement du proxy laissé dans le fichier des
+  secrets de l'IIS local. Commande de retrait donnée, exécution non confirmée. Aucun défaut de l'application, mais **DEB-A43** relevée en lisant
+  le code (OUVERTE, plan-v6 §7.2). Le même jour, gemma en panne chez Albert : essais menés avec gpt-oss, sans l'admettre comme secours.
+- Lot HY14 (**DEB-Q456**, révise DEB-Q451 ; **DEB-A44**) : résumé oublié par l'IA composé des valeurs retenues, à défaut des propositions en
+  attente ; `Dialogue.InvitationAccepter` supprimée. Mutations M335 à M341, 7 sur 7. Constaté au poste (commit `90b16b9`) : Domain 721,
+  Application 550, Infrastructure 676, Web 622, Architecture 57, total 2626, 0 échec ; lignes 5471 sur 5471, branches 2477 sur 2477. Essai réel
+  avec gpt-oss : résumé proposé alors que rien n'était accepté.
+- Au même essai, le développeur relève un écart avec gemma : gpt-oss écrit le résumé dans le dialogue, et la rubrique reçoit une liste non
+  rédigée. **DEB-Q457** (« accord ») : appel dédié au résumé. **DEB-A45** : sauts de ligne d'une proposition perdus à l'écran.
+- Lot HY15 : purs `Dialogue.DemandeLeResume`, `Dialogue.MessageResume`, `ReponseIA.LireResume`, `DecisionsFiches.DemandeDeResume`,
+  `PromptResume` ; `ContexteTour.ResumeDemande` ; troisième agent dans `AssistantIAAlbert` ; `ScenarioDialogue` au même contrat ; classe
+  `proposition-valeur` (`white-space: pre-wrap`). Aucune requête de plus par tour ; ni base, ni API, ni consignes ordinaires changées. Un tour
+  rejoué après un conflit garde son contrat de lecture.
+- Vérifié chez l'assistant (banc de HY13) : 740, 553, 680, 622, 57, les 13 échecs habituels du banc, aucun autre ; mutations M342 à M355, 14 sur 14 ;
+  Vitest 1133 sur 1133, `tsc` et `vite build` verts. Chromium, vrai Kestrel, IA scénarisée : « « Résumé » » envoyé après la relance, message fixe,
+  résumé de neuf lignes affiché sur neuf lignes, aucune erreur de console.
+- NON vérifié : Albert réel, donc la qualité du résumé rédigé, avec gemma comme avec gpt-oss ; couverture ; Edge.
+- Comptes ESTIMÉS : Domain 721 → 740, Application 550 → 553, Infrastructure 676 → 680, total 2626 → 2652 ; Vitest inchangé (1133). Documents de
+  déploiement et des pipelines portés à la mesure de HY14 (2626).
+- Numéros pris : DEB-Q456, DEB-Q457, DEB-A43 à DEB-A45 ; mutations M335 à M355.
