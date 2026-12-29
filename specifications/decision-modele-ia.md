@@ -155,6 +155,10 @@ valeurs retenues quand l'IA n'en propose pas (fonction PURE), soumis à l'agent 
 l'essai du 29/12/2026 (fiche « gestion des plannings », 10 rubriques sur 10, tours de 6,5 s et 2,5 s), l'IA a proposé son
 résumé elle-même : le filet n'a pas encore servi en réel.
 
+**DEB-A44 (corrigée par HY14, DEB-Q456, qui révise DEB-Q451)** : à un autre essai du 29/12/2026, gpt-oss a annoncé le résumé sans le proposer
+alors que rien n'était encore accepté ; le filet, limité aux valeurs retenues, n'avait rien à composer. Il reprend désormais aussi les
+propositions en attente, comme le résumé rédigé par gemma.
+
 **Quota affiché** pour gpt-oss : 1 000 requêtes et 1 280 000 tokens par jour, soit deux fois plus de requêtes que gemma mais
 environ moitié moins de tokens. Relevé du 29/12/2026 : 8 604 tokens pour 3 requêtes de dialogue (environ 2 900 par requête : à ce
 rythme, les tokens s'épuisent vers 450 requêtes, avant les 1 000 requêtes) ; environ 500 par requête de classement.

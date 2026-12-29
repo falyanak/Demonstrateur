@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.15 du 29/12/2026 (lot HY14, hors V6 : résumé composé des rubriques retenues et proposées ; DEB-Q456, DEB-A44, §7).
 > Version 6.14 du 29/12/2026 (lot HY13, hors V6 : schéma 6, colonne « Modèle », §6.1 ; DEB-Q453 renvoyée à l'historique).
 > Version 6.13 du 28/12/2026 (lot HY10, hors V6 : version du serveur DÉCLARÉE par le développeur, §6.1 ; DEB-Q449 renvoyée à l'historique).
 > Version 6.12 du 27/12/2026 (lot RF1b, documents : RF1 mesuré, §6.5 ; DEB-Q448, qui tranche DEB-Q312 : `release.yml` inchangé).
@@ -507,6 +508,7 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q456 | (hors V6, 29/12/2026, « accord » du développeur ; lot HY14 ; RÉVISE DEB-Q451) Résumé oublié par l'IA : composé par l'application des valeurs retenues, à défaut des propositions en attente ; l'invitation à accepter d'abord est supprimée. DEB-Q451 les excluait parce que l'agent peut encore les rejeter, mais le résumé rédigé par l'IA les reprend déjà, et l'agent accepte ou corrige le résumé lui-même. Limite : une rubrique corrigée ensuite n'est pas répercutée dans le résumé |
 | DEB-Q453 | (hors V6 : colonne « Modèle » de la liste, lot HY13 ; historique) |
 | DEB-Q449 | (hors V6 : Albert en panne, lot HY10 ; historique) |
 | DEB-Q448 | (27/12/2026, version relevée par le développeur, postérieure à 2022 ; l'application de RF1b vaut accord ; TRANCHE DEB-Q312) `release.yml` garde ses ressources `pipelines`, son environnement et `download: build`. D'après la documentation de Microsoft, `download` appelle la tâche des artefacts de BUILD quand l'artefact en est un (W3s) ; seuls les artefacts de PIPELINE sont refusés sur un serveur interne. La réserve de W3s, qui supposait le contraire, est retirée. À constater à la première release : le téléchargement précède tout effet sur le site. Repli s'il échoue : `DownloadBuildArtifacts@1`, `buildId` = `resources.pipeline.build.runID`. Version exacte non écrite ici (dépôt public) |
@@ -551,9 +553,15 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 | DEB-A36 | (CORRIGÉE par AC3b, §5.4 ; HSTS laissé au serveur, DEB-Q439) Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
 | DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré. Second chemin trouvé le 25/12/2026 : la mention relue dans l'historique. CORRIGÉE par AC3 (§5.3) | AC |
 | DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider ». CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
+| DEB-A44 | (29/12/2026, essai avec gpt-oss ; hors V6 ; CORRIGÉE par HY14) « Résumé » envoyé avant toute acceptation, comme l'application y invite : l'IA l'annonce sans le proposer, l'application refuse de le composer et répète la même invitation | dialogue |
+| DEB-A43 | (29/12/2026, lue dans le code, non constatée ; OUVERTE, au reliquat) Une IA muette jusqu'au délai est annoncée « injoignable (réseau ou proxy) », comme une connexion impossible. Correction envisagée : un message distinct, choisi par `LimiteDebit.Classer` | dialogue |
 | DEB-A39 | (25/12/2026) Échec intermittent de deux tests SQLite d'Infrastructure (`Remplacer_avec_le_numero_d_une_autre_fiche…`, `Les_colonnes_des_transitions…`), vu une fois, sous la collecte de couverture ; 30 passages sans collecte, 0 échec. Message non relevé, cause NON établie ; hypothèse : `BaseTemporaire.Dispose` supprime le fichier en un seul essai (comme DEB-A20 côté Web). OUVERTE, non bloquante : lire le message à la prochaine occurrence avant de corriger | tests |
 
 ## 8. Hors de la V6 (reliquat)
+
+Consignes de l'IA contradictoires sur le résumé (`PromptFiche`) : la règle 10 le limite aux valeurs retenues et à celles proposées dans la
+même réponse, le guide de la rubrique admet toute valeur retenue ou proposée. À aligner sur le guide (DEB-Q456) quand les sondes reprendront,
+gemma remesuré d'abord. Cause probable, non prouvée, de l'oubli de gpt-oss (DEB-A44).
 
 État du dialogue porté par un type d'échange au lieu du texte des messages ; pagination de la liste (SQL rejoué : environ 90 ms
 pour 5 000 fiches, 360 ms pour 20 000) ; classement des pannes d'Albert remonté au port (Web dépend d'`Infrastructure.IA`) ;

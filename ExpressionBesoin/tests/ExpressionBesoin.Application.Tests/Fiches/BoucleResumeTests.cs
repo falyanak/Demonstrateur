@@ -56,8 +56,12 @@ public sealed class BoucleResumeTests
         Assert.Equal(new Proposition("Résumé de l'IA", "synthèse"), Demander(SansResume(), reponse, Relance).Fiche.ChampDe(Rubrique.Resume).PropositionEnAttente);
     }
 
+    /// <summary>
+    /// Lot HY14 (DEB-A44) : le cas constaté le 29/12/2026 avec gpt-oss-120b, « résumé » envoyé avant toute acceptation. Résumé
+    /// proposé dès cette demande, propositions laissées en attente, plus aucune relance du résumé.
+    /// </summary>
     [Fact]
-    public void Aucune_rubrique_retenue_invitation_puis_relance_toujours_reconnue()
+    public void Rien_d_accepte_resume_propose_des_la_premiere_demande()
     {
         var fiche = Brouillon();
         foreach (var rubrique in Catalogue.OrdreQuestionnement.Where(rubrique => rubrique != Rubrique.Resume))
@@ -67,9 +71,11 @@ public sealed class BoucleResumeTests
 
         var issue = Demander(fiche, ResumeDansLeMessage, Relance);
 
-        Assert.Equal(fiche, issue.Fiche);
-        Assert.Equal("Voici le résumé : tout est dit.\n\n" + Dialogue.InvitationAccepter + "\n\n" + Dialogue.RelanceResume, issue.Tour.Message);
-        Assert.Equal(Rubrique.Resume, Dialogue.RubriqueQuestionnee(issue.Tour.Message));
+        var proposition = issue.Fiche.ChampDe(Rubrique.Resume).PropositionEnAttente;
+        Assert.NotNull(proposition);
+        Assert.StartsWith("Application ou service concerné : proposition\nIntitulé court : proposition\n", proposition.Valeur);
+        Assert.Equal(fiche.ChampDe(Rubrique.Intitule), issue.Fiche.ChampDe(Rubrique.Intitule));
+        Assert.Equal("Voici le résumé : tout est dit.\n\n" + Dialogue.RelanceFin, issue.Tour.Message);
     }
 
     /// <summary>La grille du tour décide : une panne de poste n'a ni critères de réussite, ni processus, ni bénéfices.</summary>

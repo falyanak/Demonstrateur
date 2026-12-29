@@ -46,12 +46,8 @@ public static class Dialogue
     /// <summary>Justification de l'intitulé repris de la première demande (lot A8c, DEB-Q162).</summary>
     public const string JustificationIntitule = "Reprend la demande de l'agent.";
 
-    /// <summary>Justification du résumé composé par l'application (lot HY11, DEB-Q451).</summary>
-    public const string JustificationResume = "Synthèse des rubriques retenues, sans ajout.";
-
-    /// <summary>Invitation de l'application quand le résumé est demandé sans aucune rubrique retenue (lot HY11, DEB-Q451).</summary>
-    public const string InvitationAccepter =
-        "Acceptez ou corrigez d'abord les propositions en attente : le résumé ne reprend que les rubriques retenues.";
+    /// <summary>Justification du résumé composé par l'application (lots HY11, HY14, DEB-Q456).</summary>
+    public const string JustificationResume = "Synthèse des rubriques retenues et proposées, sans ajout.";
 
     /// <summary>
     /// Rubrique à questionner ensuite : la première, dans l'ordre de questionnement, qui est vide et sans proposition
@@ -227,11 +223,11 @@ public static class Dialogue
     }
 
     /// <summary>
-    /// Garde-fou contre la relance du résumé en boucle (lot HY11, DEB-A42, DEB-Q451) : l'agent a demandé le résumé et l'IA
-    /// ne l'a pas proposé (<see cref="ResumeOublie"/>). L'application le compose alors des seules valeurs RETENUES (saisies
-    /// ou acceptées) des rubriques obligatoires pour la fiche, dans l'ordre de questionnement, une ligne « libellé : valeur »
-    /// chacune ; l'agent accepte ou rejette (DEB-Q15). Les propositions en attente n'y sont pas : l'agent peut encore les
-    /// rejeter. Aucune valeur retenue → rien (<see cref="InviterAAccepter"/>). Pure.
+    /// Garde-fou contre la relance du résumé en boucle (lot HY11, DEB-A42 ; lot HY14, DEB-A44, DEB-Q456, qui révise DEB-Q451) :
+    /// l'agent a demandé le résumé et l'IA ne l'a pas proposé (<see cref="ResumeOublie"/>). L'application le compose des
+    /// rubriques obligatoires pour la fiche, dans l'ordre de questionnement, une ligne « libellé : valeur » chacune : valeur
+    /// RETENUE (saisie ou acceptée), à défaut proposition EN ATTENTE, comme le résumé que l'IA rédige elle-même. L'agent
+    /// accepte, corrige ou rejette ce résumé (DEB-Q15). Rien si la grille n'exige aucune autre rubrique. Pure.
     /// </summary>
     public static ListeImmuable<PropositionRubrique> ResumeDesRubriques(FicheBesoin fiche, Rubrique? questionnee, bool horsPerimetre, GrilleObligatoires grille)
     {
@@ -240,22 +236,17 @@ public static class Dialogue
             return ListeImmuable<PropositionRubrique>.Vide;
         }
 
+        // Le résumé étant la seule rubrique à questionner, toute autre rubrique obligatoire a une valeur ou une proposition.
         var resume = string.Join('\n', Catalogue.OrdreQuestionnement
-            .Where(rubrique => fiche.ChampDe(rubrique).Valeur is not null && grille.EstObligatoire(fiche.Classement, rubrique))
-            .Select(rubrique => Catalogue.Definition(rubrique).Libelle + SeparateurLibelle + fiche.ChampDe(rubrique).Valeur));
+            .Where(rubrique => rubrique != Rubrique.Resume && grille.EstObligatoire(fiche.Classement, rubrique))
+            .Select(rubrique => Catalogue.Definition(rubrique).Libelle + SeparateurLibelle + Contenu(fiche.ChampDe(rubrique))));
         return resume.Length == 0
             ? ListeImmuable<PropositionRubrique>.Vide
             : ListeImmuable<PropositionRubrique>.Vide.Ajouter(new PropositionRubrique(Rubrique.Resume, new Proposition(resume, JustificationResume)));
     }
 
-    /// <summary>
-    /// Message de l'IA suivi d'<see cref="InvitationAccepter"/> quand le résumé demandé manque encore APRÈS
-    /// <see cref="ResumeDesRubriques"/> (lot HY11, DEB-Q451), donc quand aucune valeur n'est retenue : sans elle, la même
-    /// relance reviendrait sans dire quoi faire. Message inchangé sinon, ou s'il porte déjà l'invitation (IA scénarisée). Pure.
-    /// </summary>
-    public static string InviterAAccepter(string messageIA, FicheBesoin fiche, Rubrique? questionnee, bool horsPerimetre, GrilleObligatoires grille) =>
-        !ResumeOublie(fiche, questionnee, horsPerimetre, grille) || messageIA.Contains(InvitationAccepter, StringComparison.Ordinal) ? messageIA
-        : messageIA + Separateur + InvitationAccepter;
+    /// <summary>Valeur retenue, à défaut proposition en attente : un remplacement proposé ne prime jamais sur ce que l'agent a retenu.</summary>
+    private static string Contenu(Champ champ) => champ.Valeur ?? champ.PropositionEnAttente!.Valeur;
 
     /// <summary>
     /// Résumé demandé et toujours attendu : la relance du tour précédent portait sur lui et reviendrait à l'identique (seule

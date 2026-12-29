@@ -133,16 +133,29 @@ public sealed class ScenarioDialogueTests
             {
                 (Rubrique.Resume,
                  "Application ou service concerné : SICCRF\nIntitulé court : Contrôle e-commerce\nBénéfices attendus : Gain de temps",
-                 "Synthèse des rubriques retenues, sans ajout."),
+                 "Synthèse des rubriques retenues et proposées, sans ajout."),
             },
             Propositions(reponse));
     }
 
     [Fact]
-    public void Resume_sans_rubrique_retenue_rien_a_proposer()
+    public void Resume_valeur_retenue_a_defaut_proposition_en_attente()
     {
-        var reponse = Lue(Contexte("ok", "resume", echanges: 2, propositions: new Dictionary<string, string> { ["application"] = "SICCRF" }));
-        Assert.Equal(ScenarioDialogue.MessageResumeImpossible, reponse.Message);
+        var reponse = Lue(Contexte(
+            "ok",
+            "resume",
+            echanges: 2,
+            valeurs: new Dictionary<string, string> { ["intitule"] = "retenu" },
+            propositions: new Dictionary<string, string> { ["application"] = "SICCRF", ["intitule"] = "remplacement" }));
+        Assert.Equal(ScenarioDialogue.MessageResume, reponse.Message);
+        Assert.Equal("Application ou service concerné : SICCRF\nIntitulé court : retenu", Assert.Single(reponse.Propositions).Proposition.Valeur);
+    }
+
+    [Fact]
+    public void Resume_sans_valeur_ni_proposition_rien_a_proposer()
+    {
+        var reponse = Lue(Contexte("ok", "resume", echanges: 2));
+        Assert.Equal(ScenarioDialogue.MessageRien, reponse.Message);
         Assert.Empty(reponse.Propositions);
     }
 
@@ -172,7 +185,6 @@ public sealed class ScenarioDialogueTests
             ScenarioDialogue.MessageReprise,
             ScenarioDialogue.MessageRien,
             ScenarioDialogue.MessageResume,
-            ScenarioDialogue.MessageResumeImpossible,
         ];
         foreach (var message in messages)
         {

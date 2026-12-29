@@ -4,14 +4,11 @@ using static ExpressionBesoin.Domain.Tests.Fiches.Essais;
 namespace ExpressionBesoin.Domain.Tests.Fiches;
 
 /// <summary>
-/// Garde-fou contre la relance du résumé en boucle (lot HY11, DEB-A42, DEB-Q451) : résumé composé des valeurs retenues quand
-/// l'IA ne l'a pas proposé, invitation à accepter quand aucune ne l'est. Table de vérité, attendus écrits à la main.
+/// Garde-fou contre la relance du résumé en boucle (lots HY11, HY14, DEB-A42, DEB-A44, DEB-Q456) : résumé composé des valeurs
+/// retenues, à défaut proposées, quand l'IA ne l'a pas proposé. Table de vérité, attendus écrits à la main.
 /// </summary>
 public sealed class ResumeDesRubriquesTests
 {
-    private const string Invitation =
-        "Acceptez ou corrigez d'abord les propositions en attente : le résumé ne reprend que les rubriques retenues.";
-
     /// <summary>Tout est retenu, sauf le résumé.</summary>
     private static FicheBesoin SansResume() => Saisir(Complete(), Rubrique.Resume, null);
 
@@ -30,11 +27,8 @@ public sealed class ResumeDesRubriquesTests
     private static ListeImmuable<PropositionRubrique> Composer(FicheBesoin fiche, Rubrique? questionnee = Rubrique.Resume, bool horsPerimetre = false) =>
         Dialogue.ResumeDesRubriques(fiche, questionnee, horsPerimetre, GrilleObligatoires.Aucune);
 
-    private static string Inviter(FicheBesoin fiche, string message = "Voici.", Rubrique? questionnee = Rubrique.Resume, bool horsPerimetre = false) =>
-        Dialogue.InviterAAccepter(message, fiche, questionnee, horsPerimetre, GrilleObligatoires.Aucune);
-
     [Fact]
-    public void Resume_demande_compose_une_ligne_par_rubrique_obligatoire_retenue()
+    public void Resume_demande_compose_une_ligne_par_rubrique_obligatoire()
     {
         const string attendu =
             "Application ou service concerné : valeur de application\n"
@@ -50,24 +44,51 @@ public sealed class ResumeDesRubriquesTests
         // L'échéance, facultative, est retenue mais n'entre pas dans le résumé.
         var proposition = Assert.Single(Composer(Saisir(SansResume(), Rubrique.Echeance, "fin janvier")));
 
-        Assert.Equal(new PropositionRubrique(Rubrique.Resume, new Proposition(attendu, "Synthèse des rubriques retenues, sans ajout.")), proposition);
+        Assert.Equal(new PropositionRubrique(Rubrique.Resume, new Proposition(attendu, "Synthèse des rubriques retenues et proposées, sans ajout.")), proposition);
     }
 
-    /// <summary>Une proposition en attente peut encore être rejetée : elle n'entre pas dans le résumé.</summary>
+    /// <summary>DEB-A44 : rien n'est encore accepté, le résumé est composé des propositions, dès la première demande.</summary>
     [Fact]
-    public void Proposition_en_attente_absente_du_resume()
+    public void Tout_propose_rien_de_retenu_resume_des_propositions()
     {
-        var fiche = Saisir(ToutPropose(), Rubrique.Intitule, "Écran noir");
+        const string attendu =
+            "Application ou service concerné : proposition\n"
+            + "Intitulé court : proposition\n"
+            + "Situation actuelle : proposition\n"
+            + "Difficultés rencontrées : proposition\n"
+            + "Résultat recherché : proposition\n"
+            + "Critères de réussite : proposition\n"
+            + "Utilisateurs ou services concernés : proposition\n"
+            + "Processus métier : proposition\n"
+            + "Bénéfices attendus : proposition";
 
-        Assert.Equal("Intitulé court : Écran noir", Assert.Single(Composer(fiche)).Proposition.Valeur);
+        Assert.Equal(attendu, Assert.Single(Composer(ToutPropose())).Proposition.Valeur);
     }
 
+    /// <summary>Saisie, acceptation et proposition mêlées ; un remplacement proposé ne prime pas sur la valeur retenue.</summary>
     [Fact]
-    public void Valeur_acceptee_retenue_comme_une_valeur_saisie()
+    public void Valeur_retenue_prioritaire_sur_la_proposition_en_attente()
     {
-        var fiche = Valeur(Fiche.AccepterProposition(ToutPropose(), Rubrique.Difficultes));
+        var acceptee = Valeur(Fiche.AccepterProposition(ToutPropose(), Rubrique.Difficultes));
+        var fiche = Proposer(Saisir(acceptee, Rubrique.Intitule, "Écran noir"), Rubrique.Intitule, "Écran éteint");
+        Assert.NotNull(fiche.ChampDe(Rubrique.Intitule).PropositionEnAttente);
 
-        Assert.Equal("Difficultés rencontrées : proposition", Assert.Single(Composer(fiche)).Proposition.Valeur);
+        var lignes = Assert.Single(Composer(fiche)).Proposition.Valeur.Split('\n');
+
+        Assert.Equal(9, lignes.Length);
+        Assert.Equal("Intitulé court : Écran noir", lignes[1]);
+        Assert.Equal("Difficultés rencontrées : proposition", lignes[3]);
+    }
+
+    /// <summary>Grille qui n'exige que le résumé : rien à résumer, jamais une proposition vide.</summary>
+    [Fact]
+    public void Aucune_autre_rubrique_obligatoire_rien_n_est_propose()
+    {
+        var grille = Valeur(GrilleObligatoires.Lire(
+            "{\"categories\":{" + string.Join(',', Categories.Toutes.Select(definition => $"\"{definition.Code}\":[\"resume\"]")) + "}}"));
+        var fiche = ToutPropose() with { Classement = new Classement(Categorie.Materiel, true) };
+
+        Assert.Empty(Dialogue.ResumeDesRubriques(fiche, Rubrique.Resume, false, grille));
     }
 
     /// <summary>Une rubrique que la grille retire pour la catégorie n'entre pas dans le résumé.</summary>
@@ -102,26 +123,5 @@ public sealed class ResumeDesRubriquesTests
     public void Autre_rubrique_redevenue_vide_rien_n_est_propose()
     {
         Assert.Empty(Composer(Saisir(SansResume(), Rubrique.Difficultes, null)));
-    }
-
-    [Fact]
-    public void Aucune_valeur_retenue_rien_n_est_propose_et_l_agent_est_invite_a_accepter()
-    {
-        Assert.Empty(Composer(ToutPropose()));
-        Assert.Equal("Voici.\n\n" + Invitation, Inviter(ToutPropose()));
-    }
-
-    [Fact]
-    public void Invitation_deja_presente_jamais_repetee()
-    {
-        Assert.Equal(Invitation, Inviter(ToutPropose(), Invitation));
-    }
-
-    [Fact]
-    public void Sans_resume_attendu_le_message_reste_inchange()
-    {
-        Assert.Equal("Voici.", Inviter(ToutPropose(), questionnee: null));
-        Assert.Equal("Voici.", Inviter(ToutPropose(), horsPerimetre: true));
-        Assert.Equal("Voici.", Inviter(Proposer(ToutPropose(), Rubrique.Resume, "Résumé")));
     }
 }

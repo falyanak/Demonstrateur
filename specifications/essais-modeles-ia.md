@@ -91,6 +91,11 @@ Rapports de ministral, hors dépôt : `rapport-classementU-20261229-111438.json`
 désigne aussi la consigne : elle ne distingue pas un compte bloqué d'une panne collective. Préciser la consigne est PROPOSÉ (DEB-Q455),
 non décidé ; il faudrait de nouvelles demandes d'essai et remesurer gemma.
 
+**Essai à la main du 29/12/2026, `gpt-oss-120b`** (application, profil `Localhost`, données fictives ; hors sonde, ne compte pas pour l'admission) :
+demande complète en un message, neuf rubriques proposées en 8,5 s ; « résumé » envoyé avant toute acceptation : annoncé dans le message, NON
+proposé (2,8 s, DEB-A44). Un autre essai du même jour l'avait vu proposer son résumé. Gemma le propose directement (constat du développeur).
+Depuis HY14, l'application compense cet oubli ; il reste un écart du modèle à relever dans les parcours.
+
 ## 5. Suspendu : `deepseek-v4-flash-0731`
 
 **Sondes arrêtées par le développeur le 29/12/2026** : ne rien relancer sans son accord. Dernier essai le 29/12/2026 (U1, une passe) :

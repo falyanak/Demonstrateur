@@ -10,7 +10,7 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// <summary>
 /// IA SCÉNARISÉE (plan §7, DEB-Q41), fonction pure : rend une réponse au contrat du plan §2, relue par
 /// <see cref="ReponseIA.Lire"/> comme celle de l'IA réelle. Elle n'invente rien : ses propositions reprennent mot pour
-/// mot le message de l'agent, ou les valeurs déjà retenues pour le résumé.
+/// mot le message de l'agent, ou, pour le résumé, les valeurs retenues et proposées.
 /// Elle ne classe jamais une demande hors périmètre (DEB-Q89) : toute demande adressée au service informatique
 /// (assistance, exploitation, réseau, applications, développement) est une fiche ; reconnaître une demande étrangère
 /// au service informatique relève de l'IA réelle, aucune liste de mots ne le fait sûrement.
@@ -19,8 +19,8 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// rubrique du contexte.
 /// <list type="number">
 /// <item>Premier tour : la demande initiale est proposée comme intitulé.</item>
-/// <item>Rubrique questionnée = résumé : synthèse des rubriques obligatoires retenues, une ligne « libellé : valeur »
-/// chacune ; aucune retenue → rien à proposer, l'agent est invité à trancher les propositions en attente.</item>
+/// <item>Rubrique questionnée = résumé : synthèse des rubriques obligatoires retenues, à défaut proposées, une ligne « libellé : valeur »
+/// chacune (lot HY14, DEB-Q456) ; aucune → rien à proposer.</item>
 /// <item>Sinon : le message répond à la question posée, il est proposé pour la rubrique questionnée.</item>
 /// <item>Plus de rubrique questionnée : rien à proposer.</item>
 /// </list>
@@ -33,10 +33,7 @@ public static class ScenarioDialogue
 
     public const string MessageRien = "Je n'ai rien de plus à proposer.";
 
-    public const string MessageResume = "Voici un résumé tiré des rubriques retenues : acceptez-le ou corrigez-le.";
-
-    /// <summary>Texte de l'application, repris tel quel : elle ne l'ajoute pas une seconde fois (lot HY11).</summary>
-    public const string MessageResumeImpossible = Dialogue.InvitationAccepter;
+    public const string MessageResume = "Voici un résumé tiré des rubriques retenues et proposées : acceptez-le ou corrigez-le.";
 
     public const string JustificationReprise = "Reprend les mots de l'agent.";
 
@@ -65,7 +62,7 @@ public static class ScenarioDialogue
         {
             var synthese = Synthese(contexte);
             return synthese.Length == 0
-                ? Json(MessageResumeImpossible, [])
+                ? Json(MessageRien, [])
                 : Json(MessageResume, [(CodeResume, synthese, JustificationResume)]);
         }
 
@@ -81,8 +78,10 @@ public static class ScenarioDialogue
 
     internal static string Synthese(ContexteTour contexte) =>
         string.Join("\n", contexte.Rubriques
-            .Where(etat => etat.Obligatoire && etat.Code != CodeResume && etat.Valeur is not null)
-            .Select(etat => $"{etat.Libelle} : {etat.Valeur}"));
+            .Where(etat => etat.Obligatoire && etat.Code != CodeResume && !EstVide(etat))
+            .Select(etat => $"{etat.Libelle} : {etat.Valeur ?? etat.PropositionEnAttente}"));
+
+    private static bool EstVide(EtatRubrique etat) => etat is { Valeur: null, PropositionEnAttente: null };
 
     private static EtatRubrique? Etat(ContexteTour contexte, string code) =>
         contexte.Rubriques.FirstOrDefault(etat => etat.Code == code);
