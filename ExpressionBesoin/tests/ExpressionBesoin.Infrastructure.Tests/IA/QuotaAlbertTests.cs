@@ -34,6 +34,16 @@ public sealed class QuotaAlbertTests
     private static (long?, long?, long?, long?) Champs(QuotaDuJour quota) =>
         (quota.Reste!.LimiteRequetes, quota.Reste.ResteRequetes, quota.Reste.LimiteTokens, quota.Reste.ResteTokens);
 
+    /// <summary>Nom exact du profil, rendu sans aucun appel, donc aussi quand Albert est en panne (lot HY12, DEB-Q452).</summary>
+    [Fact]
+    public void Modele_du_profil_connu_sans_appel()
+    {
+        using var source = Source(new FauxFournisseurIA());
+
+        Assert.Equal("gemma-4-31b-it", source.Modele);
+        Assert.Null(new QuotaAlbertAbsent().Modele);
+    }
+
     [Fact]
     public async Task Reste_du_jour_requete_au_contrat()
     {

@@ -466,10 +466,11 @@ export interface AxeQuotaVue { readonly limite: number | null; readonly reste: n
 
 /**
  * `GET api/quota` (lot K5, DEB-Q329, DEB-Q335) : `requetes` et `tokens` présents pour `ok` seulement ; `alerte` décidée
- * par le serveur (DEB-Q330, sous 10 % de la limite), jamais recalculée ici (DEB-Q50). Mêmes octets que `PointsQuotaTests`
+ * par le serveur (DEB-Q330, sous 10 % de la limite), jamais recalculée ici (DEB-Q50) ; `modele` : nom exact du modèle
+ * utilisé, connu même quota illisible, nul en IA scénarisée (lot HY12, DEB-Q452). Mêmes octets que `PointsQuotaTests`
  * (`tests/contrats/quota-reference.json`).
  */
-export interface QuotaVue { readonly etat: EtatQuota; readonly requetes: AxeQuotaVue | null; readonly tokens: AxeQuotaVue | null; readonly alerte: boolean }
+export interface QuotaVue { readonly etat: EtatQuota; readonly requetes: AxeQuotaVue | null; readonly tokens: AxeQuotaVue | null; readonly alerte: boolean; readonly modele: string | null }
 
 const ETATS_QUOTA: readonly string[] = ["ok", "indisponible", "sansQuota"];
 
@@ -497,9 +498,10 @@ export function lireQuota(valeur: unknown): QuotaVue {
   const requetes = lireAxeQuota(o, "requetes");
   const tokens = lireAxeQuota(o, "tokens");
   const alerte = booleen(o, "alerte", "quota");
+  const modele = texteOuNul(o, "modele", "quota");
   if (etat === "ok" && (requetes === null || tokens === null)) throw new ContratInvalide("quota", "complet (requetes et tokens) à l'état ok");
   if (etat !== "ok" && (requetes !== null || tokens !== null || alerte)) throw new ContratInvalide("quota", `sans axes ni alerte à l'état ${etat}`);
-  return { etat, requetes, tokens, alerte };
+  return { etat, requetes, tokens, alerte, modele };
 }
 
 /** Nombre de fiches d'un statut (`GET api/fiches/statistiques`, lot GR1, DEB-Q361). */

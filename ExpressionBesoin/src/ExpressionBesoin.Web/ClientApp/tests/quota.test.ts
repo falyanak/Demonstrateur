@@ -4,14 +4,14 @@ import referencePanne from "./contrats/panne-quota-reference.json?raw";
 import { creerClient, interpreter, type Recuperer } from "../src/core/api.ts";
 import { ContratInvalide, lireQuota, lireTour, type QuotaVue } from "../src/core/contrats.ts";
 import { ETAT_INITIAL, reduire, type EtatDialogue } from "../src/features/dialogue/etat.ts";
-import { ALERTE_QUOTA, bandeauQuota, INTITULE_QUOTA, milliers, QUOTA_INDISPONIBLE, quotaDe, relireQuotaApres, REQUETES, texteAxe, TOKENS } from "../src/features/dialogue/quota.ts";
+import { ALERTE_QUOTA, bandeauQuota, INTITULE_MODELE, INTITULE_QUOTA, milliers, QUOTA_INDISPONIBLE, quotaDe, relireQuotaApres, REQUETES, texteAxe, TOKENS } from "../src/features/dialogue/quota.ts";
 
 // Lot K6 (plan-v4 §3.7 ; DEB-Q329, DEB-Q330, DEB-Q333, DEB-Q335, DEB-Q337, DEB-Q338) : reste du jour d'Albert sur la
 // page Dialogue. Contrats lus sur les MÊMES octets que PointsQuotaTests et PannesAlbertApiTests (xUnit). Attendus des
 // textes calculés par une réplique Python indépendante (hors dépôt, replique_k6.py : groupement des milliers par le
 // format de Python), jamais recopiés de la sortie du code ; espace fine insécable écrite \u202f.
 
-const OK: QuotaVue = { etat: "ok", requetes: { limite: 500, reste: 328 }, tokens: { limite: 2460000, reste: 2235695 }, alerte: false };
+const OK: QuotaVue = { etat: "ok", requetes: { limite: 500, reste: 328 }, tokens: { limite: 2460000, reste: 2235695 }, alerte: false, modele: "modele-essai" };
 
 describe("lireQuota sur la référence partagée", () => {
   it("quota-reference.json : état ok, deux axes, sans alerte", () => {
@@ -26,10 +26,10 @@ describe("lireQuota sur la référence partagée", () => {
 
 describe("lireQuota : formes admises (DEB-Q335)", () => {
   it.each([
-    ["indisponible", { etat: "indisponible", requetes: null, tokens: null, alerte: false }],
-    ["sansQuota", { etat: "sansQuota", requetes: null, tokens: null, alerte: false }],
-    ["limite nulle (illimitée), reste inconnu", { etat: "ok", requetes: { limite: null, reste: null }, tokens: { limite: 128000, reste: null }, alerte: false }],
-    ["alerte levée par le serveur", { etat: "ok", requetes: { limite: 500, reste: 49 }, tokens: { limite: 2460000, reste: 0 }, alerte: true }],
+    ["indisponible, modèle connu", { etat: "indisponible", requetes: null, tokens: null, alerte: false, modele: "gpt-oss-120b" }],
+    ["sansQuota", { etat: "sansQuota", requetes: null, tokens: null, alerte: false, modele: null }],
+    ["limite nulle (illimitée), reste inconnu", { etat: "ok", requetes: { limite: null, reste: null }, tokens: { limite: 128000, reste: null }, alerte: false, modele: null }],
+    ["alerte levée par le serveur", { etat: "ok", requetes: { limite: 500, reste: 49 }, tokens: { limite: 2460000, reste: 0 }, alerte: true, modele: null }],
   ])("%s", (_nom, corps) => {
     expect(lireQuota(corps)).toEqual(corps);
   });
@@ -41,6 +41,8 @@ describe("lireQuota : tout écart lève, jamais deviné", () => {
     ["pas un objet", [], "quota devait être un objet"],
     ["état inconnu", corps({ etat: "epuise" }), "quota.etat devait être l'une de ok, indisponible, sansQuota"],
     ["alerte absente", corps({ alerte: undefined }), "quota.alerte devait être un booléen"],
+    ["modèle absent", corps({ modele: undefined }), "quota.modele devait être un texte"],
+    ["modèle en nombre", corps({ modele: 4 }), "quota.modele devait être un texte"],
     ["axe absent", corps({ tokens: undefined }), "quota.tokens devait être un objet"],
     ["limite en texte", corps({ requetes: { limite: "500", reste: 328 } }), "quota.requetes.limite devait être un entier"],
     ["reste négatif", corps({ requetes: { limite: 500, reste: -1 } }), "quota.requetes.reste devait être un entier positif ou nul"],
@@ -48,7 +50,7 @@ describe("lireQuota : tout écart lève, jamais deviné", () => {
     ["ok sans requêtes", corps({ requetes: null }), "quota devait être complet (requetes et tokens) à l'état ok"],
     ["ok sans tokens", corps({ tokens: null }), "quota devait être complet (requetes et tokens) à l'état ok"],
     ["indisponible avec un axe", corps({ etat: "indisponible", tokens: null }), "quota devait être sans axes ni alerte à l'état indisponible"],
-    ["sansQuota en alerte", { etat: "sansQuota", requetes: null, tokens: null, alerte: true }, "quota devait être sans axes ni alerte à l'état sansQuota"],
+    ["sansQuota en alerte", { etat: "sansQuota", requetes: null, tokens: null, alerte: true, modele: null }, "quota devait être sans axes ni alerte à l'état sansQuota"],
   ])("%s", (_nom, valeur, message) => {
     expect(() => lireQuota(valeur)).toThrow(ContratInvalide);
     expect(() => lireQuota(valeur)).toThrow(`Contrat de l'API : ${message}.`);
@@ -88,26 +90,27 @@ describe("texteAxe", () => {
 
 describe("bandeauQuota (DEB-Q329, DEB-Q330)", () => {
   it.each([
-    ["référence", OK, "Reste du jour d'Albert : 328 requêtes sur 500, 2\u202f235\u202f695 tokens sur 2\u202f460\u202f000.", false],
+    ["référence", OK, "Modèle : modele-essai. Reste du jour d'Albert : 328 requêtes sur 500, 2\u202f235\u202f695 tokens sur 2\u202f460\u202f000.", false],
     [
       "alerte levée par le serveur",
       { ...OK, requetes: { limite: 500, reste: 49 }, alerte: true },
-      "Reste du jour d'Albert : 49 requêtes sur 500, 2\u202f235\u202f695 tokens sur 2\u202f460\u202f000.",
+      "Modèle : modele-essai. Reste du jour d'Albert : 49 requêtes sur 500, 2\u202f235\u202f695 tokens sur 2\u202f460\u202f000.",
       true,
     ],
     [
       "illimité, reste inconnu",
-      { etat: "ok", requetes: { limite: null, reste: null }, tokens: { limite: 128000, reste: null }, alerte: false },
+      { etat: "ok", requetes: { limite: null, reste: null }, tokens: { limite: 128000, reste: null }, alerte: false, modele: null },
       "Reste du jour d'Albert : requêtes illimitées, reste inconnu sur 128\u202f000 tokens.",
       false,
     ],
     [
       "épuisé",
-      { etat: "ok", requetes: { limite: 500, reste: 0 }, tokens: { limite: 2460000, reste: 0 }, alerte: true },
+      { etat: "ok", requetes: { limite: 500, reste: 0 }, tokens: { limite: 2460000, reste: 0 }, alerte: true, modele: null },
       "Reste du jour d'Albert : 0 requêtes sur 500, 0 tokens sur 2\u202f460\u202f000.",
       true,
     ],
-    ["indisponible", QUOTA_INDISPONIBLE, "Reste du jour d'Albert : indisponible.", false],
+    ["indisponible, modèle inconnu", QUOTA_INDISPONIBLE, "Reste du jour d'Albert : indisponible.", false],
+    ["indisponible, modèle connu (Albert en panne)", { ...QUOTA_INDISPONIBLE, modele: "gemma-4-31b-it" }, "Modèle : gemma-4-31b-it. Reste du jour d'Albert : indisponible.", false],
   ] as const)("%s", (_nom, quota, texte, alerte) => {
     expect(bandeauQuota(quota)).toEqual({ texte, alerte });
   });
@@ -118,11 +121,11 @@ describe("bandeauQuota (DEB-Q329, DEB-Q330)", () => {
 
   it("rien à montrer avant la première lecture ni pour un profil sans quota", () => {
     expect(bandeauQuota(null)).toBeNull();
-    expect(bandeauQuota({ etat: "sansQuota", requetes: null, tokens: null, alerte: false })).toBeNull();
+    expect(bandeauQuota({ etat: "sansQuota", requetes: null, tokens: null, alerte: false, modele: null })).toBeNull();
   });
 
   it("intitulé et pastille", () => {
-    expect([INTITULE_QUOTA, ALERTE_QUOTA]).toEqual(["Reste du jour d'Albert : ", "Quota bas"]);
+    expect([INTITULE_MODELE, INTITULE_QUOTA, ALERTE_QUOTA]).toEqual(["Modèle : ", "Reste du jour d'Albert : ", "Quota bas"]);
   });
 });
 
@@ -132,7 +135,7 @@ describe("quotaDe : un échec de lecture vaut « indisponible » (DEB-Q338)", ()
   });
 
   it("échec : indisponible, sans alerte ni erreur", () => {
-    expect(quotaDe({ ok: false, statut: 404, erreur: { code: "http.inattendu", message: "x" } })).toEqual({ etat: "indisponible", requetes: null, tokens: null, alerte: false });
+    expect(quotaDe({ ok: false, statut: 404, erreur: { code: "http.inattendu", message: "x" } })).toEqual({ etat: "indisponible", requetes: null, tokens: null, alerte: false, modele: null });
   });
 });
 

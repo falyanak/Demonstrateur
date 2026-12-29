@@ -6,10 +6,13 @@ import type { AxeQuotaVue, QuotaVue } from "../../core/contrats.ts";
 // relire `api/quota`.
 
 /** Quota tenu pour indisponible quand `GET api/quota` échoue vu du navigateur (DEB-Q338) : jamais une erreur de la page. */
-export const QUOTA_INDISPONIBLE: QuotaVue = { etat: "indisponible", requetes: null, tokens: null, alerte: false };
+export const QUOTA_INDISPONIBLE: QuotaVue = { etat: "indisponible", requetes: null, tokens: null, alerte: false, modele: null };
 
 /** Intitulé du bandeau, devant le reste. */
 export const INTITULE_QUOTA = "Reste du jour d'Albert : ";
+
+/** Intitulé du modèle, en tête du bandeau (lot HY12, DEB-Q452). */
+export const INTITULE_MODELE = "Modèle : ";
 
 /** Pastille de l'alerte (DEB-Q330), décidée par le serveur. */
 export const ALERTE_QUOTA = "Quota bas";
@@ -46,12 +49,14 @@ export function texteAxe(axe: AxeQuotaVue, unite: Unite): string {
 
 /**
  * Bandeau du quota (DEB-Q329) : rien avant la première lecture ni pour un profil sans quota ; « indisponible » sans
- * alerte ; sinon le reste des requêtes puis des tokens, alerte telle que reçue. Pure.
+ * alerte ; sinon le reste des requêtes puis des tokens, alerte telle que reçue. Le nom du modèle, tel que reçu, ouvre
+ * le bandeau, quota lu ou non (DEB-Q452) ; inconnu, il est omis. Pure.
  */
 export function bandeauQuota(quota: QuotaVue | null): BandeauQuota | null {
   if (quota === null || quota.etat === "sansQuota") return null;
-  if (quota.etat === "indisponible" || quota.requetes === null || quota.tokens === null) return { texte: `${INTITULE_QUOTA}indisponible.`, alerte: false };
-  return { texte: `${INTITULE_QUOTA}${texteAxe(quota.requetes, REQUETES)}, ${texteAxe(quota.tokens, TOKENS)}.`, alerte: quota.alerte };
+  const modele = quota.modele === null ? "" : `${INTITULE_MODELE}${quota.modele}. `;
+  if (quota.etat === "indisponible" || quota.requetes === null || quota.tokens === null) return { texte: `${modele}${INTITULE_QUOTA}indisponible.`, alerte: false };
+  return { texte: `${modele}${INTITULE_QUOTA}${texteAxe(quota.requetes, REQUETES)}, ${texteAxe(quota.tokens, TOKENS)}.`, alerte: quota.alerte };
 }
 
 /** Issue de `GET api/quota` → quota affiché ; un échec (réseau, contrat, statut) vaut « indisponible » (DEB-Q338). Pure. */

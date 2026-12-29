@@ -7,12 +7,17 @@ namespace ExpressionBesoin.Infrastructure.IA;
 /// <summary>Source du quota du jour rendu par <c>GET api/quota</c> (DEB-Q329) ; jamais une exception, sauf l'annulation.</summary>
 public interface IQuotaAlbert
 {
+    /// <summary>Modèle du profil courant, nom exact de la configuration (lot HY12, DEB-Q452) ; <c>null</c> : IA sans modèle.</summary>
+    string? Modele { get; }
+
     ValueTask<QuotaDuJour> Lire(CancellationToken annulation);
 }
 
 /// <summary>IA sans quota (profil scénarisé, hors réseau) : rien à lire, rien à afficher.</summary>
 public sealed class QuotaAlbertAbsent : IQuotaAlbert
 {
+    public string? Modele => null;
+
     public ValueTask<QuotaDuJour> Lire(CancellationToken annulation) => ValueTask.FromResult(QuotaDuJour.SansQuota);
 }
 
@@ -37,8 +42,6 @@ public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
 
     private readonly Uri _adresse;
 
-    private readonly string _modele;
-
     private readonly TimeProvider _horloge;
 
     private readonly ILogger _journal;
@@ -51,7 +54,7 @@ public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
     {
         _http = http;
         _adresse = adresse;
-        _modele = modele;
+        Modele = modele;
         _horloge = horloge;
         _journal = journal;
     }
@@ -68,6 +71,9 @@ public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", options.Cle);
         return new QuotaAlbertReel(http, Adresse(options.Point), options.Modele, horloge, journal ?? NullLogger.Instance);
     }
+
+    /// <summary>Connu sans appel : rendu même quand Albert est en panne (DEB-Q452).</summary>
+    public string Modele { get; }
 
     /// <summary>Délai d'une lecture, celui du profil (DEB-Q347).</summary>
     internal TimeSpan Delai => _http.Timeout;
@@ -103,7 +109,7 @@ public sealed class QuotaAlbertReel : IQuotaAlbert, IDisposable
             using var reponse = await _http.GetAsync(_adresse, annulation).ConfigureAwait(false);
             reponse.EnsureSuccessStatusCode();
             var corps = await reponse.Content.ReadAsStringAsync(annulation).ConfigureAwait(false);
-            var quota = QuotaDuJour.De(LimitesAlbert.Lire(corps, _modele));
+            var quota = QuotaDuJour.De(LimitesAlbert.Lire(corps, Modele));
             if (quota.Etat != EtatQuota.Disponible)
             {
                 _journal.LogWarning(GabaritIllisible, MessagePanne, (int)reponse.StatusCode, corps.Length);

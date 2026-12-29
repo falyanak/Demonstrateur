@@ -3398,3 +3398,25 @@
   retard, §28/12).
 - Comptes des documents de déploiement et des pipelines portés à 2600 ; la variable `TestsAttendus` d'Azure DevOps se change à la main.
 - Aucun numéro pris.
+
+## 29/12/2026 — Même session (20261228-143446) ; HY11b commité ; sondes MS1 ; lot HY12 (nom du modèle à l'écran)
+
+- HY11b : commit `2f6f5dd`, sauvegardé. `Publier-Branche -Confirmer` en échec depuis l'entreprise (code 128, limite connue) : repli
+  `git push origin main` donné, sortie non transmise.
+- Sondes MS1, hors dépôt (T1 et U complétées pour un modèle de secours, DEB-Q450) : reste du jour en tokens compris, site vérifié sur le modèle
+  sondé, inventions dans les rubriques relevées. Mutations MP30 à MP38, 9 sur 9.
+- Relevé `GET /v1/limits` pour gpt-oss : **10 requêtes par minute** (Gemma : 25), 128 000 tokens par minute, 1 000 requêtes et 1 280 000 tokens par
+  jour. Classement en cours : 65 réponses, 6 rejouées après un 429, 0 en erreur, médiane 869 ms.
+- **DEB-Q452** (demande du développeur : « indiquer le modèle utilisé dans la zone du dialogue gemma, gpt-oss plutot que openweight-medium ou
+  large ») : `GET api/quota` rend `modele` en dernier, et le bandeau commence par « Modèle : gpt-oss-120b. ». Nom EXACT de la configuration, sans
+  table de noms courts (elle serait à tenir à chaque changement) ; affiché aussi quand le quota est illisible ; rien en IA scénarisée. Limite : une
+  configuration qui porterait un alias afficherait l'alias ; aucune n'en porte.
+- **DEB-Q453** (POSÉE ; demande du développeur : « ajouter une colonne modèle à la liste des fiches pour trier et filtrer ») : le modèle n'est
+  enregistré nulle part. Recommandation : le garder par RÉPONSE de l'IA (`Echanges.Modele`, schéma 6), la liste montrant les modèles distincts
+  de la fiche ; fiches antérieures sans modèle, jamais deviné.
+- Vérifié chez l'assistant : Vitest 1111 sur 1111 (témoin 1108), `tsc` et `vite build` verts (Node 22) ; `PointsQuotaTests`, `QuotaAlbertTests`
+  et `LimitesAlbertTests`, 64 cas sur un vrai Kestrel (témoin 63), composition du site remplacée. Mutations MF244 à MF249, 6 sur 6 ; M314, 1 sur 1.
+  NON vérifié : vrais paquets, couverture, `CompositionQuota`, Edge.
+- Comptes ESTIMÉS : Infrastructure 671 → 672, total 2600 → 2601 ; Vitest 1108 → 1111. Documents de déploiement inchangés (2600, 1108) : à
+  changer sur mesure.
+- Numéros pris : DEB-Q452, DEB-Q453 ; mutations M314, MF244 à MF249, MP30 à MP38.

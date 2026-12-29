@@ -58,7 +58,7 @@ public sealed class PointsQuotaTests
         var (_, _, corps) = await Lire(usine);
 
         Assert.Equal(
-            "{\"etat\":\"ok\",\"requetes\":{\"limite\":500,\"reste\":49},\"tokens\":{\"limite\":2460000,\"reste\":2235695},\"alerte\":true}",
+            "{\"etat\":\"ok\",\"requetes\":{\"limite\":500,\"reste\":49},\"tokens\":{\"limite\":2460000,\"reste\":2235695},\"alerte\":true,\"modele\":\"modele-essai\"}",
             Texte(corps));
     }
 
@@ -70,7 +70,7 @@ public sealed class PointsQuotaTests
         var (statut, _, corps) = await Lire(usine);
 
         Assert.Equal(
-            (HttpStatusCode.OK, "{\"etat\":\"indisponible\",\"requetes\":null,\"tokens\":null,\"alerte\":false}"),
+            (HttpStatusCode.OK, "{\"etat\":\"indisponible\",\"requetes\":null,\"tokens\":null,\"alerte\":false,\"modele\":\"modele-essai\"}"),
             (statut, Texte(corps)));
     }
 
@@ -82,7 +82,7 @@ public sealed class PointsQuotaTests
         var (statut, _, corps) = await Lire(usine);
 
         Assert.Equal(
-            (HttpStatusCode.OK, "{\"etat\":\"sansQuota\",\"requetes\":null,\"tokens\":null,\"alerte\":false}"),
+            (HttpStatusCode.OK, "{\"etat\":\"sansQuota\",\"requetes\":null,\"tokens\":null,\"alerte\":false,\"modele\":null}"),
             (statut, Texte(corps)));
     }
 
@@ -90,9 +90,9 @@ public sealed class PointsQuotaTests
     [Fact]
     public void Disponible_sans_reste_indisponible()
     {
-        var vue = QuotaVue.De(new QuotaDuJour(EtatQuota.Disponible, null));
+        var vue = QuotaVue.De(new QuotaDuJour(EtatQuota.Disponible, null), "m");
 
-        Assert.Equal((QuotaVue.Indisponible, (AxeQuotaVue?)null, (AxeQuotaVue?)null, false), (vue.Etat, vue.Requetes, vue.Tokens, vue.Alerte));
+        Assert.Equal((QuotaVue.Indisponible, (AxeQuotaVue?)null, (AxeQuotaVue?)null, false, "m"), (vue.Etat, vue.Requetes, vue.Tokens, vue.Alerte, vue.Modele));
     }
 
     [Fact]

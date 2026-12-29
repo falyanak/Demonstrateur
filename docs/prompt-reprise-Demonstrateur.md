@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 29/12/2026 par le lot HY11b. Règles génériques : harnais central,
+> Mis à jour le 29/12/2026 par le lot HY12. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt dont dépend ce
@@ -10,12 +10,12 @@
 
 ## ▶ ÉTAT AU 29/12/2026 (V6 OUVERTE, CE ET AC CLOS) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY11b, documents) : la session qui le reçoit trouve HY11b à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY12) : la session qui le reçoit trouve HY12 à HEAD.
 
 **Où on en est** : V1 à V5 closes. **V6 ouverte** (`specifications/plan-v6.md`) : CE (concurrence des écritures, **clos**), JL (journal,
 longueurs ; JL1 fait), AC (accès à l'API, **clos** ; §5.5), RF (reprise des fiches du serveur, publiées le 11/12/2026 ; préparé par RF1, §6.5). IIS local : `605a3cb`
-(HY10) servie (28/12), base au schéma 5 ; HY11 à livrer. Réserve d'AC (DEB-Q445) : fiche d'un AUTRE compte en lecture seule, à voir dans Edge.
-**Prochaine action** : sondes de classement et de parcours sur gpt-oss (DEB-Q450) ; sonde de lecture des documents à rejouer (prompt changé par AC3), adaptée dans `…\AC3\Lecture\` (témoin : `…\PJ2d\Lecture\rapports\`), DÈS QUE `gemma-4-31b-it` RÉPOND (28/12 : HTTP 500 en 60 s ; ligne `openweight-medium` de `albert.status.etalab.gouv.fr`) ; fermer DEB-T001 sur GitHub. Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
+(HY10) servie (28/12), base au schéma 5 ; HY11 et HY12 à livrer. Réserve d'AC (DEB-Q445) : fiche d'un AUTRE compte en lecture seule, à voir dans Edge.
+**Prochaine action** : sondes de classement et de parcours sur gpt-oss (DEB-Q450 ; en cours ; 10 requêtes / min, sondes MS1) ; sonde de lecture des documents à rejouer (prompt changé par AC3), adaptée dans `…\AC3\Lecture\` (témoin : `…\PJ2d\Lecture\rapports\`), DÈS QUE `gemma-4-31b-it` RÉPOND (28/12 : HTTP 500 en 60 s ; ligne `openweight-medium` de `albert.status.etalab.gouv.fr`) ; fermer DEB-T001 sur GitHub. Serveur accessible : sonde RF0 (`specifications/sondes/RF0/`, plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré
 sur le serveur avant RF (migration sans retour ; `AllowedHosts` au fichier des secrets AVANT, sinon 400). Réflexes de concurrence : plan-v6 §3.5.
 **Ouverture de la session suivante** (site arrêté), SANS `-AvecHarnais` :
 
@@ -23,9 +23,9 @@ sur le serveur avant RF (migration sans retour ; `AllowedHosts` au fichier des s
     # attendu : « SESSION PRÉPARÉE : 9 pièce(s) dans C:\Dev\Sessions\Demonstrateur\<horodatage> », INVENTAIRE.txt
     # compris ; joindre ces 9 pièces ; donner ce compte.
 
-**Décisions récentes** : DEB-Q420 à DEB-Q440 et DEB-Q442 à DEB-Q448 (V6), DEB-Q441 (tickets), DEB-Q449 (HY10), DEB-Q450 (modèle de secours), DEB-Q451 (HY11).
+**Décisions récentes** : DEB-Q420 à DEB-Q440 et DEB-Q442 à DEB-Q448 (V6), DEB-Q441 (tickets), DEB-Q449 (HY10), DEB-Q450 (modèle de secours), DEB-Q451 (HY11), DEB-Q452 (HY12).
 **Anomalies ouvertes** : DEB-A34, DEB-A39 (V6, plan-v6 §7.2) ; reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29.
-**Questions ouvertes** : DEB-Q128 ; DEB-Q109, DEB-Q111.
+**Questions ouvertes** : DEB-Q453 (colonne « Modèle » de la liste, historique) ; DEB-Q128 ; DEB-Q109, DEB-Q111.
 
 ## §0. Protocole (propre au projet)
 
@@ -35,13 +35,13 @@ sur le serveur avant RF (migration sans retour ; `AllowedHosts` au fichier des s
 | Configuration | `harnais.config.psd1` (dépôt « Demonstrateur », type `Projet`, `HarnaisMinimal` 1.14.0, sections `Livraison`, `Tickets`) ; `Session.Documents` : ce prompt et plan-v6 (DEB-Q420 ; plans V1 à V5 figés, lus dans l'archive) |
 | Projets de tests | `ExpressionBesoin/tests/ExpressionBesoin.{Domain,Application,Infrastructure,Web,Architecture}.Tests` (tous dans `Lot.TestsUnitaires`) |
 | Couverture | `ExpressionBesoin/coverage-baseline.json` (100 / 100 depuis `a73cb7e`), `coverage-dette.txt` (vide) ; mesurés : Domain, Application, Infrastructure, Web |
-| Outils | SDK 10.0.404 bloqué par `global.json` à la racine (`rollForward: disable`, DEB-Q47, DEB-A2 ; version : DEB-Q313) ; garde `VerifierSdk` ; .NET 11 installé, non utilisé ; dotnet-coverage 18.12.0, ReportGenerator 5.6.0 |
+| Outils | SDK 10.0.404 bloqué par `global.json` à la racine (`rollForward: disable`, DEB-Q47, DEB-A2 ; version : DEB-Q313) ; garde `VerifierSdk` ; dotnet-coverage 18.12.0, ReportGenerator 5.6.0 |
 | Paquets | `nuget.config` : nuget.org seul (DEB-Q11) ; versions centralisées (`Directory.Packages.props`) |
 | Tests du front | `ExpressionBesoin/src/ExpressionBesoin.Web/ClientApp/tests` (Vitest 5, 29 fichiers) ; contrats `tests/contrats/*-reference.json` |
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; variable `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec : règles §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q451, DEB-A1 à DEB-A42, DEB-HY1 à DEB-HY3, DEB-T001 ; mutations M1 à M313, MF1 à MF243, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP29 (sonde de lecture) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W, X, U, Y, Z, HY4 à HY11 ; K (V2, V4) ; HP (≠ cas « HP-01 » de la V2) ; TC ; GR ; V5 : PJ ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q453, DEB-A1 à DEB-A42, DEB-HY1 à DEB-HY3, DEB-T001 ; mutations M1 à M314, MF1 à MF249, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP29 (sonde de lecture), MP30 à MP38 (sondes MS1) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W, X, U, Y, Z, HY4 à HY12 ; K (V2, V4) ; HP (≠ cas « HP-01 » de la V2) ; TC ; GR ; V5 : PJ ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -85,18 +85,17 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC4, RF1, RF1b | **ouverte** le 23/12/2026 ; CE et AC clos le 25/12/2026 ; plan-v6 §2 |
 
 Dernière mesure (29/12/2026, HEAD `1a505f8`) : Domain 723, Application 529, Infrastructure 671, Web 620, Architecture 57,
-**total 2600**, 0 échec ; couverture 100 / 100 ; Vitest 1108 (28/12).
+**total 2600**, 0 échec ; couverture 100 / 100 ; Vitest 1108 (28/12). HY12, ESTIMÉ : Infrastructure 672, total 2601, Vitest 1111.
 
 ## §2. Points ouverts
 
 1. `DureesTour` (pure, Z) sert au tour, à l'historique et, depuis TC1, au temps cumulé de la liste (`TempsCumule`).
 2. Sondes et rapports HORS DÉPÔT : `C:\Dev\Sondes\Demonstrateur\` (détail : historique) ; à rejouer à tout changement
-   des consignes ou de la grille (`specifications/triage/`) ; depuis AC1, identité à CHAQUE requête. Quota d'Albert : 500 requêtes par 24 heures
-   glissantes (`Sonder-Classement.ps1 -Apercu`) ; une passe de classement et une de parcours (≈ 208) par fenêtre.
-   Sauvegarde : `C:\Dev\Sauvegardes` encore « provisoire ».
+   des consignes ou de la grille (`specifications/triage/`) ; depuis AC1, identité à CHAQUE requête. Quota d'Albert : 500 requêtes par 24 heures glissantes ;
+   une passe de classement et une de parcours (≈ 208) par fenêtre.
+   Sauvegarde encore « provisoire ».
 3. Profil Claude essayé quand la clé et l'accord arrivent (DEB-Q107, DEB-Q129) ; DEB-Q128 à confirmer.
-4. Harnais central : réserve d'OT12 levée le 06/12/2026, à inscrire par un lot du harnais ; OT2 (`TestsFront`, Vitest à
-   la main en attendant). Leçons versées aux règles, sauf (l), à verser par un lot du harnais : `Livrer-Executable`,
+4. Harnais central : réserve d'OT12 levée le 06/12/2026, à inscrire par un lot du harnais ; OT2 (`TestsFront`). Leçons versées aux règles, sauf (l), à verser par un lot du harnais : `Livrer-Executable`,
    IIS garde la configuration de l'ancienne cible après la bascule de `current` (W3g, plan-v3 §3.12).
 
 ## §3. Décisions ACTÉES — ne pas rouvrir
@@ -109,6 +108,7 @@ Détail, date et justification : plan v1 §8 (DEB-Q1 à DEB-Q142), plan-v2 §4 (
 | DEB-Q449 | (28/12/2026, HY10) Albert joint mais en panne (500, 502, 504, 503 sans signe de saturation) → `panne.fournisseur`, jamais réessayé. |
 | DEB-Q450 | (28/12/2026) `gpt-oss-120b` : modèle de SECOURS, seulement APRÈS DEB-A42 corrigée (HY11) et sondes de classement et de parcours conformes ; Gemma reste la référence (DEB-Q104). |
 | DEB-Q451 | (28/12/2026, HY11) Résumé demandé mais non proposé par l'IA : composé par une fonction PURE des seules valeurs retenues ; aucune → invitation à accepter. |
+| DEB-Q452 | (HY12) Nom EXACT du modèle affiché devant le quota, jamais l'alias. |
 | DEB-Q420 à DEB-Q440, DEB-Q442 à DEB-Q448 | (23 et 25/12/2026 ; plan-v6 §7.1) V6 : CE, JL, AC, RF ; base du serveur gardée et migrée (Q422) ; version de fiche, conflit rejoué ou 409 selon l'action (Q423, Q424) ; créateur seul à modifier et décider, les autres lisent (Q425, Q435) ; longueurs après RF0 (Q426) ; journal sans contenu, `ResumeCorps` (Q430) ; origine des écritures (Q433) ; débit par personne PUR, 6 tours / min et 60 / 24 h (Q436, Q437) ; nom de fichier jamais envoyé à l'IA (Q438) ; HSTS hors de l'application (Q439) ; `AllowedHosts` strict, nom du serveur au fichier des secrets (Q440, Q444) ; CSP constante, script du thème par empreinte, élargie à Vite au poste (Q442, Q443) ; AC clos avec réserve (Q445) ; release : site hors ligne plutôt que version et base dépareillées (Q447), `download: build` gardé (Q448). |
 | DEB-Q369 à DEB-Q419 | (20 au 22/12/2026 ; plan-v5 §4, §3 ; Q419 : HY6, historique) V5, PJ : document = SOURCE lue une fois par l'IA, jamais dans l'historique ; avant le premier message ; txt, md, docx reconnus par les premiers octets ; PDF refusé (Q390) ; limites strictes (section `Documents`) ; dépassement → refus avec le compte, jamais de troncature ; fichier et texte jamais conservés, métadonnées au JSON ; aucune valeur inventée ; 413, 415, 422 ; cadre préfixé ligne à ligne, aussi devant le classifieur (Q408, Q409) ; front : envoi en deux temps (Q405 à Q414, Q418) ; modèle FEB sans sous-titre (Q415), barre « Expression Besoin Informatique » (Q417). |
 | DEB-Q325 à DEB-Q368 | (17 au 20/12/2026 ; plan-v4 §4) V4. K : échec d'appel à Albert classé par une fonction PURE dans `GestionnaireLimiteDebit`, 503 `{ code, message, delaiSecondes, remiseAZero }` à code par classe, reste du JOUR par `GET api/quota` (alerte sous 10 %). HP : marque `Dialogue.HorsPerimetre` dans le message enregistré, disjoncteur PUR, seuil 2 mesuré. TC : somme des durées des bulles, `tempsCumuleMs` en dernier du résumé, filtre « au moins N s ». GR : terminée = `Validee` ou `Refusee`, statistiques sans dépendance (§5). |
@@ -173,7 +173,7 @@ ExpressionBesoin/
 | Stockage | JSON v1 (DEB-Q28, `classement` puis `qualification` facultatifs, DEB-Q296) ; SQLite `user_version = 5` (CE1, colonne `Version`), tables `Fiches` (colonnes `Categorie`, `CategorieNette` depuis X1, `CreePar` depuis Y1 ; `enTete.creePar` facultatif au JSON), `Echanges`, `Transitions` ; migrations 1 à 4 → 5 | `CodecFicheTests`, `CodecQualificationTests`, `DepotFichesSqliteTests`, `SchemaFichesTests` |
 | API des fiches | plan v1 §5 ; 404 / 409 / 422 ; panne 503 `{ code, message, delaiSecondes, remiseAZero }`, code `panne.technique`, `panne.quota`, `panne.saturation`, `panne.reseau` (K5) ou `panne.fournisseur` (HY10) ; `X-Agent` ; ménage, cas, dépôt de cas réservés au poste (`menage.indisponible`, `cas.depotIndisponible`) ; 401 sans identité, 403 `origine.refusee` (AC1) ; 429 `debit.depasse`, `Retry-After` (AC3) ; hôte étranger 400, CSP et `nosniff` partout (AC3b) ; `PUT …/categorie`, `GET api/categories` | `PointsFichesTests`, `ParcoursFicheTests`, `StatutHttpTests`, `PointsMenageTests`, `PointsDepotCasTests`, `PointsCategorieTests`, `AccesApiTests`, `DebitApiTests`, `EnTetesSecuriteTests`, `CompositionHotesTests` |
 | `GET api/fiches/statistiques` | `{ total, brouillons, terminees, parStatut [{ statut, nombre }] ×5, parCategorie [{ categorie, libelle, nombre }] ×7 + sans classement, tempsMoyenValideesMs, valideesMesurees }` (GR1, DEB-Q361) | `StatistiquesListeTests`, `FicheVueTests`, `graphiques.test.ts`, `statistiques-reference.json` |
-| `GET api/quota` | `{ etat, requetes, tokens, alerte }`, `etat` `ok` / `indisponible` / `sansQuota`, axe `{ limite, reste }` (K5) | `PointsQuotaTests`, `quota.test.ts`, `quota-reference.json`, `panne-quota-reference.json` |
+| `GET api/quota` | `{ etat, requetes, tokens, alerte, modele }`, `etat` `ok` / `indisponible` / `sansQuota`, axe `{ limite, reste }` (K5) ; `modele` nul en IA scénarisée (HY12) | `PointsQuotaTests`, `quota.test.ts`, `quota-reference.json`, `panne-quota-reference.json` |
 | JSON de l'API | `Web/Api/Vues.cs`, camelCase ; fiche : `id, numero, statut, enTete, rubriques, obligatoires, remplies, complete, modifiable, prochaineRubrique, confirmeeLe, decisions, classement, qualification` (U3) ; `version` en dernier de la fiche (CE1), exigée au retour pour soumettre, décider, reprendre : 422 `version.absente`, 409 `fiche.modifiee` (CE2) ; `cycle` en dernier de la consultation ; échange : `auteur, texte, le, dureeMs` ; tour : `message, horsPerimetre, ecartees, fiche, dureeMs` (Z1) ; résumé de la liste : `id, numero, intitule, demandeur, statut, creeeLe, confirmeeLe, classement, creePar` (Y1) | `FicheVueTests`, `DureeVueTests`, `contrats.test.ts`, `duree.test.ts`, `qualification.test.ts`, `liste-reference.json` |
 | Pages | `GET /` (liste), `GET /Home/Dialogue/{id}` ; identité Windows exigée, comme sur toute l'API (AC1) ; `Home/Error` et `api/sante` anonymes ; thème posé dans le `<head>` | `PointsFichesTests`, `AuthentificationTests`, `ThemeTests`, `themeInitial.test.ts` |
 | Message d'un tour | message de l'IA sans ses « ? », puis « Libellé : » et la question (candidate sous garde-fous ou question type) ou relance fixe ; phrase `Triage.ClassementManquant` en tête si le classement a manqué ; hors périmètre : marque `Dialogue.HorsPerimetre` en tête (HP2) ; réponse fixe `ToursHorsPerimetre.ReponseFixe` après deux tours hors périmètre de suite ; résumé oublié par l'IA : proposé par l'application, ou `Dialogue.InvitationAccepter` (HY11) | `DialogueTests`, `DecisionsFichesTests`, `BoucleResumeTests` |
@@ -189,8 +189,8 @@ phrase) ; DEB-A13 (Firefox sans authentification Windows automatique) ;
 DEB-A15 (premier message « incertain » sans catégorie ; DEB-Q246) ; DEB-A27 (503 sur 8,7 % des tours des sondes
 HP0 et HP0b, cause à lire au journal ; piste : délais dépassés, DEB-A40 ; plan-v4 §5) ; DEB-A29 (fait « sécurité » relevé « non » sans mention ; plan-v5 §5). Closes : historique (DEB-A40 à DEB-A42, HY9 à HY11).
 **Hygiène** : **pour W3** : clés Data
-Protection en mémoire seulement sous l'identité du pool (avertissement au démarrage, sans effet tant qu'aucun jeton
-anti-falsification ni cookie d'authentification n'existe) ; adresse et clé jamais écrites dans un document (DEB-Q245, DEB-Q299).
+Protection en mémoire seulement sous l'identité du pool (sans effet tant qu'aucun jeton
+ni cookie n'existe) ; adresse et clé jamais écrites dans un document (DEB-Q245, DEB-Q299).
 **Évolutions** (hors de la liste de la V6 ; reliquat de l'analyse du 23/12/2026 : plan-v6 §8 ; quota de requêtes par testeur et par jour, identité `creePar` (DEB-Q378) ; maquette « document et fiche côte à côte » (DEB-Q376) ; PDF à couche texte (DEB-Q390 ; dernière version de PdfPig PUBLIÉE sur nuget.org à relever) et OCR des PDF scannés (`lightonocr-3-4b`, DEB-Q382) ; incidents et demandes séparés dans les graphiques, DEB-Q363 ; chantier seulement par décision du développeur) : validation du modèle de secours (DEB-Q450) ; temps d'Albert SEUL par appel (option a de DEB-Q316, colonne au schéma) ; statistique de l'échange (tours, temps cumulé, médiane, min, max, tours hors périmètre ; tokens si `usage` est stocké) ; deux catégories par demande (union des grilles) ;
 déploiement (synthèse n° 2, hors W par DEB-Q263) : `modulepreload` des imports du manifeste, cache immuable de
 `dist/assets`, compression ; relance groupée (DEB-Q111) ; ponctuation d'une dictée au curseur (DEB-A7) ; courriel au
