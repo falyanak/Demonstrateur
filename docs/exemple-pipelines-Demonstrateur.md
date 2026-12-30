@@ -38,7 +38,7 @@ d'agents `netcore` est écrit dans le YAML : pool d'AGENTS, sans rapport avec le
 | Variable | Exemple | Secret | Effet |
 | --- | --- | --- | --- |
 | (aucune variable de proxy) | proxy de l'agent lu dans la variable prédéfinie `Agent.ProxyUrl` (W3o, DEB-A23) | — | `HTTPS_PROXY` le temps de `dotnet restore` et de `dotnet publish` ; rien à définir |
-| `TestsAttendus` | **2652**, case « modifiable au lancement » cochée | — | compte exact exigé (740 + 553 + 680 + 622 + 57) ; absente ou 0 = pas de contrôle ; autre chose qu'un entier = échec |
+| `TestsAttendus` | **2719**, case « modifiable au lancement » cochée | — | compte exact exigé (779 + 573 + 688 + 622 + 57) ; absente ou 0 = pas de contrôle ; autre chose qu'un entier = échec |
 
 Les autres variables (`Solution`, `ProjetWeb`, `ClientApp`, `SdkAttendu`, `NodeMajeurs`) sont écrites dans le YAML et ne
 se définissent pas dans Azure DevOps.
@@ -62,14 +62,14 @@ se définissent pas dans Azure DevOps.
 ## 3. Un build fictif
 
 Entrée : commit `1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b` poussé sur `azure/main` (déclencheur `main`), run
-`20261208.1` (`name: $(Date:yyyyMMdd)$(Rev:.r)`), variable `TestsAttendus = 2652`.
+`20261208.1` (`name: $(Date:yyyyMMdd)$(Rev:.r)`), variable `TestsAttendus = 2719`.
 
 | Étape | Ligne attendue au journal |
 | --- | --- |
 | Prérequis de l'agent | `Prerequis : SDK 10.0.404 ; Node v24.13.0` |
 | Restauration NuGet | `Proxy de l agent (Agent.ProxyUrl) applique a dotnet (valeur non affichee).` ou `Agent sans proxy configure : acces direct.` (si `ProxyAgent` est définie) |
 | Compilation Release | sortie de `dotnet build`, dont `tsc -b` et `vite build` (cible `ViteBuild`) |
-| Tests .NET | une ligne `Total: …` par projet, puis `Total : 2652 test(s) dans 5 projet(s).` |
+| Tests .NET | une ligne `Total: …` par projet, puis `Total : 2719 test(s) dans 5 projet(s).` |
 | Tests du front | `Tests  1133 passed (1133)` (Vitest) |
 | Publication | sortie de `dotnet publish` (profil `IIS-win-x64`) |
 | Contrôle de l'artefact | `Artefact conforme : 0.1.0-1a2b3c4, version attendue 0.1.0+1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b` |
@@ -90,7 +90,7 @@ par `ConvertTo-Json` de Windows PowerShell 5.1) :
 | --- | --- | --- |
 | SDK de l'agent | `SDK 10.0.404 absent pour le dotnet de l agent (global.json, rollForward disable) : …`, précédé des lignes `Diagnostic :` (agent, copies de `dotnet`, SDK de chacune) | installer 10.0.404 sur l'agent désigné, ou aligner `global.json` sur un SDK de l'agent (lot) |
 | Accès NuGet | `dotnet restore en echec (code 1) : acces a api.nuget.org ?` | proxy de l'agent (configuration de l'agent ; 407 = proxy à authentification, non géré), pare-feu de l'agent |
-| Compte de tests | `Compte de tests : 2650 mesures, 2652 attendus.` | un projet n'a pas tourné ou un test a disparu : comparer au poste |
+| Compte de tests | `Compte de tests : 2717 mesures, 2719 attendus.` | un projet n'a pas tourné ou un test a disparu : comparer au poste |
 | Artefact | `Artefact non conforme : web.config sans <remove\s+name="WebDAVModule"` (exemple) | W3g absent du commit construit |
 | Artefact | `Artefact non conforme : appsettings.Localhost.json publie` | profil de publication modifié |
 
@@ -142,4 +142,4 @@ W3f.
 | 1 | La release ne fait que recycler le pool après le changement de chemin physique ; le document de déploiement (§5.3) dit « redémarrer le site, puis recycler le pool ». Un changement de chemin physique (et non de cible de jonction, cas de W3g) devrait suffire à IIS pour relire le `web.config` | vérification 6.6 (`PUT` en 200) ; sinon redémarrer le site à la main |
 | 2 | Si le site ne répond pas avant la release (première mise en place), la version « en service » est vide : un retour arrière se conclut par `version retablie controlee : non lue avant la livraison` (RF1) : contrôler à la main | journal de la release |
 | 3 | Le contrôle de `api/sante` se fait avec le compte de l'agent d'environnement : le certificat du site doit être approuvé pour ce compte (magasin de l'ordinateur) | `api/sante : , … attendue` alors que le navigateur répond |
-| 4 | Le compte de tests exigé (`TestsAttendus`) suit les lots : 2652 le 29/12/2026 (HY15), à changer quand un lot ajoute des tests | journal du build |
+| 4 | Le compte de tests exigé (`TestsAttendus`) suit les lots : 2719 le 30/12/2026 (HY18b), à changer quand un lot ajoute des tests | journal du build |

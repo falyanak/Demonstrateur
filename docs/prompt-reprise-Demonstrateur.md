@@ -1,6 +1,6 @@
 # Prompt de reprise — Demonstrateur
 
-> Mis à jour le 30/12/2026 par le lot HY18b. Règles génériques : harnais central,
+> Mis à jour le 30/12/2026 par le lot HY18c. Règles génériques : harnais central,
 > `regles\regles-de-travail.md` (v6) ; modèle de projet : `regles\harnais-modele-generique.md` (v2.1) ; front :
 > `regles\gabarit-frontend-vite-aspnet.md` ; outillage : `C:\Dev\Harnais\docs\specification-harnais-central.md` (fait foi).
 > Historique détaillé : `docs/historique-Demonstrateur.md` (non envoyé par défaut). Documents hors dépôt, joints
@@ -10,13 +10,13 @@
 
 ## ▶ ÉTAT AU 30/12/2026 (V6 OUVERTE, CE ET AC CLOS) — À LIRE D'ABORD
 
-Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY18b) : la session qui le reçoit trouve HY18b à HEAD.
+Ce bloc décrit l'état APRÈS le commit du lot qui l'écrit (HY18c) : la session qui le reçoit trouve HY18c à HEAD.
 
 **Où on en est** : V1 à V5 closes. **V6 ouverte** (`specifications/plan-v6.md`) : CE (concurrence, **clos**), JL (journal, longueurs ; JL1 fait),
 AC (accès à l'API, **clos**, §5.5), RF (reprise des fiches du serveur, publiées le 11/12/2026 ; préparé par RF1, §6.5). IIS local :
-base au schéma 6 ; HY18b à livrer. Réserve d'AC (DEB-Q445) : fiche d'un AUTRE compte en lecture seule, à voir dans Edge.
+`d204807` (HY18b) servie, base au schéma 6. Réserve d'AC (DEB-Q445) : fiche d'un AUTRE compte en lecture seule, à voir dans Edge.
 **Modèle d'IA** : gemma en service ; aucun modèle de secours admis, recherche ouverte (DEB-Q454). Sondes ARRÊTÉES par le développeur : ne rien relancer sans son accord.
-**Prochaine action** : livrer HY18b, rejouer « tableau blanc », « je ne sais pas », « l'ordinateur ne s'allume plus ». Ensuite, rien sans le serveur, sauf accord : HY16 (DEB-A43, différé), DEB-A47 et DEB-A48.
+**Prochaine action** : aucune sans le serveur, sauf accord du développeur : HY16 (DEB-A43, différé), DEB-A47 et DEB-A48, DEB-A54.
 Avec l'accord du développeur, gemma stable : sonde de lecture des documents (`…\AC3\Lecture\`, témoin `…\PJ2d\Lecture\rapports\`). Serveur
 accessible : sonde RF0 (plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de la V6 livré sur le serveur avant RF (migration sans retour ;
 `AllowedHosts` au fichier des secrets AVANT, sinon 400). Réflexes de concurrence : plan-v6 §3.5.
@@ -27,7 +27,7 @@ accessible : sonde RF0 (plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de
     # compris ; joindre ces 9 pièces ; donner ce compte.
 
 **Décisions récentes** : DEB-Q420 à DEB-Q448 (V6 ; Q441 : tickets), DEB-Q449 à DEB-Q459 (§3).
-**Anomalies ouvertes** : DEB-A34, DEB-A39, DEB-A43, DEB-A47 à DEB-A51 (plan-v6 §7.2) ; reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29.
+**Anomalies ouvertes** : DEB-A34, DEB-A39, DEB-A43, DEB-A47 à DEB-A51, DEB-A54 (plan-v6 §7.2) ; reliquat DEB-A7, DEB-A13, DEB-A15, DEB-A27, DEB-A29.
 **Questions ouvertes** : DEB-Q455 (préciser la consigne de classement : compte bloqué ou panne collective ; historique) ; DEB-Q128 ; DEB-Q109, DEB-Q111.
 
 ## §0. Protocole (propre au projet)
@@ -44,7 +44,7 @@ accessible : sonde RF0 (plan-v6 §6.2, §6.4), puis **JL2** (longueurs). Rien de
 | Front | Node.js 26.13.1 LTS au poste (DEB-D7 ; 24 accepté, DEB-Q314) ; `node_modules` versionné (DEB-D6), Windows x64 ; `npm ci` seulement s'il manque |
 | Données | fictives ; SQLite hors dépôt, `Fiches:Base` par environnement (DEB-Q54, DEB-Q55) : poste `C:\Dev\Demonstrateur-data\fiches.db` ; IIS local (W) `C:\Dev\Demonstrateur-data-iis\fiches.db` par variable du pool (DEB-Q261) ; serveurs `D:\Donnees\…` (à confirmer) ; `Fiches__Base` prioritaire |
 | Dépôt distant | `https://github.com/falyanak/Demonstrateur.git`, **public**, `main` ; publication par le développeur (`Publier-Branche -Confirmer`, seule depuis OT12, harnais v1.11.0, HAR-Q47 ; en cas d'échec : règles §3) |
-| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q459, DEB-A1 à DEB-A53, DEB-HY1 à DEB-HY3, DEB-T001 ; mutations M1 à M393, MF1 à MF262, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP29 (sonde de lecture), MP30 à MP38 (sondes MS1) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W, X, U, Y, Z, HY4 à HY13 ; K (V2, V4) ; HP (≠ cas « HP-01 » de la V2) ; TC ; GR ; V5 : PJ ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
+| Identifiants | `DEB-D…`, `DEB-A…`, `DEB-Q…`, `DEB-HY…` ; pris : DEB-D1 à DEB-D9, DEB-Q1 à DEB-Q459, DEB-A1 à DEB-A54, DEB-HY1 à DEB-HY3, DEB-T001 ; mutations M1 à M393, MF1 à MF262, MU1 à MU25 (sondes de U), MH1 à MH16 (sondes HP0, HP0b), MG1 à MG18 (sonde GR0), MP1 à MP10 (sonde PJ0), MP11 à MP29 (sonde de lecture), MP30 à MP38 (sondes MS1) ; lettres prises : P, B, I, F, L, A, S, R, HY, E, T, G ; V3 : W, X, U, Y, Z, HY4 à HY13 ; K (V2, V4) ; HP (≠ cas « HP-01 » de la V2) ; TC ; GR ; V5 : PJ ; V6 : CE, JL, AC, RF (DEB-Q420) ; K6b hors documents (DEB-Q346) ; écartées : N, C, D, M, V, Q, J, O, H ; « A9 » évité (DEB-Q163) ; détail des lots : historique |
 
 Ligne enchaînée du projet (zip portant `DEPOT.txt` = « Demonstrateur ») ; couverture mesurée avant le commit (DEB-Q125 ;
 site arrêté) ; un lot de documents seuls peut s'en passer :
@@ -87,8 +87,8 @@ fiche validée produite en .docx au modèle FEB ; liste des fiches et de leur st
 | V5 : PJ | PJ0 à PJ4b | **V5 close** le 22/12/2026 ; documents joints à l'ouverture d'une fiche ; plan-v5 §3, §6 |
 | V6 : CE, JL, AC, RF | CE0 à CE3, JL1, AC1 à AC4, RF1, RF1b | **ouverte** le 23/12/2026 ; CE et AC clos le 25/12/2026 ; plan-v6 §2 |
 
-Dernière mesure (29/12/2026, HEAD `65edcaf`, HY15) : Domain 740, Application 553, Infrastructure 680, Web 622, Architecture 57,
-**total 2652**, 0 échec, couverture conforme ; Vitest 1133 (HY14). ESTIMÉ pour HY18 : 779, 573, 688, 622, 57, total 2719.
+Dernière mesure (30/12/2026, HEAD `d204807`, HY18b) : Domain 779, Application 573, Infrastructure 688, Web 622, Architecture 57,
+**total 2719**, 0 échec ; couverture 100 / 100 (5615 lignes, 2603 branches) ; Vitest 1133.
 
 ## §2. Points ouverts
 

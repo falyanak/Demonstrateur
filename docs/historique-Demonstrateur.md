@@ -3540,3 +3540,14 @@
 - HY18 écrit au poste, jamais commité : compilation refusée, trois CS8602 dans les tests (`FicheDe` peut rendre `null`). Le banc de l'assistant
   taisait ces avertissements, que le projet traite en erreurs ; il est désormais strict et a reproduit les trois. Relivré complet, **HY18b**.
 - Numéros pris : DEB-Q459, DEB-A53 ; mutations M380 à M393.
+
+## 30/12/2026 — Même session (20261229-152205) ; HY18b validé ; lot HY18c (documents, clôture)
+
+- HY18b commité (`d204807`), publié (`git push origin main`), livré sur l'IIS local : « LIVRAISON RÉUSSIE », `0.1.0+d204807…`.
+- Mesuré au poste : Domain 779, Application 573, Infrastructure 688, Web 622, Architecture 57, total 2719, 0 échec : égaux aux
+  estimations. Couverture 5615 lignes sur 5615, 2603 branches sur 2603 ; Vitest 1133 sur 1133.
+- Essai du développeur (gemma, Edge, IIS local), « comportement attendu conforme » : tableau blanc refusé ; « je ne sais pas » non classé ;
+  « l'ordinateur ne s'allume plus » → « Assistance au poste », 7 rubriques, question « Personnes touchées ». DEB-Q459 confirmée, DEB-A53 close.
+- **DEB-A54** relevée sur le même écran : « question en cours » sur une rubrique qui n'est pas la question posée. Au reliquat.
+- Comptes des documents de déploiement et des pipelines portés à 2719 ; `TestsAttendus` d'Azure DevOps se change à la main.
+- Numéro pris : DEB-A54.
