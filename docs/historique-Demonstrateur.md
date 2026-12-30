@@ -3525,3 +3525,18 @@
 - Lot HY17b : résumé composé seulement s'il était déjà la suite avant le message. Application 559, 0 échec ; mutation M379, détectée.
 - Comptes ESTIMÉS : 779, 559, 688, 622, 57, total 2705. Documents de déploiement et des pipelines inchangés (2652) : à changer sur mesure.
 - Numéros pris : DEB-Q458, DEB-A46 à DEB-A52 ; mutations M356 à M379.
+
+## 30/12/2026 — Même session (20261229-152205), reprise ; lot HY18 (demande classée après un refus)
+
+- HY17b à HEAD (`16c08cd`), publié. Essai du développeur (gemma, IIS local) : résumé rédigé en phrases. Comptes du poste non transmis.
+- **DEB-A53** vue au même essai : « tableau blanc » refusé, puis « l'ordinateur ne s'allume plus » jamais classé (« Sans catégorie », 10/10).
+  Aucune erreur de l'IA : l'application ne lui demandait rien. **DEB-Q459**, bâtie sur la reprise du développeur.
+- Lot HY18, dans `DecisionsFiches` (pur) : `AClasser`, `DemandeInitiale`, `Trier` ; `RefusDuTriage`, `DepuisLeRefus`, `OuvreUneDemande`. Ni schéma,
+  ni API, ni consignes changés. Trouvé par un test pendant l'écriture : après la réponse fixe, le message NON LU était classé à la place du
+  nouveau ; corrigé dans le lot. Deux tests de comportement alignés (`TriageTourTests`, `DisjoncteurTests`) : ils figeaient l'ancienne règle.
+- Vérifié chez l'assistant (substitut de xUnit) : Application 573, 0 échec (témoin : 559) ; mutations M380 à M393, 14 sur 14. Non joués :
+  Domain, Infrastructure, Web, Architecture (aucun de leurs fichiers changé). ESTIMÉ : total 2719.
+- Idée du développeur, classement de fin de dialogue : au reliquat (plan-v6 §8).
+- HY18 écrit au poste, jamais commité : compilation refusée, trois CS8602 dans les tests (`FicheDe` peut rendre `null`). Le banc de l'assistant
+  taisait ces avertissements, que le projet traite en erreurs ; il est désormais strict et a reproduit les trois. Relivré complet, **HY18b**.
+- Numéros pris : DEB-Q459, DEB-A53 ; mutations M380 à M393.

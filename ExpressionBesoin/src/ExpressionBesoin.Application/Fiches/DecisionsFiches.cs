@@ -161,8 +161,9 @@ internal static class DecisionsFiches
     /// Faut-il appeler le classifieur ? Seulement pour une fiche sans classement : au premier message de l'agent
     /// (DEB-Q195, DEB-Q203), puis à chaque tour qui suit un essai manqué (chantier K, DEB-Q232), tant que les essais
     /// signalés dans l'historique (<see cref="EchecsClassement"/>) restent sous <see cref="Triage.EssaisClassement"/>
-    /// (DEB-Q235). Jamais après un arrêt du triage (« non », question fixe) ni pour la réponse à la question fixe : aucun
-    /// essai n'y a manqué.
+    /// (DEB-Q235). Après un refus hors périmètre (lot HY18, DEB-Q459), l'agent peut présenter une autre demande : elle est
+    /// classée à son tour, sauf message <see cref="Dialogue.Inexploitable"/> (« je ne sais pas », « résumé ») ; refus et essais
+    /// manqués partagent la même limite. Jamais pour la réponse à la question fixe : la fiche est déjà classée.
     /// </summary>
     public static bool AClasser(TourPrepare tour)
     {
@@ -172,6 +173,12 @@ internal static class DecisionsFiches
         }
 
         var echecs = EchecsClassement(tour.Contexte.Historique);
+        var refus = RefusDuTriage(tour.Contexte.Historique);
+        if (refus > 0)
+        {
+            return refus + echecs < Triage.EssaisClassement && !Dialogue.Inexploitable(tour.Contexte.Message);
+        }
+
         return echecs == 0 ? PremierMessage(tour.Contexte.Historique) : echecs < Triage.EssaisClassement;
     }
 
@@ -179,14 +186,36 @@ internal static class DecisionsFiches
     /// Demande soumise au classifieur : la première demande de l'agent, relue dans l'historique (DEB-Q232) ; au premier
     /// message, le message du tour. Tour de documents : leurs textes encadrés (DEB-Q409). La mention d'un envoi n'est pas une
     /// demande (DEB-Q394) : un nouvel essai après un classement manqué porte sur le premier message de l'agent qui n'en est
-    /// pas une, à défaut sur le message du tour.
+    /// pas une, à défaut sur le message du tour. Après un refus hors périmètre (lot HY18), la demande refusée est oubliée :
+    /// premier message exploitable qui la suit (<see cref="DepuisLeRefus"/>).
     /// </summary>
     public static string DemandeInitiale(TourPrepare tour) =>
         tour.Contexte.Documents is { } documents
             ? DecisionsDocuments.TexteClassement(documents)
-            : tour.Contexte.Historique
+            : DepuisLeRefus(tour.Contexte.Historique)
                 .FirstOrDefault(echange => echange.Auteur == AuteurEchange.Agent && !DecisionsDocuments.EstMention(echange.Texte))?.Texte
               ?? tour.Contexte.Message;
+
+    /// <summary>
+    /// Échanges où chercher la demande à classer : tout l'historique sans refus du triage ; sinon ceux qui suivent le dernier
+    /// refus ou la dernière réponse fixe (elle clôt un message que l'application n'a pas lu, DEB-Q343), sans les messages
+    /// <see cref="Dialogue.Inexploitable"/> (lot HY18). Pure.
+    /// </summary>
+    private static IEnumerable<Echange> DepuisLeRefus(ListeImmuable<Echange> historique)
+    {
+        if (RefusDuTriage(historique) == 0)
+        {
+            return historique;
+        }
+
+        var rang = historique.Count - 1;
+        while (!EstRefusDuTriage(historique[rang]) && !EstReponseFixe(historique[rang]))
+        {
+            rang--;
+        }
+
+        return historique.Skip(rang + 1).Where(echange => !Dialogue.Inexploitable(echange.Texte));
+    }
 
     /// <summary>
     /// Triage du tour, avant l'IA principale (DEB-Q203, DEB-Q204). Réponse de l'agent à la question fixe (dernier message
@@ -195,6 +224,7 @@ internal static class DecisionsFiches
     /// poursuivi tel quel. Essai au premier message : « non » → arrêt hors périmètre ; « incertain » → arrêt sur la
     /// question fixe, classement non net posé (tour de documents : poursuivi, classement non net posé, DEB-Q393) ; « oui »
     /// → classement net posé et contexte recalculé selon la grille.
+    /// Demande présentée juste après un refus (<see cref="OuvreUneDemande"/>, lot HY18) : jugée comme un premier message.
     /// Essai rattrapé après le premier message (chantier K, DEB-Q234) : jamais d'arrêt, classement de
     /// <see cref="Triage.ClassementRattrape"/>, contexte recalculé. Panne, réponse illisible (DEB-Q236) ou sans classement
     /// possible → tour poursuivi sans classement (mode dégradé, DEB-Q199, DEB-Q205), classement manquant signalé (DEB-Q232).
@@ -217,7 +247,7 @@ internal static class DecisionsFiches
             return Manquant(tour);
         }
 
-        if (!PremierMessage(tour.Contexte.Historique))
+        if (!OuvreUneDemande(tour.Contexte.Historique))
         {
             return Poursuivre(tour, Triage.ClassementRattrape(lu), lu);
         }
@@ -553,6 +583,25 @@ internal static class DecisionsFiches
     /// </summary>
     internal static int EchecsClassement(ListeImmuable<Echange> historique) =>
         historique.Count(echange => echange.Auteur == AuteurEchange.IA && Triage.SignaleClassementManquant(echange.Texte));
+
+    /// <summary>Demandes refusées par le triage (lot HY18), relues dans l'historique comme les essais manqués.</summary>
+    internal static int RefusDuTriage(ListeImmuable<Echange> historique) => historique.Count(EstRefusDuTriage);
+
+    /// <summary>Message fixe du triage SEUL : hors périmètre jugé par l'IA principale, la marque est suivie de son texte.</summary>
+    private static bool EstRefusDuTriage(Echange echange) =>
+        echange.Auteur == AuteurEchange.IA && string.Equals(echange.Texte, Dialogue.HorsPerimetre, StringComparison.Ordinal);
+
+    private static bool EstReponseFixe(Echange echange) =>
+        echange.Auteur == AuteurEchange.IA && ToursHorsPerimetre.Noter(echange.Texte) == NoteTour.ReponseFixe;
+
+    /// <summary>
+    /// Le message du tour ouvre-t-il une demande, que le triage peut arrêter ? Premier message, ou message qui suit immédiatement
+    /// un tour hors périmètre ou la réponse fixe, après un refus du triage (lot HY18) : aucun dialogue utile n'est alors
+    /// interrompu. Plus tard, jamais d'arrêt (DEB-Q234).
+    /// </summary>
+    internal static bool OuvreUneDemande(ListeImmuable<Echange> historique) =>
+        PremierMessage(historique)
+        || (RefusDuTriage(historique) > 0 && NotesDuPlusRecent(historique).First() != NoteTour.Autre);
 
     internal static string? ProchaineRubrique(FicheBesoin fiche) => ProchaineRubrique(fiche, GrilleObligatoires.Aucune);
 

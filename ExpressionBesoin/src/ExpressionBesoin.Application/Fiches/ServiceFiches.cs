@@ -19,7 +19,7 @@ namespace ExpressionBesoin.Application.Fiches;
 /// facultative (l'oublier ne compile pas), et la juge par <see cref="Droits.Exiger"/> avant toute autre règle et tout effet :
 /// ni appel de l'IA, ni extraction, ni écriture pour la fiche d'une autre. Le créateur ne change jamais (DEB-Q306) : un
 /// rejeu n'a pas à le juger de nouveau.
-/// Triage (chantier T) : <paramref name="classifieur"/> appelé au premier message, puis après un essai manqué (chantier K ;
+/// Triage (chantier T) : <paramref name="classifieur"/> appelé au premier message, puis après un essai manqué ou un refus (chantier K, HY18 ;
 /// <c>null</c> : jamais, mode dégradé) ;
 /// <paramref name="grille"/> des rubriques obligatoires par catégorie (<see cref="GrilleObligatoires.Aucune"/> : les dix
 /// rubriques du catalogue).

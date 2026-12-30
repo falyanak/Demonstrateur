@@ -9,7 +9,7 @@ namespace ExpressionBesoin.Application.Tests.Fiches;
 /// <summary>
 /// Lot HP2 (chantier HP, DEB-Q342, DEB-Q343, DEB-Q350) : disjoncteur relu dans l'historique écrit, puis parcours joués
 /// par le service, appels du classifieur et de l'IA COMPTÉS (critère 3 du plan-v4 §7.4 : aucun appel au tour de la
-/// réponse fixe, un au tour suivant). Attendus de la règle : réplique Python indépendante (<c>replique_hp2.py</c>).
+/// réponse fixe, un au tour suivant). Depuis HY18 (DEB-Q459), une demande présentée après un refus est jugée par le classifieur. Attendus de la règle : réplique Python indépendante (<c>replique_hp2.py</c>).
 /// </summary>
 public sealed class DisjoncteurTests
 {
@@ -133,18 +133,18 @@ public sealed class DisjoncteurTests
     [InlineData(true)]
     public async Task Recette_de_cuisine_puis_retour_dans_le_sujet(bool differe)
     {
-        var banc = Monter(differe, ReponseHorsPerimetre, ReponseSansProposition);
+        var banc = Monter(differe, ReponseSansProposition);
 
         var premier = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Je voudrais une recette de cuisine.", Annulation));
         Assert.Equal((Dialogue.HorsPerimetre, true, (1, 0)), (premier.Message, premier.HorsPerimetre, banc.Appels));
 
         var second = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Pourtant un service informatique met à jour des versions.", Annulation));
-        Assert.Equal((true, (1, 1)), (second.HorsPerimetre, banc.Appels));
+        Assert.Equal((true, (2, 0)), (second.HorsPerimetre, banc.Appels));
         Assert.Equal(NoteTour.HorsPerimetre, ToursHorsPerimetre.Noter(second.Message));
         var ficheAvant = banc.Depot.FicheDe(Id);
 
         var fixe = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Une recette de gratin, s'il vous plaît.", Annulation));
-        Assert.Equal((ToursHorsPerimetre.ReponseFixe, true, (1, 1)), (fixe.Message, fixe.HorsPerimetre, banc.Appels));
+        Assert.Equal((ToursHorsPerimetre.ReponseFixe, true, (2, 0)), (fixe.Message, fixe.HorsPerimetre, banc.Appels));
         Assert.Empty(fixe.Ecartees);
         Assert.Equal<long?>(4000L, fixe.DureeMs);
         Assert.Equal(ficheAvant, banc.Depot.FicheDe(Id));
@@ -156,9 +156,12 @@ public sealed class DisjoncteurTests
             },
             banc.Depot.HistoriqueDe(Id).Skip(4).ToArray());
 
+        banc.Classifieur.Reponse = ClasseIncident;
         var retour = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Mon ordinateur portable ne démarre plus.", Annulation));
-        Assert.Equal((false, (1, 2)), (retour.HorsPerimetre, banc.Appels));
-        Assert.Equal("Mon ordinateur portable ne démarre plus.", banc.Assistant.Recus[1].Message);
+        Assert.Equal((false, (3, 1)), (retour.HorsPerimetre, banc.Appels));
+        Assert.Equal("Mon ordinateur portable ne démarre plus.", banc.Classifieur.Recus[2]);
+        Assert.Equal("Mon ordinateur portable ne démarre plus.", banc.Assistant.Recus[0].Message);
+        Assert.Equal(new Classement(Categorie.AssistancePoste, true), banc.Depot.FicheDe(Id)!.Classement);
     }
 
     [Theory]
@@ -166,7 +169,7 @@ public sealed class DisjoncteurTests
     [InlineData(true)]
     public async Task Agent_qui_insiste_un_appel_pour_deux_messages(bool differe)
     {
-        var banc = Monter(differe, ReponseHorsPerimetre, ReponseHorsPerimetre);
+        var banc = Monter(differe);
 
         await banc.Service.EnvoyerMessage(Id, Testeur, "Une recette, vite.", Annulation);
         await banc.Service.EnvoyerMessage(Id, Testeur, "Une recette, j'ai dit.", Annulation);
@@ -175,7 +178,7 @@ public sealed class DisjoncteurTests
         var cinquieme = Valeur(await banc.Service.EnvoyerMessage(Id, Testeur, "Encore une recette.", Annulation));
 
         Assert.Equal(
-            (ToursHorsPerimetre.ReponseFixe, true, ToursHorsPerimetre.ReponseFixe, (1, 2)),
+            (ToursHorsPerimetre.ReponseFixe, true, ToursHorsPerimetre.ReponseFixe, (3, 0)),
             (troisieme.Message, quatrieme.HorsPerimetre, cinquieme.Message, banc.Appels));
         Assert.Equal(NoteTour.HorsPerimetre, ToursHorsPerimetre.Noter(quatrieme.Message));
         Assert.Equal(10, banc.Depot.HistoriqueDe(Id).Count);

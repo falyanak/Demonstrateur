@@ -1,5 +1,6 @@
 # Plan de la V6 du démonstrateur « Expression de besoin »
 
+> Version 6.19 du 30/12/2026 (lot HY18, hors V6 : demande classée après un refus, DEB-Q459, DEB-A53, §7 ; classement de fin au reliquat, §8).
 > Version 6.18 du 29/12/2026 (lot HY17b, hors V6 : non-réponse de l'agent, DEB-Q458, DEB-A46, DEB-A52 ; relevé DEB-A47 à DEB-A51, §7).
 > Version 6.17 du 29/12/2026 (lot HY15b, documents, hors V6 : HY15 constaté avec l'IA réelle, DEB-Q457).
 > Version 6.16 du 29/12/2026 (lot HY15, hors V6 : résumé demandé à l'IA par un appel dédié ; DEB-Q457, DEB-A45, §7).
@@ -511,6 +512,7 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 
 | N° | Décision |
 | --- | --- |
+| DEB-Q459 | (hors V6, 30/12/2026, proposée le 29/12, reprise du développeur valant accord, l'application du lot la confirme ; lot HY18 ; RÉVISE DEB-Q195 et DEB-Q203 sur « au premier message seulement ») Après un refus du triage, tant que la fiche est sans catégorie, le message suivant est classé comme une nouvelle demande, sauf s'il est inexploitable (DEB-Q458). Juste après un refus ou la réponse fixe, il peut être refusé à son tour ; plus tard, jamais d'arrêt (DEB-Q234). Refus et essais manqués partagent la limite de trois appels. La réponse fixe (DEB-Q343) reste décidée sans appel. Écarté : classer à la fin du dialogue SEULEMENT (la catégorie choisit les questions, la qualification d'incident et l'arrêt). Limite : une fiche refusée par « non » à la question fixe garde sa catégorie à confirmer et n'est pas reclassée |
 | DEB-Q458 | (hors V6, 29/12/2026, « oui » du développeur à la correction de DEB-A46 ; formes choisies par l'assistant ; lot HY17) Une non-réponse (« je ne sais pas », « ? ») n'est jamais proposée, même par l'IA. La rubrique est PASSÉE : marque sur la fiche (`passees`, JSON facultatif, sans migration), plus jamais questionnée, toujours obligatoire, nommée avant le résumé. Une réponse incertaine mais porteuse de contenu reste proposée. Écarté : relire la marque dans le texte des messages (fragile, §8) |
 | DEB-Q457 | (hors V6, 29/12/2026, développeur : « le résultat, qq soit le modèle devrait être identique », puis « accord » ; lot HY15 ; CONSTATÉE le 29/12/2026 avec gemma et gpt-oss) « Résumé » envoyé après la relance qui y invite : UN appel, à la place de l'appel ordinaire, au schéma d'un seul champ obligatoire (`resume_fiche`), sur les rubriques retenues, à défaut proposées, sans le dialogue. Message fixe de l'application ; texte dans la seule rubrique Résumé. Résumé vide → composition de DEB-Q456. Tout autre message suit le dialogue ordinaire. Limite : l'emplacement, le message et la forme demandée ne dépendent plus du modèle, la rédaction si. Écarté : durcir les consignes ordinaires (effet propre à chaque modèle, à remesurer par sondes) |
 | DEB-Q456 | (hors V6, 29/12/2026, « accord » du développeur ; lot HY14 ; RÉVISE DEB-Q451) Résumé oublié par l'IA : composé par l'application des valeurs retenues, à défaut des propositions en attente ; l'invitation à accepter d'abord est supprimée. DEB-Q451 les excluait parce que l'agent peut encore les rejeter, mais le résumé rédigé par l'IA les reprend déjà, et l'agent accepte ou corrige le résumé lui-même. Limite : une rubrique corrigée ensuite n'est pas répercutée dans le résumé |
@@ -558,6 +560,7 @@ ou un agent arrêté en cours de route n'exécute aucune reprise ; procédure de
 | DEB-A36 | (CORRIGÉE par AC3b, §5.4 ; HSTS laissé au serveur, DEB-Q439) Ni CSP, ni `nosniff`, ni protection contre l'encadrement, ni HSTS posés par l'application ; `AllowedHosts` = `*` | AC |
 | DEB-A37 | Nom d'un fichier joint écrit dans la marque du prompt, hors du préfixe de DEB-Q408 ; effet sur le modèle non mesuré. Second chemin trouvé le 25/12/2026 : la mention relue dans l'historique. CORRIGÉE par AC3 (§5.3) | AC |
 | DEB-A38 | (banc de CE2 ; antérieure à la V6) Après « Demander des compléments », la liste « Décision » garde ce choix à la soumission suivante de la même page, au lieu de « Valider ». CLOSE par CE3 (§3.8), l'application du lot valant accord | CE |
+| DEB-A53 | (29/12/2026, essai du développeur avec gemma ; antérieure aux lots HY17 ; CORRIGÉE par HY18) Première demande hors périmètre, puis vraie panne : jamais classée, donc dix rubriques au lieu de sept, incident non qualifié, aucune priorité | dialogue |
 | DEB-A52 | (29/12/2026, essai du développeur avec gemma, défaut de HY17 ; CORRIGÉE par HY17b) Une rubrique passée renseignée dans le dialogue faisait composer le résumé par l'application, en liste, sans que l'agent l'ait demandé | dialogue |
 | DEB-A51 | (29/12/2026, relecture du code, réplique SQLite ; OUVERTE, au reliquat) Version du schéma lue hors de la transaction de migration : de deux processus qui démarrent ensemble sur une base à migrer, le second échoue (« duplicate column name »), données intactes. Correction envisagée : relire la version dans la transaction | base |
 | DEB-A50 | (29/12/2026, relecture ; OUVERTE, au reliquat) Quitter la page pendant un tour perd le message, quota consommé ; à la lecture du code, l'abandon est journalisé en erreur (`FiltrerPannes`). Correction envisagée : ne pas journaliser une annulation du client ; finir le tour malgré l'abandon, à décider | dialogue |
@@ -576,6 +579,9 @@ Consignes de l'IA contradictoires sur le résumé (`PromptFiche`) : la règle 10
 même réponse, le guide de la rubrique admet toute valeur retenue ou proposée. À aligner sur le guide (DEB-Q456) quand les sondes reprendront,
 gemma remesuré d'abord. Cause probable, non prouvée, de l'oubli de gpt-oss (DEB-A44). Sans effet depuis HY15 quand le résumé est demandé
 comme l'application y invite (DEB-Q457).
+
+Classement de FIN de dialogue (idée du développeur, 29/12/2026) : à la demande du résumé, si la catégorie manque ou reste à confirmer, la
+PROPOSER d'après la fiche, jamais remplacer une catégorie nette. À mesurer avant : consignes éprouvées sur la demande initiale seulement.
 
 État du dialogue porté par un type d'échange au lieu du texte des messages ; pagination de la liste (SQL rejoué : environ 90 ms
 pour 5 000 fiches, 360 ms pour 20 000) ; classement des pannes d'Albert remonté au port (Web dépend d'`Infrastructure.IA`) ;

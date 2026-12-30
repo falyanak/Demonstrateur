@@ -12,6 +12,9 @@ internal sealed class ClassifieurScenarise(bool differe, string reponse) : IClas
 
     public Exception? Panne { get; set; }
 
+    /// <summary>Réponse rendue ; changée en cours de parcours (lot HY18).</summary>
+    public string Reponse { get; set; } = reponse;
+
     public async ValueTask<string> Classer(string demande, CancellationToken annulation)
     {
         if (differe)
@@ -25,6 +28,6 @@ internal sealed class ClassifieurScenarise(bool differe, string reponse) : IClas
             throw Panne;
         }
 
-        return reponse;
+        return Reponse;
     }
 }

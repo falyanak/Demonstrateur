@@ -95,16 +95,9 @@ public sealed class TriageTourTests
     }
 
     [Fact]
-    public void Pas_de_nouvel_essai_pour_une_fiche_classee_ni_apres_un_arret_du_triage()
+    public void Pas_de_nouvel_essai_pour_une_fiche_classee()
     {
-        var horsPerimetre = new[]
-        {
-            new Echange(AuteurEchange.Agent, "Ma trottinette de service a un pneu crevé", CreeeLe),
-            new Echange(AuteurEchange.IA, Dialogue.HorsPerimetre, CreeeLe),
-        };
-
         Assert.False(DecisionsFiches.AClasser(Preparer(Classee(Categorie.Materiel, nette: false), "Pour mon poste", ApresEchecs(1))));
-        Assert.False(DecisionsFiches.AClasser(Preparer(Brouillon(), "C'est urgent", horsPerimetre)));
     }
 
     [Fact]
